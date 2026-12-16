@@ -13,7 +13,7 @@ const NAV = [
     ['Flexbox, Grid and Orbit', 'layouts.html'],
     ['Install', 'install.html'],
     ['Build a knob', 'guide.html'],
-    ['Coming from 1.x', 'migrating.html'],
+    ['Migrating to Orbit 3', 'migrating.html'],
     ['AI agents', 'agents.html'],
   ]],
   ['Elements', [

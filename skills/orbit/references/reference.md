@@ -1,6 +1,6 @@
-# Orbit 2 reference
+# Orbit 3 reference
 
-Less common classes and properties, by element. Everything here is Orbit 2.x. The full pages, with live examples, are under https://zumerlab.com/orbit/reference/.
+Less common classes and properties, by element. This reference targets Orbit 3.x. The full pages, with live examples, are under https://zumerlab.com/orbit/reference/.
 
 ## Contents
 

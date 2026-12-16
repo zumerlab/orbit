@@ -5,9 +5,9 @@
   <script async src="/zumerlab.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Coming from 1.x · Orbit</title>
+  <title>Migrating to Orbit 3 · Orbit</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/migrating.html">
-  <meta name="description" content="What changed in Orbit 2 and how to move a 1.x layout to the new model, or keep it exactly as it was.">
+  <meta name="description" content="Upgrade from Orbit 2.x or 1.x to Orbit 3. Check CSS names and TypeScript mocks, keep your ring sizes and try an editable gauge with repeated ticks.">
   <link rel="icon" href="brand/favicon.svg">
   <link rel="stylesheet" href="assets/site.css">
   <script src="assets/accent.js"></script>
@@ -18,10 +18,115 @@
   <nav class="site-nav" data-site-nav></nav>
   <main class="page">
     <article class="prose">
-<h1>Coming from 1.x</h1>
-<p>Orbit 2 changes one big thing: where size comes from. Everything else is smaller and mostly in your favor. You can move a layout over in a few minutes, or keep it exactly as it was with one line of CSS.</p>
+<h1>Migrating to Orbit&nbsp;3</h1>
+<nav aria-label="Your current version">
+  <a class="button" href="#from-2-x">From 2.x</a>
+  <a class="button" href="#from-1-x">From 1.x</a>
+</nav>
+
+<h2 id="from-2-x">Coming from 2.x</h2>
+<p class="lede">Orbit 3 keeps the sizing, lane numbers and angles of your 2.x rings. You can upgrade a gauge first and simplify its markup later.</p>
+<p>Keep <code>.bigbang</code>, <code>.gravity-spot</code>, <code>.orbit-N</code> and the marks inside each ring. Existing <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code> elements still work. Your calls to <code>Orbit.ready()</code>, <code>Orbit.refresh()</code> and <code>Orbit.resize()</code> can stay.</p>
+
+<h3>Upgrade the stylesheet and runtime together</h3>
+<aside class="note"><p><strong>Using Orbit Kit?</strong> Check which Orbit versions your Kit release supports. <a href="kit/index.html#install">Orbit Kit 2.1.0</a> requires <code>@zumer/orbit@^2.0.0</code>. Stay on 2.x until your Kit release supports Orbit 3.</p></aside>
+<p>For npm, update the package and keep your existing imports from <code>@zumer/orbit/style</code> and <code>@zumer/orbit</code>.</p>
+<pre><code class="language-sh">npm install @zumer/orbit@3
+</code></pre>
+<p>For a CDN, replace both 2.x URLs. These two files pin the same release. If you host the files yourself, copy both from the same <code>dist/</code> directory.</p>
+<pre><code class="language-html">&lt;link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css"&gt;
+&lt;script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"&gt;&lt;/script&gt;
+</code></pre>
+
+<h3>Check your styles and attributes</h3>
+<ul>
+<li><strong>CSS variables.</strong> Orbit now writes <a href="reference/orbit.html#index"><code>--o-index</code>, <code>--o-count</code> and <code>--o-fraction</code></a> on each mark. Rename any app variables that share these names. For example, change <code>--o-index</code> to <code>--app-index</code> wherever you set or read it.</li>
+<li><strong>Classes.</strong> <code>.auto-fit</code> on a ring fits labels. In a <code>.depth</code> system, <code>.sphere</code> and <code>.helix</code> arrange satellites in 3D. Rename those classes if you use them for a different purpose.</li>
+<li><strong>Attributes.</strong> Reserve <code>o-*</code> for Orbit controls and layouts. If you use <code>data-orbit-copy</code> in your HTML, rename it before loading 3.x. Orbit treats those elements as generated copies and removes them when it cannot find the original.</li>
+<li><strong>Upgrading from 2.0 or 2.1?</strong> If a hover or focus rule changes the geometry of an SVG arc, call <a href="craft/runtime.html"><code>Orbit.refresh(element)</code></a> when that state changes. Color changes work through CSS alone.</li>
+</ul>
+
+<h3>TypeScript mocks</h3>
+<p>Orbit 3 adds methods such as <code>camera()</code> and <code>pointer()</code> to <code>OrbitApi</code>. A mock that implements the full interface needs those methods too. If a component only waits for layout and requests redraws, give the component and its mock the same smaller type.</p>
+<pre><code class="language-ts">import type { OrbitApi } from '@zumer/orbit'
+
+type Layout = Pick&lt;OrbitApi, 'ready' | 'refresh'&gt;
+
+const mock: Layout = {
+  ready: async () =&gt; {},
+  refresh: () =&gt; {}
+}
+</code></pre>
+
+<h3>Optional shortcut for repeated marks</h3>
+<p>A 2.x gauge might use four vectors for the tick marks. This ring still works in 3.x.</p>
+<pre><code class="language-html">&lt;div class="orbit-10"&gt;
+  &lt;div class="vector"&gt;&lt;/div&gt;
+  &lt;div class="vector"&gt;&lt;/div&gt;
+  &lt;div class="vector"&gt;&lt;/div&gt;
+  &lt;div class="vector"&gt;&lt;/div&gt;
+&lt;/div&gt;
+</code></pre>
+<p>With <a href="reference/orbit.html#repeat"><code>o-repeat="4"</code></a>, keep the first vector and remove the other three. The count includes the original.</p>
+<pre><code class="language-html">&lt;div class="orbit-10"&gt;
+  &lt;div class="vector" o-repeat="4"&gt;&lt;/div&gt;
+&lt;/div&gt;
+</code></pre>
+<p>Try changing the number of ticks below. The progress ring stays at 70%.</p>
+<figure class="example" data-height="340" data-title="Gauge with repeated ticks">
+  <script type="text/plain" data-html>
+<main class="stage">
+  <div class="bigbang">
+    <div class="gravity-spot">
+      <div class="orbit-10" aria-hidden="true">
+        <div class="vector" id="tick" o-repeat="4"></div>
+      </div>
+      <div class="orbit-7" style="--o-size-ratio: 1.5">
+        <o-progress value="70" shape="rounded" aria-label="Charge"></o-progress>
+      </div>
+      <div class="orbit-0" style="--o-size-ratio: 9">
+        <div class="satellite at-center">
+          <div class="capsule readout"><strong>70%</strong><span>Charge</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div role="group" aria-label="Number of ticks">
+    <span>Ticks</span>
+    <button type="button" o-bind="tick:o-repeat" value="4">4</button>
+    <button type="button" o-bind="tick:o-repeat" value="12">12</button>
+    <button type="button" o-bind="tick:o-repeat" value="60">60</button>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+.stage { align-content: center; gap: 12px; }
+.stage > .bigbang { width: min(100%, 244px); }
+.orbit-10 { border: 1px solid var(--line); }
+.vector { height: 3px; background: var(--text); }
+o-progress {
+  --o-fill: var(--accent);
+  --o-back-fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  --o-stroke: none;
+}
+[role="group"] { display: flex; align-items: center; gap: 8px; }
+button { min-width: 46px; min-height: 44px; }
+button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+  </script>
+  <figcaption>Open HTML to see how each button changes the tick count with <a href="craft/declarative.html#controls"><code>o-bind</code></a>. Keep individual elements when each mark has its own state or label.</figcaption>
+</figure>
+<p>For a menu of ordinary buttons, try <a href="layouts.html"><code>o-layout="orbit"</code> on their container</a>. For an existing ring with satellites, use <a href="craft/declarative.html#layouts"><code>o-layout="ring"</code> to switch back from a grid or list</a>. Both approaches keep the original controls in the DOM.</p>
+
+<h2 id="from-1-x">Coming from 1.x</h2>
+<p>Start with the sizing change introduced in Orbit 2. The same rules apply in Orbit 3. Once your layout fits, follow the <a href="#from-2-x">2.x upgrade steps</a> above.</p>
 <p>The 1.x source and README stay on GitHub, at the <a href="https://github.com/zumerlab/orbit/tree/v1.6.0#readme">v1.6.0 tag</a>.</p>
-<h2>Size comes from the universe</h2>
+<h3>Size comes from the universe</h3>
 <p>In 1.x every system was 500px across, whatever the size of its <code>.bigbang</code>. <code>orbit-12</code> was always 500px wide, and to make a layout follow its container you called <code>Orbit.resize()</code>.</p>
 <p>In 2.0 the <code>.bigbang</code> is the universe and its box sets the size. The <code>.gravity-spot</code> reaches the shorter side of it (<code>--o-force</code> defaults to <code>100cqmin</code>), so <code>orbit-12</code> touches the edge and every ring is a fraction of the box. Layouts follow their container with no code.</p>
 <p>Both previews below are the same ring in a 300px-tall frame. The first keeps the 1.x size with a fixed reach; the second is written for 2.0.</p>
@@ -81,7 +186,7 @@ o-progress {
   </script>
   <figcaption>No <code>--o-force</code>: the dashed <code>orbit-12</code> touches the edge of the frame, and <code>orbit-7</code> lands where 1.x put <code>orbit-4</code>.</figcaption>
 </figure>
-<h2>Two ways to move</h2>
+<h3>Two ways to move</h3>
 <p><strong>Keep the 1.x size.</strong> Set the old reach back on your systems:</p>
 <pre><code class="language-css">.gravity-spot { --o-force: 500px; }
 </code></pre>
@@ -93,7 +198,7 @@ o-progress {
 </ul>
 <p>Round to the nearest lane; if that is visibly off, try the neighbor or nudge with <code>--o-alignment</code> in px. When every ring of a system scales the same way, set <code>--o-size-ratio</code> once on the <code>.gravity-spot</code>. Give auto-numbered <code>.orbit</code> rings an explicit number while you are at it, so the result does not depend on DOM order.</p>
 <p>Text inside arcs keeps its font size, so on a smaller layout a label may no longer fit its arc. The console will tell you (<code>[orbit] &lt;o-arc&gt; text "…" overflows its arc</code>); widen the range, use <code>range="auto"</code>, or move the ring out a lane.</p>
-<h2>Everything else</h2>
+<h3>Everything else</h3>
 <ul>
 <li><strong>The universe.</strong> A <code>.bigbang</code> is square by default and a size container, so it is the containing block of <code>position: fixed</code> descendants. Directly in <code>&lt;body&gt;</code> it is capped at the viewport height instead of forced to it, so your own <code>width</code> and <code>aspect-ratio</code> apply.</li>
 <li><strong>Thickness.</strong> <code>.satellite</code> no longer resets <code>--o-size-ratio</code>, so a value set on its ring reaches it. <code>shrink-N</code> on a ring only changes how close it sits to the previous lane; it does not shrink what is on it.</li>

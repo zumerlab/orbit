@@ -43,17 +43,17 @@ body { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align
 </figure>
 <p>Each component writes the Orbit structure you would write by hand (a <code>.bigbang</code>, a <code>.gravity-spot</code>, rings, arcs and satellites) into the page, so it scales with its box, takes your CSS and shows up as plain elements in the inspector. When you need something the kit does not do, open the inspector and start from what it built.</p>
 
-<h2>Install</h2>
-<p>The kit needs Orbit 2 on the page: its stylesheet and its script, which draws the arcs. With npm:</p>
-<pre><code>npm install @zumer/orbit @zumer/orbit-kit</code></pre>
+<h2 id="install">Install</h2>
+<p>Orbit Kit 2.1.0 declares Orbit 2.x as a peer dependency. Install a compatible pair together. Check the <a href="../migrating.html#from-2-x">migration guide</a> before upgrading Orbit.</p>
+<pre><code>npm install @zumer/orbit@2 @zumer/orbit-kit@2.1.0</code></pre>
 <pre><code>import '@zumer/orbit/style'
 import '@zumer/orbit'
 import '@zumer/orbit-kit'</code></pre>
 <p>Or in a plain page:</p>
-<pre><code>&lt;link rel="stylesheet" href="https://unpkg.com/@zumer/orbit/dist/orbit.min.css"&gt;
-&lt;script defer src="https://unpkg.com/@zumer/orbit/dist/orbit.min.js"&gt;&lt;/script&gt;
-&lt;script type="module" src="https://unpkg.com/@zumer/orbit-kit/src/orbit-kit.js"&gt;&lt;/script&gt;</code></pre>
-<p>The entry registers every component. To load only some, import their files: <code>import '@zumer/orbit-kit/o-gauge.js'</code>. Orbit 2 is a peer dependency; the kit does not work with Orbit 1.x.</p>
+<pre><code>&lt;link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@2.3.1/dist/orbit.min.css"&gt;
+&lt;script defer src="https://unpkg.com/@zumer/orbit@2.3.1/dist/orbit.min.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="https://unpkg.com/@zumer/orbit-kit@2.1.0/src/orbit-kit.js"&gt;&lt;/script&gt;</code></pre>
+<p>The entry registers every component. To load only some, import their files: <code>import '@zumer/orbit-kit/o-gauge.js'</code>.</p>
 <p>Inside a shadow root (a card, a component of yours) the page's stylesheets do not reach the components. The kit adopts its own stylesheets into that root on its own. Orbit's stylesheet is yours to put there, as for any Orbit layout in shadow DOM: <code>root.adoptedStyleSheets = [orbitSheet]</code>, or a <code>&lt;link&gt;</code> inside the root.</p>
 
 <h2>Components</h2>
