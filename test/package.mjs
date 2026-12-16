@@ -69,7 +69,7 @@ try {
     const options = name => attributes.get(name).values.map(value => value.name).sort();
     assert.deepEqual(options('o-direction'), ['ccw', 'cw']);
     assert.deepEqual(options('o-layout'), [
-      'bezier', 'fibonacci', 'fit', 'force', 'grid', 'helix', 'list', 'logarithmic',
+      'bezier', 'fibonacci', 'fit', 'flex', 'force', 'grid', 'helix', 'list', 'logarithmic', 'orbit',
       'path', 'ring', 'sphere', 'spiral', 'superellipse', 'torus',
     ]);
     for (const name of ['o-paused', 'o-camera']) {

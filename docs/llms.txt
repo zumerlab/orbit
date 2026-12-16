@@ -26,7 +26,7 @@ Install: `npm install @zumer/orbit`, then `import '@zumer/orbit/style'` and `imp
 
 - [Home](https://zumerlab.com/orbit/): Choose Flexbox for a row, Grid for a matrix and Orbit for a center. Build radial menus, dials and interactive 3D layouts with HTML, CSS and the Orbit runtime.
 - [How Orbit thinks](https://zumerlab.com/orbit/universe.html): The Orbit model in one page. A bigbang is the universe, a gravity-spot its center, orbits are lanes, satellites travel them. Everything is a fraction of one box.
-- [Flexbox, Grid and Orbit](https://zumerlab.com/orbit/layouts.html): Try the same six colors in a Flexbox toolbar, a CSS Grid palette and an Orbit hue wheel. Edit the examples and learn when to lay out items around a center.
+- [Flexbox, Grid and Orbit](https://zumerlab.com/orbit/layouts.html): Switch the same seven checkboxes between Flexbox, Grid and Orbit. Compare native rows and columns with radial layout, then edit the HTML and CSS.
 - [Install](https://zumerlab.com/orbit/install.html): Install Orbit 2 from npm or a CDN, what each file in the package is for, the [orbit] console messages and browser support.
 - [Build a knob](https://zumerlab.com/orbit/guide.html): Build a volume knob with Orbit step by step: a universe, a center, rings, ticks, a progress band and a body that is a system of its own.
 - [Coming from 1.x](https://zumerlab.com/orbit/migrating.html): What changed in Orbit 2 and how to move a 1.x layout to the new model, or keep it exactly as it was.
