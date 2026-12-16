@@ -576,9 +576,26 @@
     }
     trial(limit, lo);
   }
-  function gapSize(value, extent) {
+  function gapSize(ring, value, extent) {
+    if (value.includes("(")) {
+      const length = value.replace(/([\d.]+(?:e[+-]?\d+)?)%/gi, (_, n) => n * extent / 100 + "px");
+      return cssNumber(ring, length, 0, "length");
+    }
     const size = parseFloat(value) || 0;
     return value.endsWith("%") ? size * extent / 100 : size;
+  }
+  function marginBox(element, view, width, height) {
+    const style = view.getComputedStyle(element);
+    const left = parseFloat(style.marginLeft) || 0;
+    const top = parseFloat(style.marginTop) || 0;
+    const extraX = Math.max(0, left) + Math.max(0, parseFloat(style.marginRight) || 0);
+    const extraY = Math.max(0, top) + Math.max(0, parseFloat(style.marginBottom) || 0);
+    return {
+      width: width + extraX,
+      height: height + extraY,
+      dx: extraX / 2 + Math.min(0, left),
+      dy: extraY / 2 + Math.min(0, top)
+    };
   }
   function layout(ring, { items: members, box, direct }, view) {
     var _a, _b, _c;
@@ -590,6 +607,11 @@
     const top = direct ? parseFloat(style.paddingTop) : 0;
     const boxWidth = (_b = box == null ? void 0 : box.clientWidth) != null ? _b : view.innerWidth;
     const boxHeight = (_c = box == null ? void 0 : box.clientHeight) != null ? _c : view.innerHeight;
+    let invalid2 = false;
+    if (direct && members.size && !ring.hasAttribute("data-orbit-flow")) {
+      ring.setAttribute("data-orbit-flow", "");
+      invalid2 = ring.clientWidth < boxWidth || ring.clientHeight < boxHeight;
+    }
     const width = boxWidth - left - (direct ? parseFloat(style.paddingRight) : 0);
     const height = boxHeight - top - (direct ? parseFloat(style.paddingBottom) : 0);
     const options = {
@@ -597,20 +619,21 @@
       from: cssNumber(ring, style.getPropertyValue("--o-from"), 0, "angle"),
       direction: cssNumber(ring, style.getPropertyValue("--o-direction"), 1) < 0 ? -1 : 1,
       range: Math.max(0, Math.min(360, cssNumber(ring, style.getPropertyValue("--o-range"), 360, "angle"))),
-      gap: gapSize(style.columnGap, width),
-      gapY: gapSize(direct ? style.rowGap : style.columnGap, height)
+      gap: gapSize(ring, style.columnGap, width),
+      gapY: gapSize(ring, direct ? style.rowGap : style.columnGap, height)
     };
     const items = [];
     let radius = Math.floor(Math.min(ring.offsetWidth, ring.offsetHeight) / 2);
-    let area = 0, rowHeight = 0, invalid2 = false;
+    let area = 0, rowHeight = 0;
     for (const element of members) {
       const rect = element.offsetWidth == null ? element.getBoundingClientRect() : null;
-      const w = rect ? rect.width : element.offsetWidth, h = rect ? rect.height : element.offsetHeight;
-      if (!w || !h) {
+      const ew = rect ? rect.width : element.offsetWidth, eh = rect ? rect.height : element.offsetHeight;
+      if (!ew || !eh) {
         place(element, null);
         continue;
       }
-      const item = { element, w: (w + 1) / 2, h: (h + 1) / 2 };
+      const { width: w, height: h, dx, dy } = direct ? marginBox(element, view, ew, eh) : { width: ew, height: eh };
+      const item = { element, w: (w + 1) / 2, h: (h + 1) / 2, dx, dy };
       if (direct && element.classList.contains("at-center")) {
         if (options.center || w > width || h > height) invalid2 = true;
         if (options.center) place(options.center.element, null);
@@ -632,20 +655,15 @@
         radius = Math.max(0, radius - inset);
       }
     }
-    let overflow = invalid2 || placed.length !== items.length;
-    let origin;
+    const overflow = invalid2 || placed.length !== items.length;
+    function origin(item) {
+      if (direct && !overflow) return { x: left + width / 2 - item.dx + "px", y: top + height / 2 - item.dy + "px" };
+    }
     if (direct) {
-      if (!overflow && (items.length || options.center) && !ring.hasAttribute("data-orbit-flow")) {
-        ring.setAttribute("data-orbit-flow", "");
-        overflow = ring.clientWidth < boxWidth || ring.clientHeight < boxHeight;
-      }
-      if (!overflow && (items.length || options.center)) {
-        origin = { x: left + width / 2 + "px", y: top + height / 2 + "px" };
-      }
-      ring.toggleAttribute("data-orbit-flow", !!origin);
-      if (options.center) place(options.center.element, overflow ? null : options.center, origin);
+      ring.toggleAttribute("data-orbit-flow", !overflow && !!(items.length || options.center));
+      if (options.center) place(options.center.element, overflow ? null : options.center, origin(options.center));
     } else flow(ring, overflow);
-    items.forEach(({ element }, i) => place(element, overflow ? null : placed[i], origin));
+    items.forEach((item, i) => place(item.element, overflow ? null : placed[i], origin(item)));
   }
   function watch(fit, ring, target) {
     if (!target) return;
@@ -1654,7 +1672,7 @@
       doc.documentElement.appendChild(probe);
       Object.defineProperty(doc, PROBE, { value: probe, configurable: true });
     }
-    const property = type === "angle" ? "rotate" : "scale";
+    const property = type === "angle" ? "rotate" : type === "length" ? "width" : "scale";
     probe.style.removeProperty(property);
     probe.style.setProperty(property, raw, "important");
     if (!probe.style.getPropertyValue(property)) return fallback;
