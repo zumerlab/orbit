@@ -1,3 +1,21 @@
+// This demo helper copies one mark. Orbit distributes the resulting siblings.
+function repeatMarks(root) {
+  for (const mark of root.querySelectorAll('[data-repeat]')) {
+    const count = Number(mark.dataset.repeat);
+    mark.removeAttribute('data-repeat');
+    // Limit accidental large counts while typing in the live editor.
+    if (!Number.isInteger(count) || count < 1 || count > 1000) continue;
+    for (let i = 1; i < count; i++) mark.after(mark.cloneNode(true));
+  }
+}
+
+// Make edits on an inert copy. Orbit only sees the finished drawing.
+function drawingTemplate(model, period) {
+  const template = document.getElementById('demo-' + model.slug).cloneNode(true);
+  model.update?.(template.content, period);
+  return template;
+}
+
 (() => {
   'use strict';
   const $ = (s, base = document) => base.querySelector(s);
@@ -93,7 +111,7 @@
       const city = cityOf(id);
       const label = $('[data-clock="city"]', el);
       if (label && label.textContent !== city) label.textContent = city;
-      updateClock(el, pieces[id], cityMap.get(city), now, short);
+      updateClock(el, cityMap.get(city), now, short, pieces[id].tick);
     }
   }
   function tick() {
@@ -129,8 +147,18 @@
   }
   const period = (id) =>
     choice('View for ' + pieces[id].name, pieces[id].periods, saved.periods[id] || 0, 'period');
-  const panel = (id) => `<div class="panel">${pieces[id].render(saved.periods[id] || 0)}</div>`;
-  const object = (id) => `<div class="object" aria-hidden="true">${pieces[id].render()}</div>`;
+  const panel = '<div class="panel"></div>';
+  const object = '<div class="object" aria-hidden="true"></div>';
+  function mount(container) {
+    const id = Number(container.dataset.id);
+    const model = pieces[id];
+    const root = $(model.zone ? '.object' : '.panel', container);
+    const period = saved.periods[id] || 0;
+    const { content } = drawingTemplate(model, period);
+    repeatMarks(content);
+    model.setup?.(content, period);
+    root.replaceChildren(content);
+  }
   function tile(id) {
     const piece = pieces[id],
       isClock = !!piece.zone;
@@ -138,11 +166,11 @@
     const expand = `<button class="open" aria-label="Open ${piece.name}" aria-haspopup="dialog"></button>`;
     const content = isClock
       ? `<span class="number">${two(id + 1)}</span>${favorite(id)}
-      ${object(id)}
+      ${object}
       <div class="caption"><div><h2>${piece.name}</h2><span class="location">${icon('pin')}<span data-clock="city"></span></span></div>${readout}</div>`
       : `<div class="dash-head"><h2>${piece.name}</h2><div class="card-tools">
         ${period(id)}${favorite(id)}<button class="square zoom" title="Open ${piece.name}" aria-label="Open ${piece.name}" tabindex="-1">${icon('expand')}</button>
-      </div></div>${panel(id)}`;
+      </div></div>${panel}`;
     return `<article class="tile ${kind}-tile" data-id="${id}" data-kind="${kind}" style="--surface:${piece.bg}">${expand}${content}</article>`;
   }
   function applyLayout() {
@@ -160,9 +188,13 @@
         save();
       })
   );
+  // A link like #spectrum/source/bass opens the exact code someone is reading.
+  const sampleSlug = (label) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   function render() {
-    const next = location.hash.slice(1);
+    const [next, section, sample] = location.hash.slice(1).split('/');
     const selected = pieces.findIndex((p) => p.slug === next);
+    const period = pieces[selected]?.periods?.findIndex((label) => sampleSlug(label) === sample);
+    if (period >= 0) saved.periods[selected] = period;
     tab = Object.hasOwn(tabs, next) ? next : pieces[selected]?.periods ? 'dashboards' : 'clocks';
     all('.gallery-tabs a').forEach((link) => {
       if (link.hash === '#' + tab) link.setAttribute('aria-current', 'page');
@@ -196,12 +228,14 @@
           : '') +
         group(panels, 'dash') ||
       `<div class="empty">${icon('heart')}<h2>No favorites yet</h2><p>Select the heart on a <a href="#clocks">clock</a> or <a href="#dashboards">dashboard</a> to save it here.</p></div>`;
+    all('.tile', gallery).forEach(mount);
     applyLayout();
     count();
     sync();
     if (selected !== -1) {
       detailSet = [...shown];
       showDetail(selected);
+      if (section === 'source') $('details.source', detail).open = true;
     }
   }
   function showDetail(id, trigger) {
@@ -217,7 +251,7 @@
       <div class="card-tools">${isClock ? '' : period(id)}${favorite(id)}
         <button class="square dismiss" aria-label="Close" title="Close" autofocus>${icon('close')}</button>
       </div></div>
-      ${isClock ? object(id) + '<div class="detail-read">' + choice('City for ' + piece.name, cities, cities.indexOf(cityOf(id)), 'city') + readout + '</div>' : panel(id)}
+      ${isClock ? object + '<div class="detail-read">' + choice('City for ' + piece.name, cities, cities.indexOf(cityOf(id)), 'city') + readout + '</div>' : panel}
       <p class="detail-copy">${piece.description}${isClock ? '' : ' Sample data.'}</p>
       <details class="source"><summary>Edit source</summary></details>
       ${
@@ -229,14 +263,23 @@
       </div>`
           : ''
       }`;
+    mount(detail);
     const source = $('details.source', detail);
+    function sourceLink() {
+      const sample = isClock ? '' : '/' + sampleSlug(piece.periods[saved.periods[id]]);
+      const suffix = source.open ? '/source' + sample : '';
+      history.replaceState(null, '', '#' + piece.slug + suffix);
+    }
     const openSource = () =>
       openEditor(source, id, cityMap.get(cityOf(id)), saved.periods[id] || 0, saved.format === '12');
     source.addEventListener('toggle', () => {
+      if (!detail.open || !source.isConnected) return;
+      sourceLink();
       if (source.open) openSource();
     });
     // Keep the copied page in sync with the city or sample, preserving local edits.
     source.addEventListener('gallerychange', () => {
+      sourceLink();
       const fig = $('figure', source);
       if (!fig) return;
       const reset = () => {
@@ -298,7 +341,9 @@
       saved.periods[id] = +select.value;
       all(`[data-id="${id}"]`).forEach((el) => {
         $('select', el).value = select.value;
-        $('.panel', el).innerHTML = pieces[id].render(+select.value);
+        const root = $('.panel', el);
+        pieces[id].update(root, saved.periods[id]);
+        pieces[id].setup?.(root, saved.periods[id]);
       });
     } else {
       saved.cities[id] = cities[+select.value];
@@ -322,7 +367,7 @@
   });
   detail.addEventListener('close', () => {
     if (detail.open) return;
-    if (location.hash === '#' + pieces[detail.dataset.id]?.slug) {
+    if (location.hash.split('/')[0] === '#' + pieces[detail.dataset.id]?.slug) {
       history.replaceState(null, '', '#' + tab);
       document.title = $('h1').textContent + ' · Orbit';
     }

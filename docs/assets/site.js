@@ -420,11 +420,15 @@ function example(fig, n) {
       paint();
     }
   });
-  let timer;
+  let timer, paintFrame;
   area.addEventListener('input', () => {
     if (!tab) return;
     state[tab] = area.value;
-    paint();
+    // Pasting many lines can fire a burst of input events. Highlight once per frame.
+    if (!paintFrame) paintFrame = requestAnimationFrame(() => {
+      paintFrame = null;
+      if (tab && fig.isConnected) paint();
+    });
     clearTimeout(timer);
     timer = setTimeout(render, 300);
   });

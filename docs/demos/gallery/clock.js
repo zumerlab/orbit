@@ -1,21 +1,17 @@
 // The same movement drives the gallery, the editor and the copied page.
-function updateClock(root, model, timeZone, now, short = false) {
+function updateClock(root, timeZone, now, short = false, tickDisplay) {
   const two = (value) => String(value).padStart(2, '0');
   const local = readClock(timeZone, now);
   const { hour, minute, second } = local;
   const minutes = minute + second / 60;
   const hours = hour + minutes / 60;
 
-  // Rotate only the hand lanes. The other lanes stay still.
-  const rotate = (selector, key, value) => {
-    for (const hand of root.querySelectorAll(selector)) {
-      hand.style.setProperty('--' + key, value + 'deg');
-    }
-  };
-  rotate('.ax-hh,.md-sol .md-hour,.tp-hours', 'hours', hours * 30);
-  rotate('.ax-mm,.md-sol .md-minute,.tp-minutes', 'minutes', minutes * 6);
-  rotate('.ax-ss,.ax-sub-seconds,.md-sol .md-second,.tp-seconds', 'seconds', second * 6);
-  rotate('.tp-dayangle', 'dayangle', hours * 15);
+  // Each hand has its own lane. The 24-hour subdial runs at half speed.
+  const angles = { hours: hours * 30, minutes: minutes * 6, seconds: second * 6, dayangle: hours * 15 };
+  for (const hand of root.querySelectorAll('[data-hand]')) {
+    const unit = hand.dataset.hand;
+    hand.style.setProperty('--' + unit, angles[unit] + 'deg');
+  }
 
   const suffix = short ? (hour < 12 ? 'AM' : 'PM') : '';
   const main = two(short ? hour % 12 || 12 : hour) + ':' + two(minute);
@@ -24,7 +20,7 @@ function updateClock(root, model, timeZone, now, short = false) {
     const value = display[node.dataset.clock];
     if (node.textContent !== value) node.textContent = value;
   }
-  model.tick?.(root, { ...local, short });
+  tickDisplay?.(root, { ...local, short });
 }
 
 const formatters = new Map();
