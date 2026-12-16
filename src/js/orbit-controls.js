@@ -28,18 +28,28 @@ export function bindControls(state, listen) {
       if (control.checked) {
         if (target.getAttribute(name) !== '') target.setAttribute(name, '');
       } else target.removeAttribute(name);
-    } else if (target.getAttribute(name) !== control.value) target.setAttribute(name, control.value);
+    } else if (target.getAttribute(name) !== control.value) {
+      target.setAttribute(name, control.value);
+    } else if (control.value.trim()) {
+      // Re-selecting the same preset after a drag also restores that axis.
+      state.cameras?.get(target)?.handle.set({ [name.slice(2)]: Number(control.value) });
+    }
   };
   for (const event of ['click', 'input', 'change']) listen(state.scope, event, send);
 }
 
 // The target remains the source of truth, even after a programmatic change.
-export function syncControls(state, scan) {
+export function syncControls(state, scan, source) {
   if (scan) state.bindings = state.scope.querySelectorAll(controls);
-  for (const control of state.bindings) {
+  for (const control of state.bindings || []) {
     const ref = binding(state.scope, control);
-    if (!ref || control.type === 'file') continue;
-    const value = ref.target.getAttribute(ref.name);
+    if (!ref || control.type === 'file' || (source && ref.target !== source)) continue;
+    // Dragging and keyboard input change the projection independently of
+    // its initial markup. Reflect the live value without rewriting the DOM.
+    const camera = state.cameras?.get(ref.target)?.handle.state;
+    const key = ref.name.slice(2);
+    const value = camera && Object.hasOwn(camera, key)
+      ? String(camera[key]) : ref.target.getAttribute(ref.name);
     if (control.localName === 'button') {
       const pressed = String(value === control.value);
       if (control.getAttribute('aria-pressed') !== pressed) control.setAttribute('aria-pressed', pressed);

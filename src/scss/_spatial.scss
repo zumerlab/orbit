@@ -14,7 +14,8 @@
   transform-style: flat;
 }
 
-.bigbang.orbit-camera > .depth {
+.bigbang.orbit-camera > .depth,
+.bigbang.orbit-camera[o-camera] > .gravity-spot {
   --o-perspective: inherit;
   perspective: none;
   transform: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
