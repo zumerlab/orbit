@@ -29,8 +29,12 @@
 <p>Keep <code>.bigbang</code>, <code>.gravity-spot</code>, <code>.orbit-N</code> and the marks inside each ring. Existing <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code> elements still work. Your calls to <code>Orbit.ready()</code>, <code>Orbit.refresh()</code> and <code>Orbit.resize()</code> can stay.</p>
 
 <h3>Upgrade the stylesheet and runtime together</h3>
-<aside class="note"><p><strong>Using Orbit Kit?</strong> Check which Orbit versions your Kit release supports. <a href="kit/index.html#install">Orbit Kit 2.1.0</a> requires <code>@zumer/orbit@^2.0.0</code>. Stay on 2.x until your Kit release supports Orbit 3.</p></aside>
-<p>For npm, update the package and keep your existing imports from <code>@zumer/orbit/style</code> and <code>@zumer/orbit</code>.</p>
+<aside class="note" id="orbit-kit">
+<p><strong>Using Orbit Kit?</strong> Keep your component tags, attributes and imports. The <a href="https://github.com/zumerlab/orbit-kit/pull/1">updated Kit</a> works with both Orbit 2 and 3. The 2.1.0 package on npm requires Orbit 2. To upgrade both packages in one step, pin the compatible Kit commit from GitHub.</p>
+<pre><code class="language-sh">npm install @zumer/orbit@3 "github:zumerlab/orbit-kit#61e7c8efe0d5ec1fe16aa03e6cff1a6a2b78a884"</code></pre>
+<p>See <a href="kit/index.html#install">Install Orbit Kit</a> for the CDN snippet and how to check npm releases.</p>
+</aside>
+<p>For Orbit alone, update the package and keep your existing imports from <code>@zumer/orbit/style</code> and <code>@zumer/orbit</code>.</p>
 <pre><code class="language-sh">npm install @zumer/orbit@3
 </code></pre>
 <p>For a CDN, replace both 2.x URLs. These two files pin the same release. If you host the files yourself, copy both from the same <code>dist/</code> directory.</p>
