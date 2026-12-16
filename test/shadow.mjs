@@ -31,8 +31,22 @@ try {
       disconnect() { window.activeMutations.delete(this); super.disconnect(); }
     };
     window.ResizeObserver = class extends OriginalResizeObserver {
-      observe(target, options) { window.activeResizes.add(this); super.observe(target, options); }
-      disconnect() { window.activeResizes.delete(this); super.disconnect(); }
+      targets = new Set();
+      observe(target, options) {
+        this.targets.add(target);
+        window.activeResizes.add(this);
+        super.observe(target, options);
+      }
+      unobserve(target) {
+        this.targets.delete(target);
+        if (!this.targets.size) window.activeResizes.delete(this);
+        super.unobserve(target);
+      }
+      disconnect() {
+        this.targets.clear();
+        window.activeResizes.delete(this);
+        super.disconnect();
+      }
     };
   });
   await page.addScriptTag({ content: js });
@@ -129,10 +143,44 @@ try {
   await page.evaluate(() => { window.savedHost = host; host.remove(); });
   await settle();
   assert.deepEqual(await page.evaluate(() => [activeMutations.size, activeResizes.size]), baseline, 'removing a shadow host releases its observers');
+  assert.deepEqual(await page.evaluate(() => {
+    const ring = root.querySelector('.orbit-30');
+    return [ring.hasAttribute('data-orbit-ring'), ring.style.getPropertyValue('--o-layout-number'),
+      ring.style.getPropertyValue('--o-layout-angle')];
+  }), [false, '', ''], 'a detached ring is safe to reuse as an ordinary element');
   await page.evaluate(() => { document.body.append(savedHost); progress.setAttribute('value', '60'); });
   await settle();
   assert.deepEqual(await page.evaluate(() => [activeMutations.size, activeResizes.size]), withShadow, 'reconnecting creates one fresh shadow scheduler');
   assert.equal(await page.evaluate(() => progress.getAttributes().progress), 60);
+  // The destination can draw before the old root notices the move.
+  // Releasing the old observers must not erase that new layout.
+  assert.deepEqual(await page.evaluate(async styles => {
+    const sheet = document.head.appendChild(document.createElement('style'));
+    sheet.textContent = styles;
+    const scene = document.createElement('div');
+    scene.className = 'bigbang';
+    scene.style.width = '360px';
+    scene.innerHTML = '<nav o-layout="orbit" style="width:300px;height:300px"><button>A</button><button>B</button></nav>' +
+      '<div class="gravity-spot"><div class="orbit-30"></div></div>';
+    const nav = scene.firstElementChild;
+    const ring = scene.querySelector('.orbit-30');
+    const measurements = [];
+    root.append(scene);
+    await Orbit.ready();
+    for (const destination of [document.body, root]) {
+      destination.append(scene);
+      Orbit.refresh(destination);
+      await Orbit.ready();
+      measurements.push([ring.hasAttribute('data-orbit-ring'), ring.style.getPropertyValue('--o-layout-number'),
+        ring.offsetWidth > 0, nav.hasAttribute('data-orbit-flow'), !!nav.firstElementChild.style.getPropertyValue('--o-layout-fit-angle')]);
+    }
+    scene.remove();
+    sheet.remove();
+    await Orbit.ready();
+    return measurements;
+  }, css), [[true, '30', true, true, true], [true, '30', true, true, true]]);
+  await settle();
+  assert.deepEqual(await page.evaluate(() => [activeMutations.size, activeResizes.size]), withShadow, 'moving a menu leaves no fit observers');
   assert(await page.evaluate(() => !!progress.shadowRoot.querySelector('.progress-bar').getAttribute('d')));
 
   await page.evaluate(styles => {

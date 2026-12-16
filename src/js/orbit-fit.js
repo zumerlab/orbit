@@ -1,5 +1,5 @@
 import { composedClosest } from './orbit-dom.js';
-import { cssNumber, setLayoutProperty } from './orbit-layout.js';
+import { cssNumber, layoutOwner, setLayoutProperty } from './orbit-layout.js';
 
 const FIT = '.auto-fit:not([o-layout]), [o-layout="fit"]';
 const ITEM = '.satellite:not(.at-center, .at-value)';
@@ -246,10 +246,14 @@ function release(fit, ring, next) {
   for (const item of old.items) {
     if (next?.items.has(item)) continue;
     unwatch(fit, ring, item);
+    const owner = layoutOwner(item)?.fit;
+    if (owner !== fit && owner?.members.get(item.parentElement)?.items.has(item)) continue;
     place(item, null);
   }
   if (!next) {
     fit.members.delete(ring);
+    const owner = layoutOwner(ring)?.fit;
+    if (owner !== fit && owner?.members.has(ring)) return;
     if (old.direct) ring.removeAttribute('data-orbit-flow');
     else flow(ring, false);
     write(ring, 'gap', null);

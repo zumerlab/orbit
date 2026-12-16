@@ -742,16 +742,21 @@
     }
   }
   function release2(fit, ring, next) {
+    var _a, _b, _c;
     const old = fit.members.get(ring);
     if (!old) return;
     if (old.box !== (next == null ? void 0 : next.box)) unwatch(fit, ring, old.box);
     for (const item of old.items) {
       if (next == null ? void 0 : next.items.has(item)) continue;
       unwatch(fit, ring, item);
+      const owner = (_a = layoutOwner(item)) == null ? void 0 : _a.fit;
+      if (owner !== fit && ((_b = owner == null ? void 0 : owner.members.get(item.parentElement)) == null ? void 0 : _b.items.has(item))) continue;
       place(item, null);
     }
     if (!next) {
       fit.members.delete(ring);
+      const owner = (_c = layoutOwner(ring)) == null ? void 0 : _c.fit;
+      if (owner !== fit && (owner == null ? void 0 : owner.members.has(ring))) return;
       if (old.direct) ring.removeAttribute("data-orbit-flow");
       else flow(ring, false);
       write(ring, "gap", null);
@@ -1831,6 +1836,15 @@
   function settle(state) {
     for (const resolve2 of state.waiters.splice(0)) resolve2();
   }
+  function layoutOwner(element) {
+    return element.getRootNode()[STATE];
+  }
+  function releaseRing(state, ring) {
+    const owner = layoutOwner(ring);
+    if (owner !== state && (owner == null ? void 0 : owner.rings.has(ring))) return;
+    ring.removeAttribute("data-orbit-ring");
+    for (const name of ["--o-layout-number", "--o-layout-angle"]) ring.style.removeProperty(name);
+  }
   function dispose(state) {
     if (state.disposed) return;
     state.disposed = true;
@@ -1846,6 +1860,7 @@
     disposeTime(state);
     disposeCameras(state);
     disposeLinks(state);
+    for (const ring of state.rings) releaseRing(state, ring);
     state.rings.clear();
     state.flows.clear();
     state.visuals.clear();
@@ -2048,8 +2063,7 @@
     }
     for (const old of state.rings) if (!nextRings.has(old)) {
       state.resize.unobserve(old);
-      old.removeAttribute("data-orbit-ring");
-      for (const name of ["--o-layout-number", "--o-layout-angle"]) old.style.removeProperty(name);
+      releaseRing(state, old);
     }
     state.rings = nextRings;
     state.flows = new Set(state.scope.querySelectorAll('[o-layout="orbit"]:not(.gravity-spot > *)'));
