@@ -1353,13 +1353,13 @@ Keep `.bigbang`, `.gravity-spot`, `.orbit-N` and the marks inside each ring. Exi
 
 ### Upgrade the stylesheet and runtime together
 
-**Using Orbit Kit?** Keep your component tags, attributes and imports. The [updated Kit](https://github.com/zumerlab/orbit-kit/pull/1) works with both Orbit 2 and 3. The 2.1.0 package on npm requires Orbit 2. To upgrade both packages in one step, pin the compatible Kit commit from GitHub.
+**Using Orbit Kit?** Kit 2.2.0 supports both Orbit 2 and 3. If you use Kit 2.1.0, upgrade both packages together. Keep your existing component tags, attributes and imports.
 
 ```sh
-npm install @zumer/orbit@3 "github:zumerlab/orbit-kit#61e7c8efe0d5ec1fe16aa03e6cff1a6a2b78a884"
+npm install @zumer/orbit@3 @zumer/orbit-kit@2.2.0
 ```
 
-See [Install Orbit Kit](https://zumerlab.com/orbit/kit/index.html#install) for the CDN snippet and how to check npm releases.
+For plain HTML, use the [Orbit Kit CDN snippet](https://zumerlab.com/orbit/kit/index.html#install).
 
 For Orbit alone, update the package and keep your existing imports from `@zumer/orbit/style` and `@zumer/orbit`.
 
@@ -6727,28 +6727,18 @@ Each component writes the Orbit structure you would write by hand (a `.bigbang`,
 
 ## Install
 
-The [Orbit 3 update](https://github.com/zumerlab/orbit-kit/pull/1) also works with Orbit 2. If you already use Kit, keep your tags and imports and follow the [upgrade steps](https://zumerlab.com/orbit/migrating.html#orbit-kit).
+Orbit Kit 2.2.0 works with Orbit 2 and 3. If you are moving from Orbit 2 to 3, follow the [upgrade steps](https://zumerlab.com/orbit/migrating.html#orbit-kit).
 
 ### Orbit 3
 
-Install Orbit 3 with the compatible Kit commit from GitHub.
-
 ```sh
-npm install @zumer/orbit@3 "github:zumerlab/orbit-kit#61e7c8efe0d5ec1fe16aa03e6cff1a6a2b78a884"
+npm install @zumer/orbit@3 @zumer/orbit-kit@2.2.0
 ```
-
-For an npm-only install, check the latest Kit release first.
-
-```sh
-npm view @zumer/orbit-kit@latest version peerDependencies
-```
-
-If the Orbit range includes `^3.0.0`, you can use `@zumer/orbit-kit@latest` in place of the GitHub reference. The 2.1.0 release on npm requires Orbit 2.
 
 ### Orbit 2
 
 ```sh
-npm install @zumer/orbit@2 @zumer/orbit-kit@2.1.0
+npm install @zumer/orbit@2 @zumer/orbit-kit@2.2.0
 ```
 
 ### Load the components
@@ -6761,12 +6751,12 @@ import '@zumer/orbit'
 import '@zumer/orbit-kit'
 ```
 
-For plain HTML, these URLs pin Orbit 3.0.0 and the same Kit commit.
+In plain HTML, load Orbit 3.0.0 before Orbit Kit 2.2.0.
 
 ```html
 <link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css">
 <script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"></script>
-<script type="module" src="https://cdn.jsdelivr.net/gh/zumerlab/orbit-kit@61e7c8efe0d5ec1fe16aa03e6cff1a6a2b78a884/src/orbit-kit.js"></script>
+<script type="module" src="https://unpkg.com/@zumer/orbit-kit@2.2.0/src/orbit-kit.js"></script>
 ```
 
 The entry registers every component. To load only some, import their files: `import '@zumer/orbit-kit/o-gauge.js'`.

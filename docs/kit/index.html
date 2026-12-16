@@ -44,24 +44,20 @@ body { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align
 <p>Each component writes the Orbit structure you would write by hand (a <code>.bigbang</code>, a <code>.gravity-spot</code>, rings, arcs and satellites) into the page, so it scales with its box, takes your CSS and shows up as plain elements in the inspector. When you need something the kit does not do, open the inspector and start from what it built.</p>
 
 <h2 id="install">Install</h2>
-<p>The <a href="https://github.com/zumerlab/orbit-kit/pull/1">Orbit 3 update</a> also works with Orbit 2. If you already use Kit, keep your tags and imports and follow the <a href="../migrating.html#orbit-kit">upgrade steps</a>.</p>
+<p>Orbit Kit 2.2.0 works with Orbit 2 and 3. If you are moving from Orbit 2 to 3, follow the <a href="../migrating.html#orbit-kit">upgrade steps</a>.</p>
 <h3>Orbit 3</h3>
-<p>Install Orbit 3 with the compatible Kit commit from GitHub.</p>
-<pre><code class="language-sh">npm install @zumer/orbit@3 "github:zumerlab/orbit-kit#61e7c8efe0d5ec1fe16aa03e6cff1a6a2b78a884"</code></pre>
-<p>For an npm-only install, check the latest Kit release first.</p>
-<pre><code class="language-sh">npm view @zumer/orbit-kit@latest version peerDependencies</code></pre>
-<p>If the Orbit range includes <code>^3.0.0</code>, you can use <code>@zumer/orbit-kit@latest</code> in place of the GitHub reference. The 2.1.0 release on npm requires Orbit 2.</p>
+<pre><code class="language-sh">npm install @zumer/orbit@3 @zumer/orbit-kit@2.2.0</code></pre>
 <h3>Orbit 2</h3>
-<pre><code class="language-sh">npm install @zumer/orbit@2 @zumer/orbit-kit@2.1.0</code></pre>
+<pre><code class="language-sh">npm install @zumer/orbit@2 @zumer/orbit-kit@2.2.0</code></pre>
 <h3>Load the components</h3>
 <p>Use the same imports with either version.</p>
 <pre><code class="language-js">import '@zumer/orbit/style'
 import '@zumer/orbit'
 import '@zumer/orbit-kit'</code></pre>
-<p>For plain HTML, these URLs pin Orbit 3.0.0 and the same Kit commit.</p>
+<p>In plain HTML, load Orbit 3.0.0 before Orbit Kit 2.2.0.</p>
 <pre><code class="language-html">&lt;link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css"&gt;
 &lt;script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"&gt;&lt;/script&gt;
-&lt;script type="module" src="https://cdn.jsdelivr.net/gh/zumerlab/orbit-kit@61e7c8efe0d5ec1fe16aa03e6cff1a6a2b78a884/src/orbit-kit.js"&gt;&lt;/script&gt;</code></pre>
+&lt;script type="module" src="https://unpkg.com/@zumer/orbit-kit@2.2.0/src/orbit-kit.js"&gt;&lt;/script&gt;</code></pre>
 <p>The entry registers every component. To load only some, import their files: <code>import '@zumer/orbit-kit/o-gauge.js'</code>.</p>
 <p>Inside a shadow root (a card, a component of yours) the page's stylesheets do not reach the components. The kit adopts its own stylesheets into that root on its own. Orbit's stylesheet is yours to put there, as for any Orbit layout in shadow DOM: <code>root.adoptedStyleSheets = [orbitSheet]</code>, or a <code>&lt;link&gt;</code> inside the root.</p>
 
