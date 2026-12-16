@@ -1724,7 +1724,8 @@ o-progress {
 :where([o-layout=orbit][data-orbit-flow]) {
   overflow: visible;
 }
-:where([o-layout=orbit][data-orbit-flow]) > * {
+
+[o-layout=orbit][data-orbit-flow] > * {
   position: absolute;
   inset: 0 auto auto 0;
   translate: calc(var(--o-layout-fit-cx) - 50% + var(--o-layout-fit-radius) * sin(var(--o-layout-fit-angle))) calc(var(--o-layout-fit-cy) - 50% - var(--o-layout-fit-radius) * cos(var(--o-layout-fit-angle)));
