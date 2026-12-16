@@ -49,11 +49,15 @@ try {
   await time.locator('button[value="0"]').tap();
   assert.equal(await time.locator('#drive').getAttribute('o-speed'), '0');
 
-  const focus = await example(4);
-  await focus.getByRole('button', {name:'Iona'}).tap();
-  await focus.locator('[data-orbit-focused] .moons').waitFor();
-  await focus.locator('[o-reset]').tap();
-  assert.ok(await focus.getByRole('button', {name:'Iona'}).isVisible());
+  const camera = await example(4);
+  const scene = camera.locator('#scene');
+  const pitch = camera.locator('input[o-bind="scene:o-pitch"]');
+  const initial = await pitch.inputValue();
+  await pitch.tap();
+  await ready(camera);
+  assert.notEqual(await pitch.inputValue(), initial);
+  assert.equal(await scene.evaluate(el => el.style.getPropertyValue('--o-pitch')), await pitch.inputValue() + 'deg');
+  assert.equal(await scene.locator('.track').count(), 3);
 
   const paths = await example(5);
   await paths.locator('select').selectOption('path');

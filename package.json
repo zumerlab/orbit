@@ -41,7 +41,7 @@
     "build": "npm run compile && npm pack",
     "prepublishOnly": "npm run compile",
     "test": "npm run compile && npm run test:package && npm run test:browser && npm run test:shadow && npm run test:layout && npm run test:spatial && npm run test:declarative",
-    "test:declarative": "node test/controls.mjs && node test/fit.mjs && node test/forces.mjs && node test/time.mjs && node test/focus.mjs && node test/paths.mjs && node test/links.mjs",
+    "test:declarative": "node test/controls.mjs && node test/fit.mjs && node test/forces.mjs && node test/time.mjs && node test/declarative-camera.mjs && node test/paths.mjs && node test/links.mjs",
     "test:spatial": "node test/spatial.mjs && node test/projection.mjs && node test/camera.mjs",
     "test:layout": "node test/geometry.mjs && node test/repeat.mjs && node test/weights.mjs && node test/diagnostics.mjs",
     "test:package": "node test/package.mjs",

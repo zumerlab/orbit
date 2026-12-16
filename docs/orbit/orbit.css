@@ -1585,7 +1585,8 @@ o-progress {
   transform-style: flat;
 }
 
-.bigbang.orbit-camera > .depth {
+.bigbang.orbit-camera > .depth,
+.bigbang.orbit-camera[o-camera] > .gravity-spot {
   --o-perspective: inherit;
   perspective: none;
   transform: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom)) rotateX(var(--o-pitch)) rotateY(var(--o-yaw));
@@ -1739,27 +1740,6 @@ o-progress {
   rotate: var(--o-time-angle);
 }
 
-:where(.bigbang[o-camera]) {
-  --o-layout-focus-x: 0px;
-  --o-layout-focus-y: 0px;
-}
-
-.bigbang[o-camera] > .gravity-spot {
-  translate: var(--o-layout-focus-x) var(--o-layout-focus-y);
-}
-
-.bigbang[o-camera].orbit-camera > .gravity-spot:not(.depth) {
-  transform: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom)) rotateX(var(--o-pitch)) rotateY(var(--o-yaw));
-}
-
-[data-orbit-zoom-hidden] {
-  display: none !important;
-}
-
-:where(.bigbang[o-camera] :is([o-focus], [o-back], [o-reset])) {
-  cursor: pointer;
-}
-
 :where(.bigbang:has(> .gravity-spot[o-center])) {
   position: relative;
 }
@@ -1768,10 +1748,6 @@ o-progress {
   --o-layout-center-x: 0px;
   --o-layout-center-y: 0px;
   translate: var(--o-layout-center-x) var(--o-layout-center-y);
-}
-
-.bigbang[o-camera] > .gravity-spot[o-center] {
-  translate: calc(var(--o-layout-focus-x) + var(--o-layout-center-x)) calc(var(--o-layout-focus-y) + var(--o-layout-center-y));
 }
 
 :is(.satellite, .vector)[o-aim][data-orbit-aimed] {
@@ -10096,20 +10072,20 @@ Can be used in parent elements or in each orbiter class
     display: none;
   }
 }
-.dev-orbit.bigbang:has(> :not(.gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])),
-.dev-orbit .bigbang:has(> :not(.gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])), .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])),
-.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])) {
+.dev-orbit.bigbang:has(> :not(.gravity-spot, [o-link], [data-orbit-measure])),
+.dev-orbit .bigbang:has(> :not(.gravity-spot, [o-link], [data-orbit-measure])), .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure])),
+.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure])) {
   border: 2px dotted red !important;
   border-radius: 50%;
 }
-.dev-orbit.bigbang:has(> :not(.gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])) > *,
-.dev-orbit .bigbang:has(> :not(.gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])) > *, .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])) > *,
-.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])) > * {
+.dev-orbit.bigbang:has(> :not(.gravity-spot, [o-link], [data-orbit-measure])) > *,
+.dev-orbit .bigbang:has(> :not(.gravity-spot, [o-link], [data-orbit-measure])) > *, .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure])) > *,
+.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure])) > * {
   filter: grayscale(1) opacity(0.2);
 }
-.dev-orbit.bigbang:has(> :not(.gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure]))::after,
-.dev-orbit .bigbang:has(> :not(.gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure]))::after, .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure]))::after,
-.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure]))::after {
+.dev-orbit.bigbang:has(> :not(.gravity-spot, [o-link], [data-orbit-measure]))::after,
+.dev-orbit .bigbang:has(> :not(.gravity-spot, [o-link], [data-orbit-measure]))::after, .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure]))::after,
+.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure]))::after {
   content: "⚠️";
   font-size: 130%;
   animation: orbit-support-pulse 1.5s infinite;

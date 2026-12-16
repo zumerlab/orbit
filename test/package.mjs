@@ -64,7 +64,7 @@ try {
       'o-turns', 'o-path-ratio', 'o-exponent', 'o-bezier', 'o-path',
       'o-gravity', 'o-repel', 'o-mass', 'o-attract', 'o-pin', 'o-center', 'o-aim', 'o-link',
       'o-period', 'o-phase', 'o-direction', 'o-speed', 'o-acceleration', 'o-paused', 'o-sync', 'o-ratio',
-      'o-camera', 'o-yaw', 'o-pitch', 'o-zoom', 'o-perspective', 'o-focus', 'o-back', 'o-reset', 'o-min-zoom', 'o-max-zoom',
+      'o-camera', 'o-yaw', 'o-pitch', 'o-zoom', 'o-perspective',
     ]) assert.ok(attributes.get(name)?.description, 'Missing editor description for ' + name);
     const options = name => attributes.get(name).values.map(value => value.name).sort();
     assert.deepEqual(options('o-direction'), ['ccw', 'cw']);
@@ -72,7 +72,7 @@ try {
       'bezier', 'fibonacci', 'fit', 'force', 'grid', 'helix', 'list', 'logarithmic',
       'path', 'ring', 'sphere', 'spiral', 'superellipse', 'torus',
     ]);
-    for (const name of ['o-paused', 'o-camera', 'o-back', 'o-reset']) {
+    for (const name of ['o-paused', 'o-camera']) {
       assert.equal(attributes.get(name).valueSet, 'v', name + ' should support bare HTML syntax');
     }
     assert.equal(typeof globalThis.window, 'undefined');

@@ -4463,142 +4463,114 @@ The clock starts when Orbit lays out the ring. It measures elapsed time, indepen
 
 Orbit turns the ring and all its contents with the CSS `rotate` property. To keep a label upright, use `rotate: calc(-1 * var(--o-time-angle))` on the label inside a capsule. Remove both `o-period` and `o-sync` to release the ring. The frame loop stops when no drivers are moving.
 
-## Reveal detail as you zoom
+## Turn the camera
 
-Add `o-camera` to a `.bigbang` to enable drag, arrow keys and zoom without writing JavaScript. Put a button with `o-focus="2.8"` inside a satellite. Selecting it centers that satellite and sets the camera to 2.8×. A nested `.gravity-spot` can then show a second level of detail.
+Add `o-camera` to a `.bigbang` to rotate one 3D scene. Bind a slider to each axis with `o-bind`. Dragging the scene updates both sliders, and each planet keeps its place on its ring.
 
 ```html
-<div class="bigbang" o-camera o-perspective="1500" aria-label="Explore the Mira system">
+<div class="bigbang" id="scene" o-camera aria-label="The Mira system"
+     o-pitch="28" o-yaw="-12" o-perspective="1050">
   <div class="gravity-spot depth">
-    <div class="orbit-10" o-max-zoom="2">
-      <i class="vector" o-repeat="72"></i>
-    </div>
-    <div class="orbit-0" o-max-zoom="2">
-      <div class="satellite sun"><span class="capsule">Mira</span></div>
+    <div class="orbit-0">
+      <div class="satellite orbit-billboard sun"><span class="capsule">Mira</span></div>
     </div>
 
-    <!-- Each world contains an independent system of moons. -->
-    <div class="orbit-7 worlds">
-      <div class="satellite world blue">
-        <div class="capsule">
-          <button o-focus="2.8" o-max-zoom="2">Iona</button>
-          <strong o-min-zoom="2">Iona</strong>
-        </div>
-        <div class="gravity-spot" o-min-zoom="2">
-          <div class="orbit-8 moons">
-            <div class="satellite"><span class="capsule">Bay</span></div>
-            <div class="satellite"><span class="capsule">Floe</span></div>
-            <div class="satellite"><span class="capsule">Mist</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="satellite world pink">
-        <div class="capsule">
-          <button o-focus="2.8" o-max-zoom="2">Sola</button>
-          <strong o-min-zoom="2">Sola</strong>
-        </div>
-        <div class="gravity-spot" o-min-zoom="2">
-          <div class="orbit-8 moons">
-            <div class="satellite"><span class="capsule">Ash</span></div>
-            <div class="satellite"><span class="capsule">Pyre</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="satellite world green">
-        <div class="capsule">
-          <button o-focus="2.8" o-max-zoom="2">Vale</button>
-          <strong o-min-zoom="2">Vale</strong>
-        </div>
-        <div class="gravity-spot" o-min-zoom="2">
-          <div class="orbit-8 moons">
-            <div class="satellite"><span class="capsule">Pine</span></div>
-            <div class="satellite"><span class="capsule">Fern</span></div>
-            <div class="satellite"><span class="capsule">Elm</span></div>
-            <div class="satellite"><span class="capsule">Reed</span></div>
-          </div>
-        </div>
-      </div>
+    <!-- The rings tilt independently. Each planet faces the camera. -->
+    <div class="orbit-5 track iona">
+      <div class="satellite orbit-billboard"><span class="capsule">Iona</span></div>
+    </div>
+    <div class="orbit-8 track sola">
+      <div class="satellite orbit-billboard"><span class="capsule">Sola</span></div>
+    </div>
+    <div class="orbit-10 track vale">
+      <div class="satellite orbit-billboard"><span class="capsule">Vale</span></div>
+    </div>
+    <div class="orbit-11" aria-hidden="true">
+      <i class="vector" o-repeat="72"></i>
     </div>
   </div>
-  <button o-reset>↺ Reset view</button>
+</div>
+
+<div class="controls">
+  <label>Pitch <input type="range" min="-65" max="65" value="28" o-bind="scene:o-pitch"></label>
+  <label>Yaw <input type="range" min="-90" max="90" value="-12" o-bind="scene:o-yaw"></label>
 </div>
 ```
 
 ```css
-.bigbang {
+body {
+  display: grid;
   height: 100vh;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+.bigbang {
+  height: 100%;
+  aspect-ratio: auto;
   overflow: clip;
   background: radial-gradient(ellipse, #18324a65, #04081495),
     radial-gradient(#b6ceff48 .7px, transparent 1px) 2px 5px / 23px 29px,
     radial-gradient(#b6ceff35 .8px, transparent 1px) 8px 1px / 41px 37px;
 }
 .bigbang:focus-visible { outline-offset: -3px; }
-.worlds { --o-size-ratio: 7; }
-.worlds, .moons { outline: 1px solid #95c4ff44; }
-.vector { width: 4px; background: #96bded44; }
-.vector:nth-child(6n+1) { width: 9px; background: #b8d9ff88; }
 
-.blue { --tone: #65cfff; }
-.pink { --tone: #ff917a; }
-.green { --tone: #75f3c0; }
-.sun { --tone: #ffd679; width: 13vmin; height: 13vmin; }
-.world::before, .sun, .moons > .satellite {
+.iona { --tone: #65cfff; --o-from: -52deg; --o-tilt-x: -18deg; --size: 27%; }
+.sola { --tone: #ff917a; --o-from: 97deg; --o-tilt-y: 22deg; --size: 38%; }
+.vale { --tone: #75f3c0; --o-from: 224deg; --o-tilt-x: 15deg; --size: 30%; }
+.track { --o-size-ratio: 7; outline: 1px solid color-mix(in srgb, var(--tone) 36%, transparent); }
+.track .satellite::before {
+  content: "";
+  position: absolute;
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
   background: radial-gradient(circle at 33% 22%, white, var(--tone) 23%, #172633 80%);
   box-shadow: inset 0 0 2px var(--tone), 0 0 24px color-mix(in srgb, var(--tone) 35%, transparent);
 }
-.world::before {
-  content: "";
-  position: absolute;
-  width: 42%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-.sun {
-  background: radial-gradient(circle at 40% 35%, #fffde8, #ffe295 48%, #ed721b);
-  box-shadow: 0 0 25px #ffb03588, 0 0 65px #fa863d66;
-}
-.sun .capsule { color: #672c09; font: 700 clamp(10px, 3.2vmin, 13px) var(--mono); }
-.world button {
-  width: 82%;
-  padding: 58% 0 0;
-  background: none;
-  border: none;
+.track .capsule {
+  top: calc(50% + var(--size) / 2 + 3px);
   font-weight: 600;
+  font-size: 13px;
   text-shadow: 0 1px 4px #020714;
 }
-.world button:hover, .world button:focus-visible { color: var(--tone); }
-.world strong { font: 600 5px var(--mono); color: var(--tone); padding-top: 39%; }
-.world[data-orbit-focused]::before { width: 27%; }
-.pink::after {
+.iona .capsule { top: auto; bottom: calc(50% + var(--size) / 2 + 3px); }
+.sola .satellite::after {
   content: "";
-  pointer-events: none;
   position: absolute;
-  width: 61%;
-  height: 14%;
+  width: 60%;
+  height: 12%;
   border: 2px solid #ffd6cbaa;
   border-top-color: transparent;
   border-radius: 50%;
   rotate: -20deg;
 }
-.pink[data-orbit-focused]::after { width: 44%; height: 9%; border-width: 1px; }
-.worlds:has(> [data-orbit-focused]) { outline: none; }
-.worlds:has(> [data-orbit-focused]) > :not([data-orbit-focused]) { visibility: hidden; }
-.moons { --o-size-ratio: 1.25; --o-from: 36deg; outline-width: .4px; }
-.moons .capsule { top: 125%; font: 500 5px var(--mono); }
-[o-reset] { position: absolute; bottom: 13px; border-radius: 22px; }
-@media (prefers-reduced-motion: no-preference) {
-  [data-orbit-focused] .moons { animation: appear .3s ease-out; }
-  @keyframes appear { from { opacity: 0; scale: .65; } }
+.sun {
+  --o-size-ratio: 3.6;
+  background: radial-gradient(circle at 40% 35%, #fffde8, #ffe295 48%, #ed721b);
+  box-shadow: 0 0 25px #ffb03588, 0 0 65px #fa863d66;
+  color: #672c09;
+  font: 700 clamp(10px, 3.2vmin, 13px) var(--mono);
 }
+.vector { width: 4px; background: #96bded55; }
+.vector:nth-child(6n+1) { width: 9px; background: #b8d9ff99; }
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 198px));
+  justify-content: center;
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+}
+.controls input { width: 100%; min-width: 0; height: 40px; margin: 0; }
 ```
 
-Select a planet to see its moons. Press Escape to return. Try changing Iona’s `o-focus` from `2.8` to `2.2`.
+Drag the sky or focus the scene and use the arrow keys. The camera turns all three rings together. Change `--o-tilt-x` on `.iona` to turn only its ring.
 
-`o-min-zoom="2"` shows an element at 2× and above. `o-max-zoom="2"` shows it below 2×. The thresholds apply to every matching element in the camera. Style the selected satellite with `[data-orbit-focused]` to distinguish it from its neighbors. Keep the satellite itself visible so the camera can measure its center.
-
-Use a bare `o-focus` to double the current zoom. Place `<button o-back>Back</button>` or `<button o-reset>Reset</button>` inside the camera, beside the drawing. Escape goes back one step. Home on the camera restores the starting view.
+Press + or − to change the scale of the same scene. Home restores the configured camera settings.
 
 Numeric attributes override the initial CSS values. `o-zoom` accepts 0.1 to 10, `o-pitch` accepts −89 to 89 degrees, `o-yaw` accepts degrees and `o-perspective` accepts 1 to 100,000 CSS pixels. Use either `o-camera` or `Orbit.camera()` on a given element.
+
+For zoom navigation between views, use [Zumly](https://github.com/zumerlab/zumly). Configure a `detail` view in Zumly and place `<button type="button" class="zoom-me" data-to="detail">Details</button>` inside a satellite’s `.capsule`. Zumly handles the transition, history and return to the previous view. The Orbit camera keeps its orientation and scale.
 
 ## Follow a curve
 
@@ -4878,7 +4850,7 @@ document.querySelector('#next').addEventListener('click', () => {
 
 ## Build a scene
 
-For built-in controls, set `o-camera` on the universe. See [zoom and focus](https://zumerlab.com/orbit/craft/declarative.html#focus) for a complete HTML example with automatic centering, detail levels and a reset button.
+For built-in controls, set `o-camera` on the universe. Try the [declarative 3D camera](https://zumerlab.com/orbit/craft/declarative.html#camera) to change the projection using HTML and CSS.
 
 Put `.orbit-camera` on the `.bigbang` and `.depth` on its direct child. The camera moves every ring together. Drag the example to see how the points fill a [sphere](https://zumerlab.com/orbit/demos/spatial.html#sphere). Replace `sphere` with `helix` in the HTML to wind them around the z axis.
 
@@ -9193,7 +9165,7 @@ Source: https://zumerlab.com/orbit/examples/
 
 What you can build with Orbit. The first ones are full pages with live controls; start with the universe model, it shows how size works. The rest are smaller pieces with the code open under them: edit it, or copy the whole page.
 
-Try [seven declarative layouts](https://zumerlab.com/orbit/craft/declarative.html) with editable HTML and CSS. Fit a menu, shape a field of particles, zoom into a world or connect two moving systems.
+Try [seven declarative layouts](https://zumerlab.com/orbit/craft/declarative.html) with editable HTML and CSS. Fit a menu, shape a field of particles, rotate a 3D scene or connect two moving systems.
 
 Inspect the geometry of a [dial](https://zumerlab.com/orbit/demos/inspector.html) or a [3D layout](https://zumerlab.com/orbit/demos/spatial.html), rotate the [observatory](https://zumerlab.com/orbit/demos/observatory.html), or [measure layout time](https://zumerlab.com/orbit/demos/benchmark.html) with up to 2,000 marks. For ready-made components, see [Orbit Kit](https://zumerlab.com/orbit/kit/index.html).
 

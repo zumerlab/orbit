@@ -10,7 +10,7 @@ import { updatePaths, disposePaths } from './orbit-paths.js';
 import { updateFit, disposeFit } from './orbit-fit.js';
 import { updateForces, disposeForces } from './orbit-forces.js';
 import { updateTime, disposeTime } from './orbit-time.js';
-import { updateFocus, disposeFocus } from './orbit-focus.js';
+import { updateCameras, disposeCameras } from './orbit-camera.js';
 import { updateLinks, disposeLinks } from './orbit-links.js';
 
 const STATE = Symbol.for('zumer.orbit.layout.state.v1');
@@ -61,7 +61,7 @@ function diagnose(ring) {
         'wrap content as <div class="satellite"><div class="capsule">…</div></div>.');
     } else if (child.classList.contains('satellite')) {
       for (const inner of child.children) {
-        if (!inner.matches('.capsule, .gravity-spot, .bigbang, [data-orbit-measure], [o-link], [o-bind], [o-focus]') &&
+        if (!inner.matches('.capsule, .gravity-spot, .bigbang, [data-orbit-measure], [o-link], [o-bind]') &&
             !ring.matches('.auto-fit, [o-layout="fit"]')) {
           warnOnce(inner, 'satellite-child', `${describe(inner)} sits directly in a .satellite. Put content in a .capsule so it stays upright and centered.`);
         }
@@ -220,7 +220,7 @@ function dispose(state) {
   disposeFit(state);
   disposeForces(state);
   disposeTime(state);
-  disposeFocus(state);
+  disposeCameras(state);
   disposeLinks(state);
   state.rings.clear();
   state.visuals.clear();
@@ -350,11 +350,8 @@ function createState(scope) {
       // Controls and connectors can sit beside a universe. They may not
       // contain a dirty ring themselves, but still need a scoped sync.
       if (record.attributeName === 'id' || record.attributeName?.startsWith('o-')) queue();
-      if (record.type === 'childList') {
-        if (state.focus?.size && target.closest?.('.bigbang[o-camera]')) queue();
-        if ((state.links || state.bindings?.length) && [...record.addedNodes, ...record.removedNodes]
-          .some(node => node.id || node.querySelector?.('[id]'))) queue();
-      }
+      if (record.type === 'childList' && (state.links || state.bindings?.length) &&
+          [...record.addedNodes, ...record.removedNodes].some(node => node.id || node.querySelector?.('[id]'))) queue();
       const structural = needsDiscovery(record, state);
       if (structural) state.scan = true;
       const stylesheetChange = record.type === 'childList' &&
@@ -470,7 +467,7 @@ function flush(state) {
     updateTime(state, rings);
     // Keep idle redraws local. A plain ring should never have to scan the
     // whole document to check whether a camera or a connector was added.
-    if (scan || state.focus?.size) updateFocus(state);
+    if (scan || state.cameras?.size) updateCameras(state, scan);
     if (scan || state.links) updateLinks(state);
     syncControls(state, scan);
     // Batch the ring writes above before diagnostics read the layout.
