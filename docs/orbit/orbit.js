@@ -285,6 +285,22 @@
     return target && { target, name: match[2] };
   }
   var controls = "button[o-bind], select[o-bind], input[o-bind]";
+  var pressed = /* @__PURE__ */ new WeakMap();
+  function releaseButton(state, button) {
+    const saved = pressed.get(button);
+    if (!saved || saved.scope !== state.scope) return;
+    pressed.delete(button);
+    if (button.getAttribute("aria-pressed") !== saved.value) return;
+    if (saved.original === null) button.removeAttribute("aria-pressed");
+    else button.setAttribute("aria-pressed", saved.original);
+  }
+  function releaseControls(state) {
+    for (const control of state.bindings || []) {
+      if (state.disposed || !control.hasAttribute("o-bind") || control.getRootNode() !== state.scope) {
+        releaseButton(state, control);
+      }
+    }
+  }
   function bindControls(state, listen) {
     const send = (event) => {
       var _a, _b, _c, _d;
@@ -312,16 +328,29 @@
   }
   function syncControls(state, scan, source) {
     var _a, _b;
-    if (scan) state.bindings = state.scope.querySelectorAll(controls);
+    if (scan) {
+      releaseControls(state);
+      state.bindings = state.scope.querySelectorAll(controls);
+    }
     for (const control of state.bindings || []) {
       const ref = binding(state.scope, control);
-      if (!ref || control.type === "file" || source && ref.target !== source) continue;
+      if (!ref) {
+        releaseButton(state, control);
+        continue;
+      }
+      if (control.type === "file" || source && ref.target !== source) continue;
       const camera2 = (_b = (_a = state.cameras) == null ? void 0 : _a.get(ref.target)) == null ? void 0 : _b.handle.state;
       const key = ref.name.slice(2);
       const value = camera2 && Object.hasOwn(camera2, key) ? String(camera2[key]) : ref.target.getAttribute(ref.name);
       if (control.localName === "button") {
-        const pressed = String(value === control.value);
-        if (control.getAttribute("aria-pressed") !== pressed) control.setAttribute("aria-pressed", pressed);
+        const current = control.getAttribute("aria-pressed");
+        const next = String(value === control.value);
+        const saved = pressed.get(control);
+        if (!saved || saved.scope !== state.scope || saved.value !== next || current !== next) {
+          const original = (saved == null ? void 0 : saved.value) === current ? saved.original : current;
+          pressed.set(control, { scope: state.scope, original, value: next });
+        }
+        if (current !== next) control.setAttribute("aria-pressed", next);
       } else if (control.type === "checkbox") control.checked = value !== null && !/^(false|0)$/i.test(value.trim());
       else if (control.type === "radio") control.checked = value === control.value;
       else if (value !== null && control.value !== value) control.value = value;
@@ -1801,6 +1830,7 @@
     state.observer.disconnect();
     state.resize.disconnect();
     for (const remove of state.listeners) remove();
+    releaseControls(state);
     disposePaths(state);
     disposeFit(state);
     disposeForces(state);
@@ -1936,6 +1966,7 @@
           var _a2;
           return (_a2 = node.hasAttribute) == null ? void 0 : _a2.call(node, "data-orbit-measure");
         })) continue;
+        if (record.attributeName === "value" && target.matches("button[o-bind], input[o-bind]")) queue();
         if (record.type === "attributes" && !attributeMatters(record, target)) continue;
         if (record.attributeName === "id" || ((_b = record.attributeName) == null ? void 0 : _b.startsWith("o-"))) queue();
         if (record.type === "childList" && (state.links || ((_c = state.bindings) == null ? void 0 : _c.length)) && [...record.addedNodes, ...record.removedNodes].some((node) => {
