@@ -1,0 +1,121 @@
+/* Orbit · Activity, Sleep, Portfolio */
+.mp-panel {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 4.5cqw 2.25cqw;
+  height:50cqw;
+  color:#f9faff;
+  font:500 2.65cqw/1.15 Inter,sans-serif;
+  text-align:left;
+  white-space:nowrap;
+  letter-spacing:-.025em;
+}
+.mp-panel b { font-weight:610; }
+.mp-panel svg { width:1em;height:1em;display:block;flex-shrink:0 }
+.mp-panel o-progress, .mp-panel o-arc { --o-stroke:none; --o-stroke-width:0 }
+.mp-panel .capsule { width:100% }
+.mp-key { display:inline-flex;align-items:center;gap:1.3cqw; }
+.mp-key:before { content:"";width:1.65cqw;height:1.65cqw;background:var(--mp-color);border-radius:50% }
+.mp-panel .bigbang { flex:none; }
+
+/* demo: activity */
+/* Three pairs of Orbit tracks with a shaded starting edge. */
+.mp-stack {display:grid;flex:none}
+.mp-activity .bigbang {grid-area:1/1;width:42.5cqw;}
+.mp-activity o-progress {
+  --o-fill:var(--mp-color);
+  --o-back-fill:color-mix(in srgb, var(--mp-color) 18%,#14141a);
+  filter:drop-shadow(0 0 2cqw color-mix(in srgb,var(--mp-color) 12%,transparent));
+}
+.mp-activity [data-mp-tint] o-progress {
+  --o-fill:var(--mp-shade);
+  --o-back-fill:transparent;
+  filter:none;
+}
+.mp-activity [data-mp-tint] {
+  mask-image:linear-gradient(55deg,transparent 30%,#000 78%);
+  mask-size:108% 108%;
+  mask-position:center;
+}
+.mp-activity .satellite:not(.at-center) .capsule { color:#15171d; font-size:67cqw; }
+.mp-pulse { display:flex; flex-direction:column; align-items:center; color:#a5a6ad; font-size:14cqw }
+.mp-pulse svg { color:#ff3979;font-size:26cqw; }
+.mp-pulse b { font-size:34cqw;letter-spacing:-.05em;color:#fff; }
+.mp-activity-stats { width:42.8cqw; }
+.mp-metric { display:flex;align-items:center;gap:2.3cqw;padding:1.65cqw 0; }
+.mp-icon {
+  width:7.1cqw; height:7.1cqw;
+  display:grid;place-items:center;
+  border-radius:50%;
+  font-size:4cqw;
+  color:var(--mp-color);
+  background:color-mix(in srgb,var(--mp-color) 11%,transparent);
+}
+.mp-amount { color:#acadb7;font-size:2.45cqw;line-height:1.05;margin-top:.5cqw; }
+.mp-amount b { font-size:4.3cqw;letter-spacing:-.055em;color:var(--mp-color); }
+.mp-ratio { margin-left:auto; font-size:2.7cqw;color:var(--mp-color);font-weight:560; }
+.mp-foot {
+  display:flex;
+  justify-content:space-between;
+  border-top:.15cqw solid #fff2;
+  margin-top:1.4cqw;
+  padding-top:2.75cqw;
+  font-size:2.45cqw;
+  color:#aeadb8;
+}
+.mp-foot span { display:flex;align-items:center;gap:.9cqw; }
+.mp-foot svg { font-size:3.3cqw;color:#d7d9e3;margin-right:.3cqw }
+.mp-foot b { color:#f9f9ff;font-size:2.8cqw; }
+
+/* demo: end */
+/* demo: sleep */
+/* Sleep timeline. The timestamps mark the limits of the radial scale. */
+.mp-sleep .mp-dial { width:44cqw;position:relative; }
+.mp-sleep .bigbang { width:100%; }
+.mp-sleep o-arc { filter:drop-shadow(0 0 2cqw color-mix(in srgb,var(--o-fill) 38%,transparent)); }
+.mp-sleep .vector { height:.5cqw; background:#9b8bbc; --o-alignment:-1.85cqw; border-radius:1cqw; }
+.mp-sleep .vector:nth-child(5n+1) { background:#eee7ff; height:.67cqw; }
+.mp-star { color:#ecdfff;font-size:100cqw; }
+.mp-night { text-align:center;color:#c5bfe4;font-size:10cqw; }
+.mp-night svg { margin:0 auto 2cqw;color:#e6ddff;fill:currentColor; font-size:24cqw; filter:drop-shadow(0 0 4cqw #b28cff85) }
+.mp-night strong { display:block; font-weight:630;letter-spacing:-.06em;font-size:21cqw;color:#fff;margin:0 0 3cqw }
+.mp-night span { font-size:12cqw;font-weight:490;letter-spacing:-.05em; }
+.mp-times { position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:3cqw; }
+.mp-times span { display:flex;align-items:center;gap:.9cqw;font-size:2.55cqw; font-variant-numeric:tabular-nums;color:#ece2ff; }
+.mp-times svg { font-size:3.35cqw;color:#d0b5ff; }
+.mp-times span + span svg { color:#ffcf95; }
+.mp-sleep-stats { width:41cqw; }
+.mp-note { font-size:2.65cqw; color:#ccc4ea; }
+.mp-score { display:flex;align-items:baseline;gap:.95cqw;color:#b3a7d9;margin:.25cqw 0 1cqw; padding-bottom:2.1cqw;border-bottom:.15cqw solid #fff2; }
+.mp-score b { font-weight:560;color:#fff;letter-spacing:-.065em;font-size:7.2cqw; }
+.mp-score span { align-self:center; margin-left:auto; color:#e3d4ff;background:#bd95fa21; padding:1cqw 1.9cqw;border-radius:100cqw; font-size:2.35cqw; }
+.mp-phase { display:grid;grid-template-columns:1fr auto 9cqw;align-items:center;height:6.7cqw; }
+.mp-phase .mp-key { color:#dfdaf5;font-weight:450; }
+.mp-frac { font-family:Mono,monospace;font-size:2.3cqw;color:#bfb6df;text-align:right; }
+
+/* demo: end */
+/* demo: portfolio */
+/* Asset allocation and returns */
+.mp-portfolio .bigbang { width:41.5cqw; }
+.mp-portfolio .vector { --o-size-ratio:.53; --o-alignment:0px; opacity:.48; height:.5cqw; border-radius:3cqw; }
+.mp-portfolio .vector:nth-child(5n+1) { --o-size-ratio:.95;opacity:.85; }
+.mp-portfolio .orbit-9 .capsule { color:#112522;font-size:40cqw;font-weight:680; }
+.mp-total { color:#adc0b8;text-align:center;font-size:9.5cqw; }
+.mp-total b { display:block;letter-spacing:-.065em;color:white;font-size:21cqw;margin:3cqw 0;font-weight:550; }
+.mp-change { display:inline-flex; border-radius:10cqw; gap:1cqw; align-items:center;padding:3cqw 5cqw; background:#72fac216; }
+.mp-change svg { width:10cqw; height:10cqw;stroke-width:2.3; }
+.mp-portfolio-stats { width:44.25cqw; }
+.mp-invest { display:grid;grid-template-columns:1fr auto 11.5cqw; height:7cqw; border-bottom:.15cqw solid #fff1;align-items:center;text-align:right; }
+.mp-invest span:first-child { text-align:left; }
+.mp-invest .mp-key { color:#e3eae5; }
+.mp-invest .mp-key:before { border-radius:.4cqw; }
+.mp-head { text-transform:uppercase; letter-spacing:.06em; height:5.25cqw;font-size:2.3cqw;color:#acbab3; }
+.mp-yield, .mp-change { color:#82efbc; }
+.mp-yield { font-size:2.45cqw;font-variant-numeric:tabular-nums; }
+.mp-down { color:#ff9381; }
+.mp-change.mp-down { background:#ff93811c; }
+.mp-flat { color:#abb7b2; }
+.mp-profit { padding-top:2.55cqw;display:flex;justify-content:space-between;align-items:center; }
+.mp-profit b { font-size:2.8cqw; }
+/* demo: end */

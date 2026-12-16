@@ -7822,6 +7822,8 @@ For ready-made components, see [Orbit Kit](https://zumerlab.com/orbit/kit/index.
 - [Compass](https://zumerlab.com/orbit/demos/09-compass.html): A card that turns under a fixed mark.
 - [Radar](https://zumerlab.com/orbit/demos/10-radar.html): A sweeping beam and contacts that flash in time.
 - [Depth layers](https://zumerlab.com/orbit/demos/11-depth-layers.html): Composite layers in 3D, with tilt.
+- [World clocks](https://zumerlab.com/orbit/demos/gallery/index.html#clocks): Ten live clocks with city selectors and editable source.
+- [Radial dashboards](https://zumerlab.com/orbit/demos/gallery/index.html#dashboards): Ten interactive panels with sample data and editable source.
 
 ## Gauges
 
@@ -8243,6 +8245,23 @@ Next layer
 - **Composite layers:** each layer is a nested `.gravity-spot` holding a ring, a label and a face. It has the same reach as its parent, so no `--o-force` is needed.
 - `outer-perspective` lets an ancestor own the perspective, here so the whole object can tilt. Set `--o-perspective` to the same value.
 - Layers do not block the pointer outside their satellites.
+
+---
+
+Source: https://zumerlab.com/orbit/demos/gallery/
+
+[← All examples](https://zumerlab.com/orbit/examples/index.html#demos)
+
+Local time
+
+# World clocks and dashboards
+
+24 h
+12 h
+
+Open a clock to change its city or a dashboard to compare sample data. Choose **Edit source** to try the code and copy a standalone page.
+
+Enable JavaScript to run the examples.
 
 ---
 

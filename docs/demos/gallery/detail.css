@@ -1,0 +1,62 @@
+/* Use the extra height of a phone to separate a dial from its legend. */
+@media(max-width:575px){
+  dialog[data-kind=dash] .panel {aspect-ratio:auto;margin-top:20px}
+  dialog .mp-panel,dialog .na-nav,dialog .na-astro,dialog .zt-system {
+    display:flex;flex-direction:column;align-items:center;gap:4cqw;
+    height:auto;padding:0 5cqw;font-size:4.15cqw
+  }
+  dialog .mp-panel .bigbang, dialog .mp-sleep .mp-dial,
+  dialog .na-compass, dialog .na-planets,dialog .zt-system .zt-processor {width:65cqw}
+  dialog .mp-sleep .bigbang {width:100%}
+  dialog :is(.mp-activity-stats,.mp-sleep-stats,.mp-portfolio-stats,.na-chart,.na-planetdata){width:92%;order:1}
+  dialog .mp-times span,dialog .mp-note,dialog .mp-foot,dialog .mp-amount,dialog .mp-ratio,dialog .mp-yield,dialog .mp-score span,dialog .mp-frac,dialog .mp-head {font-size:3.7cqw}
+  dialog .mp-phase, dialog .mp-invest {height:10cqw;grid-template-columns:1fr auto 18cqw}
+  dialog .mp-profit b,dialog .mp-foot b {font-size:4cqw}
+  dialog .mp-score b{font-size:10cqw}
+  dialog .mp-icon{width:11cqw;height:11cqw;font-size:6cqw}
+  dialog .mp-amount b {font-size:5.1cqw}
+  dialog .mp-key:before {width:2.6cqw;height:2.6cqw}
+  dialog .zt-system .zt-processor {position:relative;inset:auto}
+  dialog .zt-resources {position:static;width:90%}
+  dialog .zt-resource {padding:1cqw 0}
+  dialog .zt-resource .zt-resource-dial {width:16cqw}
+  dialog .zt-resource-info b {font-size:4cqw}
+  dialog .zt-resource-info span {font-size:3.65cqw}
+  dialog .zt-resource-value {font-size:6.7cqw}
+  dialog .na-course,dialog .na-order{font-size:3.5cqw}
+  dialog .na-navrow strong {font-size:4.8cqw}
+  dialog .na-navrow span {font-size:3.9cqw;width:6cqw}
+  dialog .na-navrow svg {font-size:5cqw}
+  dialog .na-data-line,dialog .na-data-line strong {font-size:3.85cqw;padding:1cqw 0}
+  dialog .na-detail {width:15cqw}
+  dialog .na-planet-title {font-size:7.5cqw}
+  dialog .na-dust {inset:0 0 46%}
+  dialog .na-audio {display:grid;height:auto;justify-items:center;grid-template-columns:1fr 1fr}
+  dialog .na-spectrum {width:72cqw;grid-area:1/1/2/3}
+  dialog .na-channel {width:36cqw}
+  dialog .na-channel-name {font-size:4cqw}
+  dialog .zt-race {height:110cqw}
+  dialog .zt-race .zt-speed {width:79%;left:10.5%}
+  dialog .zt-race .zt-dial {width:37%;top:54%}
+  dialog .zt-race .zt-gas {left:7%}
+  dialog .zt-race .zt-heat {right:7%}
+  dialog .zt-trackstats {height:13%;font-size:3.8cqw}
+  dialog .zt-trackstats .zt-icon {width:4cqw;height:4cqw}
+  dialog .zt-solar {height:84cqw}
+  dialog .zt-solar .zt-sun {width:82%;left:9%;top:3%}
+  dialog .zt-suntimes {top:56%;font-size:3.65cqw;padding:0 9%}
+  dialog .zt-suntimes div {display:flex}
+  dialog .zt-flow span {font-size:3.55cqw}
+  dialog .zt-flow strong {font-size:4.7cqw}
+  dialog .zt-flow .zt-icon {height:6cqw;width:6cqw}
+  dialog .na-weather {height:93cqw}
+  dialog .na-heat {top:0;display:flex;align-items:center;justify-content:space-between;width:89.6%}
+  dialog .na-location,dialog .na-state {font-size:3.8cqw}
+  dialog .na-temp {font-size:10cqw}
+  dialog .na-skybox {top:19cqw;right:11cqw;width:78cqw}
+  dialog .na-alps {top:41cqw;height:17cqw;width:100%}
+  dialog .na-weather:after {top:62.4%}
+  dialog .na-label,dialog .na-ends {font-size:3.7cqw}
+  dialog .na-metric {font-size:4.2cqw}
+  dialog .na-weatherfoot>div {gap:1.1cqw}
+}

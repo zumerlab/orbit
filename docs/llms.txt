@@ -102,6 +102,7 @@ Install: `npm install @zumer/orbit`, then `import '@zumer/orbit/style'` and `imp
 - [09 — Compass | Orbit](https://zumerlab.com/orbit/demos/09-compass.html)
 - [10 — Radar | Orbit](https://zumerlab.com/orbit/demos/10-radar.html)
 - [11 — Depth layers | Orbit](https://zumerlab.com/orbit/demos/11-depth-layers.html)
+- [World clocks and dashboards](https://zumerlab.com/orbit/demos/gallery/): Ten working clocks and ten radial dashboards. Pick a city or a dataset, then edit the HTML, CSS and JavaScript or copy a standalone page.
 - [180° gauge](https://zumerlab.com/orbit/examples/gauges/180-degree-gauge.html): A half-circle rating gauge: five named zones, a needle and a readout, on a 2:1 universe with its center on the bottom edge.
 - [240° gauge](https://zumerlab.com/orbit/examples/gauges/240-degree-gauge.html): A stepped speedometer on a 240° arc: fifteen bands that light up with the speed, and curved numbers over them.
 - [Fuel gauge](https://zumerlab.com/orbit/examples/gauges/fuel-gauge.html): A 90° fuel gauge with E and F, ticks, a red reserve and a needle, in a universe cut to the size of the dial.
