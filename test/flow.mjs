@@ -230,6 +230,36 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
       document.documentElement.removeAttribute('dir');
     });
 
+    // Common button styles use relative positioning for icons. Orbit owns
+    // placement only while radial mode is active.
+    await page.addStyleTag({ content: '.action { position: relative }' });
+    await padded.evaluate(el => {
+      el.style.cssText = 'width:300px;height:300px;gap:16px';
+      el.innerHTML = '<button class="action">Show</button>'.repeat(4) +
+        '<button class="action at-center">Home</button>';
+    });
+    await ready();
+    orbit(await padded.evaluate(read), full);
+    await padded.evaluate(el => el.setAttribute('o-layout', 'grid'));
+    await ready();
+    assert((await padded.evaluate(read)).every(item => item.position === 'relative'));
+    await padded.evaluate(el => {
+      el.setAttribute('o-layout', 'orbit');
+      el.firstElementChild.style.position = 'relative';
+    });
+    await ready();
+    assert.equal(await padded.getAttribute('data-orbit-flow'), null, 'an explicit position prevents radial placement');
+    assert((await padded.evaluate(read)).every(item => item.inside && item.position === 'relative'));
+    await padded.evaluate(el => {
+      el.firstElementChild.style.position = '';
+      el.style.position = 'static';
+    });
+    await ready();
+    assert.equal(await padded.getAttribute('data-orbit-flow'), null, 'the container must anchor the controls');
+    await padded.evaluate(el => el.style.position = '');
+    await ready();
+    orbit(await padded.evaluate(read), full);
+
     await page.evaluate(({ css, styles, menu }) => {
       const shadow = document.body.appendChild(document.createElement('section')).attachShadow({ mode: 'open' });
       shadow.innerHTML = `<style>${css}${styles}</style>${menu}`;

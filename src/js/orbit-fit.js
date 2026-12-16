@@ -91,8 +91,7 @@ function gapSize(ring, value, extent) {
 // Pack each positive margin as space around the border box. Absolute
 // positioning already adds the leading margins, so offset the translation
 // to put the center of the entire margin box at the computed point.
-function marginBox(element, view, width, height) {
-  const style = view.getComputedStyle(element);
+function marginBox(style, width, height) {
   const left = parseFloat(style.marginLeft) || 0;
   const top = parseFloat(style.marginTop) || 0;
   const extraX = Math.max(0, left) + Math.max(0, parseFloat(style.marginRight) || 0);
@@ -117,11 +116,11 @@ function layout(ring, { items: members, box, direct }, view) {
   // Resolve percentages and shrink-to-fit sizes against the actual absolute
   // containing block before packing. Measuring flex boxes here can alternate
   // between fallback and radial placement on every ResizeObserver callback.
-  let invalid = false;
+  let invalid = direct && style.position === 'static';
   if (direct && members.size && !ring.hasAttribute('data-orbit-flow')) {
     ring.setAttribute('data-orbit-flow', '');
     // Intrinsically sized containers can collapse when children leave flow.
-    invalid = ring.clientWidth < boxWidth || ring.clientHeight < boxHeight;
+    invalid ||= ring.clientWidth < boxWidth || ring.clientHeight < boxHeight;
   }
   const width = boxWidth - left - (direct ? parseFloat(style.paddingRight) : 0);
   const height = boxHeight - top - (direct ? parseFloat(style.paddingBottom) : 0);
@@ -142,8 +141,12 @@ function layout(ring, { items: members, box, direct }, view) {
     const rect = element.offsetWidth == null ? element.getBoundingClientRect() : null;
     const ew = rect ? rect.width : element.offsetWidth, eh = rect ? rect.height : element.offsetHeight;
     if (!ew || !eh) { place(element, null); continue; }
+    const childStyle = direct && view.getComputedStyle(element);
+    // A stronger CSS rule may still keep a child in normal flow. Applying
+    // radial coordinates from that starting position can push it offscreen.
+    if (direct && childStyle.position !== 'absolute') invalid = true;
     const { width: w, height: h, dx, dy } = direct
-      ? marginBox(element, view, ew, eh) : { width: ew, height: eh };
+      ? marginBox(childStyle, ew, eh) : { width: ew, height: eh };
     const item = { element, w: (w + 1) / 2, h: (h + 1) / 2, dx, dy };
     if (direct && element.classList.contains('at-center')) {
       if (options.center || w > width || h > height) invalid = true;
