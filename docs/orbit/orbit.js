@@ -584,8 +584,7 @@
     const size = parseFloat(value) || 0;
     return value.endsWith("%") ? size * extent / 100 : size;
   }
-  function marginBox(element, view, width, height) {
-    const style = view.getComputedStyle(element);
+  function marginBox(style, width, height) {
     const left = parseFloat(style.marginLeft) || 0;
     const top = parseFloat(style.marginTop) || 0;
     const extraX = Math.max(0, left) + Math.max(0, parseFloat(style.marginRight) || 0);
@@ -607,10 +606,10 @@
     const top = direct ? parseFloat(style.paddingTop) : 0;
     const boxWidth = (_b = box == null ? void 0 : box.clientWidth) != null ? _b : view.innerWidth;
     const boxHeight = (_c = box == null ? void 0 : box.clientHeight) != null ? _c : view.innerHeight;
-    let invalid2 = false;
+    let invalid2 = direct && style.position === "static";
     if (direct && members.size && !ring.hasAttribute("data-orbit-flow")) {
       ring.setAttribute("data-orbit-flow", "");
-      invalid2 = ring.clientWidth < boxWidth || ring.clientHeight < boxHeight;
+      invalid2 || (invalid2 = ring.clientWidth < boxWidth || ring.clientHeight < boxHeight);
     }
     const width = boxWidth - left - (direct ? parseFloat(style.paddingRight) : 0);
     const height = boxHeight - top - (direct ? parseFloat(style.paddingBottom) : 0);
@@ -632,7 +631,9 @@
         place(element, null);
         continue;
       }
-      const { width: w, height: h, dx, dy } = direct ? marginBox(element, view, ew, eh) : { width: ew, height: eh };
+      const childStyle = direct && view.getComputedStyle(element);
+      if (direct && childStyle.position !== "absolute") invalid2 = true;
+      const { width: w, height: h, dx, dy } = direct ? marginBox(childStyle, ew, eh) : { width: ew, height: eh };
       const item = { element, w: (w + 1) / 2, h: (h + 1) / 2, dx, dy };
       if (direct && element.classList.contains("at-center")) {
         if (options.center || w > width || h > height) invalid2 = true;
