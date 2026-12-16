@@ -16,19 +16,23 @@ npm run docs
 | Path | What it holds |
 | --- | --- |
 | `src/scss/` | Geometry and appearance. `_bigbang.scss` and `_gravity-spot.scss` define the universe model; `_orbit-class.scss` the lanes; `_satellite.scss`, `_vector.scss`, `_side.scss` the elements; `_utilities.scss` the helper classes. |
-| `src/js/orbit-layout.js` | The layout runtime: finds rings, numbers their children, batches updates per frame and explains broken layouts in the console. |
+| `src/scss/_depth.scss`, `_spatial.scss` | Layer offsets, tilted rings, the shared camera, spheres, helices and lit markers. |
+| `src/js/orbit-layout.js` | Discovers rings, assigns indices and weighted spacing, and batches DOM updates per frame. |
+| `src/js/orbit-dom.js`, `orbit-repeat.js`, `orbit-diagnostics.js` | Shared DOM helpers, expansion of `o-repeat` and developer checks for collisions and 3D controls. |
+| `src/js/orbit-geometry.js`, `orbit-camera.js` | Mark positions, projection, local pointer coordinates and interactive camera controls. |
 | `src/js/orbit-base.js`, `orbit-arc.js`, `orbit-progress.js` | The `<o-arc>` and `<o-progress>` elements and their SVG paths. |
-| `src/js/orbit-resize.js` | `Orbit.refresh()` and `Orbit.resize()`. |
+| `src/js/orbit-resize.js` | Assembles the public `Orbit` API, including `ready()`, `refresh()` and `resize()`. |
 | `src/types/` | TypeScript declarations, copied to `dist/`. Update them with any public API change. |
 | `src/elements.mjs` | Attributes and CSS properties of the custom elements. The build turns it into `custom-elements.json` and the VS Code data file. |
 | `docs/` | The documentation site (plain HTML, GitHub Pages). `docs/demos/` has the full-page examples. `npm run docs:sync` copies the build into `docs/orbit/`. |
-| `test/` | Package, browser and shadow DOM tests. |
+| [`docs/layouts.html`](docs/layouts.html) | Editable comparison of one color picker in Flexbox, Grid and Orbit. |
+| `test/` | Package, browser, shadow DOM, layout, spatial and demo tests. |
 
 ## Guidelines
 
 - Keep the metaphor consistent: the `.bigbang` is the space, the `.gravity-spot` reaches it, rings are lanes. New features should size themselves from that, not from fixed pixels.
 - Library defaults that people commonly override belong in zero-specificity `:where()` rules, or in the `.gravity-spot` defaults so they cascade.
-- When a mistake is easy to make, report it once with `warnOnce()` from `orbit-layout.js`, with the fix in the message. Structural checks run only inside `.dev-orbit`.
+- When a mistake is easy to make, report it once with `warnOnce()` from `orbit-dom.js`, with the fix in the message. Structural checks run only inside `.dev-orbit`.
 - Write code, comments and demo text in English.
 - Add a test in `test/` for every fixed bug or new behavior.
 
@@ -39,7 +43,9 @@ npx playwright install chromium firefox webkit
 BROWSERS=chromium,firefox,webkit npm test
 ```
 
-`npm test` compiles first and uses Chromium unless `BROWSERS` is set. Run `npm run test:package`, `npm run test:browser` or `npm run test:shadow` for a single suite.
+`npm test` compiles first and uses Chromium unless `BROWSERS` is set. For a focused run after compiling, use `npm run test:package`, `npm run test:browser`, `npm run test:shadow`, `npm run test:layout` or `npm run test:spatial`. The spatial suite checks 3D geometry, projection and camera input.
+
+Run `npm run test:demos` separately in a second terminal with the docs server running. It checks the gallery, inspectors, benchmark, observatory and layout comparison in Chromium. If you change the server port, set the same `PORT` for the tests.
 
 ## Release
 

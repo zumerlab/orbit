@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import * as playwright from 'playwright';
+
+// Exercise the minified bundles that power the documentation editor.
+const css = await readFile(new URL('../dist/orbit.min.css', import.meta.url), 'utf8');
+const js = await readFile(new URL('../dist/orbit.min.js', import.meta.url), 'utf8');
+const near = (actual, expected, tolerance = .05) =>
+  assert(Math.abs(actual - expected) < tolerance, `expected ${expected} ± ${tolerance}, got ${actual}`);
+
+for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.trim())) {
+  const browser = await playwright[name].launch();
+  try {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.setContent(`<!doctype html>
+      <div class="bigbang orbit-camera" style="width:480px; --o-yaw:12deg; --o-pitch:24deg">
+        <div class="gravity-spot depth">
+          <div class="orbit-8 sphere"><div class="satellite orbit-lit" o-repeat="45"></div></div>
+          <div class="orbit-6 helix" style="--o-tilt-x:45deg; --o-tilt-y:13deg; --o-tilt-z:6deg; --o-rise:100px">
+            <div class="satellite orbit-billboard" o-repeat="9"></div>
+          </div>
+          <div class="orbit-10" data-depth="2">
+            <div class="satellite" style="--o-z:20" o-weight="3"></div>
+            <div class="satellite" data-depth="1"></div>
+            <div class="satellite"></div>
+            <div class="vector" style="--o-z:-32"></div>
+          </div>
+          <div class="orbit-4 helix ccw"><div class="satellite"></div></div>
+          <div class="orbit-3"><o-arc value="40"></o-arc></div>
+        </div>
+      </div>
+      <div class="bigbang" style="width:240px"><div class="gravity-spot">
+        <div class="orbit-8"><div class="satellite sphere" style="--o-z:80"></div></div>
+      </div></div>`);
+    await page.addStyleTag({ content: css });
+    await page.addScriptTag({ content: js });
+    const ready = () => page.evaluate(() => Orbit.ready());
+    const points = selector => page.locator(selector).evaluateAll(items => items.map(item => Orbit.position(item)));
+    await ready();
+    const sphere = await points('.orbit-8.sphere > .satellite');
+    assert.equal(sphere.length, 45);
+    for (const [i, p] of sphere.entries()) {
+      near(Math.hypot(p.x, p.y, p.z), 160);
+      near(p.z, 160 * (1 - (2 * i + 1) / sphere.length));
+      near(p.angle, (i * 137.50776405) % 360);
+    }
+    const lit = page.locator('.orbit-8 .orbit-lit').first();
+    const paint = () => lit.evaluate(item => getComputedStyle(item).backgroundImage);
+    const before = await paint();
+    assert.match(before, /radial-gradient/);
+    await lit.evaluate(item => item.style.setProperty('--o-light-y', '.85'));
+    assert.notEqual(await paint(), before, 'the material responds to a changed light');
+    const helix = await points('.orbit-6 .satellite');
+    for (const [i, p] of helix.entries()) {
+      near(p.z, -100 + i * 25);
+      near(p.radius, 120);
+      near((p.angle + .01) % 360, (i * 90) % 360);
+    }
+    near((await points('.orbit-4 .satellite'))[0].z, 0);
+    const lane = await points('.orbit-10 > *');
+    assert.deepEqual(lane.map(p => p.z), [20, -110, 0, -32], 'item Z is local to the layer');
+    near(lane[1].angle, 216);
+    near((await points('.satellite.sphere'))[0].z, 0, .01);
+    assert.equal(await page.evaluate(() => Orbit.position(document.body)), null);
+
+    // Independently compare projection against real CSS centers. The marks
+    // face the camera, so the center of their screen box is their projection.
+    const checkProjection = () => page.evaluate(() => {
+      const items = [...document.querySelectorAll('.orbit-lit, .orbit-billboard')];
+      return [items[3], items[22], items[40], items[46], items.at(-1)].map(item => {
+        const ring = item.parentElement;
+        const point = Orbit.position(item);
+        const projected = Orbit.project(ring, point);
+        const rect = item.getBoundingClientRect();
+        const clientX = rect.left + rect.width / 2, clientY = rect.top + rect.height / 2;
+        const local = Orbit.pointer(ring, { clientX, clientY }, { space: 'local', z: point.z });
+        return [Math.hypot(projected.clientX - clientX, projected.clientY - clientY),
+          Math.hypot(local.x - point.x, local.y - point.y)];
+      });
+    });
+    for (const [screen, local] of await checkProjection()) {
+      near(screen, 0, .15);
+      near(local, 0, .3);
+    }
+    await page.evaluate(() => { window.controller = Orbit.camera(document.querySelector('.orbit-camera')); });
+    await ready();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await page.evaluate(() => {
+      window.draws = 0;
+      document.addEventListener('o-rendered', () => draws++);
+      controller.set({ pitch: -15, yaw: 39, zoom: 1.15, perspective: 1200 });
+    });
+    for (const [screen, local] of await checkProjection()) {
+      near(screen, 0, .15);
+      near(local, 0, .3);
+    }
+    await ready();
+    assert.equal(await page.evaluate(() => draws), 0, 'changing the viewpoint and reading planes leaves arcs alone');
+    assert.equal(await page.locator('[data-orbit-measure]').count(), 0);
+    assert.deepEqual(await points('.orbit-6 .satellite'), helix, 'the camera leaves local coordinates unchanged');
+
+    await page.evaluate(() => {
+      document.querySelector('.orbit-camera').style.width = '240px';
+      document.querySelector('.orbit-8.sphere .satellite').setAttribute('o-repeat', '7');
+      document.querySelector('.orbit-6').style.setProperty('--o-turns', '1.5');
+    });
+    await ready();
+    const resized = await points('.orbit-8.sphere .satellite');
+    assert.equal(resized.length, 7);
+    for (const p of resized) near(Math.hypot(p.x, p.y, p.z), 80);
+    const last = (await points('.orbit-6 .satellite')).at(-1);
+    near(last.z, 75);
+    near(last.radius, 60);
+    near(last.angle, 180);
+    assert.deepEqual(errors, []);
+    console.log(name + ': sphere, helix, independent depths, tilt, lighting and camera projection passed');
+  } finally {
+    await browser.close();
+  }
+}

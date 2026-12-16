@@ -1,0 +1,105 @@
+@use './variables' as *;
+
+// The viewpoint belongs to the universe. Its center and all its rings turn
+// together under one perspective, including siblings at different depths.
+:where(.bigbang.orbit-camera) {
+  --o-yaw: 0deg;
+  --o-pitch: 0deg;
+  --o-zoom: 1;
+  --o-perspective: 900;
+  position: relative;
+  perspective: calc(var(--o-perspective) * 1px);
+  // Keep the perspective outside the shared 3D context. Otherwise the
+  // camera surface can intercept input aimed at markers behind Z = 0.
+  transform-style: flat;
+}
+
+.bigbang.orbit-camera > .depth {
+  --o-perspective: inherit;
+  perspective: none;
+  transform: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
+    rotateX(var(--o-pitch)) rotateY(var(--o-yaw));
+}
+
+:where(.orbit-camera[data-orbit-interactive]) {
+  cursor: grab;
+  &:active { cursor: grabbing; }
+}
+
+// An item's Z is relative to its own ring, independent of the layer offset.
+// A length on a curved surface and a unitless pixel offset can be combined.
+$lane: ':where(.depth > #{$orbit-selector})';
+
+#{$lane} > :where(.satellite, .vector) {
+  --o-z: 0;
+  --o-surface-z: 0px;
+  --o-lift: translateZ(calc(var(--o-surface-z) + var(--o-z) * 1px));
+  --o-face: initial;
+  --o-latitude-radius: 1;
+  --o-normal-z: 0;
+}
+
+#{$lane} > :where(.satellite, .vector):where([data-depth]) {
+  --o-z: calc(var(--o-depth, 0) * var(--o-depth-step));
+}
+
+#{$lane} > .satellite {
+  transform: var(--o-lift) var(--o-transform) var(--o-face,) var(--o-transform-custom, rotate(0deg));
+}
+
+#{$lane} > .vector {
+  transform: var(--o-lift) var(--o-transform);
+}
+
+// Fibonacci sphere. Each satellite occupies the midpoint of an equal-area
+// band along Z. Successive longitudes differ by the golden angle.
+#{$lane}:where(.sphere) > .satellite:where(:not(.at-center, .at-value)) {
+  --o-normal-z: calc(1 - (2 * var(--o-index, 0) + 1) / var(--o-count, 1));
+  --o-latitude-radius: sqrt(max(0, 1 - var(--o-normal-z) * var(--o-normal-z)));
+  --o-surface-radius: calc(var(--o-radius) - var(--o-alignment, var(--o-aligment, 0px)));
+  --o-surface-z: calc(var(--o-surface-radius) * var(--o-normal-z));
+  --o-angle-composite: (137.50776405deg * var(--o-index, 0) + var(--o-offset, 270deg)) * var(--o-direction, 1);
+  --o-transform: translate(
+    calc(var(--o-surface-radius) * var(--o-latitude-radius) * cos(var(--o-from) + var(--o-angle-composite))),
+    calc(var(--o-surface-radius) * var(--o-latitude-radius) * sin(var(--o-from) + var(--o-angle-composite)))
+  );
+}
+
+// A helix includes both endpoints. Rise is a length per turn, centered on Z=0.
+#{$lane}:where(.helix) > .satellite:where(:not(.at-center, .at-value)) {
+  --o-normal-z: calc(2 * var(--o-fraction, 0) - min(1, var(--o-count, 1) - 1));
+  --o-surface-z: calc(var(--o-normal-z) * .5 * var(--o-turns, 2) * var(--o-rise, var(--o-radius) * .75));
+  --o-angle-composite: (360deg * var(--o-turns, 2) * var(--o-fraction, 0) + var(--o-offset, 270deg)) * var(--o-direction, 1);
+}
+
+// Undo the layer and camera rotations in reverse order. Labels and round
+// markers stay readable when a ring is nearly edge-on.
+#{$lane} > :where(.satellite.orbit-billboard, .satellite.orbit-lit) {
+  --o-face: rotateX(calc(-1 * var(--o-tilt-x, 0deg)))
+    rotateY(calc(-1 * var(--o-tilt-y, 0deg)))
+    rotateZ(calc(-1 * var(--o-tilt-z, 0deg)))
+    rotateY(calc(-1 * var(--o-yaw, 0deg)))
+    rotateX(calc(-1 * var(--o-pitch, 0deg)));
+}
+
+// Lightweight local lighting. Use the spot's direction and altitude to vary
+// the diffuse tint and move the reflected highlight across each marker.
+#{$lane} > :where(.satellite.orbit-lit) {
+  --o-nx: calc(var(--o-dir-x) * var(--o-latitude-radius));
+  --o-ny: calc(var(--o-dir-y) * var(--o-latitude-radius));
+  --o-lx: var(--o-light-x, -.55);
+  --o-ly: var(--o-light-y, -.7);
+  --o-lz: var(--o-light-z, .55);
+  --o-illumination: clamp(.22, .68 + .36 * (
+    var(--o-lx) * var(--o-nx) + var(--o-ly) * var(--o-ny) +
+    var(--o-lz) * (var(--o-normal-z) + var(--o-z) / 400)
+  ), 1);
+  --o-diffuse: color-mix(in srgb, var(--o-material, #49dcc6) calc(100% * var(--o-illumination)), #080e1b);
+  --o-glint-x: calc(50% + (var(--o-lx) - .3 * var(--o-nx)) * 26%);
+  --o-glint-y: calc(50% + (var(--o-ly) - .3 * var(--o-ny)) * 26%);
+  background:
+    radial-gradient(circle at var(--o-glint-x) var(--o-glint-y), #fff9, transparent 23%),
+    radial-gradient(circle at var(--o-glint-x) var(--o-glint-y), var(--o-diffuse) 24%, #060b17 95%);
+  box-shadow: inset 0 0 0 1px #fff2,
+    calc(-2px * var(--o-lx)) calc(-2px * var(--o-ly)) 5px #0004;
+}

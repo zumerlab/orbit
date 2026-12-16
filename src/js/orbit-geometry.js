@@ -1,11 +1,128 @@
-/** Measure a client point from the element's center, clockwise from twelve o'clock. */
-export function pointer(element, event) {
-  const box = element.getBoundingClientRect();
-  const x = event.clientX - (box.left + box.width / 2);
-  const y = event.clientY - (box.top + box.height / 2);
+function polar(x, y) {
   const radius = Math.hypot(x, y);
   const angle = radius === 0 ? 0 : (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
   return { angle, radius, x, y };
+}
+
+function probeFor(doc, transform) {
+  const probe = doc.createElement('span');
+  probe.setAttribute('data-orbit-measure', '');
+  probe.style.cssText = `all:initial!important;position:absolute!important;left:50%!important;top:50%!important;
+    width:0!important;height:0!important;visibility:hidden!important;pointer-events:none!important;
+    transform:${transform}!important`;
+  return probe;
+}
+
+// Some engines include CSS zoom in computed translations. Check once per
+// document, only when reading a mark in a zoomed layout.
+const zoomedMatrices = new WeakMap();
+function translationScale(mark, view) {
+  const zoom = mark.currentCSSZoom;
+  if (!zoom || zoom === 1) return 1;
+  const doc = mark.ownerDocument;
+  if (!zoomedMatrices.has(doc)) {
+    const probe = probeFor(doc, 'translateX(1px)');
+    mark.append(probe);
+    try {
+      const matrix = new view.DOMMatrixReadOnly(view.getComputedStyle(probe).transform);
+      zoomedMatrices.set(doc, matrix.m41 !== 1);
+    } finally {
+      probe.remove();
+    }
+  }
+  return zoomedMatrices.get(doc) ? zoom : 1;
+}
+
+// Orbit centers the untransformed mark on its ring. Its own translation
+// therefore gives local XYZ, before ancestor tilt, camera and perspective.
+export function position(mark) {
+  const view = mark?.ownerDocument?.defaultView;
+  if (!view || !mark.isConnected || !mark.matches('.satellite, .vector')) return null;
+  const transform = view.getComputedStyle(mark).transform;
+  if (!transform || transform === 'none') return null;
+  const { m41: x, m42: y, m43: z } = new view.DOMMatrixReadOnly(transform);
+  const scale = translationScale(mark, view);
+  return { ...polar(x / scale, y / scale), z: z / scale };
+}
+
+/** Screen space by default. Local space follows a tilted or scaled ring. */
+export function pointer(element, event, options) {
+  if (options?.space === 'local') return plane(element, options.z)?.pointer(event) ?? null;
+  const box = element.getBoundingClientRect();
+  return polar(event.clientX - (box.left + box.width / 2), event.clientY - (box.top + box.height / 2));
+}
+
+export function project(element, { x, y, z = 0 }) {
+  return plane(element, z)?.project({ x, y }) ?? null;
+}
+
+// Read a square on the plane in one layout. The browser composes all ancestor
+// transforms, perspective origins, zoom, flattening and scroll offsets for us.
+function measure(element, z, half) {
+  const doc = element.ownerDocument;
+  const style = doc.defaultView.getComputedStyle(element);
+  const dx = (parseFloat(style.borderRightWidth) - parseFloat(style.borderLeftWidth)) / 2;
+  const dy = (parseFloat(style.borderBottomWidth) - parseFloat(style.borderTopWidth)) / 2;
+  const probes = [[-half, -half], [half, -half], [-half, half], [half, half]].map(([x, y]) =>
+    probeFor(doc, `translate3d(${x + dx}px,${y + dy}px,${z}px)`));
+  try {
+    element.append(...probes);
+    if (probes[0].offsetParent !== element) return null;
+    return probes.map(probe => probe.getBoundingClientRect());
+  } finally {
+    for (const probe of probes) probe.remove();
+  }
+}
+
+const difference = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
+const cross = (a, b) => a.x * b.y - a.y * b.x;
+
+/** Capture an immutable mapping for a batch of points, without retaining the element. */
+export function plane(element, z = 0) {
+  if (!element?.isConnected || !element.ownerDocument?.defaultView || !Number.isFinite(z)) return null;
+  const half = Math.max(32, Math.min(element.clientWidth, element.clientHeight) * 0.45);
+  const corners = measure(element, z, half);
+  if (!corners) return null;
+  return mapping(...corners, half);
+}
+
+// Express the far corner as a * right + b * down in the near corner's basis.
+// For a parallelogram a = b = 1. Otherwise the homogeneous divisor varies
+// linearly over the square, with one coefficient per axis.
+function mapping(origin, east, south, far, half) {
+  const right = difference(east, origin);
+  const down = difference(south, origin);
+  const diagonal = difference(far, origin);
+  const area = cross(right, down);
+  // Edge-on planes can retain a fraction of a pixel from DOMRect rounding.
+  if (Math.abs(area) <= 0.04 * Math.max(Math.hypot(right.x, right.y), Math.hypot(down.x, down.y))) return null;
+  const a = cross(diagonal, down) / area;
+  const b = cross(right, diagonal) / area;
+  const scale = a + b - 1;
+  if (!(a > 0 && b > 0 && scale > 0)) return null; // The camera cuts through the square.
+
+  return Object.freeze({
+    project({ x, y }) {
+      const u = 0.5 + x / (2 * half);
+      const v = 0.5 + y / (2 * half);
+      const w = scale + (1 - b) * u + (1 - a) * v;
+      if (!(w > 0 && Number.isFinite(w))) return null;
+      return {
+        clientX: origin.x + (a * u * right.x + b * v * down.x) / w,
+        clientY: origin.y + (a * u * right.y + b * v * down.y) / w,
+      };
+    },
+    pointer({ clientX, clientY }) {
+      const offset = { x: clientX - origin.x, y: clientY - origin.y };
+      const u = cross(offset, down) / (a * area);
+      const v = cross(right, offset) / (b * area);
+      const w = 1 - (1 - b) * u - (1 - a) * v;
+      if (!(w > 0 && Number.isFinite(w))) return null;
+      const x = half * (2 * scale * u / w - 1);
+      const y = half * (2 * scale * v / w - 1);
+      return polar(Math.abs(x) < 1e-9 ? 0 : x, Math.abs(y) < 1e-9 ? 0 : y);
+    },
+  });
 }
 
 /** Shortest turn in degrees, in [-180, 180). */

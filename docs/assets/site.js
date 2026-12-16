@@ -10,6 +10,7 @@ const at = (path) => new URL(path, ROOT).href;
 const NAV = [
   ['Start', [
     ['How Orbit thinks', 'universe.html'],
+    ['Flexbox, Grid and Orbit', 'layouts.html'],
     ['Install', 'install.html'],
     ['Build a knob', 'guide.html'],
     ['Coming from 1.x', 'migrating.html'],
@@ -65,6 +66,8 @@ const NAV = [
   ['See it working', [
     ['Examples', 'examples/index.html'],
     ['Inspector', 'demos/inspector.html'],
+    ['3D inspector', 'demos/spatial.html'],
+    ['Observatory', 'demos/observatory.html'],
     ['Benchmark', 'demos/benchmark.html'],
     ['Use cases', 'use-cases/index.html'],
   ]],

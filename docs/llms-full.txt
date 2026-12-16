@@ -10,9 +10,9 @@ Source: https://zumerlab.com/orbit/
 
 # HTML on circles.
 
-Orbit is a CSS layout system for things that grow around a center: gauges, dials, knobs, radial menus, donut charts, watch faces. You write plain HTML with a few classes. Orbit does the trigonometry.
+Flexbox follows a line. Grid organizes rows and columns. Orbit arranges HTML around a center. Build a dial, a radial menu or a [3D scene](https://zumerlab.com/orbit/demos/observatory.html) with CSS and a small JavaScript runtime.
 
-[How Orbit thinks](https://zumerlab.com/orbit/universe.html)
+[Compare layouts](https://zumerlab.com/orbit/layouts.html)
 [See examples](https://zumerlab.com/orbit/examples/index.html)
 [Star on GitHub](https://github.com/zumerlab/orbit)
 
@@ -416,6 +416,252 @@ This is common enough to have a class: [`.outward-y`](https://zumerlab.com/orbit
 - Content goes in a `.capsule` inside a `.satellite`. Centered content goes in `.orbit-0 > .satellite.at-center > .capsule`.
 
 Add `dev-orbit` to the `.bigbang` while you build: it draws the lanes, outlines anything in the wrong place and explains it in the console. More in [Visual aids](https://zumerlab.com/orbit/craft/visual-aids.html).
+
+---
+
+Source: https://zumerlab.com/orbit/layouts.html
+
+# Flexbox, Grid and Orbit
+
+Six colors can form a toolbar, a palette or a wheel. The best layout depends on what you want people to see.
+
+Pick a color in any example to follow it across all three. Open **HTML** or **CSS** to try a change.
+
+```html
+<div class="stage">
+  <div class="picker">
+    <output aria-live="off"></output>
+    <div class="tools" role="radiogroup" aria-label="Hue">
+      <label><input type="radio" name="hue" value="350">Rose</label>
+      <label><input type="radio" name="hue" value="50">Gold</label>
+      <label><input type="radio" name="hue" value="110">Leaf</label>
+      <label><input type="radio" name="hue" value="170" checked>Mint</label>
+      <label><input type="radio" name="hue" value="230">Blue</label>
+      <label><input type="radio" name="hue" value="290">Plum</label>
+    </div>
+  </div>
+</div>
+```
+
+```css
+/* Each line distributes its own free space. */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 4px;
+}
+.picker { width: min(100%, 320px); }
+label { display: grid; justify-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+input { width: 30px; height: 30px; border-radius: 50%; }
+output {
+  display: flex;
+  align-items: end;
+  height: 112px;
+  margin-bottom: 22px;
+  padding: 14px;
+  background: hsl(var(--hue) 82% 67%);
+  color: var(--bg);
+  font: 600 16px var(--mono);
+}
+input {
+  appearance: none;
+  margin: 0;
+  background: hsl(var(--hue) 82% 67%);
+  cursor: pointer;
+}
+input:checked { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px white; }
+input:focus-visible { outline-offset: 6px; }
+@media (forced-colors: active) { input { appearance: auto; } }
+```
+
+```js
+// Use the input value as an HSL hue. Layout stays in the HTML and CSS.
+const choice = document.querySelector('output');
+function pick(input) {
+  choice.style.setProperty('--hue', input.value);
+  choice.value = input.parentElement.textContent.trim() + ' · ' + input.value + '°';
+}
+for (const input of document.querySelectorAll('input')) {
+  input.style.setProperty('--hue', input.value);
+  input.addEventListener('change', () => pick(input));
+  if (input.checked) pick(input);
+}
+```
+
+**One axis.** Let each tool take the space it needs. Try `justify-content: center` to group the swatches.
+
+```html
+<div class="stage">
+  <div class="picker">
+    <div class="palette" role="radiogroup" aria-label="Hue">
+      <label><input type="radio" name="hue" value="350">Rose</label>
+      <label><input type="radio" name="hue" value="50">Gold</label>
+      <label><input type="radio" name="hue" value="110">Leaf</label>
+      <label><input type="radio" name="hue" value="170" checked>Mint</label>
+      <label><input type="radio" name="hue" value="230">Blue</label>
+      <label><input type="radio" name="hue" value="290">Plum</label>
+    </div>
+    <output aria-live="off"></output>
+  </div>
+</div>
+```
+
+```css
+/* Change 3 to 2 and the six swatches form three rows. */
+.palette {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+  height: 162px;
+  gap: 12px;
+}
+.picker { width: min(100%, 296px); }
+label {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+input { width: 100%; height: 100%; }
+output {
+  display: block;
+  padding-top: 10px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  color: hsl(var(--hue) 82% 67%);
+  font: 600 14px var(--mono);
+}
+input {
+  appearance: none;
+  margin: 0;
+  background: hsl(var(--hue) 82% 67%);
+  cursor: pointer;
+}
+input:checked { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px white; }
+input:focus-visible { outline-offset: 6px; }
+@media (forced-colors: active) { input { appearance: auto; } }
+```
+
+```js
+// Use the input value as an HSL hue. Layout stays in the HTML and CSS.
+const choice = document.querySelector('output');
+function pick(input) {
+  choice.style.setProperty('--hue', input.value);
+  choice.value = input.parentElement.textContent.trim() + ' · ' + input.value + '°';
+}
+for (const input of document.querySelectorAll('input')) {
+  input.style.setProperty('--hue', input.value);
+  input.addEventListener('change', () => pick(input));
+  if (input.checked) pick(input);
+}
+```
+
+**Rows and columns.** Align swatches across rows. Change `repeat(3, 1fr)` to `repeat(2, 1fr)` to compare.
+
+```html
+<div class="stage">
+  <div class="bigbang">
+    <div class="gravity-spot">
+      <!-- Six equal slots on lane 9 put opposite hues 180 degrees apart. -->
+      <div class="orbit-9" role="radiogroup" aria-label="Hue">
+        <div class="satellite">
+          <div class="capsule"><label><input type="radio" name="hue" value="350">Rose</label></div>
+        </div>
+        <div class="satellite">
+          <div class="capsule"><label><input type="radio" name="hue" value="50">Gold</label></div>
+        </div>
+        <div class="satellite">
+          <div class="capsule"><label><input type="radio" name="hue" value="110">Leaf</label></div>
+        </div>
+        <div class="satellite">
+          <div class="capsule"><label><input type="radio" name="hue" value="170" checked>Mint</label></div>
+        </div>
+        <div class="satellite">
+          <div class="capsule"><label><input type="radio" name="hue" value="230">Blue</label></div>
+        </div>
+        <div class="satellite">
+          <div class="capsule"><label><input type="radio" name="hue" value="290">Plum</label></div>
+        </div>
+      </div>
+
+      <!-- A separate lane of ticks frames the selected hue at the center. -->
+      <div class="orbit-5"><i class="vector" o-repeat="36"></i></div>
+      <div class="orbit-0">
+        <div class="satellite at-center">
+          <div class="capsule"><output aria-live="off"></output></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+```css
+/* Rotate just the outer ring. The center stays put. */
+.orbit-9 {
+  --o-from: 0deg;
+  --o-size-ratio: 5;
+}
+.vector { --o-size-ratio: .5; background: var(--faint); }
+.vector:nth-child(6n + 1) { background: var(--text); }
+label { display: grid; justify-items: center; gap: 5px; font-size: 12px; cursor: pointer; }
+input { width: 32px; height: 32px; border-radius: 50%; }
+output {
+  color: hsl(var(--hue) 82% 67%);
+  text-align: center;
+  white-space: pre;
+  font: 600 13px/1.5 var(--mono);
+}
+input {
+  appearance: none;
+  margin: 0;
+  background: hsl(var(--hue) 82% 67%);
+  cursor: pointer;
+}
+input:checked { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px white; }
+input:focus-visible { outline-offset: 6px; }
+@media (forced-colors: active) { input { appearance: auto; } }
+```
+
+```js
+// Use the input value as an HSL hue. Layout stays in the HTML and CSS.
+const choice = document.querySelector('output');
+function pick(input) {
+  choice.style.setProperty('--hue', input.value);
+  choice.value = input.parentElement.textContent.trim() + '\n' + input.value + '°';
+}
+for (const input of document.querySelectorAll('input')) {
+  input.style.setProperty('--hue', input.value);
+  input.addEventListener('change', () => pick(input));
+  if (input.checked) pick(input);
+}
+```
+
+**Radius and angle.** Rose faces Mint across the center. Change `--o-from` to `30deg` to rotate all six choices.
+
+## When does the center matter?
+
+Rose sits at 350° on the hue circle. Its neighbor Gold sits at 50°, just 60° away across zero. Mint sits at 170°, directly opposite Rose. On the wheel you can see both relationships without reading a number.
+
+For a toolbar, the sequence of controls may be enough. To compare names or codes across many rows, aligned columns make scanning easier. A ring works well for a short cycle, a compass or controls that share a focal point. As the ring fills, check that labels still have room.
+
+**Flexbox and Grid are CSS standards.** Orbit is a library with a [stylesheet and a JavaScript runtime](https://zumerlab.com/orbit/install.html). The shared editor loads Orbit for all three previews. Only the wheel uses it to position the controls.
+
+## Combine the layouts
+
+Use Grid to place the wheel beside a list of saved colors. Let Flexbox wrap the toolbar below them. Inside the wheel, the [bigbang](https://zumerlab.com/orbit/reference/bigbang.html) takes its size from the available space. A [gravity spot](https://zumerlab.com/orbit/reference/gravity-spot.html) sets the center and [satellites](https://zumerlab.com/orbit/reference/satellite.html) carry the same HTML controls around it.
+
+Keep the choices in a meaningful source order. Press Tab to enter a group and use the arrow keys to change color. The visible labels and selection outlines give each choice a cue beyond hue. If labels overlap at high zoom, offer the list or grid as an alternative.
+
+## Add depth as an enhancement
+
+Start with a flat layout that works with a keyboard. To tilt the wheel, edit its HTML. Add `orbit-camera` to the `bigbang` class, give that element `style="--o-pitch: 25deg"` and add `depth` to the `gravity-spot` class.
+
+Use [depth layers](https://zumerlab.com/orbit/craft/depth.html) when a front and back help explain the scene. Preserve a flat view, keep controls reachable and respect reduced motion.
+
+Try the [3D inspector](https://zumerlab.com/orbit/demos/spatial.html) or explore the [orbital observatory](https://zumerlab.com/orbit/demos/observatory.html).
 
 ---
 
@@ -3796,9 +4042,13 @@ Each `<o-progress>` fires a bubbling `o-rendered` event after it redraws. To wai
 
 Source: https://zumerlab.com/orbit/craft/depth.html
 
-# Depth layers
+# Depth and 3D layouts
 
-Add `depth` to a `.gravity-spot` and its rings stack on the z axis. The layer in front is the one people read and use; the others wait behind it.
+A menu can follow a tilted ring. A timeline can climb a helix. Each item stays in the DOM, so a button can still take focus and a link can still open a page.
+
+Try the [observatory](https://zumerlab.com/orbit/demos/observatory.html) or inspect a point in the [3D inspector](https://zumerlab.com/orbit/demos/spatial.html). Here you can stack rings, build a scene and read a tilted dial.
+
+## Stack rings
 
 Each direct child of the `.depth` element is a layer: a ring, or a nested `.gravity-spot` when a layer needs several rings of its own.
 
@@ -3863,6 +4113,138 @@ document.querySelector('#next').addEventListener('click', () => {
   });
 });
 ```
+
+## Build a scene
+
+Put `.orbit-camera` on the `.bigbang` and `.depth` on its direct child. The camera moves every ring together. Drag the example to see how the points fill a [sphere](https://zumerlab.com/orbit/demos/spatial.html#sphere). Replace `sphere` with `helix` in the HTML to wind them around the z axis.
+
+```html
+<main class="stage">
+  <div class="bigbang orbit-camera" aria-label="Rotating point cloud">
+    <div class="gravity-spot depth">
+      <div class="orbit-8 sphere">
+        <div class="satellite orbit-lit" o-repeat="72"></div>
+      </div>
+    </div>
+  </div>
+</main>
+```
+
+```css
+.depth { --o-material: var(--accent); }
+.helix { --o-turns: 2.5; --o-rise: 64px; }
+```
+
+```js
+const scene = document.querySelector('.bigbang');
+const camera = Orbit.camera(scene, { pitch: 32, yaw: -18, perspective: 750 });
+```
+
+Drag or use the arrow keys. Zoom with + and −. Home restores the initial view.
+
+The camera reads `--o-pitch` and `--o-yaw` as CSS angles, `--o-zoom` as a scale and `--o-perspective` in unitless pixels. JavaScript accepts numeric degrees. Set `interactive: false` for external controls or use just the CSS class for a fixed view. Keep the nearest point closer to the center than the camera, especially when zooming in.
+
+```js
+camera.set({ yaw: camera.state.yaw + 15, zoom: 1.2 })
+camera.reset()   // back to the initial view
+camera.destroy() // remove controls and restore the original inline styles on unmount
+```
+
+| Where | What changes |
+| Any layer | Set `--o-tilt-x`, `--o-tilt-y` and `--o-tilt-z` to CSS angles. Each layer turns around its own center. |
+| Satellite or vector | Set `--o-z: 30` to lift a mark 30 CSS pixels from its ring, or use `data-depth="1"` to move it one step back. This offset follows the tilt. |
+| `.sphere` ring | Distributes satellites over a sphere. Each point gets an equal-area band and advances by the golden angle, about 137.5°. The ring radius sets the sphere radius. |
+| [`.helix` ring](https://zumerlab.com/orbit/demos/spatial.html#helix) | Distributes satellites from end to end around the local z axis. `--o-turns` defaults to 2. `--o-rise` is a length per turn, by default 75% of the radius. |
+| `.orbit-billboard` satellite | Keeps a label facing the viewer as its ring and the camera turn. |
+| `.orbit-lit` satellite | Faces the viewer and shades `--o-material` with a highlight and a shadow. Adjust the light direction with `--o-light-x`, `--o-light-y` and `--o-light-z`. These are local CSS effects. They approximate reflections and do not cast shadows on other objects. |
+
+Sphere and helix use satellite order. Use `o-weight` on an ordinary ring when you want unequal angular gaps. All three layouts accept `--o-from` and `.ccw`.
+
+## Read a tilted dial
+
+Click a mark or move the slider. The amber mark has a weight of 3, so the next mark is 90° away. The angle on screen changes with the camera. The angle on the dial stays the same.
+
+```html
+<main class="stage">
+  <div class="bigbang orbit-camera">
+    <div class="gravity-spot depth">
+      <div class="orbit-8 scale">
+        <div class="vector" o-repeat="60"></div>
+      </div>
+      <div class="orbit-9" id="dial">
+        <div class="satellite orbit-lit" o-weight="3"></div>
+        <div class="satellite orbit-lit" o-repeat="9"></div>
+        <div class="vector"></div>
+      </div>
+    </div>
+  </div>
+  <label class="controls">
+    Angle <input type="range" min="0" max="359" value="330">
+    <output>330°</output>
+  </label>
+</main>
+```
+
+```css
+.stage { grid-template-rows: 1fr auto; height: 100vh; }
+.stage > .bigbang {
+  --o-pitch: 48deg;
+  --o-yaw: -16deg;
+  width: min(100%, 100vh - 62px);
+  cursor: crosshair;
+}
+#dial {
+  --o-size-ratio: 1.65;
+  --o-material: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--faint);
+  border-radius: 50%;
+}
+[o-weight] { --o-material: var(--amber); }
+.scale .vector { --o-size-ratio: .32; background: var(--faint); }
+.scale .vector:nth-child(5n+1) { --o-size-ratio: .7; background: var(--text); }
+#dial::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+#dial .vector {
+  --o-size-ratio: 9;
+  --o-alignment: calc(var(--o-radius) / 2);
+  height: 4px;
+  background: var(--amber);
+  border-radius: 4px;
+  transition: rotate .18s ease-out;
+}
+output { width: 4ch; }
+```
+
+```js
+const dial = document.querySelector('#dial');
+const needle = dial.querySelector('.vector');
+const slider = document.querySelector('input');
+const reading = document.querySelector('output');
+let angle = Number(slider.value);
+
+function point(target) {
+  angle += Orbit.angleDelta(angle, target);
+  needle.style.rotate = angle + 'deg';
+  slider.value = target;
+  reading.value = target + '°';
+}
+point(angle);
+slider.addEventListener('input', () => point(Number(slider.value)));
+document.querySelector('.bigbang').addEventListener('click', event => {
+  const mark = event.target.closest('.satellite');
+  const hit = mark ? Orbit.position(mark) : Orbit.pointer(dial, event, { space: 'local' });
+  if (hit && hit.radius > 1) point(Math.round(hit.angle) % 360);
+});
+```
+
+Try 359° and then 0°. The needle crosses north by one degree.
+
+`Orbit.pointer` returns `null` when a local plane is edge-on. For a batch of readings use `Orbit.plane` and take a new snapshot after the view moves. See [runtime geometry](https://zumerlab.com/orbit/craft/runtime.html) for projecting a point back to the screen.
 
 ## A whole system as a layer
 
@@ -4012,7 +4394,7 @@ The transition is off when the user prefers reduced motion.
 
 - **Layers are direct children of `.depth`.** An element in between flattens the 3D context.
 - **Rings outside `.depth` are not transformed.** `data-depth` alone does nothing.
-- **Satellites, vectors, sides, `<o-arc>` and `<o-progress>` are never layers.** They keep their own transforms; put them in a ring and move the ring.
+- **Marks belong to rings.** A satellite or vector can have its own z offset. To move sides, arcs and progress indicators together, move their ring.
 - **Back layers still receive clicks.** Rings ignore the pointer and satellites accept it, so a click on a satellite of a back layer reaches it. That is how the faces above come forward.
 
 The [depth demo](https://zumerlab.com/orbit/demos/11-depth-layers.html) has the gauges above at full size, and [layered status rings](https://zumerlab.com/orbit/examples/layered-status-rings.html) a fuller example with alerts.
@@ -4352,6 +4734,24 @@ To fix an overlap, shorten the labels, spread the satellites out or move some la
 
 Each gravity spot reports the first label overlap and the first overflow once. The check uses rectangular text bounds, so rotated text can trigger a warning even when the letters miss each other. Hidden labels, pairs inside a single satellite and pairs from separate gravity spots are skipped. Remove `dev-orbit` to turn off label measurements.
 
+## Checking a 3D layout
+
+Add `dev-orbit` to the outer box. Each ring can arrange satellites on a sphere or along a helix. Use one layout per ring and put `depth` on the gravity spot that holds it.
+
+```
+<div class="bigbang orbit-camera dev-orbit">
+  <div class="gravity-spot depth">
+    <div class="orbit-8 helix" style="--o-tilt-x: 25deg">
+      <div class="satellite orbit-lit" o-repeat="16"></div>
+    </div>
+  </div>
+</div>
+```
+
+If a tilt has no effect, set `--o-tilt-x`, `--o-tilt-y` or `--o-tilt-z` on the ring and use a CSS angle such as `25deg`. For a satellite at a specific depth, use `data-depth` or a unitless pixel offset such as `--o-z: -40`. Orbit warns when the immediate gravity spot lacks `depth`.
+
+Two satellites at different depths can appear on top of each other from one angle. Orbit skips the screen-space overlap and overflow checks in a depth system or an Orbit camera. Rotate the view to inspect the spacing.
+
 ## Arcs on ellipses
 
 `<o-arc>` and `<o-progress>` are drawn on circles only. On a ring stretched into an ellipse with `--o-ellipse-x` or `--o-ellipse-y`, they are hidden, and the console says so. Satellites and vectors follow the ellipse; sides do not. See [Orbits](https://zumerlab.com/orbit/reference/orbit.html#ellipses).
@@ -4464,6 +4864,40 @@ Orbit.lerpAngle(350, 10, 1)   // 370
 ```
 
 Try these measurements in the [interactive inspector](https://zumerlab.com/orbit/demos/inspector.html).
+
+### Picking a point on a tilted ring
+
+The default pointer reading uses the screen. To read the angle and radius on a dial under a camera or CSS perspective, pass the ring itself and `{ space: 'local' }`. Local coordinates start at the center of its layout box, before transforms. Distances are in CSS pixels, with positive `x` to the right and positive `y` down.
+
+```js
+const ring = document.querySelector('.orbit-9');
+ring.closest('.bigbang').addEventListener('pointermove', event => {
+  const local = Orbit.pointer(ring, event, { space: 'local' });
+  if (local) console.log(local.angle, local.radius);
+});
+```
+
+`Orbit.project(element, { x, y, z })` goes the other way. It returns `{ clientX, clientY }` for placing a fixed overlay on a mark. Both methods accept an optional `z` offset from the ring in local CSS pixels. It defaults to zero and follows CSS `translateZ()`, including any flattening by an ancestor.
+
+To follow a satellite or vector, read its local translation with `Orbit.position(mark)`. It returns `{ x, y, z, angle, radius }` or `null` if the mark has no readable transform. Pass that point directly to `Orbit.project()`, as in the [spatial demo](https://zumerlab.com/orbit/demos/spatial.html).
+
+```js
+const mark = ring.querySelector('.satellite');
+const point = Orbit.position(mark);
+if (point) console.log(Orbit.project(ring, point));
+```
+
+For several points, `Orbit.plane(element, z)` measures the plane once. Its two methods reuse that snapshot without reading layout again. Take a new snapshot after a scroll, resize or camera change.
+
+```js
+const plane = Orbit.plane(ring);
+if (plane) {
+  const screen = plane.project({ x: 0, y: -80 });
+  if (screen) console.log(plane.pointer(screen)); // angle 0°, radius 80
+}
+```
+
+Use a ring or another element that positions its absolutely positioned children. Orbit briefly inserts four invisible points to measure the plane. Local measurements can return `null` when the element is detached, has no layout box, or the plane is edge-on.
 
 ## Waiting for the drawing
 
@@ -7995,7 +8429,7 @@ Source: https://zumerlab.com/orbit/examples/
 
 What you can build with Orbit. The first ones are full pages with live controls; start with the universe model, it shows how size works. The rest are smaller pieces with the code open under them: edit it, or copy the whole page.
 
-Explore the geometry of a dial in the [Inspector](https://zumerlab.com/orbit/demos/inspector.html) or [measure layout time](https://zumerlab.com/orbit/demos/benchmark.html) with up to 2,000 marks. For ready-made components, see [Orbit Kit](https://zumerlab.com/orbit/kit/index.html).
+Inspect the geometry of a [dial](https://zumerlab.com/orbit/demos/inspector.html) or a [3D layout](https://zumerlab.com/orbit/demos/spatial.html), rotate the [observatory](https://zumerlab.com/orbit/demos/observatory.html), or [measure layout time](https://zumerlab.com/orbit/demos/benchmark.html) with up to 2,000 marks. For ready-made components, see [Orbit Kit](https://zumerlab.com/orbit/kit/index.html).
 
 ## Full pages
 
@@ -8123,6 +8557,133 @@ On the weighted dial, `o-repeat` creates the tick marks. Increase `o-weight` on 
 `Orbit.pointer()` measures the pointer and each mark from the same center. The guide uses `Orbit.lerpAngle()` to turn the short way across 0°. Try stepping between the last and first marks.
 
 This inspector needs JavaScript to measure the drawing.
+
+---
+
+Source: https://zumerlab.com/orbit/demos/spatial.html
+
+# 3D inspector
+
+Drag to rotate the camera or focus the scene and use the arrow keys. Select a point to see where it lands on screen.
+
+Outside the view
+
+Pointer at Z = 0
+X —
+Y —
+
+## Satellite
+
+←
+
+→
+
+| Measure | Local | Screen |
+| X | | |
+| Y | | |
+| Z | | — |
+| Angle | | |
+| Radius | | |
+
+## Camera
+
+Reset
+
+Yaw
+
+Pitch
+
+Zoom
+
+Perspective
+
+##
+
+## From ring to screen
+
+`Orbit.position()` gives the point in its ring’s space. `Orbit.project()` places it on the screen. Both columns measure from the center. The pointer follows the selected point’s local Z plane.
+
+## Use this scene
+
+[Load Orbit](https://zumerlab.com/orbit/install.html) first, then add these snippets. The JavaScript includes your current camera settings.
+
+HTML
+CSS
+JS
+
+Copy HTML
+
+```
+
+```
+
+This inspector needs JavaScript to rotate the scene and measure the satellites.
+
+---
+
+Source: https://zumerlab.com/orbit/demos/observatory.html
+
+[← All examples](https://zumerlab.com/orbit/examples/index.html#demos)
+
+# Orbital observatory
+
+Drag to rotate the view. Select a planet to change its orbit.
+
+Play
+
+0.25×
+0.5×
+1×
+2×
+4×
+
+Yaw 0°
+Pitch 0°
+
+Labels
+
+Ember
+
+Nerea
+
+Vesper
+
+Iris
+
+Reset view
+
+−
+100%
++
+
+Planet 02 / 04
+
+## Nerea
+
+Ocean world
+
+Laneorbit-7
+
+Period at 1×28 s
+
+### Orbital plane
+
+Reset orbit
+
+X tilt
+
+Y tilt
+
+Planet depth
+
+How the observatory works
+The four planets are fictional. Each `.orbit-N` sets a radius around the star. The X and Y sliders tilt that plane with `--o-tilt-x` and `--o-tilt-y`. Planet depth offsets only the selected satellite along its local Z axis with `--o-z`.
+
+Play advances `--o-from` at a different rate on each ring. The `orbit-lit` satellites face the camera and respond to a common light. Change the view to see which paths pass in front of the star.
+
+Focus the sky and use the arrow keys to rotate, + and − to zoom, and Home to reset the camera. Use the planet arrows to select a body even when it is hidden.
+
+Enable JavaScript for the camera and planet controls.
 
 ---
 

@@ -7,9 +7,11 @@
 
 # Orbit
 
-Orbit puts HTML on circles. Gauges, dials, knobs, radial menus, donut charts, watch faces, sci-fi panels: anything that grows around a center instead of down a page.
+**Orbit is a radial layout system for HTML.** Use Flexbox to arrange tools along an axis, Grid to align rows and columns, and Orbit to place elements around a center.
 
-You write plain HTML with a few classes. CSS does the geometry and the look; a small runtime keeps numbering, spacing and SVG arcs right as things change. It works the same in plain HTML, React, Vue, Svelte or anything else that renders the DOM.
+Take a color picker. A toolbar keeps the swatches in reach. A grid makes a palette easy to scan. A wheel shows that 359° and 0° are neighbors. [Try the same six colors in all three layouts](https://zumerlab.com/orbit/layouts.html) and edit the source.
+
+Give each ring a radius and add your own buttons, links or labels. CSS handles the geometry and styling. A small JavaScript runtime updates numbering, spacing and SVG arcs as the DOM changes. You can nest a responsive watch face, radial menu or 3D view inside a regular Flexbox or Grid layout.
 
 [Documentation and examples](https://zumerlab.com/orbit/) · [npm](https://www.npmjs.com/package/@zumer/orbit)
 
@@ -256,6 +258,33 @@ A system can stack its rings in 3D. Add `depth` to the `.gravity-spot` and each 
 
 A layer can be a whole system, ring, label and face together: make it a nested `.gravity-spot` with `data-depth`. To tilt the whole object from outside (with the pointer, say), add `outer-perspective` next to `depth` and set `--o-perspective` to the perspective of the ancestor that owns it. The [depth demo](https://zumerlab.com/orbit/demos/11-depth-layers.html) shows both.
 
+### Place HTML in 3D
+
+Add a camera to turn the entire scene. Tilt individual rings with `--o-tilt-x`, `--o-tilt-y` and `--o-tilt-z`. A satellite or vector can have its own `--o-z` offset in pixels relative to the ring.
+
+```html
+<div class="bigbang orbit-camera" id="sky">
+  <div class="gravity-spot depth">
+    <div class="orbit-8 sphere">
+      <div class="satellite orbit-lit" o-repeat="72"></div>
+    </div>
+    <div class="orbit-10" style="--o-tilt-x: 40deg">
+      <div class="satellite orbit-billboard" style="--o-z: 24">A</div>
+    </div>
+  </div>
+</div>
+```
+
+```js
+const camera = Orbit.camera(document.querySelector('#sky'), { pitch: 18, yaw: -30 })
+camera.set({ zoom: 1.1 })
+// Run camera.destroy() when the view unmounts.
+```
+
+Use `.sphere` for even coverage or `.helix` for a sequence with `--o-turns` and `--o-rise` per turn. A billboard faces the viewer. The `.orbit-lit` class adds CSS shading and a reflected highlight. Drag the scene, use the arrow keys, zoom with + and − or press Home to reset.
+
+Try the [observatory](https://zumerlab.com/orbit/demos/observatory.html), the [3D inspector](https://zumerlab.com/orbit/demos/spatial.html) and a [tilted dial](https://zumerlab.com/orbit/craft/depth.html#local). For features ahead of the npm release, use the build in this checkout with `npm ci` and `npm run docs`.
+
 ## In an app
 
 Orbit watches the DOM for you: added, removed and reordered elements, attribute and style changes, and resized containers. Updates are batched into the next animation frame.
@@ -272,9 +301,14 @@ gauge.addEventListener('o-rendered', () => measure(gauge))  // one arc redrew
 Orbit.refresh(panel)                // update now, e.g. after editing a stylesheet through CSSOM
 Orbit.repeat(fragment)              // expand a detached template before customizing its marks
 const { angle, radius, x, y } = Orbit.pointer(dial, event) // clockwise from north, CSS pixels
+const hit = Orbit.pointer(dial, event, { space: 'local' }) // on the tilted dial
+const point = Orbit.position(mark)  // local coordinates before tilt
+const screen = point && Orbit.project(dial, point) // clientX and clientY
 Orbit.angleDelta(350, 10)           // +20 degrees
 Orbit.lerpAngle(350, 10, 0.5)       // 360 degrees, halfway across the top
 ```
+
+For many points on one plane, reuse `Orbit.plane(dial, z)` until the view scrolls, resizes or moves. Local picking and projection return `null` if the plane is edge-on or cannot be measured.
 
 `Orbit.resize(target)` only matters for systems with a fixed px `--o-force`: it scales them with the target's width, taking 500px as 1×, and returns a function that stops it.
 

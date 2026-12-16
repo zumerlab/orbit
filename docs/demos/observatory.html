@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbital observatory · Orbit</title>
+  <meta name="description" content="Drag a 3D planetary system, tilt individual orbits and explore how perspective and light affect Orbit satellites.">
+  <link rel="canonical" href="https://zumerlab.com/orbit/demos/observatory.html">
+  <link rel="icon" href="../brand/favicon.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/accent.js"></script>
+  <link rel="stylesheet" href="../orbit/orbit.css">
+  <link rel="stylesheet" href="gallery/fonts.css">
+  <link rel="stylesheet" href="observatory.css">
+  <script defer src="../orbit/orbit.js"></script>
+  <script defer src="observatory.js"></script>
+</head>
+<body>
+<header data-site-head></header>
+<main class="observatory">
+  <a class="back" href="../examples/index.html#demos">← All examples</a>
+  <div class="intro">
+    <div>
+      <h1>Orbital observatory</h1>
+      <p id="instructions">Drag to rotate the view. Select a planet to change its orbit.</p>
+    </div>
+    <div class="transport">
+      <button id="play" type="button">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path class="play" d="M5 3 17 10 5 17Z"/>
+          <path class="pause" d="M4 3h4v14H4ZM12 3h4v14h-4Z"/>
+        </svg>
+        <span>Play</span>
+      </button>
+      <select id="speed" aria-label="Orbital speed">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+    </div>
+  </div>
+
+  <section class="console" aria-label="Planetary system">
+    <div class="sky">
+      <div class="view-data">
+        <span>Yaw <b id="yaw">0°</b></span>
+        <span>Pitch <b id="pitch">0°</b></span>
+      </div>
+      <label class="labels"><input type="checkbox" id="labels" checked> Labels</label>
+
+      <!-- The camera changes the entire scene. Each planet has its own tilted lane. -->
+      <div id="system" class="bigbang orbit-camera" tabindex="0" role="group"
+           aria-label="3D camera" aria-describedby="instructions keys">
+        <div class="gravity-spot depth">
+          <div class="orbit-0" style="--o-size-ratio: 3.4">
+            <div class="satellite at-center orbit-billboard sun">
+              <div class="capsule"></div>
+            </div>
+          </div>
+
+          <!-- The starting bearing and period are independent of the plane's tilt. -->
+          <div class="orbit-4 path" style="--o-tilt-x: 34deg; --o-tilt-y: 8deg; --bearing: 271deg; --period: 16s">
+            <o-arc value="92" start="4"></o-arc>
+            <div class="vector" o-repeat="24"></div>
+            <button class="satellite orbit-lit planet" style="--o-size-ratio: 1.2; --o-material: #ff8c57; --o-z: 0"
+                    data-type="Rocky world" aria-pressed="false">
+              <span class="capsule ember"><span class="tag">Ember</span></span>
+            </button>
+          </div>
+          <div class="orbit-7 path active" style="--o-tilt-x: 41deg; --o-tilt-y: 21deg; --bearing: 146deg; --period: 28s">
+            <o-arc value="92" start="4"></o-arc>
+            <div class="vector" o-repeat="36"></div>
+            <button class="satellite orbit-lit planet" style="--o-size-ratio: 1.95; --o-material: #41bdff; --o-z: 0"
+                    data-type="Ocean world" aria-pressed="true">
+              <span class="capsule nerea"><span class="tag">Nerea</span></span>
+            </button>
+          </div>
+          <div class="orbit-9 path" style="--o-tilt-x: 65deg; --o-tilt-y: -27deg; --bearing: 225deg; --period: 44s">
+            <o-arc value="92" start="4"></o-arc>
+            <div class="vector" o-repeat="48"></div>
+            <button class="satellite orbit-lit planet" style="--o-size-ratio: 2.35; --o-material: #fbc18b; --o-z: 0"
+                    data-type="Gas giant" aria-pressed="false">
+              <span class="capsule vesper"><span class="tag">Vesper</span></span>
+            </button>
+          </div>
+          <div class="orbit-12 path" style="--o-tilt-x: 54deg; --o-tilt-y: 8deg; --bearing: 66deg; --period: 62s">
+            <o-arc value="96" start="2"></o-arc>
+            <div class="vector" o-repeat="60"></div>
+            <button class="satellite orbit-lit planet" style="--o-size-ratio: 1.45; --o-material: #b2a4ff; --o-z: 0"
+                    data-type="Ice giant" aria-pressed="false">
+              <span class="capsule iris"><span class="tag">Iris</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="view-controls">
+        <button id="reset-camera" title="Reset camera (Home)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.2 8.2 0 1 1 2 8M4 4v6h6"/></svg>
+          Reset view
+        </button>
+        <div class="zoom">
+          <button id="out" aria-label="Zoom out">−</button>
+          <output id="zoom">100%</output>
+          <button id="in" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+    </div>
+
+    <aside aria-label="Selected planet">
+      <div class="picker">
+        <span>Planet <b id="position">02 / 04</b></span>
+        <div class="step">
+          <button id="previous" aria-label="Previous planet">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+          </button>
+          <button id="next" aria-label="Next planet">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- A second, stationary universe keeps the surface visible during a transit. -->
+      <div class="profile">
+        <div class="bigbang portrait" aria-hidden="true">
+          <div class="gravity-spot depth">
+            <div class="orbit-0" style="--o-size-ratio: 24">
+              <div class="satellite at-center orbit-lit planet">
+                <div class="capsule nerea"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="name">Nerea</h2>
+          <p id="classification">Ocean world</p>
+        </div>
+      </div>
+
+      <dl class="facts">
+        <div><dt>Lane</dt><dd id="lane">orbit-7</dd></div>
+        <div><dt>Period at 1×</dt><dd id="period">28 s</dd></div>
+      </dl>
+      <div class="settings">
+        <h3>Orbital plane</h3>
+        <button id="reset-orbit">Reset orbit</button>
+      </div>
+      <div class="sliders">
+        <label>X tilt <output for="tilt-x"></output>
+          <input id="tilt-x" type="range" min="-85" max="85" value="41">
+        </label>
+        <label>Y tilt <output for="tilt-y"></output>
+          <input id="tilt-y" type="range" min="-85" max="85" value="21">
+        </label>
+        <label>Planet depth <output for="z"></output>
+          <input id="z" type="range" min="-80" max="80" value="0">
+        </label>
+      </div>
+    </aside>
+  </section>
+
+  <details class="guide">
+    <summary>How the observatory works</summary>
+    <p>The four planets are fictional. Each <code>.orbit-N</code> sets a radius around the star. The X and Y sliders tilt that plane with <code>--o-tilt-x</code> and <code>--o-tilt-y</code>. Planet depth offsets only the selected satellite along its local Z axis with <code>--o-z</code>.</p>
+    <p>Play advances <code>--o-from</code> at a different rate on each ring. The <code>orbit-lit</code> satellites face the camera and respond to a common light. Change the view to see which paths pass in front of the star.</p>
+    <p id="keys">Focus the sky and use the arrow keys to rotate, + and − to zoom, and Home to reset the camera. Use the planet arrows to select a body even when it is hidden.</p>
+    <nav aria-label="Observatory resources">
+      <a href="../craft/depth.html">Depth layers</a>
+      <a href="observatory.css">Styles</a>
+      <a href="observatory.js">Interaction code</a>
+    </nav>
+  </details>
+  <noscript>Enable JavaScript for the camera and planet controls.</noscript>
+</main>
+<script src="../assets/site.js" data-root="../"></script>
+</body>
+</html>

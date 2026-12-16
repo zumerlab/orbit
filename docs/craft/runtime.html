@@ -106,6 +106,29 @@ Orbit.lerpAngle(350, 10, 1)   // 370
 </code></pre>
 <p>Try these measurements in the <a href="../demos/inspector.html">interactive inspector</a>.</p>
 
+<h3 id="projection">Picking a point on a tilted ring</h3>
+<p>The default pointer reading uses the screen. To read the angle and radius on a dial under a camera or CSS perspective, pass the ring itself and <code>{ space: 'local' }</code>. Local coordinates start at the center of its layout box, before transforms. Distances are in CSS pixels, with positive <code>x</code> to the right and positive <code>y</code> down.</p>
+<pre><code class="language-js">const ring = document.querySelector('.orbit-9');
+ring.closest('.bigbang').addEventListener('pointermove', event => {
+  const local = Orbit.pointer(ring, event, { space: 'local' });
+  if (local) console.log(local.angle, local.radius);
+});
+</code></pre>
+<p><code>Orbit.project(element, { x, y, z })</code> goes the other way. It returns <code>{ clientX, clientY }</code> for placing a fixed overlay on a mark. Both methods accept an optional <code>z</code> offset from the ring in local CSS pixels. It defaults to zero and follows CSS <code>translateZ()</code>, including any flattening by an ancestor.</p>
+<p>To follow a satellite or vector, read its local translation with <code>Orbit.position(mark)</code>. It returns <code>{ x, y, z, angle, radius }</code> or <code>null</code> if the mark has no readable transform. Pass that point directly to <code>Orbit.project()</code>, as in the <a href="../demos/spatial.html">spatial demo</a>.</p>
+<pre><code class="language-js">const mark = ring.querySelector('.satellite');
+const point = Orbit.position(mark);
+if (point) console.log(Orbit.project(ring, point));
+</code></pre>
+<p>For several points, <code>Orbit.plane(element, z)</code> measures the plane once. Its two methods reuse that snapshot without reading layout again. Take a new snapshot after a scroll, resize or camera change.</p>
+<pre><code class="language-js">const plane = Orbit.plane(ring);
+if (plane) {
+  const screen = plane.project({ x: 0, y: -80 });
+  if (screen) console.log(plane.pointer(screen)); // angle 0°, radius 80
+}
+</code></pre>
+<p>Use a ring or another element that positions its absolutely positioned children. Orbit briefly inserts four invisible points to measure the plane. Local measurements can return <code>null</code> when the element is detached, has no layout box, or the plane is edge-on.</p>
+
 <h2>Waiting for the drawing</h2>
 <p><code>Orbit.ready()</code> returns a promise that resolves when every pending layout is drawn. Pass an element, a document or a shadow root to wait only for that part. Use it in tests, or before you measure something.</p>
 <p>Each <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code> also fires an <code>o-rendered</code> event after it redraws. It bubbles and crosses shadow roots, so one listener on a container hears all of its arcs.</p>

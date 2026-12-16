@@ -83,18 +83,62 @@ export declare class OrbitProgress extends HTMLElement {
   update(): void;
 }
 
+/** A point in CSS pixels, relative to the center of an Orbit ring. */
+export interface OrbitPoint {
+  x: number;
+  y: number;
+}
+export interface OrbitPolarPoint extends OrbitPoint {
+  angle: number;
+  /** Distance in the XY plane, in CSS pixels. */
+  radius: number;
+}
+export interface OrbitPosition extends OrbitPolarPoint {
+  /** Depth along the ring's own Z axis. Positive points toward the viewer. */
+  z: number;
+}
+export type OrbitClientPoint = Pick<MouseEvent, 'clientX' | 'clientY'>;
+/** Snapshot of one plane. Measure again after scrolling or moving the camera. */
+export interface OrbitPlane {
+  readonly pointer: (event: OrbitClientPoint) => OrbitPolarPoint | null;
+  readonly project: (point: OrbitPoint) => OrbitClientPoint | null;
+}
+export interface OrbitCameraState {
+  /** Rotation about the Y axis in degrees. */
+  yaw: number;
+  /** Rotation about the X axis in degrees. */
+  pitch: number;
+  zoom: number;
+  /** Distance to the viewer in CSS pixels. */
+  perspective: number;
+}
+export interface OrbitCameraOptions extends Partial<OrbitCameraState> {
+  interactive?: boolean;
+  onChange?: (state: OrbitCameraState) => void;
+}
+export interface OrbitCamera {
+  readonly state: OrbitCameraState;
+  set(changes: Partial<OrbitCameraState>): void;
+  reset(): void;
+  destroy(): void;
+}
+
 export interface OrbitApi {
   /**
    * Measure from the center of the element's bounding box in CSS pixels.
    * The angle runs clockwise from the top in [0, 360), with 0 at the center.
    * Positive x points right and positive y points down.
    */
-  pointer(element: Element, event: Pick<MouseEvent, 'clientX' | 'clientY'>): {
-    angle: number;
-    radius: number;
-    x: number;
-    y: number;
-  };
+  pointer(element: Element, event: OrbitClientPoint): OrbitPolarPoint;
+  /** Intersect the pointer with a local plane. Edge-on planes return null. */
+  pointer(element: HTMLElement, event: OrbitClientPoint, options: { space: 'local'; z?: number }): OrbitPolarPoint | null;
+  /** Read the translation of a satellite or vector in its own ring. */
+  position(mark: Element): OrbitPosition | null;
+  /** Project a point from local coordinates to the viewport. */
+  project(element: HTMLElement, point: OrbitPoint & { z?: number }): OrbitClientPoint | null;
+  plane(element: HTMLElement, z?: number): OrbitPlane | null;
+  /** Rotate and zoom a .bigbang with a direct .gravity-spot.depth child. */
+  camera(bigbang: HTMLElement, options?: OrbitCameraOptions): OrbitCamera;
   /** Shortest signed turn in degrees, in [-180, 180). */
   angleDelta(from: number, to: number): number;
   /** Interpolate along the shortest turn, without wrapping the result at 360°. */

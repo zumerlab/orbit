@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Analytics, cookie consent and events for zumerlab.com -->
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flexbox, Grid and Orbit · Orbit</title>
+  <link rel="canonical" href="https://zumerlab.com/orbit/layouts.html">
+  <meta name="description" content="Try the same six colors in a Flexbox toolbar, a CSS Grid palette and an Orbit hue wheel. Edit the examples and learn when to lay out items around a center.">
+  <link rel="icon" href="brand/favicon.svg">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/accent.js"></script>
+  <style>
+    .layouts { container-type: inline-size; }
+    .layouts .lede { max-width: 790px; }
+    .layouts .comparison { margin-top: 28px; }
+    .layouts .example h2 {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 18px; margin: 0; padding: 15px;
+      border-bottom: 1px solid var(--line);
+    }
+    .layouts h2 svg { color: var(--accent-ink); }
+    .layouts figcaption { color: var(--soft); }
+    .layouts .bar { gap: 0; padding-inline: 5px; }
+    .layouts .bar button { padding-inline: 8px; white-space: nowrap; }
+
+    /* Keep the previews together and give the active editor the full row. */
+    @container (min-width: 756px) {
+      .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
+      .comparison .example { display: contents; }
+      .comparison h2, .comparison .bar, .comparison figcaption { background: var(--panel); border: 1px solid var(--line); }
+      .comparison h2 { grid-row: 1; }
+      .comparison .preview { grid-row: 2; }
+      .comparison .bar { grid-row: 3; }
+      .comparison figcaption { grid-row: 4; border-top: none; }
+      .comparison .code { grid-column: 1 / -1; border: 1px solid var(--line); margin-top: 12px; }
+      .comparison .open .code { border-top-color: var(--accent); }
+    }
+  </style>
+</head>
+<body>
+<header data-site-head></header>
+<div class="site">
+  <nav class="site-nav" data-site-nav></nav>
+  <main class="page">
+    <article class="wide layouts">
+<h1>Flexbox, Grid and Orbit</h1>
+<p class="lede">Six colors can form a toolbar, a palette or a wheel. The best layout depends on what you want people to see.</p>
+<p>Pick a color in any example to follow it across all three. Open <strong>HTML</strong> or <strong>CSS</strong> to try a change.</p>
+
+<div class="comparison">
+<figure class="example" data-title="Flexbox color toolbar" data-height="260">
+  <h2>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M2 8h4v8H2zM9 8h6v8H9zM18 8h4v8h-4z"/>
+    </svg>
+    Flexbox
+  </h2>
+  <script type="text/plain" data-html>
+<div class="stage">
+  <div class="picker">
+    <output aria-live="off"></output>
+    <div class="tools" role="radiogroup" aria-label="Hue">
+      <label><input type="radio" name="hue" value="350">Rose</label>
+      <label><input type="radio" name="hue" value="50">Gold</label>
+      <label><input type="radio" name="hue" value="110">Leaf</label>
+      <label><input type="radio" name="hue" value="170" checked>Mint</label>
+      <label><input type="radio" name="hue" value="230">Blue</label>
+      <label><input type="radio" name="hue" value="290">Plum</label>
+    </div>
+  </div>
+</div>
+  </script>
+  <script type="text/plain" data-css>
+/* Each line distributes its own free space. */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 4px;
+}
+.picker { width: min(100%, 320px); }
+label { display: grid; justify-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+input { width: 30px; height: 30px; border-radius: 50%; }
+output {
+  display: flex;
+  align-items: end;
+  height: 112px;
+  margin-bottom: 22px;
+  padding: 14px;
+  background: hsl(var(--hue) 82% 67%);
+  color: var(--bg);
+  font: 600 16px var(--mono);
+}
+input {
+  appearance: none;
+  margin: 0;
+  background: hsl(var(--hue) 82% 67%);
+  cursor: pointer;
+}
+input:checked { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px white; }
+input:focus-visible { outline-offset: 6px; }
+@media (forced-colors: active) { input { appearance: auto; } }
+  </script>
+  <script type="text/plain" data-js>
+// Use the input value as an HSL hue. Layout stays in the HTML and CSS.
+const choice = document.querySelector('output');
+function pick(input) {
+  choice.style.setProperty('--hue', input.value);
+  choice.value = input.parentElement.textContent.trim() + ' · ' + input.value + '°';
+}
+for (const input of document.querySelectorAll('input')) {
+  input.style.setProperty('--hue', input.value);
+  input.addEventListener('change', () => pick(input));
+  if (input.checked) pick(input);
+}
+  </script>
+  <figcaption><strong>One axis.</strong> Let each tool take the space it needs. Try <code>justify-content: center</code> to group the swatches.</figcaption>
+</figure>
+
+<figure class="example" data-title="Grid swatch palette" data-height="260">
+  <h2>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>
+    </svg>
+    Grid
+  </h2>
+  <script type="text/plain" data-html>
+<div class="stage">
+  <div class="picker">
+    <div class="palette" role="radiogroup" aria-label="Hue">
+      <label><input type="radio" name="hue" value="350">Rose</label>
+      <label><input type="radio" name="hue" value="50">Gold</label>
+      <label><input type="radio" name="hue" value="110">Leaf</label>
+      <label><input type="radio" name="hue" value="170" checked>Mint</label>
+      <label><input type="radio" name="hue" value="230">Blue</label>
+      <label><input type="radio" name="hue" value="290">Plum</label>
+    </div>
+    <output aria-live="off"></output>
+  </div>
+</div>
+  </script>
+  <script type="text/plain" data-css>
+/* Change 3 to 2 and the six swatches form three rows. */
+.palette {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+  height: 162px;
+  gap: 12px;
+}
+.picker { width: min(100%, 296px); }
+label {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+input { width: 100%; height: 100%; }
+output {
+  display: block;
+  padding-top: 10px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  color: hsl(var(--hue) 82% 67%);
+  font: 600 14px var(--mono);
+}
+input {
+  appearance: none;
+  margin: 0;
+  background: hsl(var(--hue) 82% 67%);
+  cursor: pointer;
+}
+input:checked { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px white; }
+input:focus-visible { outline-offset: 6px; }
+@media (forced-colors: active) { input { appearance: auto; } }
+  </script>
+  <script type="text/plain" data-js>
+// Use the input value as an HSL hue. Layout stays in the HTML and CSS.
+const choice = document.querySelector('output');
+function pick(input) {
+  choice.style.setProperty('--hue', input.value);
+  choice.value = input.parentElement.textContent.trim() + ' · ' + input.value + '°';
+}
+for (const input of document.querySelectorAll('input')) {
+  input.style.setProperty('--hue', input.value);
+  input.addEventListener('change', () => pick(input));
+  if (input.checked) pick(input);
+}
+  </script>
+  <figcaption><strong>Rows and columns.</strong> Align swatches across rows. Change <code>repeat(3, 1fr)</code> to <code>repeat(2, 1fr)</code> to compare.</figcaption>
+</figure>
+
+<figure class="example" data-title="Orbit hue wheel" data-height="260">
+  <h2>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/><circle cx="20" cy="12" r="2.5" fill="currentColor"/>
+    </svg>
+    Orbit
+  </h2>
+  <script type="text/plain" data-html>
+<div class="stage">
+  <div class="bigbang">
+    <div class="gravity-spot">
+      <!-- Six equal slots on lane 9 put opposite hues 180 degrees apart. -->
+      <div class="orbit-9" role="radiogroup" aria-label="Hue">
+        <div class="satellite">
+          <div class="capsule"><label><input type="radio" name="hue" value="350">Rose</label></div>
+        </div>
+        <div class="satellite">
+          <div class="capsule"><label><input type="radio" name="hue" value="50">Gold</label></div>
+        </div>
+        <div class="satellite">
+          <div class="capsule"><label><input type="radio" name="hue" value="110">Leaf</label></div>
+        </div>
+        <div class="satellite">
+          <div class="capsule"><label><input type="radio" name="hue" value="170" checked>Mint</label></div>
+        </div>
+        <div class="satellite">
+          <div class="capsule"><label><input type="radio" name="hue" value="230">Blue</label></div>
+        </div>
+        <div class="satellite">
+          <div class="capsule"><label><input type="radio" name="hue" value="290">Plum</label></div>
+        </div>
+      </div>
+
+      <!-- A separate lane of ticks frames the selected hue at the center. -->
+      <div class="orbit-5"><i class="vector" o-repeat="36"></i></div>
+      <div class="orbit-0">
+        <div class="satellite at-center">
+          <div class="capsule"><output aria-live="off"></output></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+  </script>
+  <script type="text/plain" data-css>
+/* Rotate just the outer ring. The center stays put. */
+.orbit-9 {
+  --o-from: 0deg;
+  --o-size-ratio: 5;
+}
+.vector { --o-size-ratio: .5; background: var(--faint); }
+.vector:nth-child(6n + 1) { background: var(--text); }
+label { display: grid; justify-items: center; gap: 5px; font-size: 12px; cursor: pointer; }
+input { width: 32px; height: 32px; border-radius: 50%; }
+output {
+  color: hsl(var(--hue) 82% 67%);
+  text-align: center;
+  white-space: pre;
+  font: 600 13px/1.5 var(--mono);
+}
+input {
+  appearance: none;
+  margin: 0;
+  background: hsl(var(--hue) 82% 67%);
+  cursor: pointer;
+}
+input:checked { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px white; }
+input:focus-visible { outline-offset: 6px; }
+@media (forced-colors: active) { input { appearance: auto; } }
+  </script>
+  <script type="text/plain" data-js>
+// Use the input value as an HSL hue. Layout stays in the HTML and CSS.
+const choice = document.querySelector('output');
+function pick(input) {
+  choice.style.setProperty('--hue', input.value);
+  choice.value = input.parentElement.textContent.trim() + '\n' + input.value + '°';
+}
+for (const input of document.querySelectorAll('input')) {
+  input.style.setProperty('--hue', input.value);
+  input.addEventListener('change', () => pick(input));
+  if (input.checked) pick(input);
+}
+  </script>
+  <figcaption><strong>Radius and angle.</strong> Rose faces Mint across the center. Change <code>--o-from</code> to <code>30deg</code> to rotate all six choices.</figcaption>
+</figure>
+</div>
+
+<div class="prose">
+<h2>When does the center matter?</h2>
+<p>Rose sits at 350° on the hue circle. Its neighbor Gold sits at 50°, just 60° away across zero. Mint sits at 170°, directly opposite Rose. On the wheel you can see both relationships without reading a number.</p>
+<p>For a toolbar, the sequence of controls may be enough. To compare names or codes across many rows, aligned columns make scanning easier. A ring works well for a short cycle, a compass or controls that share a focal point. As the ring fills, check that labels still have room.</p>
+<p><strong>Flexbox and Grid are CSS standards.</strong> Orbit is a library with a <a href="install.html">stylesheet and a JavaScript runtime</a>. The shared editor loads Orbit for all three previews. Only the wheel uses it to position the controls.</p>
+
+<h2>Combine the layouts</h2>
+<p>Use Grid to place the wheel beside a list of saved colors. Let Flexbox wrap the toolbar below them. Inside the wheel, the <a href="reference/bigbang.html">bigbang</a> takes its size from the available space. A <a href="reference/gravity-spot.html">gravity spot</a> sets the center and <a href="reference/satellite.html">satellites</a> carry the same HTML controls around it.</p>
+<p>Keep the choices in a meaningful source order. Press <kbd>Tab</kbd> to enter a group and use the arrow keys to change color. The visible labels and selection outlines give each choice a cue beyond hue. If labels overlap at high zoom, offer the list or grid as an alternative.</p>
+
+<h2>Add depth as an enhancement</h2>
+<p>Start with a flat layout that works with a keyboard. To tilt the wheel, edit its HTML. Add <code>orbit-camera</code> to the <code>bigbang</code> class, give that element <code>style="--o-pitch: 25deg"</code> and add <code>depth</code> to the <code>gravity-spot</code> class.</p>
+<p>Use <a href="craft/depth.html">depth layers</a> when a front and back help explain the scene. Preserve a flat view, keep controls reachable and respect reduced motion.</p>
+<p>Try the <a href="demos/spatial.html">3D inspector</a> or explore the <a href="demos/observatory.html">orbital observatory</a>.</p>
+</div>
+    </article>
+    <nav data-pager></nav>
+  </main>
+</div>
+<script src="assets/site.js" data-root=""></script>
+<script>
+  // Keep these previews in sync, even after an edit reloads one of the frames.
+  // Each example also works independently when copied.
+  const comparison = document.querySelector('.comparison');
+  const previews = [...comparison.querySelectorAll('iframe')];
+  let selectedHue;
+  function syncHue(frame) {
+    const options = frame.contentDocument?.querySelectorAll('input[name="hue"]') || [];
+    for (const option of options) {
+      if (option.value !== selectedHue || option.checked) continue;
+      option.checked = true;
+      option.dispatchEvent(new Event('change'));
+    }
+  }
+  for (const frame of previews) {
+    frame.addEventListener('load', () => {
+      syncHue(frame);
+      frame.contentDocument?.addEventListener('change', event => {
+        if (!event.target.matches('input[name="hue"]')) return;
+        selectedHue = event.target.value;
+        previews.forEach(syncHue);
+      });
+    });
+  }
+
+  // One full-width editor at a time. Closing a tab preserves its edits.
+  comparison.addEventListener('click', event => {
+    const tab = event.target.closest('button[data-tab]');
+    if (tab?.getAttribute('aria-selected') !== 'true') return;
+    for (const other of comparison.querySelectorAll('button[data-tab][aria-selected="true"]')) {
+      if (other !== tab) other.click();
+    }
+  });
+</script>
+</body>
+</html>
