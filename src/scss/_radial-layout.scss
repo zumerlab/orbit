@@ -3,7 +3,8 @@
 
 #{$orbit-selector} {
   --o-orbit-number: var(--o-layout-number, 1);
-  --o-angle: var(--o-layout-angle, 0deg);
+  --o-static-angle: initial;
+  --o-angle: var(--o-layout-angle, var(--o-static-angle, 0deg));
 }
 
 .satellite, .side, .vector, o-arc, o-progress {
@@ -19,27 +20,33 @@
     }
 }
 
-/* Satellites, sectors, label, side, and vectors layout */
+// Give the engine a class or tag to match before it counts siblings.
+// :where() keeps the same specificity as :nth-child(N of .kind).
 @for $i from 1 through $max-orbiters {
- :nth-child(#{$i} of .side){
+  .side:nth-child(#{$i} of :where(.side)) {
     --o-orbit-child-number: var(--o-layout-index, #{$i - 2});
-    }
+  }
 }
 
 @for $i from 1 through $max-orbiters {
-  :nth-child(#{$i} of .satellite),:nth-child(#{$i} of o-arc), :nth-child(#{$i} of .vector) {
+  .satellite:nth-child(#{$i} of :where(.satellite)),
+  o-arc:nth-child(#{$i} of :where(o-arc)),
+  .vector:nth-child(#{$i} of :where(.vector)) {
     --o-orbit-child-number: var(--o-layout-index, #{$i - 1});
-    }
+  }
+}
+
+// Only unregistered lanes need CSS to count their children. Scope the
+// fallback once to gravity spots and consume it only on actual rings.
+$static-lane: ':where(.gravity-spot) > :not([data-orbit-ring])';
+@for $i from 1 through $max-orbiters {
+  #{$static-lane}:has(> :nth-child(#{$i} of .satellite), > :nth-child(#{$i} of o-arc), > :nth-child(#{$i} of .vector), > :nth-child(#{$i} of .side)) {
+    --o-static-angle: calc(var(--o-range) / max(1, #{$i} - var(--o-fit-range, 0)));
+  }
 }
 
 @for $i from 1 through $max-orbiters {
-    #{$orbit-selector}:has(> :nth-child(#{$i} of .satellite), > :nth-child(#{$i} of o-arc), > :nth-child(#{$i} of .vector), > :nth-child(#{$i} of .side)) {
-    --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, #{$i} - var(--o-fit-range, 0))));
-    }
-}
-
-@for $i from 1 through $max-orbiters {
-  #{$orbit-selector}:has(> :nth-child(#{$i} of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / #{$i}));
+  #{$static-lane}:has(> :nth-child(#{$i} of .side)) {
+    --o-static-angle: calc(var(--o-range) / #{$i});
   }
 }

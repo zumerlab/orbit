@@ -84,6 +84,23 @@ export declare class OrbitProgress extends HTMLElement {
 }
 
 export interface OrbitApi {
+  /**
+   * Measure from the center of the element's bounding box in CSS pixels.
+   * The angle runs clockwise from the top in [0, 360), with 0 at the center.
+   * Positive x points right and positive y points down.
+   */
+  pointer(element: Element, event: Pick<MouseEvent, 'clientX' | 'clientY'>): {
+    angle: number;
+    radius: number;
+    x: number;
+    y: number;
+  };
+  /** Shortest signed turn in degrees, in [-180, 180). */
+  angleDelta(from: number, to: number): number;
+  /** Interpolate along the shortest turn, without wrapping the result at 360°. */
+  lerpAngle(from: number, to: number, t: number): number;
+  /** Expand repeated elements in the given subtree. Defaults to the document. */
+  repeat(root?: ParentNode): void;
   /** Update layouts now, after changes Orbit cannot observe (for example CSSOM edits). Defaults to the document. */
   refresh(root?: Element | Document | ShadowRoot): void;
   /**

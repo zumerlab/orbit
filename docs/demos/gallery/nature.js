@@ -97,7 +97,7 @@
   }
 
   function paintSpectrum(root, index) {
-    // Orbit spaces the vectors. Only their length and color vary.
+    // Orbit spaces the vectors and CSS colors them. Set their lengths from the sample.
     const bars = root.querySelectorAll('.na-harmonics .vector');
     bars.forEach((bar, i) => {
       const turn = i / bars.length;
@@ -106,10 +106,8 @@
         + 0.19 * Math.cos(phase * 7 - index) + 0.14 * Math.sin(phase * 15);
       const noise = 0.36 + 0.64 * Math.cos((i + 3) * (29 + index) * 137.13) ** 2;
       const length = 0.68 + Math.min(4.52, Math.max(0.09, amplitude * noise) * 6);
-      const hue = (187 + Math.round(turn * 360)) % 360;
       bar.style.setProperty('--o-size-ratio', length.toFixed(2));
       bar.style.setProperty('--o-alignment', (-length * 100 / 48).toFixed(2) + 'cqw');
-      bar.style.setProperty('--na-tone', 'hsl(' + hue + ' 94% 66%)');
     });
 
     // Each meter covers −30 through 0 dBFS.

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inspector · Orbit</title>
+  <meta name="description" content="Inspect the angle, radius and layout properties of Orbit satellites and vectors. Change a weight or rotate a ring to see how the layout responds.">
+  <link rel="canonical" href="https://zumerlab.com/orbit/demos/inspector.html">
+  <link rel="icon" href="../brand/favicon.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/accent.js"></script>
+  <link rel="stylesheet" href="../orbit/orbit.css">
+  <link rel="stylesheet" href="gallery/fonts.css">
+  <link rel="stylesheet" href="gallery/nature.css">
+  <link rel="stylesheet" href="inspector.css">
+  <script defer src="../orbit/orbit.js"></script>
+  <!-- Reuse the gallery's painting function for the Bass spectrum. -->
+  <script>window.pieces = [];</script>
+  <script defer src="gallery/nature.js"></script>
+  <script defer src="inspector.js"></script>
+</head>
+<body>
+<header data-site-head></header>
+<main class="inspector">
+  <nav aria-label="Inspector"><a href="../examples/index.html#demos">← All examples</a><a href="inspector.js">View source ↗</a></nav>
+  <h1>Orbit inspector</h1>
+  <p id="instructions">Hover to inspect the nearest mark. Click or tap to pin it, or step through the marks with the arrow keys.</p>
+  <section class="workbench" aria-label="Live geometry">
+    <div class="preview">
+      <div class="tools">
+        <select id="example" aria-label="Example">
+          <option value="dial">Weighted dial</option>
+          <option value="bass">Spectrum · Bass</option>
+        </select>
+        <label for="guides"><input type="checkbox" id="guides" checked> Show guides</label>
+      </div>
+      <div class="board">
+        <div id="drawing" tabindex="0" role="group" aria-label="Orbit drawing" aria-describedby="instructions">
+          <div id="scene"></div>
+          <div class="probe" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="pointer">
+        <span>Pointer</span>
+        <span>θ <b id="theta">—</b></span>
+        <span>r <b id="radius">—</b></span>
+        <span>x <b id="x">—</b></span>
+        <span>y <b id="y">—</b></span>
+      </div>
+    </div>
+    <aside>
+      <div class="selection">
+        <h2>Selection</h2>
+        <button id="pin" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="m14 3 7 7-4 1-4 4-1 5-8-8 5-1 4-4ZM8 16l-6 6"></path>
+          </svg>
+          <span>Pin</span>
+        </button>
+      </div>
+      <div class="navigation">
+        <button id="prev" aria-label="Previous mark">←</button>
+        <select id="mark" aria-label="Selected mark"></select>
+        <button id="next" aria-label="Next mark">→</button>
+      </div>
+      <dl class="geometry">
+        <div><dt>Angle</dt><dd id="angle"></dd></div>
+        <div><dt>Radius</dt><dd id="distance"></dd></div>
+      </dl>
+      <dl class="properties">
+        <div><dt>Ring</dt><dd id="lane"></dd></div>
+        <div><dt>--o-index</dt><dd id="index"></dd></div>
+        <div><dt>--o-count</dt><dd id="count"></dd></div>
+        <div><dt>--o-fraction</dt><dd id="fraction"></dd></div>
+      </dl>
+      <div class="controls">
+        <label for="rotation">Start angle <output id="rotation-out" for="rotation">0°</output></label>
+        <input id="rotation" type="range" min="0" max="360" value="0">
+        <div id="spacing">
+          <label for="weight">First satellite weight <output id="weight-out" for="weight">2</output></label>
+          <input id="weight" type="range" min="1" max="4" step="0.25" value="2">
+        </div>
+        <a id="bass-source" href="gallery/index.html#spectrum/source/bass" hidden>Edit the Bass example →</a>
+      </div>
+      <p class="note">The angle starts at the top and increases clockwise. Radius is measured to the center of the mark in CSS pixels.</p>
+    </aside>
+  </section>
+
+  <section class="help">
+    <h2>How to read the inspector</h2>
+    <p>Turn on guides to add <code>.dev-orbit</code> to the universe. The dashed circles show the lanes. Each ring numbers its satellites and vectors separately, starting at zero. <code>--o-fraction</code> tracks the position in this sequence from 0 to 1, even when the gaps vary.</p>
+    <p>On the weighted dial, <code>o-repeat</code> creates the tick marks. Increase <code>o-weight</code> on satellite 0 to widen the gap after it.</p>
+    <p><code>Orbit.pointer()</code> measures the pointer and each mark from the same center. The guide uses <code>Orbit.lerpAngle()</code> to turn the short way across 0°. Try stepping between the last and first marks.</p>
+    <nav aria-label="Related examples"><a href="../reference/satellite.html">Satellites</a><a href="../reference/vector.html">Vectors</a><a href="playground.html">Playground</a></nav>
+  </section>
+  <noscript>This inspector needs JavaScript to measure the drawing.</noscript>
+</main>
+
+<template id="dial">
+  <div class="bigbang dial dev-orbit">
+    <div class="gravity-spot">
+      <div class="orbit-9 nodes">
+        <div class="satellite" o-weight="2"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="11"><div class="capsule"></div></div>
+      </div>
+      <div class="orbit-11 ticks">
+        <div class="vector" o-repeat="60"></div>
+      </div>
+      <div class="orbit-6 bars">
+        <div class="vector" o-repeat="36"></div>
+      </div>
+    </div>
+  </div>
+  <div id="hub" aria-hidden="true"><b></b><span></span></div>
+</template>
+
+<template id="bass">
+  <div class="bigbang na-spectrum">
+    <div class="gravity-spot">
+      <div class="orbit-6 na-harmonics"><div class="vector" o-repeat="124"></div></div>
+      <div class="orbit-12 na-pulse"><div class="vector" o-repeat="72"></div></div>
+      <div class="orbit-5 na-fader"></div>
+      <div class="orbit-0" style="--o-size-ratio: 10">
+        <div class="satellite at-center na-loud">
+          <div class="capsule">
+            <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <path d="M2 11v2M6 7v10M10 2v20M14 5v14M18 9v6M22 11v2"></path>
+            </svg>
+            <div data-loudness></div>
+            <span>LUFS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<script src="../assets/site.js" data-root="../"></script>
+</body>
+</html>

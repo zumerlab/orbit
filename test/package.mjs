@@ -45,11 +45,17 @@ try {
     assert.equal(typeof core.Orbit.resize, 'function');
     assert.equal(typeof core.Orbit.refresh, 'function');
     assert.equal(typeof core.Orbit.ready, 'function');
+    for (const name of ['pointer', 'angleDelta', 'lerpAngle', 'repeat']) {
+      assert.equal(typeof core.Orbit[name], 'function', 'Orbit.' + name);
+    }
+    core.Orbit.repeat();
     assert.ok(import.meta.resolve('@zumer/orbit').endsWith('/dist/orbit.mjs'));
     assert.ok(import.meta.resolve('@zumer/orbit/style').endsWith('/dist/orbit.css'));
     assert.ok(import.meta.resolve('@zumer/orbit/properties').endsWith('/dist/orbit-properties.css'));
     const manifest = (await import('@zumer/orbit/custom-elements.json', { with: { type: 'json' } })).default;
     assert.deepEqual(manifest.modules[0].declarations.map(d => d.tagName), ['o-arc', 'o-progress']);
+    const editor = (await import('@zumer/orbit/vscode.html-custom-data.json', { with: { type: 'json' } })).default;
+    for (const name of ['o-repeat', 'o-weight']) assert.ok(editor.globalAttributes.some(a => a.name === name));
     assert.equal(typeof globalThis.window, 'undefined');
     assert.equal(typeof globalThis.customElements, 'undefined');
   `], { cwd: scratch, stdio: 'pipe' })

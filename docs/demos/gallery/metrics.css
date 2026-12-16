@@ -165,12 +165,14 @@
   filter: drop-shadow(0 0 2cqw color-mix(in srgb, var(--o-fill) 38%, transparent));
 }
 .mp-sleep .vector {
+  --o-size-ratio: 0.33;
   height: 0.5cqw;
   background: #9b8bbc;
   --o-alignment: -1.85cqw;
   border-radius: 1cqw;
 }
 .mp-sleep .vector:nth-child(5n + 1) {
+  --o-size-ratio: 0.72;
   background: #eee7ff;
   height: 0.67cqw;
 }

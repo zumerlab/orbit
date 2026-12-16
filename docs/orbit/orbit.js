@@ -1,37 +1,11 @@
 /*
 * orbit
-* v.2.3.0
+* v.2.3.1
 * Author Juan Martin Muda - Zumerlab
 * License MIT
 */
 (() => {
-  // src/js/orbit-properties.js
-  var ORBIT_PROPERTIES = [
-    { name: "--o-dir-x", syntax: "<number>", inherits: true, initialValue: "0" },
-    { name: "--o-dir-y", syntax: "<number>", inherits: true, initialValue: "0" },
-    { name: "--o-value-angle", syntax: "<angle>", inherits: true, initialValue: "0deg" },
-    { name: "--o-ellipse-x", syntax: "<number>", inherits: true, initialValue: "1" },
-    { name: "--o-ellipse-y", syntax: "<number>", inherits: true, initialValue: "1" }
-  ];
-  var REGISTERED = Symbol.for("zumer.orbit.properties.v1");
-  function registerProperties(view = globalThis) {
-    const css = view == null ? void 0 : view.CSS;
-    if (!(css == null ? void 0 : css.registerProperty) || view[REGISTERED]) return;
-    Object.defineProperty(view, REGISTERED, { value: true, configurable: true });
-    for (const property of ORBIT_PROPERTIES) {
-      try {
-        css.registerProperty(property);
-      } catch (e) {
-      }
-    }
-  }
-
-  // src/js/orbit-layout.js
-  var STATE = Symbol.for("zumer.orbit.layout.state.v1");
-  var REGISTRY = Symbol.for("zumer.orbit.layout.registry.v1");
-  var PROBE = Symbol.for("zumer.orbit.layout.probe.v1");
-  var VISUALS = "o-arc, o-progress";
-  var OBSERVE = { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true };
+  // src/js/orbit-dom.js
   function orbitNumber(element) {
     var _a;
     for (const token of element.classList || []) {
@@ -53,8 +27,221 @@
     }
     return null;
   }
+
+  // src/js/orbit-properties.js
+  var ORBIT_PROPERTIES = [
+    { name: "--o-dir-x", syntax: "<number>", inherits: true, initialValue: "0" },
+    { name: "--o-dir-y", syntax: "<number>", inherits: true, initialValue: "0" },
+    { name: "--o-value-angle", syntax: "<angle>", inherits: true, initialValue: "0deg" },
+    { name: "--o-ellipse-x", syntax: "<number>", inherits: true, initialValue: "1" },
+    { name: "--o-ellipse-y", syntax: "<number>", inherits: true, initialValue: "1" }
+  ];
+  var REGISTERED = Symbol.for("zumer.orbit.properties.v1");
+  function registerProperties(view = globalThis) {
+    const css = view == null ? void 0 : view.CSS;
+    if (!(css == null ? void 0 : css.registerProperty) || view[REGISTERED]) return;
+    Object.defineProperty(view, REGISTERED, { value: true, configurable: true });
+    for (const property of ORBIT_PROPERTIES) {
+      try {
+        css.registerProperty(property);
+      } catch (e) {
+      }
+    }
+  }
+
+  // src/js/orbit-repeat.js
+  var COPY = "data-orbit-copy";
+  var OWNER = Symbol.for("zumer.orbit.repeat.owner.v1");
+  var LIMIT = 1e4;
+  function parseCount(element) {
+    var _a;
+    const value = (_a = element.getAttribute("o-repeat")) == null ? void 0 : _a.trim();
+    const count = Number(value);
+    return /^\d+$/.test(value) && count >= 1 && count <= LIMIT ? count : 0;
+  }
+  function countFor(source) {
+    const warn = (message) => {
+      if (!source.closest(`[${COPY}]`)) warnOnce(source, "o-repeat", message);
+      return 1;
+    };
+    if (!source.matches(".vector, .satellite, .side") || !source.parentElement || orbitNumber(source.parentElement) === void 0) {
+      return warn("Put o-repeat on a .vector, .satellite or .side directly inside .orbit or .orbit-N.");
+    }
+    const count = parseCount(source);
+    if (!count) {
+      return warn(`o-repeat="${source.getAttribute("o-repeat")}" needs an integer from 1 to ${LIMIT}, including the original.`);
+    }
+    const ancestors = [];
+    let parent = source.parentElement;
+    while (parent = parent == null ? void 0 : parent.closest(`[o-repeat], [${COPY}]`)) {
+      const outer = parent[OWNER] || parent;
+      ancestors.push(parseCount(outer));
+      parent = outer.parentElement;
+    }
+    let total = 1;
+    for (const n of ancestors.reverse()) if (n && total * n <= LIMIT) total *= n;
+    return total * count <= LIMIT ? count : warn(`Nested o-repeat counts may multiply to at most ${LIMIT}.`);
+  }
+  function appendCopies(source, after, count) {
+    const template2 = source.cloneNode(true);
+    template2.removeAttribute("o-repeat");
+    template2.setAttribute(COPY, "");
+    for (const old of template2.querySelectorAll(`[${COPY}]`)) old.remove();
+    template2.removeAttribute("id");
+    for (const child of template2.querySelectorAll("[id]")) child.removeAttribute("id");
+    const fragment = source.ownerDocument.createDocumentFragment();
+    const nested = template2.querySelector("[o-repeat]");
+    for (let i = 0; i < count; i++) {
+      const copy = i === count - 1 ? template2 : template2.cloneNode(true);
+      copy[OWNER] = source;
+      if (nested) expandRepeats(copy);
+      fragment.append(copy);
+    }
+    after.after(fragment);
+  }
+  function expandRepeats(root = globalThis.document) {
+    if (!root) return;
+    const groups = /* @__PURE__ */ new Map();
+    for (const copy of root.querySelectorAll(`[${COPY}]`)) {
+      const owner = copy[OWNER];
+      if (!(owner == null ? void 0 : owner.hasAttribute("o-repeat")) || owner.parentNode !== copy.parentNode) {
+        copy.remove();
+        continue;
+      }
+      if (!groups.has(owner)) groups.set(owner, []);
+      groups.get(owner).push(copy);
+    }
+    for (const source of root.querySelectorAll("[o-repeat]")) {
+      if (!root.contains(source) || source.hasAttribute(COPY)) continue;
+      let needed = countFor(source) - 1;
+      let last = source;
+      for (const copy of groups.get(source) || []) {
+        if (!needed) {
+          copy.remove();
+          continue;
+        }
+        if (last.nextElementSibling !== copy) last.after(copy);
+        last = copy;
+        needed--;
+      }
+      if (needed) appendCopies(source, last, needed);
+    }
+  }
+
+  // src/js/orbit-diagnostics.js
+  function visible(element) {
+    if (element.checkVisibility) return element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+    const style = element.ownerDocument.defaultView.getComputedStyle(element);
+    return style.visibility === "visible" && style.opacity !== "0";
+  }
+  function measure(ring, range, labels) {
+    const doc = ring.ownerDocument;
+    for (const capsule of ring.querySelectorAll(":scope > .satellite > .capsule")) {
+      if (capsule.querySelector(".bigbang, .gravity-spot")) continue;
+      const walker = doc.createTreeWalker(
+        capsule,
+        4
+        /* SHOW_TEXT */
+      );
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        const parent = text.parentElement;
+        if (!text.data.trim() || parent.closest("svg, script, style") || !visible(parent)) continue;
+        range.selectNodeContents(text);
+        for (const rect of range.getClientRects()) {
+          if (rect.width > 2 && rect.height > 2) labels.push({ rect, text, ring, satellite: capsule.parentElement });
+        }
+      }
+    }
+  }
+  function lane(ring) {
+    return [...ring.classList].find((token) => /^orbit(-\d+)?$/.test(token));
+  }
+  function describe({ text, ring }) {
+    return `"${text.data.trim().replace(/\s+/g, " ").slice(0, 40)}" on .${lane(ring)}`;
+  }
+  function overlaps(a, b) {
+    const width = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    return width > 2 && height > 2 && width * height > 0.1 * Math.min(a.width * a.height, b.width * b.height);
+  }
+  function discsOverlap(a, b) {
+    const dx = a.left + a.width / 2 - b.left - b.width / 2;
+    const dy = a.top + a.height / 2 - b.top - b.height / 2;
+    const radii = (Math.min(a.width, a.height) + Math.min(b.width, b.height)) / 2;
+    return Math.hypot(dx, dy) < radii - 2;
+  }
+  function crowded(ring) {
+    const discs = [];
+    for (const satellite of ring.querySelectorAll(":scope > .satellite:not(.at-center, .at-value)")) {
+      if (satellite.textContent.trim() || satellite.querySelector(".gravity-spot, .bigbang") || !visible(satellite)) continue;
+      const style = ring.ownerDocument.defaultView.getComputedStyle(satellite);
+      if (style.backgroundImage === "none" && /^(?:transparent|rgba\(.*, 0\)|.* \/ 0\))$/.test(style.backgroundColor)) continue;
+      const rect = satellite.getBoundingClientRect();
+      if (rect.width > 2 && rect.height > 2) discs.push({ rect, satellite });
+    }
+    return discs.length > 1 && firstOverlap(discs, discsOverlap);
+  }
+  function firstOverlap(items, intersects) {
+    let width = 1, height = 1;
+    for (const { rect } of items) {
+      width = Math.max(width, rect.width);
+      height = Math.max(height, rect.height);
+    }
+    const cells = /* @__PURE__ */ new Map();
+    for (const item of items) {
+      const { rect } = item;
+      for (let x = Math.floor(rect.left / width); x <= Math.floor(rect.right / width); x++) {
+        for (let y = Math.floor(rect.top / height); y <= Math.floor(rect.bottom / height); y++) {
+          const key = x + "," + y;
+          const nearby = cells.get(key) || [];
+          for (const other of nearby) {
+            if (item.satellite !== other.satellite && intersects(rect, other.rect)) return [other, item];
+          }
+          if (nearby.length < 64) nearby.push(item);
+          cells.set(key, nearby);
+        }
+      }
+    }
+  }
+  function checkCollisions(rings) {
+    const systems = /* @__PURE__ */ new Map();
+    for (const ring of rings) {
+      if (!ring.isConnected || !composedClosest(ring, ".dev-orbit")) continue;
+      const spot = ring.parentElement;
+      if (!systems.has(spot)) systems.set(spot, []);
+      systems.get(spot).push(ring);
+    }
+    for (const [spot, lanes] of systems) {
+      const universe = composedClosest(spot, ".bigbang");
+      if (!universe) continue;
+      const collision = lanes.find(crowded);
+      if (collision) {
+        warnOnce(spot, "satellite-overlap", `Satellites on .${lane(collision)} overlap. Reduce --o-size-ratio, spread the satellites out or move them to a larger ring.`);
+      }
+      const labels = [];
+      const range = spot.ownerDocument.createRange();
+      for (const ring of lanes) measure(ring, range, labels);
+      if (!labels.length) continue;
+      const box = universe.getBoundingClientRect();
+      const outside = labels.find(({ rect }) => rect.left < box.left - 2 || rect.right > box.right + 2 || rect.top < box.top - 2 || rect.bottom > box.bottom + 2);
+      if (outside) {
+        warnOnce(spot, "label-overflow", `Label ${describe(outside)} overflows its .bigbang. Try a smaller ring, a shorter label or a smaller --o-force.`);
+      }
+      const pair = firstOverlap(labels, overlaps);
+      if (pair) {
+        warnOnce(spot, "label-overlap", `Labels ${describe(pair[0])} and ${describe(pair[1])} overlap. Shorten the labels, move one to another ring or increase the space between satellites.`);
+      }
+    }
+  }
+
+  // src/js/orbit-layout.js
+  var STATE = Symbol.for("zumer.orbit.layout.state.v1");
+  var REGISTRY = Symbol.for("zumer.orbit.layout.registry.v1");
+  var PROBE = Symbol.for("zumer.orbit.layout.probe.v1");
+  var VISUALS = "o-arc, o-progress";
+  var OBSERVE = { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true };
   var KINDS = ".satellite, .vector, .side, o-arc, o-progress";
-  function describe(element) {
+  function describe2(element) {
     const classes = [...element.classList].slice(0, 3).map((name) => "." + name).join("");
     return `<${element.localName}${classes ? " " + classes : ""}>`;
   }
@@ -64,30 +251,31 @@
     if (!universe) {
       warnOnce(spot, "universe", 'A .gravity-spot is not inside a .bigbang, so it measures the viewport. Wrap it: <div class="bigbang"><div class="gravity-spot">\u2026</div></div>.');
     } else if (universe.getClientRects().length && (!universe.clientWidth || !universe.clientHeight)) {
-      warnOnce(universe, "empty", `${describe(universe)} has no size (${universe.clientWidth}\xD7${universe.clientHeight}px), so its system is invisible. Give it a width, or place it in a parent with a width.`);
+      warnOnce(universe, "empty", `${describe2(universe)} has no size (${universe.clientWidth}\xD7${universe.clientHeight}px), so its system is invisible. Give it a width, or place it in a parent with a width.`);
     }
     const visual = ring.querySelector(":scope > o-arc, :scope > o-progress");
     if (visual) {
       const style = ring.ownerDocument.defaultView.getComputedStyle(ring);
       const x = style.getPropertyValue("--o-ellipse-x").trim(), y = style.getPropertyValue("--o-ellipse-y").trim();
       if (x && Number(x) !== 1 || y && Number(y) !== 1) {
-        warnOnce(ring, "ellipse-visual", `${describe(visual)} is on ${describe(ring)}, which is stretched into an ellipse (--o-ellipse-x: ${x || 1}, --o-ellipse-y: ${y || 1}). Arcs and progress are drawn on circles only, so it is hidden. Put it on a round ring.`);
+        warnOnce(ring, "ellipse-visual", `${describe2(visual)} is on ${describe2(ring)}, which is stretched into an ellipse (--o-ellipse-x: ${x || 1}, --o-ellipse-y: ${y || 1}). Arcs and progress are drawn on circles only, so it is hidden. Put it on a round ring.`);
       }
     }
-    if (!composedClosest(ring, ".dev-orbit")) return;
+    if (!composedClosest(ring, ".dev-orbit")) return false;
     for (const child of ring.children) {
       if (orbitNumber(child) !== void 0) {
-        warnOnce(child, "nested-ring", `${describe(child)} is inside another ring. Rings must be direct children of .gravity-spot; to nest a system, put a .gravity-spot directly inside a .satellite.`);
+        warnOnce(child, "nested-ring", `${describe2(child)} is inside another ring. Rings must be direct children of .gravity-spot; to nest a system, put a .gravity-spot directly inside a .satellite.`);
       } else if (!child.matches(KINDS)) {
-        warnOnce(child, "ring-child", `${describe(child)} is not placed by its ring. A ring holds only .satellite, .vector, .side, <o-arc> and <o-progress>; wrap content as <div class="satellite"><div class="capsule">\u2026</div></div>.`);
+        warnOnce(child, "ring-child", `${describe2(child)} is not placed by its ring. A ring holds only .satellite, .vector, .side, <o-arc> and <o-progress>; wrap content as <div class="satellite"><div class="capsule">\u2026</div></div>.`);
       } else if (child.classList.contains("satellite")) {
         for (const inner of child.children) {
           if (!inner.matches(".capsule, .gravity-spot, .bigbang")) {
-            warnOnce(inner, "satellite-child", `${describe(inner)} sits directly in a .satellite. Put content in a .capsule so it stays upright and centered.`);
+            warnOnce(inner, "satellite-child", `${describe2(inner)} sits directly in a .satellite. Put content in a .capsule so it stays upright and centered.`);
           }
         }
       }
     }
+    return true;
   }
   function setAttributeIfChanged(element, name, value) {
     const text = String(value);
@@ -125,21 +313,55 @@
     return Number.isFinite(resolved) ? resolved : fallback;
   }
   function group(element) {
-    if (element.localName === "o-arc") return element.hasAttribute("start") ? null : "arc";
+    if (element.localName === "o-arc") return element.hasAttribute("start") ? "placed" : "arc";
+    if (element.localName === "o-progress") return "progress";
     for (const name of ["satellite", "vector", "side"]) if (element.classList.contains(name)) return name;
     return null;
   }
+  function gapWeight(element) {
+    const raw = element.getAttribute("o-weight");
+    if (raw === null) return 1;
+    const weight = Number(raw);
+    if (Number.isFinite(weight) && weight > 0) return weight;
+    warnOnce(element, "weight", `${describe2(element)} needs a positive o-weight. Using 1.`);
+    return 1;
+  }
+  function weightedSlots(items, steps, fitSteps) {
+    const weights = items.map(gapWeight);
+    const slots = [0];
+    let largest = 0;
+    for (const weight of weights) largest = Math.max(largest, weight);
+    for (const weight of weights) slots.push(slots.at(-1) + weight / largest);
+    const total = slots.pop();
+    const open = slots.at(-1);
+    return slots.map((distance) => {
+      const closedSlot = distance / total * steps;
+      const fitSlot = open ? distance / open * fitSteps : 0;
+      return `calc(${closedSlot} + ${fitSlot - closedSlot} * var(--o-fit-range, 0))`;
+    });
+  }
   function layoutRing(ring) {
-    const counts = { arc: 0, satellite: 0, vector: 0, side: 0 };
+    const groups = { arc: [], satellite: [], vector: [], side: [], placed: [], progress: [] };
     for (const child of ring.children) {
       const kind = group(child);
-      if (kind) setLayoutProperty(child, "--o-layout-index", counts[kind]++ - (kind === "side" ? 1 : 0));
-      else if (child.localName === "o-progress") setLayoutProperty(child, "--o-layout-index", 0);
+      if (kind) groups[kind].push(child);
     }
-    const count = Math.max(counts.arc, counts.satellite, counts.vector, 1);
-    const points = counts.satellite || counts.vector;
-    const divisor = counts.side ? String(counts.side) : points ? `max(1, ${count} - var(--o-fit-range, 0))` : String(count);
+    const count = Math.max(groups.arc.length, groups.satellite.length, groups.vector.length, 1);
+    const sides = groups.side.length;
+    const points = groups.satellite.length || groups.vector.length;
+    const divisor = sides ? String(sides) : points ? `max(1, ${count} - var(--o-fit-range, 0))` : String(count);
     setLayoutProperty(ring, "--o-layout-angle", `calc(var(--o-range, 360deg) / ${divisor})`);
+    for (const [kind, items] of Object.entries(groups)) {
+      const weighted = (kind === "satellite" || kind === "vector") && items.some((item) => item.hasAttribute("o-weight"));
+      const slots = weighted && weightedSlots(items, sides || count, sides || Math.max(1, count - 1));
+      items.forEach((item, i) => {
+        const slot = kind === "side" ? i - 1 : kind === "progress" || kind === "placed" ? 0 : i;
+        setLayoutProperty(item, "--o-layout-index", weighted ? slots[i] : slot);
+        setLayoutProperty(item, "--o-index", i);
+        setLayoutProperty(item, "--o-count", items.length);
+        setLayoutProperty(item, "--o-fraction", items.length > 1 ? i / (items.length - 1) : 0);
+      });
+    }
   }
   function isScope(root) {
     return (root == null ? void 0 : root.nodeType) === 9 || (root == null ? void 0 : root.nodeType) === 11 && !!root.host;
@@ -201,8 +423,8 @@
   }
   function hasLayoutStructure(node) {
     if (node.nodeType !== 1 || node.hasAttribute("data-orbit-measure")) return false;
-    if (orbitNumber(node) !== void 0 || node.matches(".gravity-spot, o-arc, o-progress")) return true;
-    return !!node.querySelector(".gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress");
+    if (orbitNumber(node) !== void 0 || node.matches(".gravity-spot, o-arc, o-progress, [o-repeat], [data-orbit-copy]")) return true;
+    return !!node.querySelector(".gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress, [o-repeat], [data-orbit-copy]");
   }
   function hasStylesheet(node) {
     return node.nodeType === 1 && (node.matches('style, link[rel~="stylesheet"]') || !!node.querySelector('style, link[rel~="stylesheet"]'));
@@ -228,17 +450,20 @@
   function attributeMatters(record, target) {
     var _a;
     const name = record.attributeName;
-    if (name === "class") return true;
+    if (name === "class" || name === "o-repeat" || name === "o-weight") return true;
     if (name === "style") return inlineStyleChanged(record.oldValue, target.getAttribute("style"));
     return !!((_a = target.matches) == null ? void 0 : _a.call(target, VISUALS));
   }
   function needsDiscovery(record, state) {
+    var _a, _b;
     if (record.type === "childList") {
+      if ((_b = (_a = record.nextSibling) == null ? void 0 : _a.hasAttribute) == null ? void 0 : _b.call(_a, "data-orbit-copy")) return true;
       return [...record.addedNodes, ...record.removedNodes].some(hasLayoutStructure);
     }
+    if (record.attributeName === "o-repeat") return true;
     if (record.attributeName !== "class") return false;
     const element = record.target;
-    return state.rings.has(element) || element.classList.contains("gravity-spot") || orbitNumber(element) !== void 0 || (record.oldValue || "").split(/\s+/).some((token) => token === "gravity-spot" || token === "orbit" || /^orbit-\d+$/.test(token));
+    return state.rings.has(element) || element.hasAttribute("o-repeat") || element.classList.contains("gravity-spot") || orbitNumber(element) !== void 0 || (record.oldValue || "").split(/\s+/).some((token) => token === "gravity-spot" || token === "orbit" || /^orbit-\d+$/.test(token));
   }
   function createState(scope) {
     const doc = scope.nodeType === 9 ? scope : scope.ownerDocument;
@@ -340,6 +565,7 @@
     return scope[STATE] || createState(scope);
   }
   function discover(state) {
+    expandRepeats(state.scope);
     const nextRings = /* @__PURE__ */ new Set();
     const automaticCounts = /* @__PURE__ */ new Map();
     for (const ring of state.scope.querySelectorAll(".gravity-spot > *")) {
@@ -381,18 +607,22 @@
       if (state.scan) discover(state);
       const dirty = state.all ? /* @__PURE__ */ new Set([...state.rings, ...state.visuals]) : state.dirty;
       const visuals = /* @__PURE__ */ new Set();
+      const rings = [];
       for (const target of dirty) {
         if (!target.isConnected) continue;
         if (state.rings.has(target)) {
           layoutRing(target);
-          diagnose(target);
+          rings.push(target);
           for (const visual of target.querySelectorAll(VISUALS)) visuals.add(visual);
         } else if (state.visuals.has(target)) visuals.add(target);
       }
+      let debug = false;
+      for (const ring of rings) if (diagnose(ring)) debug = true;
       for (const visual of state.visuals) if (visuals.has(visual) && visual.update) {
         visual.update();
         drawn.push(visual);
       }
+      if (debug) checkCollisions(state.rings);
       state.dirty = /* @__PURE__ */ new Set();
       state.all = false;
     } finally {
@@ -1112,12 +1342,12 @@
     measureTextAngle(svgFontSize, radius, gap) {
       const text = (this.textContent || "").trim();
       if (!text || !(radius > 0)) return 0;
-      const measure = this.shadowRoot.querySelector("#measure");
-      measure.style.fontSize = svgFontSize;
-      measure.textContent = text;
+      const measure2 = this.shadowRoot.querySelector("#measure");
+      measure2.style.fontSize = svgFontSize;
+      measure2.textContent = text;
       let length = 0;
       try {
-        length = measure.getComputedTextLength() + parseFloat(this.ownerDocument.defaultView.getComputedStyle(measure).fontSize);
+        length = measure2.getComputedTextLength() + parseFloat(this.ownerDocument.defaultView.getComputedStyle(measure2).fontSize);
       } catch (e) {
       }
       if (!(length > 0)) return 0;
@@ -1168,10 +1398,30 @@
     }
   };
 
+  // src/js/orbit-geometry.js
+  function pointer(element, event) {
+    const box = element.getBoundingClientRect();
+    const x = event.clientX - (box.left + box.width / 2);
+    const y = event.clientY - (box.top + box.height / 2);
+    const radius = Math.hypot(x, y);
+    const angle = radius === 0 ? 0 : (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
+    return { angle, radius, x, y };
+  }
+  function angleDelta(from, to) {
+    return ((to - from) % 360 + 540) % 360 - 180;
+  }
+  function lerpAngle(from, to, t) {
+    return from + angleDelta(from, to) * t;
+  }
+
   // src/js/orbit-resize.js
   var resizing = /* @__PURE__ */ new WeakMap();
   var FIXED = /^[+-]?(?:\d+\.?\d*|\.\d+)px$/;
   var Orbit = {
+    pointer,
+    angleDelta,
+    lerpAngle,
+    repeat: expandRepeats,
     refresh: refreshLayout,
     /** A promise that resolves when pending layouts are drawn. */
     ready: layoutReady,

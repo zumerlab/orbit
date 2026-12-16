@@ -66,7 +66,8 @@
 
 :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24) {
   --o-orbit-number: var(--o-layout-number, 1);
-  --o-angle: var(--o-layout-angle, 0deg);
+  --o-static-angle: initial;
+  --o-angle: var(--o-layout-angle, var(--o-static-angle, 0deg));
 }
 
 .satellite, .side, .vector, o-arc, o-progress {
@@ -173,965 +174,1084 @@
   --o-orbit-number: var(--o-layout-number, 24);
 }
 
-/* Satellites, sectors, label, side, and vectors layout */
-:nth-child(1 of .side) {
+.side:nth-child(1 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, -1);
 }
 
-:nth-child(2 of .side) {
+.side:nth-child(2 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 0);
 }
 
-:nth-child(3 of .side) {
+.side:nth-child(3 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 1);
 }
 
-:nth-child(4 of .side) {
+.side:nth-child(4 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 2);
 }
 
-:nth-child(5 of .side) {
+.side:nth-child(5 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 3);
 }
 
-:nth-child(6 of .side) {
+.side:nth-child(6 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 4);
 }
 
-:nth-child(7 of .side) {
+.side:nth-child(7 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 5);
 }
 
-:nth-child(8 of .side) {
+.side:nth-child(8 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 6);
 }
 
-:nth-child(9 of .side) {
+.side:nth-child(9 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 7);
 }
 
-:nth-child(10 of .side) {
+.side:nth-child(10 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 8);
 }
 
-:nth-child(11 of .side) {
+.side:nth-child(11 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 9);
 }
 
-:nth-child(12 of .side) {
+.side:nth-child(12 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 10);
 }
 
-:nth-child(13 of .side) {
+.side:nth-child(13 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 11);
 }
 
-:nth-child(14 of .side) {
+.side:nth-child(14 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 12);
 }
 
-:nth-child(15 of .side) {
+.side:nth-child(15 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 13);
 }
 
-:nth-child(16 of .side) {
+.side:nth-child(16 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 14);
 }
 
-:nth-child(17 of .side) {
+.side:nth-child(17 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 15);
 }
 
-:nth-child(18 of .side) {
+.side:nth-child(18 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 16);
 }
 
-:nth-child(19 of .side) {
+.side:nth-child(19 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 17);
 }
 
-:nth-child(20 of .side) {
+.side:nth-child(20 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 18);
 }
 
-:nth-child(21 of .side) {
+.side:nth-child(21 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 19);
 }
 
-:nth-child(22 of .side) {
+.side:nth-child(22 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 20);
 }
 
-:nth-child(23 of .side) {
+.side:nth-child(23 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 21);
 }
 
-:nth-child(24 of .side) {
+.side:nth-child(24 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 22);
 }
 
-:nth-child(25 of .side) {
+.side:nth-child(25 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 23);
 }
 
-:nth-child(26 of .side) {
+.side:nth-child(26 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 24);
 }
 
-:nth-child(27 of .side) {
+.side:nth-child(27 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 25);
 }
 
-:nth-child(28 of .side) {
+.side:nth-child(28 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 26);
 }
 
-:nth-child(29 of .side) {
+.side:nth-child(29 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 27);
 }
 
-:nth-child(30 of .side) {
+.side:nth-child(30 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 28);
 }
 
-:nth-child(31 of .side) {
+.side:nth-child(31 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 29);
 }
 
-:nth-child(32 of .side) {
+.side:nth-child(32 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 30);
 }
 
-:nth-child(33 of .side) {
+.side:nth-child(33 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 31);
 }
 
-:nth-child(34 of .side) {
+.side:nth-child(34 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 32);
 }
 
-:nth-child(35 of .side) {
+.side:nth-child(35 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 33);
 }
 
-:nth-child(36 of .side) {
+.side:nth-child(36 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 34);
 }
 
-:nth-child(37 of .side) {
+.side:nth-child(37 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 35);
 }
 
-:nth-child(38 of .side) {
+.side:nth-child(38 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 36);
 }
 
-:nth-child(39 of .side) {
+.side:nth-child(39 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 37);
 }
 
-:nth-child(40 of .side) {
+.side:nth-child(40 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 38);
 }
 
-:nth-child(41 of .side) {
+.side:nth-child(41 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 39);
 }
 
-:nth-child(42 of .side) {
+.side:nth-child(42 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 40);
 }
 
-:nth-child(43 of .side) {
+.side:nth-child(43 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 41);
 }
 
-:nth-child(44 of .side) {
+.side:nth-child(44 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 42);
 }
 
-:nth-child(45 of .side) {
+.side:nth-child(45 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 43);
 }
 
-:nth-child(46 of .side) {
+.side:nth-child(46 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 44);
 }
 
-:nth-child(47 of .side) {
+.side:nth-child(47 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 45);
 }
 
-:nth-child(48 of .side) {
+.side:nth-child(48 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 46);
 }
 
-:nth-child(49 of .side) {
+.side:nth-child(49 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 47);
 }
 
-:nth-child(50 of .side) {
+.side:nth-child(50 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 48);
 }
 
-:nth-child(51 of .side) {
+.side:nth-child(51 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 49);
 }
 
-:nth-child(52 of .side) {
+.side:nth-child(52 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 50);
 }
 
-:nth-child(53 of .side) {
+.side:nth-child(53 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 51);
 }
 
-:nth-child(54 of .side) {
+.side:nth-child(54 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 52);
 }
 
-:nth-child(55 of .side) {
+.side:nth-child(55 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 53);
 }
 
-:nth-child(56 of .side) {
+.side:nth-child(56 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 54);
 }
 
-:nth-child(57 of .side) {
+.side:nth-child(57 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 55);
 }
 
-:nth-child(58 of .side) {
+.side:nth-child(58 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 56);
 }
 
-:nth-child(59 of .side) {
+.side:nth-child(59 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 57);
 }
 
-:nth-child(60 of .side) {
+.side:nth-child(60 of :where(.side)) {
   --o-orbit-child-number: var(--o-layout-index, 58);
 }
 
-:nth-child(1 of .satellite), :nth-child(1 of o-arc), :nth-child(1 of .vector) {
+.satellite:nth-child(1 of :where(.satellite)),
+o-arc:nth-child(1 of :where(o-arc)),
+.vector:nth-child(1 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 0);
 }
 
-:nth-child(2 of .satellite), :nth-child(2 of o-arc), :nth-child(2 of .vector) {
+.satellite:nth-child(2 of :where(.satellite)),
+o-arc:nth-child(2 of :where(o-arc)),
+.vector:nth-child(2 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 1);
 }
 
-:nth-child(3 of .satellite), :nth-child(3 of o-arc), :nth-child(3 of .vector) {
+.satellite:nth-child(3 of :where(.satellite)),
+o-arc:nth-child(3 of :where(o-arc)),
+.vector:nth-child(3 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 2);
 }
 
-:nth-child(4 of .satellite), :nth-child(4 of o-arc), :nth-child(4 of .vector) {
+.satellite:nth-child(4 of :where(.satellite)),
+o-arc:nth-child(4 of :where(o-arc)),
+.vector:nth-child(4 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 3);
 }
 
-:nth-child(5 of .satellite), :nth-child(5 of o-arc), :nth-child(5 of .vector) {
+.satellite:nth-child(5 of :where(.satellite)),
+o-arc:nth-child(5 of :where(o-arc)),
+.vector:nth-child(5 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 4);
 }
 
-:nth-child(6 of .satellite), :nth-child(6 of o-arc), :nth-child(6 of .vector) {
+.satellite:nth-child(6 of :where(.satellite)),
+o-arc:nth-child(6 of :where(o-arc)),
+.vector:nth-child(6 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 5);
 }
 
-:nth-child(7 of .satellite), :nth-child(7 of o-arc), :nth-child(7 of .vector) {
+.satellite:nth-child(7 of :where(.satellite)),
+o-arc:nth-child(7 of :where(o-arc)),
+.vector:nth-child(7 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 6);
 }
 
-:nth-child(8 of .satellite), :nth-child(8 of o-arc), :nth-child(8 of .vector) {
+.satellite:nth-child(8 of :where(.satellite)),
+o-arc:nth-child(8 of :where(o-arc)),
+.vector:nth-child(8 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 7);
 }
 
-:nth-child(9 of .satellite), :nth-child(9 of o-arc), :nth-child(9 of .vector) {
+.satellite:nth-child(9 of :where(.satellite)),
+o-arc:nth-child(9 of :where(o-arc)),
+.vector:nth-child(9 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 8);
 }
 
-:nth-child(10 of .satellite), :nth-child(10 of o-arc), :nth-child(10 of .vector) {
+.satellite:nth-child(10 of :where(.satellite)),
+o-arc:nth-child(10 of :where(o-arc)),
+.vector:nth-child(10 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 9);
 }
 
-:nth-child(11 of .satellite), :nth-child(11 of o-arc), :nth-child(11 of .vector) {
+.satellite:nth-child(11 of :where(.satellite)),
+o-arc:nth-child(11 of :where(o-arc)),
+.vector:nth-child(11 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 10);
 }
 
-:nth-child(12 of .satellite), :nth-child(12 of o-arc), :nth-child(12 of .vector) {
+.satellite:nth-child(12 of :where(.satellite)),
+o-arc:nth-child(12 of :where(o-arc)),
+.vector:nth-child(12 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 11);
 }
 
-:nth-child(13 of .satellite), :nth-child(13 of o-arc), :nth-child(13 of .vector) {
+.satellite:nth-child(13 of :where(.satellite)),
+o-arc:nth-child(13 of :where(o-arc)),
+.vector:nth-child(13 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 12);
 }
 
-:nth-child(14 of .satellite), :nth-child(14 of o-arc), :nth-child(14 of .vector) {
+.satellite:nth-child(14 of :where(.satellite)),
+o-arc:nth-child(14 of :where(o-arc)),
+.vector:nth-child(14 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 13);
 }
 
-:nth-child(15 of .satellite), :nth-child(15 of o-arc), :nth-child(15 of .vector) {
+.satellite:nth-child(15 of :where(.satellite)),
+o-arc:nth-child(15 of :where(o-arc)),
+.vector:nth-child(15 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 14);
 }
 
-:nth-child(16 of .satellite), :nth-child(16 of o-arc), :nth-child(16 of .vector) {
+.satellite:nth-child(16 of :where(.satellite)),
+o-arc:nth-child(16 of :where(o-arc)),
+.vector:nth-child(16 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 15);
 }
 
-:nth-child(17 of .satellite), :nth-child(17 of o-arc), :nth-child(17 of .vector) {
+.satellite:nth-child(17 of :where(.satellite)),
+o-arc:nth-child(17 of :where(o-arc)),
+.vector:nth-child(17 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 16);
 }
 
-:nth-child(18 of .satellite), :nth-child(18 of o-arc), :nth-child(18 of .vector) {
+.satellite:nth-child(18 of :where(.satellite)),
+o-arc:nth-child(18 of :where(o-arc)),
+.vector:nth-child(18 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 17);
 }
 
-:nth-child(19 of .satellite), :nth-child(19 of o-arc), :nth-child(19 of .vector) {
+.satellite:nth-child(19 of :where(.satellite)),
+o-arc:nth-child(19 of :where(o-arc)),
+.vector:nth-child(19 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 18);
 }
 
-:nth-child(20 of .satellite), :nth-child(20 of o-arc), :nth-child(20 of .vector) {
+.satellite:nth-child(20 of :where(.satellite)),
+o-arc:nth-child(20 of :where(o-arc)),
+.vector:nth-child(20 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 19);
 }
 
-:nth-child(21 of .satellite), :nth-child(21 of o-arc), :nth-child(21 of .vector) {
+.satellite:nth-child(21 of :where(.satellite)),
+o-arc:nth-child(21 of :where(o-arc)),
+.vector:nth-child(21 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 20);
 }
 
-:nth-child(22 of .satellite), :nth-child(22 of o-arc), :nth-child(22 of .vector) {
+.satellite:nth-child(22 of :where(.satellite)),
+o-arc:nth-child(22 of :where(o-arc)),
+.vector:nth-child(22 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 21);
 }
 
-:nth-child(23 of .satellite), :nth-child(23 of o-arc), :nth-child(23 of .vector) {
+.satellite:nth-child(23 of :where(.satellite)),
+o-arc:nth-child(23 of :where(o-arc)),
+.vector:nth-child(23 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 22);
 }
 
-:nth-child(24 of .satellite), :nth-child(24 of o-arc), :nth-child(24 of .vector) {
+.satellite:nth-child(24 of :where(.satellite)),
+o-arc:nth-child(24 of :where(o-arc)),
+.vector:nth-child(24 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 23);
 }
 
-:nth-child(25 of .satellite), :nth-child(25 of o-arc), :nth-child(25 of .vector) {
+.satellite:nth-child(25 of :where(.satellite)),
+o-arc:nth-child(25 of :where(o-arc)),
+.vector:nth-child(25 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 24);
 }
 
-:nth-child(26 of .satellite), :nth-child(26 of o-arc), :nth-child(26 of .vector) {
+.satellite:nth-child(26 of :where(.satellite)),
+o-arc:nth-child(26 of :where(o-arc)),
+.vector:nth-child(26 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 25);
 }
 
-:nth-child(27 of .satellite), :nth-child(27 of o-arc), :nth-child(27 of .vector) {
+.satellite:nth-child(27 of :where(.satellite)),
+o-arc:nth-child(27 of :where(o-arc)),
+.vector:nth-child(27 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 26);
 }
 
-:nth-child(28 of .satellite), :nth-child(28 of o-arc), :nth-child(28 of .vector) {
+.satellite:nth-child(28 of :where(.satellite)),
+o-arc:nth-child(28 of :where(o-arc)),
+.vector:nth-child(28 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 27);
 }
 
-:nth-child(29 of .satellite), :nth-child(29 of o-arc), :nth-child(29 of .vector) {
+.satellite:nth-child(29 of :where(.satellite)),
+o-arc:nth-child(29 of :where(o-arc)),
+.vector:nth-child(29 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 28);
 }
 
-:nth-child(30 of .satellite), :nth-child(30 of o-arc), :nth-child(30 of .vector) {
+.satellite:nth-child(30 of :where(.satellite)),
+o-arc:nth-child(30 of :where(o-arc)),
+.vector:nth-child(30 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 29);
 }
 
-:nth-child(31 of .satellite), :nth-child(31 of o-arc), :nth-child(31 of .vector) {
+.satellite:nth-child(31 of :where(.satellite)),
+o-arc:nth-child(31 of :where(o-arc)),
+.vector:nth-child(31 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 30);
 }
 
-:nth-child(32 of .satellite), :nth-child(32 of o-arc), :nth-child(32 of .vector) {
+.satellite:nth-child(32 of :where(.satellite)),
+o-arc:nth-child(32 of :where(o-arc)),
+.vector:nth-child(32 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 31);
 }
 
-:nth-child(33 of .satellite), :nth-child(33 of o-arc), :nth-child(33 of .vector) {
+.satellite:nth-child(33 of :where(.satellite)),
+o-arc:nth-child(33 of :where(o-arc)),
+.vector:nth-child(33 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 32);
 }
 
-:nth-child(34 of .satellite), :nth-child(34 of o-arc), :nth-child(34 of .vector) {
+.satellite:nth-child(34 of :where(.satellite)),
+o-arc:nth-child(34 of :where(o-arc)),
+.vector:nth-child(34 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 33);
 }
 
-:nth-child(35 of .satellite), :nth-child(35 of o-arc), :nth-child(35 of .vector) {
+.satellite:nth-child(35 of :where(.satellite)),
+o-arc:nth-child(35 of :where(o-arc)),
+.vector:nth-child(35 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 34);
 }
 
-:nth-child(36 of .satellite), :nth-child(36 of o-arc), :nth-child(36 of .vector) {
+.satellite:nth-child(36 of :where(.satellite)),
+o-arc:nth-child(36 of :where(o-arc)),
+.vector:nth-child(36 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 35);
 }
 
-:nth-child(37 of .satellite), :nth-child(37 of o-arc), :nth-child(37 of .vector) {
+.satellite:nth-child(37 of :where(.satellite)),
+o-arc:nth-child(37 of :where(o-arc)),
+.vector:nth-child(37 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 36);
 }
 
-:nth-child(38 of .satellite), :nth-child(38 of o-arc), :nth-child(38 of .vector) {
+.satellite:nth-child(38 of :where(.satellite)),
+o-arc:nth-child(38 of :where(o-arc)),
+.vector:nth-child(38 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 37);
 }
 
-:nth-child(39 of .satellite), :nth-child(39 of o-arc), :nth-child(39 of .vector) {
+.satellite:nth-child(39 of :where(.satellite)),
+o-arc:nth-child(39 of :where(o-arc)),
+.vector:nth-child(39 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 38);
 }
 
-:nth-child(40 of .satellite), :nth-child(40 of o-arc), :nth-child(40 of .vector) {
+.satellite:nth-child(40 of :where(.satellite)),
+o-arc:nth-child(40 of :where(o-arc)),
+.vector:nth-child(40 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 39);
 }
 
-:nth-child(41 of .satellite), :nth-child(41 of o-arc), :nth-child(41 of .vector) {
+.satellite:nth-child(41 of :where(.satellite)),
+o-arc:nth-child(41 of :where(o-arc)),
+.vector:nth-child(41 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 40);
 }
 
-:nth-child(42 of .satellite), :nth-child(42 of o-arc), :nth-child(42 of .vector) {
+.satellite:nth-child(42 of :where(.satellite)),
+o-arc:nth-child(42 of :where(o-arc)),
+.vector:nth-child(42 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 41);
 }
 
-:nth-child(43 of .satellite), :nth-child(43 of o-arc), :nth-child(43 of .vector) {
+.satellite:nth-child(43 of :where(.satellite)),
+o-arc:nth-child(43 of :where(o-arc)),
+.vector:nth-child(43 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 42);
 }
 
-:nth-child(44 of .satellite), :nth-child(44 of o-arc), :nth-child(44 of .vector) {
+.satellite:nth-child(44 of :where(.satellite)),
+o-arc:nth-child(44 of :where(o-arc)),
+.vector:nth-child(44 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 43);
 }
 
-:nth-child(45 of .satellite), :nth-child(45 of o-arc), :nth-child(45 of .vector) {
+.satellite:nth-child(45 of :where(.satellite)),
+o-arc:nth-child(45 of :where(o-arc)),
+.vector:nth-child(45 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 44);
 }
 
-:nth-child(46 of .satellite), :nth-child(46 of o-arc), :nth-child(46 of .vector) {
+.satellite:nth-child(46 of :where(.satellite)),
+o-arc:nth-child(46 of :where(o-arc)),
+.vector:nth-child(46 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 45);
 }
 
-:nth-child(47 of .satellite), :nth-child(47 of o-arc), :nth-child(47 of .vector) {
+.satellite:nth-child(47 of :where(.satellite)),
+o-arc:nth-child(47 of :where(o-arc)),
+.vector:nth-child(47 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 46);
 }
 
-:nth-child(48 of .satellite), :nth-child(48 of o-arc), :nth-child(48 of .vector) {
+.satellite:nth-child(48 of :where(.satellite)),
+o-arc:nth-child(48 of :where(o-arc)),
+.vector:nth-child(48 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 47);
 }
 
-:nth-child(49 of .satellite), :nth-child(49 of o-arc), :nth-child(49 of .vector) {
+.satellite:nth-child(49 of :where(.satellite)),
+o-arc:nth-child(49 of :where(o-arc)),
+.vector:nth-child(49 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 48);
 }
 
-:nth-child(50 of .satellite), :nth-child(50 of o-arc), :nth-child(50 of .vector) {
+.satellite:nth-child(50 of :where(.satellite)),
+o-arc:nth-child(50 of :where(o-arc)),
+.vector:nth-child(50 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 49);
 }
 
-:nth-child(51 of .satellite), :nth-child(51 of o-arc), :nth-child(51 of .vector) {
+.satellite:nth-child(51 of :where(.satellite)),
+o-arc:nth-child(51 of :where(o-arc)),
+.vector:nth-child(51 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 50);
 }
 
-:nth-child(52 of .satellite), :nth-child(52 of o-arc), :nth-child(52 of .vector) {
+.satellite:nth-child(52 of :where(.satellite)),
+o-arc:nth-child(52 of :where(o-arc)),
+.vector:nth-child(52 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 51);
 }
 
-:nth-child(53 of .satellite), :nth-child(53 of o-arc), :nth-child(53 of .vector) {
+.satellite:nth-child(53 of :where(.satellite)),
+o-arc:nth-child(53 of :where(o-arc)),
+.vector:nth-child(53 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 52);
 }
 
-:nth-child(54 of .satellite), :nth-child(54 of o-arc), :nth-child(54 of .vector) {
+.satellite:nth-child(54 of :where(.satellite)),
+o-arc:nth-child(54 of :where(o-arc)),
+.vector:nth-child(54 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 53);
 }
 
-:nth-child(55 of .satellite), :nth-child(55 of o-arc), :nth-child(55 of .vector) {
+.satellite:nth-child(55 of :where(.satellite)),
+o-arc:nth-child(55 of :where(o-arc)),
+.vector:nth-child(55 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 54);
 }
 
-:nth-child(56 of .satellite), :nth-child(56 of o-arc), :nth-child(56 of .vector) {
+.satellite:nth-child(56 of :where(.satellite)),
+o-arc:nth-child(56 of :where(o-arc)),
+.vector:nth-child(56 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 55);
 }
 
-:nth-child(57 of .satellite), :nth-child(57 of o-arc), :nth-child(57 of .vector) {
+.satellite:nth-child(57 of :where(.satellite)),
+o-arc:nth-child(57 of :where(o-arc)),
+.vector:nth-child(57 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 56);
 }
 
-:nth-child(58 of .satellite), :nth-child(58 of o-arc), :nth-child(58 of .vector) {
+.satellite:nth-child(58 of :where(.satellite)),
+o-arc:nth-child(58 of :where(o-arc)),
+.vector:nth-child(58 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 57);
 }
 
-:nth-child(59 of .satellite), :nth-child(59 of o-arc), :nth-child(59 of .vector) {
+.satellite:nth-child(59 of :where(.satellite)),
+o-arc:nth-child(59 of :where(o-arc)),
+.vector:nth-child(59 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 58);
 }
 
-:nth-child(60 of .satellite), :nth-child(60 of o-arc), :nth-child(60 of .vector) {
+.satellite:nth-child(60 of :where(.satellite)),
+o-arc:nth-child(60 of :where(o-arc)),
+.vector:nth-child(60 of :where(.vector)) {
   --o-orbit-child-number: var(--o-layout-index, 59);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(1 of .satellite), > :nth-child(1 of o-arc), > :nth-child(1 of .vector), > :nth-child(1 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 1 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(1 of .satellite), > :nth-child(1 of o-arc), > :nth-child(1 of .vector), > :nth-child(1 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 1 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(2 of .satellite), > :nth-child(2 of o-arc), > :nth-child(2 of .vector), > :nth-child(2 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 2 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(2 of .satellite), > :nth-child(2 of o-arc), > :nth-child(2 of .vector), > :nth-child(2 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 2 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(3 of .satellite), > :nth-child(3 of o-arc), > :nth-child(3 of .vector), > :nth-child(3 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 3 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(3 of .satellite), > :nth-child(3 of o-arc), > :nth-child(3 of .vector), > :nth-child(3 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 3 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(4 of .satellite), > :nth-child(4 of o-arc), > :nth-child(4 of .vector), > :nth-child(4 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 4 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(4 of .satellite), > :nth-child(4 of o-arc), > :nth-child(4 of .vector), > :nth-child(4 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 4 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(5 of .satellite), > :nth-child(5 of o-arc), > :nth-child(5 of .vector), > :nth-child(5 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 5 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(5 of .satellite), > :nth-child(5 of o-arc), > :nth-child(5 of .vector), > :nth-child(5 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 5 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(6 of .satellite), > :nth-child(6 of o-arc), > :nth-child(6 of .vector), > :nth-child(6 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 6 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(6 of .satellite), > :nth-child(6 of o-arc), > :nth-child(6 of .vector), > :nth-child(6 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 6 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(7 of .satellite), > :nth-child(7 of o-arc), > :nth-child(7 of .vector), > :nth-child(7 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 7 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(7 of .satellite), > :nth-child(7 of o-arc), > :nth-child(7 of .vector), > :nth-child(7 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 7 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(8 of .satellite), > :nth-child(8 of o-arc), > :nth-child(8 of .vector), > :nth-child(8 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 8 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(8 of .satellite), > :nth-child(8 of o-arc), > :nth-child(8 of .vector), > :nth-child(8 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 8 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(9 of .satellite), > :nth-child(9 of o-arc), > :nth-child(9 of .vector), > :nth-child(9 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 9 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(9 of .satellite), > :nth-child(9 of o-arc), > :nth-child(9 of .vector), > :nth-child(9 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 9 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(10 of .satellite), > :nth-child(10 of o-arc), > :nth-child(10 of .vector), > :nth-child(10 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 10 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(10 of .satellite), > :nth-child(10 of o-arc), > :nth-child(10 of .vector), > :nth-child(10 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 10 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(11 of .satellite), > :nth-child(11 of o-arc), > :nth-child(11 of .vector), > :nth-child(11 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 11 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(11 of .satellite), > :nth-child(11 of o-arc), > :nth-child(11 of .vector), > :nth-child(11 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 11 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(12 of .satellite), > :nth-child(12 of o-arc), > :nth-child(12 of .vector), > :nth-child(12 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 12 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(12 of .satellite), > :nth-child(12 of o-arc), > :nth-child(12 of .vector), > :nth-child(12 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 12 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(13 of .satellite), > :nth-child(13 of o-arc), > :nth-child(13 of .vector), > :nth-child(13 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 13 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(13 of .satellite), > :nth-child(13 of o-arc), > :nth-child(13 of .vector), > :nth-child(13 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 13 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(14 of .satellite), > :nth-child(14 of o-arc), > :nth-child(14 of .vector), > :nth-child(14 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 14 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(14 of .satellite), > :nth-child(14 of o-arc), > :nth-child(14 of .vector), > :nth-child(14 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 14 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(15 of .satellite), > :nth-child(15 of o-arc), > :nth-child(15 of .vector), > :nth-child(15 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 15 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(15 of .satellite), > :nth-child(15 of o-arc), > :nth-child(15 of .vector), > :nth-child(15 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 15 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(16 of .satellite), > :nth-child(16 of o-arc), > :nth-child(16 of .vector), > :nth-child(16 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 16 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(16 of .satellite), > :nth-child(16 of o-arc), > :nth-child(16 of .vector), > :nth-child(16 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 16 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(17 of .satellite), > :nth-child(17 of o-arc), > :nth-child(17 of .vector), > :nth-child(17 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 17 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(17 of .satellite), > :nth-child(17 of o-arc), > :nth-child(17 of .vector), > :nth-child(17 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 17 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(18 of .satellite), > :nth-child(18 of o-arc), > :nth-child(18 of .vector), > :nth-child(18 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 18 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(18 of .satellite), > :nth-child(18 of o-arc), > :nth-child(18 of .vector), > :nth-child(18 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 18 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(19 of .satellite), > :nth-child(19 of o-arc), > :nth-child(19 of .vector), > :nth-child(19 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 19 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(19 of .satellite), > :nth-child(19 of o-arc), > :nth-child(19 of .vector), > :nth-child(19 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 19 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(20 of .satellite), > :nth-child(20 of o-arc), > :nth-child(20 of .vector), > :nth-child(20 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 20 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(20 of .satellite), > :nth-child(20 of o-arc), > :nth-child(20 of .vector), > :nth-child(20 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 20 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(21 of .satellite), > :nth-child(21 of o-arc), > :nth-child(21 of .vector), > :nth-child(21 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 21 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(21 of .satellite), > :nth-child(21 of o-arc), > :nth-child(21 of .vector), > :nth-child(21 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 21 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(22 of .satellite), > :nth-child(22 of o-arc), > :nth-child(22 of .vector), > :nth-child(22 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 22 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(22 of .satellite), > :nth-child(22 of o-arc), > :nth-child(22 of .vector), > :nth-child(22 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 22 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(23 of .satellite), > :nth-child(23 of o-arc), > :nth-child(23 of .vector), > :nth-child(23 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 23 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(23 of .satellite), > :nth-child(23 of o-arc), > :nth-child(23 of .vector), > :nth-child(23 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 23 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(24 of .satellite), > :nth-child(24 of o-arc), > :nth-child(24 of .vector), > :nth-child(24 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 24 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(24 of .satellite), > :nth-child(24 of o-arc), > :nth-child(24 of .vector), > :nth-child(24 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 24 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(25 of .satellite), > :nth-child(25 of o-arc), > :nth-child(25 of .vector), > :nth-child(25 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 25 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(25 of .satellite), > :nth-child(25 of o-arc), > :nth-child(25 of .vector), > :nth-child(25 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 25 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(26 of .satellite), > :nth-child(26 of o-arc), > :nth-child(26 of .vector), > :nth-child(26 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 26 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(26 of .satellite), > :nth-child(26 of o-arc), > :nth-child(26 of .vector), > :nth-child(26 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 26 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(27 of .satellite), > :nth-child(27 of o-arc), > :nth-child(27 of .vector), > :nth-child(27 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 27 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(27 of .satellite), > :nth-child(27 of o-arc), > :nth-child(27 of .vector), > :nth-child(27 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 27 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(28 of .satellite), > :nth-child(28 of o-arc), > :nth-child(28 of .vector), > :nth-child(28 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 28 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(28 of .satellite), > :nth-child(28 of o-arc), > :nth-child(28 of .vector), > :nth-child(28 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 28 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(29 of .satellite), > :nth-child(29 of o-arc), > :nth-child(29 of .vector), > :nth-child(29 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 29 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(29 of .satellite), > :nth-child(29 of o-arc), > :nth-child(29 of .vector), > :nth-child(29 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 29 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(30 of .satellite), > :nth-child(30 of o-arc), > :nth-child(30 of .vector), > :nth-child(30 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 30 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(30 of .satellite), > :nth-child(30 of o-arc), > :nth-child(30 of .vector), > :nth-child(30 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 30 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(31 of .satellite), > :nth-child(31 of o-arc), > :nth-child(31 of .vector), > :nth-child(31 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 31 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(31 of .satellite), > :nth-child(31 of o-arc), > :nth-child(31 of .vector), > :nth-child(31 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 31 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(32 of .satellite), > :nth-child(32 of o-arc), > :nth-child(32 of .vector), > :nth-child(32 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 32 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(32 of .satellite), > :nth-child(32 of o-arc), > :nth-child(32 of .vector), > :nth-child(32 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 32 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(33 of .satellite), > :nth-child(33 of o-arc), > :nth-child(33 of .vector), > :nth-child(33 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 33 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(33 of .satellite), > :nth-child(33 of o-arc), > :nth-child(33 of .vector), > :nth-child(33 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 33 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(34 of .satellite), > :nth-child(34 of o-arc), > :nth-child(34 of .vector), > :nth-child(34 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 34 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(34 of .satellite), > :nth-child(34 of o-arc), > :nth-child(34 of .vector), > :nth-child(34 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 34 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(35 of .satellite), > :nth-child(35 of o-arc), > :nth-child(35 of .vector), > :nth-child(35 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 35 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(35 of .satellite), > :nth-child(35 of o-arc), > :nth-child(35 of .vector), > :nth-child(35 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 35 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(36 of .satellite), > :nth-child(36 of o-arc), > :nth-child(36 of .vector), > :nth-child(36 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 36 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(36 of .satellite), > :nth-child(36 of o-arc), > :nth-child(36 of .vector), > :nth-child(36 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 36 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(37 of .satellite), > :nth-child(37 of o-arc), > :nth-child(37 of .vector), > :nth-child(37 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 37 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(37 of .satellite), > :nth-child(37 of o-arc), > :nth-child(37 of .vector), > :nth-child(37 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 37 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(38 of .satellite), > :nth-child(38 of o-arc), > :nth-child(38 of .vector), > :nth-child(38 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 38 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(38 of .satellite), > :nth-child(38 of o-arc), > :nth-child(38 of .vector), > :nth-child(38 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 38 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(39 of .satellite), > :nth-child(39 of o-arc), > :nth-child(39 of .vector), > :nth-child(39 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 39 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(39 of .satellite), > :nth-child(39 of o-arc), > :nth-child(39 of .vector), > :nth-child(39 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 39 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(40 of .satellite), > :nth-child(40 of o-arc), > :nth-child(40 of .vector), > :nth-child(40 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 40 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(40 of .satellite), > :nth-child(40 of o-arc), > :nth-child(40 of .vector), > :nth-child(40 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 40 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(41 of .satellite), > :nth-child(41 of o-arc), > :nth-child(41 of .vector), > :nth-child(41 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 41 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(41 of .satellite), > :nth-child(41 of o-arc), > :nth-child(41 of .vector), > :nth-child(41 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 41 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(42 of .satellite), > :nth-child(42 of o-arc), > :nth-child(42 of .vector), > :nth-child(42 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 42 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(42 of .satellite), > :nth-child(42 of o-arc), > :nth-child(42 of .vector), > :nth-child(42 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 42 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(43 of .satellite), > :nth-child(43 of o-arc), > :nth-child(43 of .vector), > :nth-child(43 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 43 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(43 of .satellite), > :nth-child(43 of o-arc), > :nth-child(43 of .vector), > :nth-child(43 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 43 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(44 of .satellite), > :nth-child(44 of o-arc), > :nth-child(44 of .vector), > :nth-child(44 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 44 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(44 of .satellite), > :nth-child(44 of o-arc), > :nth-child(44 of .vector), > :nth-child(44 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 44 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(45 of .satellite), > :nth-child(45 of o-arc), > :nth-child(45 of .vector), > :nth-child(45 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 45 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(45 of .satellite), > :nth-child(45 of o-arc), > :nth-child(45 of .vector), > :nth-child(45 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 45 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(46 of .satellite), > :nth-child(46 of o-arc), > :nth-child(46 of .vector), > :nth-child(46 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 46 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(46 of .satellite), > :nth-child(46 of o-arc), > :nth-child(46 of .vector), > :nth-child(46 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 46 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(47 of .satellite), > :nth-child(47 of o-arc), > :nth-child(47 of .vector), > :nth-child(47 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 47 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(47 of .satellite), > :nth-child(47 of o-arc), > :nth-child(47 of .vector), > :nth-child(47 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 47 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(48 of .satellite), > :nth-child(48 of o-arc), > :nth-child(48 of .vector), > :nth-child(48 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 48 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(48 of .satellite), > :nth-child(48 of o-arc), > :nth-child(48 of .vector), > :nth-child(48 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 48 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(49 of .satellite), > :nth-child(49 of o-arc), > :nth-child(49 of .vector), > :nth-child(49 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 49 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(49 of .satellite), > :nth-child(49 of o-arc), > :nth-child(49 of .vector), > :nth-child(49 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 49 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(50 of .satellite), > :nth-child(50 of o-arc), > :nth-child(50 of .vector), > :nth-child(50 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 50 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(50 of .satellite), > :nth-child(50 of o-arc), > :nth-child(50 of .vector), > :nth-child(50 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 50 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(51 of .satellite), > :nth-child(51 of o-arc), > :nth-child(51 of .vector), > :nth-child(51 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 51 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(51 of .satellite), > :nth-child(51 of o-arc), > :nth-child(51 of .vector), > :nth-child(51 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 51 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(52 of .satellite), > :nth-child(52 of o-arc), > :nth-child(52 of .vector), > :nth-child(52 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 52 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(52 of .satellite), > :nth-child(52 of o-arc), > :nth-child(52 of .vector), > :nth-child(52 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 52 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(53 of .satellite), > :nth-child(53 of o-arc), > :nth-child(53 of .vector), > :nth-child(53 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 53 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(53 of .satellite), > :nth-child(53 of o-arc), > :nth-child(53 of .vector), > :nth-child(53 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 53 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(54 of .satellite), > :nth-child(54 of o-arc), > :nth-child(54 of .vector), > :nth-child(54 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 54 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(54 of .satellite), > :nth-child(54 of o-arc), > :nth-child(54 of .vector), > :nth-child(54 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 54 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(55 of .satellite), > :nth-child(55 of o-arc), > :nth-child(55 of .vector), > :nth-child(55 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 55 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(55 of .satellite), > :nth-child(55 of o-arc), > :nth-child(55 of .vector), > :nth-child(55 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 55 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(56 of .satellite), > :nth-child(56 of o-arc), > :nth-child(56 of .vector), > :nth-child(56 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 56 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(56 of .satellite), > :nth-child(56 of o-arc), > :nth-child(56 of .vector), > :nth-child(56 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 56 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(57 of .satellite), > :nth-child(57 of o-arc), > :nth-child(57 of .vector), > :nth-child(57 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 57 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(57 of .satellite), > :nth-child(57 of o-arc), > :nth-child(57 of .vector), > :nth-child(57 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 57 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(58 of .satellite), > :nth-child(58 of o-arc), > :nth-child(58 of .vector), > :nth-child(58 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 58 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(58 of .satellite), > :nth-child(58 of o-arc), > :nth-child(58 of .vector), > :nth-child(58 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 58 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(59 of .satellite), > :nth-child(59 of o-arc), > :nth-child(59 of .vector), > :nth-child(59 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 59 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(59 of .satellite), > :nth-child(59 of o-arc), > :nth-child(59 of .vector), > :nth-child(59 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 59 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(60 of .satellite), > :nth-child(60 of o-arc), > :nth-child(60 of .vector), > :nth-child(60 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / max(1, 60 - var(--o-fit-range, 0))));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(60 of .satellite), > :nth-child(60 of o-arc), > :nth-child(60 of .vector), > :nth-child(60 of .side)) {
+  --o-static-angle: calc(var(--o-range) / max(1, 60 - var(--o-fit-range, 0)));
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(1 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 1));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(1 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 1);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(2 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 2));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(2 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 2);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(3 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 3));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(3 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 3);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(4 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 4));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(4 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 4);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(5 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 5));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(5 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 5);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(6 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 6));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(6 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 6);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(7 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 7));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(7 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 7);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(8 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 8));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(8 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 8);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(9 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 9));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(9 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 9);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(10 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 10));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(10 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 10);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(11 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 11));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(11 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 11);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(12 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 12));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(12 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 12);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(13 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 13));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(13 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 13);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(14 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 14));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(14 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 14);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(15 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 15));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(15 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 15);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(16 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 16));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(16 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 16);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(17 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 17));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(17 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 17);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(18 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 18));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(18 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 18);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(19 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 19));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(19 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 19);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(20 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 20));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(20 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 20);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(21 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 21));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(21 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 21);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(22 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 22));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(22 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 22);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(23 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 23));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(23 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 23);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(24 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 24));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(24 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 24);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(25 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 25));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(25 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 25);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(26 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 26));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(26 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 26);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(27 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 27));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(27 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 27);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(28 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 28));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(28 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 28);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(29 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 29));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(29 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 29);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(30 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 30));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(30 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 30);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(31 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 31));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(31 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 31);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(32 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 32));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(32 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 32);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(33 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 33));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(33 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 33);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(34 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 34));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(34 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 34);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(35 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 35));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(35 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 35);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(36 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 36));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(36 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 36);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(37 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 37));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(37 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 37);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(38 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 38));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(38 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 38);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(39 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 39));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(39 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 39);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(40 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 40));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(40 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 40);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(41 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 41));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(41 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 41);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(42 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 42));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(42 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 42);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(43 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 43));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(43 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 43);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(44 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 44));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(44 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 44);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(45 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 45));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(45 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 45);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(46 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 46));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(46 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 46);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(47 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 47));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(47 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 47);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(48 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 48));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(48 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 48);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(49 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 49));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(49 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 49);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(50 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 50));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(50 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 50);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(51 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 51));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(51 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 51);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(52 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 52));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(52 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 52);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(53 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 53));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(53 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 53);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(54 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 54));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(54 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 54);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(55 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 55));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(55 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 55);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(56 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 56));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(56 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 56);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(57 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 57));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(57 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 57);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(58 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 58));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(58 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 58);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(59 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 59));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(59 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 59);
 }
 
-:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :nth-child(60 of .side)) {
-  --o-angle: var(--o-layout-angle, calc(var(--o-range) / 60));
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(60 of .side)) {
+  --o-static-angle: calc(var(--o-range) / 60);
 }
 
 /* The universe.

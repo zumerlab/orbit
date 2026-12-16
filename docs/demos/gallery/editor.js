@@ -1,16 +1,13 @@
 // The site editor and "Copy page" use the same HTML that drives the gallery.
 // Include only this example's functions. Each is self-contained and named.
-function exampleScript(model, zone, short, movement, repeats) {
+function exampleScript(model, zone, short, movement) {
   const code = ["const drawing = document.querySelector('.drawing');"];
   // Functions declared inside a gallery module have one extra indent.
   const source = (fn) => fn.toString().replace(/^  /gm, '');
-  if (repeats) {
-    code.push(
-      '// data-repeat is a shortcut in this example. Orbit lays out the copies.\n' + repeatMarks.toString(),
-      'repeatMarks(drawing);'
-    );
+  if (model.setup) {
+    code.push(source(model.setup));
+    code.push('// Expand o-repeat before setup reads individual marks.\nOrbit.repeat(drawing);');
   }
-  if (model.setup) code.push(source(model.setup));
 
   if (model.zone) {
     if (model.setup) code.push(model.setup.name + '(drawing);');
@@ -79,7 +76,7 @@ async function openEditor(container, id, zone, period, short) {
       .replace(/['"]?\bMono\b['"]?/g, 'ui-monospace');
 
     const template = drawingTemplate(model, period);
-    const repeats = !!template.content.querySelector('[data-repeat]');
+    const repeats = !!template.content.querySelector('[o-repeat]');
     const html = template.innerHTML.trimEnd();
     const controls = model.zone
       ? ''
@@ -108,14 +105,15 @@ select { background: var(--panel); color: var(--text); font: inherit; padding: 4
 ${layout}
 
 ${css.trim()}`);
-    part('js', exampleScript(model, zone, short, movement, repeats));
+    part('js', exampleScript(model, zone, short, movement));
 
     example(fig, id);
     const bar = fig.querySelector('.bar');
     const help = document.createElement('p');
     help.className = 'source-help';
     help.innerHTML = 'Try <a href="../../reference/orbit.html" target="_blank" rel="noopener">orbit-6</a> for half the radius or <code>orbit-12</code> for the edge.' +
-      (repeats ? ' The JS tab shows how <code>data-repeat</code> makes copies.' : '');
+      (repeats ? ' Change <a href="../../reference/orbit.html#repeat" target="_blank" rel="noopener"><code>o-repeat</code></a> to set the number of marks.' : '') +
+      (model.slug === 'spectrum' ? ' <a href="../inspector.html#bass" target="_blank" rel="noopener">Inspect the Bass bars</a>.' : '');
     bar.before(help);
     bar.querySelector('[data-tab="html"]').click();
     if (container.open) bar.scrollIntoView({ block: 'center' });

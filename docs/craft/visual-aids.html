@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Visual aids · Orbit</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/craft/visual-aids.html">
-  <meta name="description" content="dev-orbit draws the lanes of an Orbit layout, outlines elements in the wrong place and explains them in the console.">
+  <meta name="description" content="dev-orbit draws the lanes of an Orbit layout, outlines elements in the wrong place and warns about overlapping satellites and labels that overlap or overflow.">
   <link rel="icon" href="../brand/favicon.svg">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/accent.js"></script>
@@ -72,6 +72,35 @@
 </figure>
 <p>Content placed directly in a ring, instead of in a <code>.satellite</code>, is not outlined, but the console reports it. The full list of messages and their fixes is on the <a href="../install.html#console">install page</a>.</p>
 <p class="note">The outlines use <code>:has()</code>. In a browser without it you still get the console messages. The pulsing sign stops when the user prefers reduced motion.</p>
+
+<h2 id="satellites">Overlapping discs</h2>
+<p>When two filled satellites on the same ring overlap, <code>dev-orbit</code> names the ring in the console. Try a smaller <code>--o-size-ratio</code> or a larger ring. Orbit compares circles inside the satellite boxes, so two discs can sit diagonally next to each other even when the corners of their boxes overlap.</p>
+<p>Each gravity spot reports the first disc overlap once. The check skips transparent containers, hidden satellites, nested systems, <code>.at-center</code> and <code>.at-value</code>. Satellites with text use the label check below.</p>
+
+<h2 id="labels">Labels that overlap or overflow</h2>
+<p>With <code>dev-orbit</code> on, Orbit checks the text in satellite capsules after layout. It compares labels across the rings of each <code>.gravity-spot</code>. A label can extend beyond its satellite. The overflow warning appears when the text extends beyond the box of its <code>.bigbang</code>.</p>
+<p>These two labels are too close together. Try changing <code>angle-8</code> to <code>angle-60</code> to give them room. Then change <code>orbit-8</code> to <code>orbit-12</code> to see the first label cross the top edge.</p>
+<figure class="example" data-height="300">
+  <script type="text/plain" data-html>
+<div class="bigbang dev-orbit">
+  <div class="gravity-spot">
+    <div class="orbit-8">
+      <div class="satellite angle-0"><div class="capsule">North</div></div>
+      <div class="satellite angle-8"><div class="capsule">East</div></div>
+    </div>
+  </div>
+</div>
+  </script>
+  <script type="text/plain" data-css>
+.capsule {
+  font-size: 16px;
+  white-space: nowrap;
+}
+  </script>
+  <figcaption>Open the browser console to see the warning and the names of the labels.</figcaption>
+</figure>
+<p>To fix an overlap, shorten the labels, spread the satellites out or move some labels to a different ring. For overflow, try moving the labels inward or reducing <code>--o-force</code>. Orbit leaves the layout unchanged.</p>
+<p class="note">Each gravity spot reports the first label overlap and the first overflow once. The check uses rectangular text bounds, so rotated text can trigger a warning even when the letters miss each other. Hidden labels, pairs inside a single satellite and pairs from separate gravity spots are skipped. Remove <code>dev-orbit</code> to turn off label measurements.</p>
 
 <h2>Arcs on ellipses</h2>
 <p><code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code> are drawn on circles only. On a ring stretched into an ellipse with <code>--o-ellipse-x</code> or <code>--o-ellipse-y</code>, they are hidden, and the console says so. Satellites and vectors follow the ellipse; sides do not. See <a href="../reference/orbit.html#ellipses">Orbits</a>.</p>

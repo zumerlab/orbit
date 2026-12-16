@@ -25,13 +25,19 @@ try {
   const templates = await page.evaluate(() =>
     window.pieces.map(({ slug }) => {
       const drawing = document.getElementById('demo-' + slug).content;
-      return !!drawing.querySelector('.bigbang .gravity-spot [class^="orbit-"]');
+      const marks = [...drawing.querySelectorAll('[o-repeat]')];
+      return !!drawing.querySelector('.bigbang .gravity-spot [class^="orbit-"]') &&
+        marks.every((mark) => mark.matches('.satellite, .vector, .side') &&
+          [...mark.parentElement.classList].some((name) => /^orbit(-\d+)?$/.test(name)));
     })
   );
   assert.equal(templates.length, 20);
   assert.ok(templates.every(Boolean));
 
   const first = clocks.first();
+  await page.evaluate(() => Orbit.ready());
+  assert.equal(await first.locator('.ax-tick .vector').count(), 60, 'automatic expansion of minute ticks');
+  assert.equal(await first.locator('.ax-major .vector').count(), 12, 'automatic expansion of hour ticks');
   const name = await first.locator('h2').innerText();
   await first.locator('.open').click();
   assert.equal(await detail.locator('#detailName').innerText(), name);
@@ -68,6 +74,12 @@ try {
   await page.goto(`${gallery}#selene`);
   await detail.waitFor();
   assert.equal(await detail.locator('#detailName').innerText(), 'Selene');
+  await page.evaluate(() => Orbit.ready());
+  const diamonds = await detail.locator('.ax-numerals .capsule').allTextContents();
+  assert.deepEqual(diamonds, ['12', '◆', '◆', '3', '◆', '◆', '6', '◆', '◆', '9', '◆', '◆']);
+  const stars = detail.locator('.ax-sky > .satellite');
+  assert.equal(await stars.count(), 124, 'setup receives all stars from the detached fragment');
+  assert.ok(await stars.evaluateAll((nodes) => nodes.every((star) => star.style.getPropertyValue('--star'))));
   const source = detail.locator('details.source');
   await source.locator('summary').click();
   const code = source.locator('.example textarea');
@@ -93,15 +105,21 @@ try {
   const markup = await code.inputValue();
   assert.match(markup, /<option selected>Bass<\/option>/);
   assert.match(markup, /class="orbit-6 na-harmonics"/);
+  assert.match(markup, /class="vector" o-repeat="124"/);
   assert.match(markup, /−17\.5/);
 
   const preview = source.frameLocator('iframe');
   const bars = preview.locator('.na-harmonics .vector');
   await bars.nth(123).waitFor();
-  await code.fill(markup.replace('data-repeat="124"', 'data-repeat="48"'));
+  await code.fill(markup.replace('o-repeat="124"', 'o-repeat="48"'));
   await bars.nth(48).waitFor({ state: 'detached' });
   await bars.nth(47).waitFor();
   assert.equal(await bars.count(), 48);
+  const colors = await bars.evaluateAll(async (marks) => {
+    await Orbit.ready();
+    return marks.map((mark) => getComputedStyle(mark).backgroundColor);
+  });
+  assert.equal(new Set(colors).size, 48, 'each repeated bar gets a distinct hue');
   await preview.locator('select').selectOption({ label: 'Vocals' });
   assert.equal(await preview.locator('[data-loudness]').innerText(), '−19.6');
   assert.equal(await bars.count(), 48, 'switching samples keeps the edited HTML');
@@ -113,9 +131,27 @@ try {
   await source.locator('[data-act="copy"]').click();
   await page.waitForFunction(() => window.copied);
   const copied = await page.evaluate(() => window.copied);
-  assert.match(copied, /data-repeat="48"/);
-  assert.match(copied, /@zumer\/orbit\/dist\/orbit.min.js/);
+  assert.match(copied, /o-repeat="48"/);
+  assert.ok(copied.includes('https://zumerlab.com/orbit/orbit/orbit.min.js'));
+  assert.ok(copied.includes('https://zumerlab.com/orbit/orbit/orbit.min.css'));
+  assert.match(copied, /Orbit\.repeat\(drawing\)/);
+  assert.doesNotMatch(copied, /repeatMarks|data-repeat/);
   assert.doesNotMatch(copied, /model\.render|drawing\.innerHTML|pieces\[/);
+
+  // The copy can be opened outside the gallery. Serve the version that this
+  // checkout will publish, even if the installed npm version is older.
+  const standalone = await browser.newPage();
+  standalone.on('pageerror', error => errors.push(error.message));
+  await standalone.route('https://zumerlab.com/orbit/orbit/*', async route => {
+    const file = new URL(route.request().url()).pathname.split('/').pop();
+    const response = await standalone.request.get(new URL('/orbit/' + file, gallery).href);
+    await route.fulfill({ response });
+  });
+  await standalone.setContent(copied);
+  await standalone.evaluate(() => Orbit.ready());
+  assert.equal(await standalone.locator('.na-harmonics .vector').count(), 48);
+  await standalone.locator('select').selectOption({ label: 'Vocals' });
+  assert.notEqual(await standalone.locator('[data-loudness]').innerText(), '−17.5');
 
   assert.deepEqual(errors, []);
   console.log('Gallery smoke test passed.');

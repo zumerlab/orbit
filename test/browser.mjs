@@ -21,6 +21,11 @@ for (const name of browsers) {
     const fallback = await page.locator('.orbit-4 .satellite').last().evaluate(el => ({ transform: getComputedStyle(el).transform, index: Number(getComputedStyle(el).getPropertyValue('--o-orbit-child-number')) }));
     assert.equal(fallback.index, 1, 'static CSS fallback supplies indices');
     assert.notEqual(fallback.transform, 'none', 'static CSS fallback positions satellites');
+    const separation = await page.locator('.orbit-4').evaluate(ring => {
+      const [first, second] = [...ring.children].map(item => item.getBoundingClientRect());
+      return (second.top - first.top) / ring.getBoundingClientRect().height;
+    });
+    assert(Math.abs(separation - 1) < .01, 'two static satellites are diametrically opposite before loading Orbit');
     assert.equal(await page.locator('#invalid').evaluate(el => getComputedStyle(el, '::after').content), 'none', 'production markup does not show diagnostics');
     await page.locator('#invalid').evaluate(el => el.classList.add('dev-orbit'));
     assert.match(await page.locator('#invalid').evaluate(el => getComputedStyle(el, '::after').content), /⚠/, 'developer mode shows structure diagnostics');

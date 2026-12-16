@@ -73,7 +73,9 @@ Rings, satellites and capsules are invisible until you style them with plain CSS
 | `.spin-lock` | satellite | Content turns with its angle (top points at the center) instead of staying upright. |
 | `.at-top`, `.at-bottom`, `.at-top-left` … | bigbang | Puts the center on an edge or corner of the box (half and quarter dials). |
 | `--o-force` | gravity-spot | Reach. Leave it alone; set a length (`300px`) only for a fixed size, or `100cqw` to reach the width of a wide box. |
-| `.dev-orbit` | bigbang | Draws the lanes and reports structure mistakes in the console. |
+| `.dev-orbit` | bigbang | Draws the lanes and warns about structure, overlapping labels and text outside the universe. |
+| `o-repeat="60"` | vector, satellite, side | Creates 60 marks including the original. Each kind on a ring gets numeric `--o-index` (from 0), `--o-count` and `--o-fraction` (0 to 1). |
+| `o-weight="2"` | satellite, vector | The gap after this mark weighs twice as much as the default gap. |
 
 `--o-range`, `--o-from`, `--o-size-ratio`, `--o-gap` and `--o-max` cascade, so one value on the `.gravity-spot` applies to every ring. A common gauge shape is `range-240 from-240` (gap at the bottom) or `range-270 from-225`; a top half circle is `range-180 from-270`.
 
@@ -222,7 +224,7 @@ Curved text (titles along a ring, labels that read upright at the bottom) is in 
 
 ## Mistakes to avoid
 
-Add `dev-orbit` to the `.bigbang` while building and read the console. Messages start with `[orbit]`; structure messages appear only with `dev-orbit`, the others always. Remove the class when done.
+Add `dev-orbit` to the `.bigbang` while building and read the console. Messages start with `[orbit]`. Structure and collision checks run only in developer mode. Remove the class when done.
 
 | Mistake | What happens | Fix |
 | --- | --- | --- |
@@ -239,7 +241,11 @@ Add `dev-orbit` to the `.bigbang` while building and read the console. Messages 
 
 ## Runtime API
 
-Usually nothing needs calling: the runtime watches added, removed and reordered elements, `class` changes, inline `--o-*` properties, the attributes of `<o-arc>` and `<o-progress>`, and container size.
+The runtime watches added, removed and reordered elements, changes to `class`, `o-repeat`, `o-weight`, inline `--o-*` properties, the attributes of `<o-arc>` and `<o-progress>`, and container size.
+
+- `Orbit.repeat(fragment)` expands marks synchronously when a detached template needs customization before insertion. Layout expands repeats automatically.
+- `Orbit.pointer(element, event)` returns `{ angle, radius, x, y }` measured from the element’s center. Degrees increase clockwise from north. Distances are in CSS pixels.
+- `Orbit.angleDelta(350, 10)` gives 20 degrees. `Orbit.lerpAngle(350, 10, 0.5)` returns 360 so a needle takes the shortest turn.
 
 - `await Orbit.ready()`: resolves when every pending layout is drawn. Accepts an element, document or shadow root. Use it in tests and before measuring.
 - `o-rendered`: event fired by each `<o-arc>` and `<o-progress>` after it redraws; it bubbles.
