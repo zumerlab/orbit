@@ -199,7 +199,10 @@ export class OrbitRadarChart extends OrbitKitElement {
 
     for (const point of this._points.flat()) {
       point.addEventListener('pointerenter', () => this._activate(point, false));
-      point.addEventListener('pointerleave', () => this._activate(this.contains(this.ownerDocument.activeElement) && this.ownerDocument.activeElement.classList?.contains('ok-rc-point') ? this.ownerDocument.activeElement : null, false));
+      point.addEventListener('pointerleave', () => {
+        const active = this._focusedElement();
+        this._activate(active?.classList.contains('ok-rc-point') ? active : null, false);
+      });
       point.addEventListener('focus', () => this._activate(point, true));
       point.addEventListener('blur', () => this._activate(null, false));
       point.addEventListener('click', () => { point.focus?.(); this._select(point); });

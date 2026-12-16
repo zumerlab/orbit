@@ -18,7 +18,7 @@
  * The value is "HH:MM" (24-hour), or "" when nothing is picked. It is a form
  * control. Events: `input` on every change, `change` when a gesture or key ends.
  */
-import { OrbitKitElement, FormControl, define, injectStyleOnce, universe, escapeHTML as e, pointerAngle, withShared, FORM_ATTRS } from './base.js';
+import { OrbitKitElement, FormControl, define, injectStyleOnce, universe, escapeHTML as e, pointerLanes, withShared, FORM_ATTRS } from './base.js';
 import { parseClock, clockValue, clockText, twelveHour } from './o-range.js';
 
 const DAY = 1440;
@@ -282,7 +282,9 @@ export class OrbitTimePicker extends FormControl(OrbitKitElement) {
 
   /** The time under the pointer in the current view, or null for a number out of reach. */
   _timeAt(event, cfg) {
-    const angle = pointerAngle(event, this._box);
+    const point = pointerLanes(event, this._box);
+    if (!point) return null;
+    const { angle } = point;
     const t = cfg.value, has = t != null;
     if (cfg.view === 'minutes') {
       const h = has ? Math.floor(t / 60) : 0;
@@ -296,8 +298,7 @@ export class OrbitTimePicker extends FormControl(OrbitKitElement) {
     let h;
     if (cfg.twelve) h = i + ((has ? t >= 720 : this._pm) ? 12 : 0);
     else {
-      const r = this._box.getBoundingClientRect();
-      const lanes = Math.hypot(event.clientX - (r.left + r.width / 2), event.clientY - (r.top + r.height / 2)) / (r.width / 24);
+      const lanes = Math.hypot(point.x, point.y);
       h = lanes < 8.5 ? (i ? i + 12 : 0) : i || 12;
     }
     return this._inHour(h, has ? t % 60 : 0, cfg);

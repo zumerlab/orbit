@@ -334,12 +334,12 @@ const accentCSS = () => {
 };
 
 function exampleDocument({ html = '', css = '', js = '', kit = false, light = false, body = '' }, standalone = false) {
-  // Copied examples need the same Orbit build as the editor, including
+  // Copied examples need the same Orbit and Kit builds as the editor, including
   // features that are live on the docs site before the next npm release.
   const build = standalone ? 'https://zumerlab.com/orbit/orbit/' : at('orbit/');
   const css1 = build + 'orbit.min.css';
   const js1 = build + 'orbit.min.js';
-  const kitSrc = standalone ? 'https://unpkg.com/@zumer/orbit-kit/src/orbit-kit.js' : at('kit/src/orbit-kit.js');
+  const kitSrc = standalone ? 'https://zumerlab.com/orbit/kit/src/orbit-kit.js' : at('kit/src/orbit-kit.js');
   const classes = [light ? 'light' : '', body].filter(Boolean).join(' ');
   return `<!doctype html>
 <html lang="en">

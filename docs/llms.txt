@@ -64,7 +64,7 @@ Install: `npm install @zumer/orbit`, then `import '@zumer/orbit/style'` and `imp
 
 ## Orbit Kit
 
-- [Orbit Kit](https://zumerlab.com/orbit/kit/): Orbit Kit: ready-made radial components built on Orbit 2. Gauges, charts, knobs, menus, instruments, clocks, timers and status rings, one tag each.
+- [Orbit Kit](https://zumerlab.com/orbit/kit/): Ready-made radial components for Orbit 2 and 3. Gauges, charts, knobs, menus, instruments, clocks, timers and status rings, one tag each.
 - [Shared options](https://zumerlab.com/orbit/kit/options.html): Themes, number format, min, max and step, and forms work the same in every Orbit Kit component.
 - [Gauge](https://zumerlab.com/orbit/kit/gauge.html): o-gauge shows one value on an arc, with a readout in the middle.
 - [Donut](https://zumerlab.com/orbit/kit/donut.html): o-donut draws a donut chart from a JSON array.

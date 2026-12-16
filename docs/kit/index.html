@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Orbit Kit · Orbit</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/kit/">
-  <meta name="description" content="Orbit Kit: ready-made radial components built on Orbit 2. Gauges, charts, knobs, menus, instruments, clocks, timers and status rings, one tag each.">
+  <meta name="description" content="Ready-made radial components for Orbit 2 and 3. Gauges, charts, knobs, menus, instruments, clocks, timers and status rings, one tag each.">
   <link rel="icon" href="../brand/favicon.svg">
   <style>.page ul.kit-cards { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); padding: 0; }</style>
   <link rel="stylesheet" href="../assets/site.css">
@@ -44,15 +44,20 @@ body { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align
 <p>Each component writes the Orbit structure you would write by hand (a <code>.bigbang</code>, a <code>.gravity-spot</code>, rings, arcs and satellites) into the page, so it scales with its box, takes your CSS and shows up as plain elements in the inspector. When you need something the kit does not do, open the inspector and start from what it built.</p>
 
 <h2 id="install">Install</h2>
-<p>Orbit Kit 2.1.0 declares Orbit 2.x as a peer dependency. Install a compatible pair together. Check the <a href="../migrating.html#from-2-x">migration guide</a> before upgrading Orbit.</p>
-<pre><code>npm install @zumer/orbit@2 @zumer/orbit-kit@2.1.0</code></pre>
-<pre><code>import '@zumer/orbit/style'
+<p>Orbit Kit 2.2.0 works with Orbit 2 and 3. If you are moving from Orbit 2 to 3, follow the <a href="../migrating.html#orbit-kit">upgrade steps</a>.</p>
+<h3>Orbit 3</h3>
+<pre><code class="language-sh">npm install @zumer/orbit@3 @zumer/orbit-kit@2.2.0</code></pre>
+<h3>Orbit 2</h3>
+<pre><code class="language-sh">npm install @zumer/orbit@2 @zumer/orbit-kit@2.2.0</code></pre>
+<h3>Load the components</h3>
+<p>Use the same imports with either version.</p>
+<pre><code class="language-js">import '@zumer/orbit/style'
 import '@zumer/orbit'
 import '@zumer/orbit-kit'</code></pre>
-<p>Or in a plain page:</p>
-<pre><code>&lt;link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@2.3.1/dist/orbit.min.css"&gt;
-&lt;script defer src="https://unpkg.com/@zumer/orbit@2.3.1/dist/orbit.min.js"&gt;&lt;/script&gt;
-&lt;script type="module" src="https://unpkg.com/@zumer/orbit-kit@2.1.0/src/orbit-kit.js"&gt;&lt;/script&gt;</code></pre>
+<p>In plain HTML, load Orbit 3.0.0 before Orbit Kit 2.2.0.</p>
+<pre><code class="language-html">&lt;link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css"&gt;
+&lt;script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="https://unpkg.com/@zumer/orbit-kit@2.2.0/src/orbit-kit.js"&gt;&lt;/script&gt;</code></pre>
 <p>The entry registers every component. To load only some, import their files: <code>import '@zumer/orbit-kit/o-gauge.js'</code>.</p>
 <p>Inside a shadow root (a card, a component of yours) the page's stylesheets do not reach the components. The kit adopts its own stylesheets into that root on its own. Orbit's stylesheet is yours to put there, as for any Orbit layout in shadow DOM: <code>root.adoptedStyleSheets = [orbitSheet]</code>, or a <code>&lt;link&gt;</code> inside the root.</p>
 
@@ -114,7 +119,7 @@ import '@zumer/orbit-kit'</code></pre>
 <h2>Coming from 0.x</h2>
 <p>Tag names and attributes from 0.x still work. What changed is underneath:</p>
 <ul>
-<li>The kit runs on Orbit 2 and no longer works with 1.x.</li>
+<li>Use Orbit 2 or 3 with a compatible Kit build. Orbit 1.x is unsupported.</li>
 <li>Components are sized by their universe. The outer band touches the edge of the widget, so a gauge looks a little bigger in the same <code>size</code>.</li>
 <li><code>thickness</code> sets band thickness. <code>orbit</code> and <code>stroke-width</code> still work as before.</li>
 <li><code>gap</code> is now a share of the widget width, the same in the donut, the menu and the status ring.</li>

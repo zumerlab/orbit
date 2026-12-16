@@ -1353,9 +1353,15 @@ Keep `.bigbang`, `.gravity-spot`, `.orbit-N` and the marks inside each ring. Exi
 
 ### Upgrade the stylesheet and runtime together
 
-**Using Orbit Kit?** Check which Orbit versions your Kit release supports. [Orbit Kit 2.1.0](https://zumerlab.com/orbit/kit/index.html#install) requires `@zumer/orbit@^2.0.0`. Stay on 2.x until your Kit release supports Orbit 3.
+**Using Orbit Kit?** Kit 2.2.0 supports both Orbit 2 and 3. If you use Kit 2.1.0, upgrade both packages together. Keep your existing component tags, attributes and imports.
 
-For npm, update the package and keep your existing imports from `@zumer/orbit/style` and `@zumer/orbit`.
+```sh
+npm install @zumer/orbit@3 @zumer/orbit-kit@2.2.0
+```
+
+For plain HTML, use the [Orbit Kit CDN snippet](https://zumerlab.com/orbit/kit/index.html#install).
+
+For Orbit alone, update the package and keep your existing imports from `@zumer/orbit/style` and `@zumer/orbit`.
 
 ```sh
 npm install @zumer/orbit@3
@@ -6721,24 +6727,36 @@ Each component writes the Orbit structure you would write by hand (a `.bigbang`,
 
 ## Install
 
-Orbit Kit 2.1.0 declares Orbit 2.x as a peer dependency. Install a compatible pair together. Check the [migration guide](https://zumerlab.com/orbit/migrating.html#from-2-x) before upgrading Orbit.
+Orbit Kit 2.2.0 works with Orbit 2 and 3. If you are moving from Orbit 2 to 3, follow the [upgrade steps](https://zumerlab.com/orbit/migrating.html#orbit-kit).
 
-```
-npm install @zumer/orbit@2 @zumer/orbit-kit@2.1.0
+### Orbit 3
+
+```sh
+npm install @zumer/orbit@3 @zumer/orbit-kit@2.2.0
 ```
 
+### Orbit 2
+
+```sh
+npm install @zumer/orbit@2 @zumer/orbit-kit@2.2.0
 ```
+
+### Load the components
+
+Use the same imports with either version.
+
+```js
 import '@zumer/orbit/style'
 import '@zumer/orbit'
 import '@zumer/orbit-kit'
 ```
 
-Or in a plain page:
+In plain HTML, load Orbit 3.0.0 before Orbit Kit 2.2.0.
 
-```
-<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@2.3.1/dist/orbit.min.css">
-<script defer src="https://unpkg.com/@zumer/orbit@2.3.1/dist/orbit.min.js"></script>
-<script type="module" src="https://unpkg.com/@zumer/orbit-kit@2.1.0/src/orbit-kit.js"></script>
+```html
+<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css">
+<script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"></script>
+<script type="module" src="https://unpkg.com/@zumer/orbit-kit@2.2.0/src/orbit-kit.js"></script>
 ```
 
 The entry registers every component. To load only some, import their files: `import '@zumer/orbit-kit/o-gauge.js'`.
@@ -6810,7 +6828,7 @@ Every component has a role and a name that follow its value: gauges and instrume
 
 Tag names and attributes from 0.x still work. What changed is underneath:
 
-- The kit runs on Orbit 2 and no longer works with 1.x.
+- Use Orbit 2 or 3 with a compatible Kit build. Orbit 1.x is unsupported.
 - Components are sized by their universe. The outer band touches the edge of the widget, so a gauge looks a little bigger in the same `size`.
 - `thickness` sets band thickness. `orbit` and `stroke-width` still work as before.
 - `gap` is now a share of the widget width, the same in the donut, the menu and the status ring.

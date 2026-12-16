@@ -123,7 +123,7 @@ export class OrbitStatus extends OrbitKitElement {
     for (const seg of this._segments) {
       seg.addEventListener('click', () => { seg.focus(); this._select(seg); });
       seg.addEventListener('pointerenter', () => this._show(seg));
-      seg.addEventListener('pointerleave', () => this._show(this.contains(this.ownerDocument.activeElement) ? this.ownerDocument.activeElement : null));
+      seg.addEventListener('pointerleave', () => this._show(this._focusedElement()));
       seg.addEventListener('focus', () => { this._roving(seg); this._show(seg); });
       seg.addEventListener('blur', () => this._show(null));
     }
@@ -143,7 +143,7 @@ export class OrbitStatus extends OrbitKitElement {
     this._counts = counts;
     this._leaves = leaves;
     if (this._title) { this._title.textContent = cfg.label ?? ''; this._title.hidden = !cfg.label; }
-    this._show(this.contains?.(this.ownerDocument?.activeElement) ? this.ownerDocument.activeElement : null);
+    this._show(this._focusedElement());
     const parts = STATUSES.filter((s) => counts[s]).map((s) => `${counts[s]} ${WORDS[s].toLowerCase()}`);
     this._describe(`${cfg.label ? `${cfg.label}: ` : ''}${parts.join(', ') || 'no items'}`, 'group');
   }

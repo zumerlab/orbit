@@ -10,13 +10,13 @@
  *   build(cfg)              -> render the Orbit structure into the light DOM
  *   sync(cfg)               -> patch values without a rebuild
  *
- * Sizing follows Orbit 2: the .bigbang is the universe and its width is the
+ * The .bigbang is the Orbit universe. Its width comes from the
  * `size` attribute. orbit-12 reaches its edge, so the kit lays everything out
  * in lanes (twelfths of the radius) and leaves --o-force alone.
  *
  * LIGHT DOM on purpose: Orbit positions elements through global CSS and
  * inherited --o-* custom properties, and its runtime watches the document.
- * Requires @zumer/orbit 2 (CSS + JS) on the page; it is a peer dependency.
+ * Load the CSS and JS of the peer dependency @zumer/orbit (2.x or 3.x).
  */
 export const HTMLElementBase = typeof HTMLElement === 'undefined' ? class {} : HTMLElement;
 
@@ -130,16 +130,42 @@ export function formatNumber(value, { format = 'decimal', locale, decimals, curr
   return String(n);
 }
 
-/** The x/y angle of a pointer around the center of a box, in degrees clockwise from 12 o'clock. */
+function inDepthScene(box) {
+  for (let node = box; node; node = node.getRootNode?.().host) {
+    if (node.closest?.('.depth, .orbit-camera')) return true;
+  }
+  return false;
+}
+
+/** Pointer coordinates in lanes from the dial center, with 12 lanes per radius. */
+export function pointerLanes(event, box) {
+  const orbit = box?.ownerDocument?.defaultView?.Orbit;
+  if (typeof orbit?.pointer === 'function' && inDepthScene(box)) {
+    // In Orbit 3 the projected box can be tilted or foreshortened. Measure
+    // the positioned center again on each event as the camera can move.
+    const spot = box.querySelector('.gravity-spot');
+    const point = orbit.pointer(spot, event, { space: 'local' });
+    const lane = Math.min(box.clientWidth, box.clientHeight) / 24;
+    if (!point || !lane) return null;
+    return { x: point.x / lane, y: point.y / lane, angle: point.angle };
+  }
+  // Plain dials and Orbit 2 only need the visible box.
+  const rect = box?.getBoundingClientRect?.();
+  if (!rect?.width || !rect.height) return null;
+  const lane = Math.min(rect.width, rect.height) / 24;
+  const x = (event.clientX - (rect.left + rect.width / 2)) / lane;
+  const y = (event.clientY - (rect.top + rect.height / 2)) / lane;
+  const angle = x || y ? (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360 : 0;
+  return { x, y, angle };
+}
+
+/** Degrees clockwise from 12 o'clock. An edge-on dial has no pointer angle. */
 export function pointerAngle(event, box) {
-  const r = box?.getBoundingClientRect?.();
-  if (!r) return 0;
-  const angle = Math.atan2(event.clientX - (r.left + r.width / 2), (r.top + r.height / 2) - event.clientY) * 180 / Math.PI;
-  return (angle + 360) % 360;
+  return pointerLanes(event, box)?.angle ?? null;
 }
 
 /**
- * The value at a screen angle on an arc that starts at `from` and spans
+ * The value at an angle on an arc that starts at `from` and spans
  * `range` degrees. Past the end of a partial arc it snaps to the closer end.
  */
 export function valueAtAngle(angle, { from = 0, range = 360, min = 0, max = 100 }) {
@@ -180,7 +206,7 @@ export function safeIcon(value) {
 
 /**
  * The universe a component renders: a .bigbang as wide as `size` (square by
- * default, like every Orbit 2 universe) with one gravity spot.
+ * default) with one gravity spot.
  */
 export function universe(size, content, { spot = '', cls = '', box = '' } = {}) {
   return `<div class="bigbang${cls ? ` ${cls}` : ''}" style="width:${escapeHTML(size)}${box ? `;${escapeHTML(box)}` : ''}">` +
@@ -218,6 +244,12 @@ export class OrbitKitElement extends HTMLElementBase {
 
   disconnectedCallback() {
     this.onDisconnected?.();
+  }
+
+  // In a shadow tree document.activeElement points to the host.
+  _focusedElement() {
+    const active = (this.getRootNode?.() ?? this.ownerDocument)?.activeElement;
+    return active && (active === this || this.contains?.(active)) ? active : null;
   }
 
   /** Parse a numeric attribute with a fallback. */

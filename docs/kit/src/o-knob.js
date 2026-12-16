@@ -151,8 +151,8 @@ export class OrbitKnob extends FormControl(OrbitKitElement) {
   /** The value under the pointer, from its angle around the center. */
   _valueAt(event) {
     const cfg = this.readConfig();
-    if (!this._box?.getBoundingClientRect || !cfg.range) return cfg.value;
-    return valueAtAngle(pointerAngle(event, this._box), cfg);
+    const angle = pointerAngle(event, this._box);
+    return angle == null || !cfg.range ? cfg.value : valueAtAngle(angle, cfg);
   }
 
   _stopDrag() {
@@ -172,7 +172,7 @@ export class OrbitKnob extends FormControl(OrbitKitElement) {
   }
 
   _onWheel(event) {
-    if (this._isDisabled() || this.ownerDocument?.activeElement !== this || !event.deltaY) return;
+    if (this._isDisabled() || this._focusedElement() !== this || !event.deltaY) return;
     event.preventDefault();
     const cfg = this.readConfig();
     this._commit(cfg.value + (event.deltaY < 0 ? 1 : -1) * (cfg.step || cfg.span / 100), { change: true });
