@@ -39,6 +39,55 @@ function orbit(items, angles) {
   }
 }
 
+async function checkFallbackFocus(page) {
+  const result = await page.evaluate(async css => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = '<style>' + css +
+      'nav{width:650px;height:650px;gap:8px;overflow:auto}label{width:110px;height:42px;display:grid;place-items:center}' +
+      '</style><nav dir="rtl" o-layout="orbit">' +
+      '<label><input type="checkbox">Day</label>'.repeat(16) + '</nav>';
+    const menu = root.querySelector('nav');
+    const input = menu.lastElementChild.firstElementChild;
+    const initialScroll = scrollY;
+    const steps = [];
+    const sample = async () => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await Orbit.ready(root);
+      const outer = menu.getBoundingClientRect();
+      const inner = input.parentElement.getBoundingClientRect();
+      steps.push({
+        radial: menu.hasAttribute('data-orbit-flow'),
+        focused: root.activeElement === input,
+        visible: inner.top >= outer.top && inner.bottom <= outer.bottom,
+        pageMoved: scrollY !== initialScroll
+      });
+    };
+    Orbit.refresh(root);
+    input.focus({ preventScroll: true });
+    await sample();
+    menu.style.width = '260px';
+    menu.style.height = '200px';
+    await sample();
+    menu.scrollTop = 55;
+    Orbit.refresh(root);
+    await sample();
+    const preserved = menu.scrollTop;
+    menu.scrollTop = menu.scrollHeight;
+    menu.style.width = '155px';
+    await sample();
+    menu.style.width = menu.style.height = '650px';
+    await sample();
+    host.remove();
+    return { steps, preserved };
+  }, css);
+  assert.ok(result.steps.every(step => step.focused && !step.pageMoved), 'preserve focus and page scroll');
+  assert.deepEqual(result.steps.map(step => step.radial), [true, false, false, false, true]);
+  assert.deepEqual(result.steps.map(step => step.visible), [true, true, false, true, true],
+    'keep the focused label visible on reflow unless the user scrolled away');
+  assert.equal(result.preserved, 55, 'refresh respects manual scrolling away from the active input');
+}
+
 for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.trim())) {
   const browser = await playwright[name].launch();
   try {
@@ -267,6 +316,7 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     }, { css, styles, menu });
     await ready();
     orbit(await page.locator('section nav').evaluate(read), full);
+    await checkFallbackFocus(page);
     assert.deepEqual(errors, []);
     console.log(name + ': semantic orbit, native modes, keyboard order, resizing, cleanup and shadow root passed');
   } finally {
