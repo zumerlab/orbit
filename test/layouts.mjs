@@ -10,7 +10,25 @@ try {
   await page.route('**/zumerlab.js', route => route.fulfill({ body: '' }));
   await page.route('https://api.github.com/**', route => route.fulfill({ json: {} }));
   await page.goto(`http://127.0.0.1:${process.env.PORT ?? 5174}/layouts.html`);
-  const examples = page.locator('figure.example');
+  const demo = page.locator('figure[data-title="Weekly schedule"]');
+  assert.equal(await demo.locator('[data-js], [data-tab=js]').count(), 0);
+  const week = demo.frameLocator('iframe');
+  const schedule = week.locator('#week');
+  await week.locator('[data-orbit-flow]').waitFor();
+  assert.equal(await schedule.locator(':scope > label').count(), 7);
+  await week.getByRole('checkbox', { name: 'Tue' }).check();
+  for (const mode of ['flex', 'grid', 'orbit']) {
+    await week.locator('button[value="' + mode + '"]').click();
+    await schedule.evaluate(() => Orbit.ready());
+    assert.equal(await schedule.getAttribute('o-layout'), mode);
+    assert.ok(await week.getByRole('checkbox', { name: 'Tue' }).isChecked());
+    if (mode === 'orbit') assert.ok(await schedule.evaluate(el => el.hasAttribute('data-orbit-flow')));
+    else assert.equal(await schedule.evaluate(el => getComputedStyle(el).display), mode);
+  }
+  await demo.locator('[data-tab=html]').click();
+  assert.match(await demo.locator('textarea').inputValue(), /id="week" o-layout="orbit"/);
+  await demo.locator('[data-tab=html]').click();
+  const examples = page.locator('.comparison figure.example');
   assert.equal(await examples.count(), 3);
   const [flex, grid, wheel] = [0, 1, 2].map(i => examples.nth(i).frameLocator('iframe'));
   for (const frame of [flex, grid, wheel]) {
@@ -35,14 +53,14 @@ try {
   const css = examples.nth(1).locator('textarea');
   await css.fill((await css.inputValue()).replace('repeat(3, 1fr)', 'repeat(2, 1fr)'));
   await page.waitForFunction(() => {
-    const doc = document.querySelectorAll('iframe.preview')[1].contentDocument;
+    const doc = document.querySelector('.comparison iframe[title="Grid swatch palette"]').contentDocument;
     const grid = doc?.querySelector('.palette');
     return grid && getComputedStyle(grid).gridTemplateColumns.split(' ').length === 2;
   });
   assert.ok(await grid.getByRole('radio', { name: 'Leaf' }).isChecked(), 'choice survived edit');
   await page.setViewportSize({ width: 320, height: 760 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  for (const frame of [flex, grid, wheel]) {
+  for (const frame of [week, flex, grid, wheel]) {
     assert.ok(await frame.locator('body').evaluate(el =>
       el.scrollHeight <= innerHeight && el.scrollWidth <= innerWidth));
   }

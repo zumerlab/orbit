@@ -9,7 +9,35 @@
 
 **Orbit is a radial layout system for HTML.** Use Flexbox to arrange tools along an axis, Grid to align rows and columns, and Orbit to place elements around a center.
 
-Take a color picker. A toolbar keeps the swatches in reach. A grid makes a palette easy to scan. A wheel shows that 359° and 0° are neighbors. [Try the same six colors in all three layouts](https://zumerlab.com/orbit/layouts.html) and edit the source.
+A calendar grid helps you find a date. A circle makes it obvious that Sunday and Monday are neighbors. [Try the same seven checkboxes in all three layouts](docs/layouts.html) and edit the source.
+
+## One container
+
+With the stylesheet and runtime from this repository build, put `o-layout="orbit"` on an ordinary HTML container. Each direct child keeps its identity, input state and place in the tab order.
+
+```html
+<nav o-layout="orbit" aria-label="Sections">
+  <a href="#news">News</a>
+  <a href="#events">Events</a>
+  <a href="#people">People</a>
+  <a href="#places">Places</a>
+</nav>
+```
+
+```css
+nav {
+  width: min(100%, 20rem);
+  gap: .75rem;
+  flex-wrap: wrap;
+  grid-template-columns: repeat(2, 1fr);
+}
+```
+
+Change the attribute to `flex` or `grid` to use the browser’s Flexbox or Grid implementation. The radial mode fits upright items to the available space and falls back to a wrapping row when space runs out. Set `--o-from` and `--o-range` to describe an arc. Add `.at-center` to one child to reserve the middle.
+
+This feature is in the repository build. Run `npm ci` and `npm run docs` to try [the comparison locally](http://localhost:5174/layouts.html). Orbit is a library. The [independent CSS discussion draft](proposals/radial-layout/README.md) explores what a native radial layout would need.
+
+## Multiple rings and depth
 
 Give each ring a radius and add your own buttons, links or labels. CSS handles the geometry and styling. A small JavaScript runtime updates numbering, spacing and SVG arcs as the DOM changes. You can nest a responsive watch face, radial menu or 3D view inside a regular Flexbox or Grid layout.
 
