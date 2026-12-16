@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. 
 
+#### [v3.1.0](https://github.com/zumerlab/orbit/compare/v3.0.0...v3.1.0)
+
+> 16 December 2026
+
+**Features**
+
+- add an optional SVG layout inspector and use Roboto across the Orbit site [`25c55b7`](https://github.com/zumerlab/orbit/commit/25c55b70ac33383cae0b45fa102f2e1ceee36a18)
+
+**Docs**
+
+- update the Orbit 3 migration guide for Orbit Kit [`#61`](https://github.com/zumerlab/orbit/pull/61)
+- share Orbit 3 skills across Claude, Codex and ChatGPT [`e762d9f`](https://github.com/zumerlab/orbit/commit/e762d9f53d228e00e96dca50e12d7043ce19078c)
+- test radial box distribution against Grid and Motion Path [`bf5d624`](https://github.com/zumerlab/orbit/commit/bf5d624b429f1e44930f8b67a5bd8c507b337edc)
+- add a Coming from 2.x guide with an editable Orbit 3 gauge [`9f4d4c0`](https://github.com/zumerlab/orbit/commit/9f4d4c0bc14e95da575147b530562c33e4bc106e)
+- use the Orbit 3 compatible Kit build in previews and copied pages [`8969c8c`](https://github.com/zumerlab/orbit/commit/8969c8ce14d59489de740bb4e641515f951cbd0c)
+- show how to upgrade Orbit and Kit together from 2.x [`f54ebf8`](https://github.com/zumerlab/orbit/commit/f54ebf84aaf3cfb831b6a354bd81ff851190a362)
+- prepare a focused CSSWG question with pinned examples [`6b934ad`](https://github.com/zumerlab/orbit/commit/6b934adf310072165e2848ecd36d79f24e0e732a)
+- use the published Orbit Kit 2.2.0 package for npm and CDN installs [`d7028be`](https://github.com/zumerlab/orbit/commit/d7028be331a2968c39312533bf54b4e6ae1cc031)
+
+**Chores**
+
+- align bump and release with SnapDOM and compile on prepack [`#62`](https://github.com/zumerlab/orbit/pull/62)
+- align release scripts with SnapDOM and compile on prepack [`5b0bce9`](https://github.com/zumerlab/orbit/commit/5b0bce94b7bc62e48425fbe2aeef57f041a4f4db)
+
 #### [v3.0.0](https://github.com/zumerlab/orbit/compare/v2.3.1...v3.0.0)
 
 > 16 December 2026
