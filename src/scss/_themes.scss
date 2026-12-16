@@ -109,67 +109,11 @@
 
 }
 
-/* Developer mode last: it combines with a theme on the same element. */
-.dev-orbit.gravity-spot {
-    background: none;
-    border: 1px dashed var(--o-red-light); 
+// The lightweight guides must leave measured sizes, paint and focus alone.
+// The optional inspector draws its own guides in a separate SVG.
+:where(:root:not(:has(> [data-orbit-inspector]))) .dev-orbit {
+  :where(.gravity-spot, #{$orbit-selector}, .satellite):not(:focus-visible),
+  &:where([o-layout="orbit"]) > :not(:focus-visible) {
+    outline: 1px dashed var(--o-red-light, #ee5762);
   }
-  
-.dev-orbit {
-  .gravity-spot {
-    background: none;
-    border: 1px dashed var(--o-red-light); 
-  }
-  
-  #{$orbit-selector} {
-    border: 1px dashed var(--o-red-light);
-  }
-  
-  .satellite {
-    background-color: transparent;
-    border: 1px dashed var(--o-red-light);
-  }
-  
-  .vector {
-    border: none;
-    background: var(--o-red-light);
-  }
-  
-  .side {
-    border: none;
-    background: var(--o-red-light);
-  }
-  
-  o-progress {
-    --o-fill: var(--o-red-lighter);
-    --o-stroke: var(--o-red-lighter);
-    --o-stroke-width: 1;
-    --o-back-fill: var(--o-red-lighter);
-    --o-back-stroke: var(--o-red-lighter);
-    --o-back-stroke-width: 1;
-    fill-opacity: 0.5;
-  }
-
-  o-progress:hover {
-    --o-fill: var(--o-red-light);
-    --o-stroke: var(--o-red-light);
-    --o-stroke-width: 2;
-    --o-back-fill: var(--o-red-light);
-    --o-back-stroke: var(--o-red-light);
-    --o-back-stroke-width: 2;
-  }
-  
-  o-arc {
-    --o-fill: var(--o-red-lighter);
-    --o-stroke: var(--o-red-lighter);
-    --o-stroke-width: 1;
-    fill-opacity: 0.5;
-  }
-
-  o-arc:hover {
-    --o-fill:  var(--o-red-light);
-    --o-stroke: var(--o-red-light);
-    --o-stroke-width: 2;
-  }
-  
 }

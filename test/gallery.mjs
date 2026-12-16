@@ -142,6 +142,7 @@ try {
   assert.match(copied, /o-repeat="48"/);
   assert.ok(copied.includes('https://zumerlab.com/orbit/orbit/orbit.min.js'));
   assert.ok(copied.includes('https://zumerlab.com/orbit/orbit/orbit.min.css'));
+  assert.ok(copied.includes('https://zumerlab.com/orbit/assets/fonts.css'));
   assert.match(copied, /Orbit\.repeat\(drawing\)/);
   assert.doesNotMatch(copied, /repeatMarks|data-repeat/);
   assert.doesNotMatch(copied, /model\.render|drawing\.innerHTML|pieces\[/);
@@ -150,13 +151,17 @@ try {
   // checkout will publish, even if the installed npm version is older.
   const standalone = await browser.newPage();
   standalone.on('pageerror', error => errors.push(error.message));
-  await standalone.route('https://zumerlab.com/orbit/orbit/*', async route => {
-    const file = new URL(route.request().url()).pathname.split('/').pop();
-    const response = await standalone.request.get(new URL('/orbit/' + file, gallery).href);
-    await route.fulfill({ response });
+  await standalone.route('https://zumerlab.com/orbit/**', async route => {
+    const path = new URL(route.request().url()).pathname.slice('/orbit'.length);
+    const response = await standalone.request.get(new URL(path, gallery).href);
+    await route.fulfill({ response, headers: { ...response.headers(), 'access-control-allow-origin': '*' } });
   });
   await standalone.setContent(copied);
   await standalone.evaluate(() => Orbit.ready());
+  assert.ok(await standalone.evaluate(async () => {
+    const fonts = await document.fonts.load('500 15px Roboto');
+    return fonts.length > 0 && getComputedStyle(document.querySelector('.drawing')).fontFamily.startsWith('Roboto');
+  }), 'copied examples load the site font');
   assert.equal(await standalone.locator('.na-harmonics .vector').count(), 48);
   await standalone.locator('select').selectOption({ label: 'Vocals' });
   assert.notEqual(await standalone.locator('[data-loudness]').innerText(), '−17.5');

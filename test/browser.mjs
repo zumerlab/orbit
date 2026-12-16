@@ -28,7 +28,7 @@ for (const name of browsers) {
     assert(Math.abs(separation - 1) < .01, 'two static satellites are diametrically opposite before loading Orbit');
     assert.equal(await page.locator('#invalid').evaluate(el => getComputedStyle(el, '::after').content), 'none', 'production markup does not show diagnostics');
     await page.locator('#invalid').evaluate(el => el.classList.add('dev-orbit'));
-    assert.match(await page.locator('#invalid').evaluate(el => getComputedStyle(el, '::after').content), /⚠/, 'developer mode shows structure diagnostics');
+    assert.equal(await page.locator('#invalid p').evaluate(el => getComputedStyle(el).outlineStyle), 'dotted', 'developer mode shows structure diagnostics');
     await page.addScriptTag({ content: js });
     const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const fixture = async markup => {
@@ -304,7 +304,7 @@ for (const name of browsers) {
 
     // dev-orbit combines with a theme on the same element.
     await fixture('<div class="bigbang theme-cyan dev-orbit" style="width:300px"><div class="gravity-spot"><div class="orbit-8"><div class="satellite" id="dev-sat"><div class="capsule">A</div></div></div></div></div>');
-    assert.equal(await page.locator('#dev-sat').evaluate(el => getComputedStyle(el).borderTopStyle), 'dashed', 'dev-orbit wins over theme-cyan');
+    assert.equal(await page.locator('#dev-sat').evaluate(el => getComputedStyle(el).outlineStyle), 'dashed', 'dev-orbit outlines theme-cyan without replacing its border');
 
     // theme-cyan does not outrank a single class of yours.
     await page.addStyleTag({ content: '.my-sat { border: 3px solid rgb(1, 2, 3); }' });

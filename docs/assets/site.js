@@ -333,10 +333,11 @@ const accentCSS = () => {
   return vars ? `\n:root { ${Object.entries(vars).map(([k, v]) => `${k}: ${v};`).join(' ')} }` : '';
 };
 
-function exampleDocument({ html = '', css = '', js = '', kit = false, light = false, body = '' }, standalone = false) {
+function exampleDocument({ html = '', css = '', js = '', kit = false, dev = false, light = false, body = '' }, standalone = false) {
   // Copied examples need the same Orbit and Kit builds as the editor, including
   // features that are live on the docs site before the next npm release.
   const build = standalone ? 'https://zumerlab.com/orbit/orbit/' : at('orbit/');
+  const fonts = standalone ? 'https://zumerlab.com/orbit/assets/fonts.css' : at('assets/fonts.css');
   const css1 = build + 'orbit.min.css';
   const js1 = build + 'orbit.min.js';
   const kitSrc = standalone ? 'https://zumerlab.com/orbit/kit/src/orbit-kit.js' : at('kit/src/orbit-kit.js');
@@ -346,8 +347,9 @@ function exampleDocument({ html = '', css = '', js = '', kit = false, light = fa
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${fonts}">
   <link rel="stylesheet" href="${css1}">
-  <script src="${js1}"><\/script>${kit ? `\n  <script type="module" src="${kitSrc}"><\/script>` : ''}
+  <script src="${js1}"><\/script>${dev ? `\n  <script src="${build}orbit-dev.js"><\/script>` : ''}${kit ? `\n  <script type="module" src="${kitSrc}"><\/script>` : ''}
   <style>
 ${frameCSS.trim()}${accentCSS()}
   </style>
@@ -372,7 +374,7 @@ function example(fig, n) {
   };
   const state = {
     html: part('html'), css: part('css'), js: part('js'),
-    kit: fig.hasAttribute('data-kit'), light: fig.hasAttribute('data-light'), body: fig.dataset.body || '',
+    dev: fig.hasAttribute('data-dev'), kit: fig.hasAttribute('data-kit'), light: fig.hasAttribute('data-light'), body: fig.dataset.body || '',
   };
   const frame = document.createElement('iframe');
   frame.className = 'preview';

@@ -212,9 +212,7 @@
   clip-path: polygon(0 50%, 100% 0, 100% 100%);
 }
 .ax-numerals .capsule {
-  font:
-    2.15em Georgia,
-    serif;
+  font: 2.15em var(--font);
   text-shadow: 0 0.1em 0.3em #030513;
 }
 .ax-numerals .satellite:nth-child(3n + 1) .capsule {

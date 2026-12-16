@@ -1,9 +1,6 @@
 /* Three modern dials. All lengths in cqw are relative to the full bigbang. */
 .md-dial {
-  font:
-    500 1em/1 'Inter',
-    Arial,
-    sans-serif;
+  font: 500 1em/1 var(--font);
   text-align: center;
   color: #fff;
   font-variant-numeric: tabular-nums;
@@ -61,9 +58,7 @@
   background: #e1ddff;
 }
 .md-pulsar .md-scale .capsule {
-  font:
-    600 2.23cqw/1 'Mono',
-    monospace;
+  font: 600 2.23cqw/1 var(--font);
   color: #b3b0d6;
 }
 .md-pulsar .md-hour {
@@ -143,9 +138,7 @@
   letter-spacing: 0;
 }
 .md-pulsar .md-counter {
-  font:
-    600 5.4cqw/1 'Mono',
-    monospace;
+  font: 600 5.4cqw/1 var(--font);
   letter-spacing: 0.05em;
   color: #70f4ff;
   display: flex;
@@ -374,17 +367,13 @@
 .md-trail .md-brand o-arc {
   color: #e8e5dc;
   --o-fill: transparent;
-  font:
-    825 3.8cqw 'Inter',
-    sans-serif;
+  font: 825 3.8cqw var(--font);
   letter-spacing: 0.095em;
   text-shadow: 0.08cqw 0.23cqw 0.09cqw #000;
 }
 .md-trail .md-brand o-arc[flip] {
   color: #ff8a42;
-  font:
-    770 3.25cqw 'Inter',
-    sans-serif;
+  font: 770 3.25cqw var(--font);
   letter-spacing: 0.1em;
 }
 .md-trail .md-notches o-arc {
@@ -479,18 +468,14 @@
   justify-items: center;
   align-items: center;
   color: #202619;
-  font:
-    800 4.1cqw 'Mono',
-    monospace;
+  font: 800 4.1cqw var(--font);
   filter: drop-shadow(0.12cqw 0.26cqw 0.09cqw #2c311c42);
   gap: 1.4cqw;
 }
 .md-trail .md-flag {
   border: 0.28cqw solid #252b1c;
   border-radius: 0.65cqw;
-  font:
-    790 2.8cqw/1.2 'Inter',
-    sans-serif;
+  font: 790 2.8cqw/1.2 var(--font);
   padding: 0 1cqw;
   letter-spacing: 0.05em;
 }
@@ -589,9 +574,7 @@
   top: 44%;
 }
 .md-trail .md-lower {
-  font:
-    750 2.45cqw 'Inter',
-    sans-serif;
+  font: 750 2.45cqw var(--font);
   letter-spacing: 0.1em;
 }
 .md-trail .md-summit {

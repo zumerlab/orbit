@@ -27,7 +27,7 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 - Everything on a ring is one lane thick; `--o-size-ratio` sets thickness in lanes. A satellite is a universe too: a `.gravity-spot` inside it reaches its edge, and every gravity spot resets the defaults.
 - Angles start at the top and grow clockwise: `--o-range`/`range-N`, `--o-from`/`from-N`, `angle-N`, `ccw`, `fit-range`.
 - Structure: `.bigbang > .gravity-spot > .orbit-N > .satellite > .capsule`. Rings are direct children of a gravity spot, never of another ring. Centered content: `.orbit-0 > .satellite.at-center > .capsule`.
-- `dev-orbit` on the `.bigbang` draws the lanes and explains mistakes in the console, prefixed `[orbit]`.
+- `dev-orbit` on the `.bigbang` outlines lanes. Import @zumer/orbit/dev alongside the runtime for SVG guides, including ordinary containers and fallback reasons. Console messages are prefixed `[orbit]`.
 - Runtime: `Orbit.ready()`, `Orbit.refresh()`, the `o-rendered` event; `Orbit.resize()` only for a fixed px `--o-force`.
 - From 2.x: keep existing rings, upgrade CSS and JS together and check [migration notes](https://zumerlab.com/orbit/migrating.html#from-2-x) for CSS names, Orbit Kit and TypeScript mocks.
 - From 1.x: systems were 500px across. `--o-force: 500px` keeps that size; a 1.x `orbit-N` in a box W px wide lands near `orbit-(N × 500 / W)`.
@@ -60,7 +60,7 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 - [Depth, 3D layouts and cameras](https://zumerlab.com/orbit/craft/depth.html): Tilt a dial, measure local angles, distribute HTML on a sphere or helix, and move through the scene with an Orbit camera.
 - [Themes](https://zumerlab.com/orbit/craft/themes.html): Orbit's default theme, theme-cyan and the dev-orbit helper. All have zero specificity, so one class of yours always wins.
 - [Colors](https://zumerlab.com/orbit/craft/colors.html): Orbit's color palette: ten hues in seven shades each, as CSS custom properties.
-- [Visual aids](https://zumerlab.com/orbit/craft/visual-aids.html): dev-orbit draws the lanes of an Orbit layout, outlines elements in the wrong place and warns about overlapping satellites and labels that overlap or overflow.
+- [Visual aids](https://zumerlab.com/orbit/craft/visual-aids.html): Measure Orbit layouts with the optional SVG inspector. See automatic rings, curves, 3D coordinates, overlapping labels and why a layout switched to Flexbox.
 - [Runtime and resizing](https://zumerlab.com/orbit/craft/runtime.html): Learn how Orbit sizes layouts, repeats elements and tracks changes. Read pointer angles, interpolate across zero and wait for layouts to finish drawing.
 
 ## Frameworks

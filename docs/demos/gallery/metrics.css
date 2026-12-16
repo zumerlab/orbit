@@ -6,9 +6,7 @@
   padding: 0 4.5cqw 2.25cqw;
   height: 50cqw;
   color: #f9faff;
-  font:
-    500 2.65cqw/1.15 Inter,
-    sans-serif;
+  font: 500 2.65cqw/1.15 var(--font);
   text-align: left;
   white-space: nowrap;
   letter-spacing: -0.025em;
@@ -271,7 +269,7 @@
   font-weight: 450;
 }
 .mp-frac {
-  font-family: Mono, monospace;
+  font-family: var(--font);
   font-size: 2.3cqw;
   color: #bfb6df;
   text-align: right;

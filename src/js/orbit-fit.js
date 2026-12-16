@@ -142,7 +142,9 @@ function layout(ring, entry, view) {
   // Resolve percentages and shrink-to-fit sizes against the actual absolute
   // containing block before packing. Measuring flex boxes here can alternate
   // between fallback and radial placement on every ResizeObserver callback.
-  let invalid = direct && style.position === 'static';
+  // Keep the first failed constraint so the optional inspector can explain
+  // this pass without trying to pack the elements a second time.
+  let invalid = direct && style.position === 'static' ? 'static' : '';
   const wasRadial = direct && ring.hasAttribute('data-orbit-flow');
   // Temporarily removing the controls from flow can reset both scroll axes.
   const scrollLeft = direct && !wasRadial ? ring.scrollLeft : 0;
@@ -150,7 +152,7 @@ function layout(ring, entry, view) {
   if (direct && members.size && !wasRadial) {
     ring.setAttribute('data-orbit-flow', '');
     // Intrinsically sized containers can collapse when children leave flow.
-    invalid ||= ring.clientWidth < boxWidth || ring.clientHeight < boxHeight;
+    if (ring.clientWidth < boxWidth || ring.clientHeight < boxHeight) invalid ||= 'collapse';
   }
   const width = boxWidth - left - (direct ? parseFloat(style.paddingRight) : 0);
   const height = boxHeight - top - (direct ? parseFloat(style.paddingBottom) : 0);
@@ -174,12 +176,13 @@ function layout(ring, entry, view) {
     const childStyle = direct && view.getComputedStyle(element);
     // A stronger CSS rule may still keep a child in normal flow. Applying
     // radial coordinates from that starting position can push it offscreen.
-    if (direct && childStyle.position !== 'absolute') invalid = true;
+    if (direct && childStyle.position !== 'absolute') invalid ||= 'position';
     const { width: w, height: h, dx, dy } = direct
       ? marginBox(childStyle, ew, eh) : { width: ew, height: eh };
     const item = { element, w: (w + 1) / 2, h: (h + 1) / 2, dx, dy };
     if (direct && element.classList.contains('at-center')) {
-      if (options.center || w > width || h > height) invalid = true;
+      if (options.center) invalid ||= 'centers';
+      else if (w > width || h > height) invalid ||= 'center-size';
       if (options.center) place(options.center.element, null);
       options.center = { ...item, x: 0, y: 0, radius: 0, angle: 0 };
       continue;
@@ -200,7 +203,9 @@ function layout(ring, entry, view) {
       radius = Math.max(0, radius - inset);
     }
   }
-  const overflow = invalid || placed.length !== items.length;
+  const overflow = !!invalid || placed.length !== items.length;
+  entry.reason = invalid || (area > width * height ? 'area' : overflow ? 'spacing' : '');
+  entry.space = { width, height, left, top, gap: options.gap, gapY: options.gapY };
   function origin(item) {
     if (direct && !overflow) return { x: left + width / 2 - item.dx + 'px', y: top + height / 2 - item.dy + 'px' };
   }

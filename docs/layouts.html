@@ -105,7 +105,7 @@ output {
   font-size: 12px;
   pointer-events: none;
 }
-output::before { content: counter(days); color: #ecf8ff; font: 600 36px/1.1 system-ui; }
+output::before { content: counter(days); color: #ecf8ff; font: 600 36px/1.1 var(--font); }
 #week, output { grid-area: 1 / 1; }
 #week:not([data-orbit-flow]) + output {
   grid-auto-flow: column;
@@ -167,7 +167,7 @@ input {
   cursor: pointer;
 }
 input:checked { border-color: #064e56; background: #064e56; }
-input:checked::before { content: "✓"; display: block; text-align: center; font: bold 12px/15px system-ui; color: white; }
+input:checked::before { content: "✓"; display: block; text-align: center; font: bold 12px/15px var(--font); color: white; }
 @media (forced-colors: active) { input { appearance: auto; } }
 label:hover, label:focus-within { outline: 2px solid #c0f7ff; outline-offset: 2px; }
   </script>
@@ -245,7 +245,7 @@ output {
   padding: 14px;
   background: hsl(var(--hue) 82% 67%);
   color: var(--bg);
-  font: 600 16px var(--mono);
+  font: 600 16px var(--font);
 }
 input {
   appearance: none;
@@ -319,7 +319,7 @@ output {
   margin-top: 14px;
   border-top: 1px solid var(--line);
   color: hsl(var(--hue) 82% 67%);
-  font: 600 14px var(--mono);
+  font: 600 14px var(--font);
 }
 input {
   appearance: none;
@@ -405,7 +405,7 @@ output {
   color: hsl(var(--hue) 82% 67%);
   text-align: center;
   white-space: pre;
-  font: 600 13px/1.5 var(--mono);
+  font: 600 13px/1.5 var(--font);
 }
 input {
   appearance: none;

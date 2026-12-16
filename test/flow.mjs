@@ -94,6 +94,15 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    // WebKit on macOS can reserve button traversal for Option+Tab.
+    // Determine the native shortcut before Orbit or the fixture is loaded.
+    let modifier = '';
+    if (name === 'webkit' && process.platform === 'darwin') {
+      await page.setContent('<input><button>Next</button><select></select>');
+      await page.locator('input').focus();
+      await page.keyboard.press('Tab');
+      if (await page.evaluate(() => document.activeElement.matches('select'))) modifier = 'Alt+';
+    }
     await page.setContent(`<!doctype html>${menu}
       <select o-bind="menu:o-layout">
         <option>orbit</option><option>flex</option><option>grid</option>
@@ -142,9 +151,9 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
       else await native(mode, 'switch to native ' + mode);
       assert(await nav.evaluate(el => original.every((node, i) => node === el.children[i]) &&
         document.activeElement === original[1] && original[1].value === 'Keep me'), 'preserve focus, nodes and edits');
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(modifier + 'Tab');
       assert(await page.evaluate(() => document.activeElement === original[2]), 'Tab follows DOM order');
-      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press(modifier + 'Shift+Tab');
     }
 
     await nav.evaluate(el => el.style.cssText = '--o-range:180deg; --o-from:90deg; --o-direction:-1');

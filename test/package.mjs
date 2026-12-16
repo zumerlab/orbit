@@ -21,7 +21,7 @@ try {
     'package.json', 'README.md', 'LICENSE',
     'dist/orbit.css', 'dist/orbit.min.css', 'dist/orbit-properties.css',
     'dist/orbit.js', 'dist/orbit.min.js', 'dist/orbit.mjs',
-    'dist/orbit.d.ts', 'dist/react.d.ts', 'dist/style.d.ts',
+    'dist/dev.d.ts', 'dist/orbit-dev.js', 'dist/orbit.d.ts', 'dist/react.d.ts', 'dist/style.d.ts',
     'dist/custom-elements.json', 'dist/vscode.html-custom-data.json',
     'skills/orbit/SKILL.md', 'skills/orbit/agents/openai.yaml', 'skills/orbit/references/reference.md',
   ]) {
@@ -38,6 +38,7 @@ try {
   symlinkSync(join(scratch, 'package'), join(scope, 'orbit'), 'dir')
   execFileSync(process.execPath, ['--input-type=module', '-e', `
     import assert from 'node:assert/strict';
+    await import('@zumer/orbit/dev');
     const core = await import('@zumer/orbit');
     for (const name of ['OrbitArc', 'OrbitProgress', 'registerOrbit']) {
       assert.equal(typeof core[name], 'function', name + ' must be exported');
@@ -79,7 +80,7 @@ try {
     assert.equal(typeof globalThis.customElements, 'undefined');
   `], { cwd: scratch, stdio: 'pipe' })
 
-  for (const file of ['orbit.js', 'orbit.min.js']) {
+  for (const file of ['orbit.js', 'orbit.min.js', 'orbit-dev.js']) {
     // Classic script bundles also remain harmless if evaluated without a DOM.
     runInNewContext(readFileSync(join(scratch, 'package', 'dist', file), 'utf8'), {}, { filename: file })
   }

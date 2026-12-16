@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Visual aids · Orbit</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/craft/visual-aids.html">
-  <meta name="description" content="dev-orbit draws the lanes of an Orbit layout, outlines elements in the wrong place and warns about overlapping satellites and labels that overlap or overflow.">
+  <meta name="description" content="Measure Orbit layouts with the optional SVG inspector. See automatic rings, curves, 3D coordinates, overlapping labels and why a layout switched to Flexbox.">
   <link rel="icon" href="../brand/favicon.svg">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/accent.js"></script>
@@ -19,12 +19,93 @@
   <main class="page">
     <article class="prose">
 <h1>Visual aids</h1>
-<p class="lede">Add <code>dev-orbit</code> to a <code>.bigbang</code> while you build. It draws the gravity spot, the rings and the satellites with dashed red lines, outlines anything in the wrong place, and explains it in the console.</p>
-<p>It changes how things look, never where they are, so you can switch it on and off freely. It combines with a theme on the same element. <a href="themes.html">Themes</a> shows a full layout with it on.</p>
+<p class="lede">Add <code>dev-orbit</code> to a layout to see where Orbit placed its children. Load the optional inspector to measure each item and find out why a circle switched to Flexbox.</p>
+<p>Keep the usual CSS and runtime. In your development build, add one import.</p>
+<pre><code>import '@zumer/orbit/style'
+import '@zumer/orbit'
+import '@zumer/orbit/dev'</code></pre>
+<p>For a page with classic scripts, load <code>orbit-dev.js</code> alongside the matching runtime from the same build.</p>
+<pre><code>&lt;script defer src="./dist/orbit.js"&gt;&lt;/script&gt;
+&lt;script defer src="./dist/orbit-dev.js"&gt;&lt;/script&gt;</code></pre>
+<p>The class works on <code>o-layout="orbit"</code>, a <code>.bigbang</code> or a wrapper around several systems. Without the extra script you still get dashed CSS outlines, structural hints and console warnings for explicit rings. Both modes keep the original colors, box sizes, controls and tab order.</p>
+
+<h2 id="flow">Inspect ordinary children</h2>
+<p>Hover over a day or tab to it. The gold line measures its radius from the center. The readout gives the zero-based index, angle, usable width and height, and CSS gap. Compare that gap with the measured distance to the nearest item box. Narrow the box until the four items wrap. The red message explains which constraint failed.</p>
+<figure class="example" data-dev data-height="460" data-title="Days of the week with adjustable width and SVG guides">
+  <script type="text/plain" data-html>
+<div class="controls">
+  <label>Width <input id="size" type="range" min="110" max="280" value="260"></label>
+  <label><input id="guides" type="checkbox" checked> Guides</label>
+</div>
+<div id="days" class="dev-orbit" o-layout="orbit">
+  <label><input type="checkbox" checked> Mon</label>
+  <label><input type="checkbox"> Wed</label>
+  <label><input type="checkbox" checked> Fri</label>
+  <label><input type="checkbox"> Sun</label>
+</div>
+  </script>
+  <script type="text/plain" data-css>
+body { display: grid; justify-items: center; grid-template-rows: 76px 280px; align-items: center; }
+.controls { justify-content: center; }
+#size { width: 105px; }
+#days { width: min(260px, 90vw); gap: 12px; padding: 8px; }
+#days label {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  min-height: 44px;
+  gap: 4px;
+  background: var(--panel);
+  border-radius: 4px;
+  cursor: pointer;
+}
+input { accent-color: var(--teal); }
+  </script>
+  <script type="text/plain" data-js>
+const days = document.querySelector('#days')
+document.querySelector('#size').oninput = event => {
+  days.style.width = 'min(' + event.target.value + 'px, 90vw)'
+}
+document.querySelector('#guides').onchange = event => {
+  days.classList.toggle('dev-orbit', event.target.checked)
+}
+  </script>
+</figure>
+<p>Each dashed teal curve is a row of items. Blue outlines show viewport boxes. The inspector flags overlaps or items outside the container in red, including those caused by a CSS transform after placement. When labels need an inner row, a second curve appears. A wrapping fallback can mean the items exceed the available area or cannot fit at the current gap and sweep. The inspector also distinguishes a collapsing container, CSS that prevents absolute placement, multiple center items and an oversized center. The same measurements work on an explicit <code>o-layout="fit"</code> ring.</p>
+
+<h2 id="paths">Curves, forces and depth</h2>
+<p>Change the layout, then drag the scene or focus it and use the arrow keys. Hover over a mark to compare its local XYZ position with its projected position in viewport pixels. Use Home to reset the camera.</p>
+<figure class="example" data-dev data-height="400" data-title="Inspect a spiral, a curve and a 3D helix">
+  <script type="text/plain" data-html>
+<label>Layout
+  <select o-bind="trail:o-layout">
+    <option value="spiral">Spiral</option>
+    <option value="bezier">Bézier</option>
+    <option value="helix">Helix</option>
+    <option value="sphere">Sphere</option>
+  </select>
+</label>
+<div class="bigbang dev-orbit" o-camera o-pitch="18" aria-label="Orbit paths">
+  <div class="gravity-spot depth">
+    <div class="orbit-8" id="trail" o-layout="spiral">
+      <i class="satellite orbit-lit" o-repeat="32"></i>
+    </div>
+  </div>
+</div>
+  </script>
+  <script type="text/plain" data-css>
+body { display: grid; place-items: center; align-content: center; }
+select { margin-left: 6px; font: inherit; }
+.bigbang { width: min(90vw, 330px); }
+.satellite { --o-size-ratio: 1.25; }
+  </script>
+</figure>
+<p>Spirals, superellipses, SVG paths and Bézier curves use samples from the layout engine. The helix guide joins successive projected marks. Force layouts show the connections made by <code>o-attract</code>. Dense groups show points instead of every index. Select a mark by hovering over it or focusing a control inside it. The SVG ignores pointer events and stays out of the tab order.</p>
+<p class="note">Remove <code>dev-orbit</code> to stop inspecting a layout. Remove the extra import or script from production. For a shadow root, include Orbit CSS inside it and call <code>Orbit.refresh(shadowRoot)</code> after mounting or reconnecting.</p>
 
 <h2>Wrong children of a gravity spot</h2>
-<p>A <code>.gravity-spot</code> holds rings (<code>.orbit</code>, <code>.orbit-N</code>) and nested gravity spots, nothing else. If it holds anything else, the whole system is dimmed and a warning sign pulses at its center. Here a satellite sits directly in the gravity spot:</p>
-<figure class="example" data-height="300">
+<p>A <code>.gravity-spot</code> holds rings (<code>.orbit</code>, <code>.orbit-N</code>) and nested gravity spots, nothing else. A misplaced child gets an orange outline. Here a satellite sits directly in the gravity spot:</p>
+<figure class="example" data-dev data-height="300">
   <script type="text/plain" data-html>
 <div class="bigbang dev-orbit">
   <div class="gravity-spot">
@@ -46,10 +127,10 @@
 </figure>
 
 <h2>Wrong children of a satellite or a ring</h2>
-<p>A <code>.satellite</code> holds a <code>.capsule</code> or a nested <code>.gravity-spot</code>. With anything else in it, it gets an orange dotted border and the console names the element. A ring nested in another ring is outlined the same way. This example logs on purpose:</p>
+<p>Put content inside a <code>.capsule</code> or nest a <code>.gravity-spot</code> inside a satellite. A misplaced element triggers an orange dotted outline and a message in the console. A fit ring also accepts ordinary button content. A ring nested in another ring is outlined the same way. This example logs on purpose:</p>
 <pre><code>[orbit] &lt;div .orbit-10&gt; sits directly in a .satellite. Put content in a .capsule so it stays upright and centered.
 </code></pre>
-<figure class="example" data-height="300">
+<figure class="example" data-dev data-height="300">
   <script type="text/plain" data-html>
 <div class="bigbang dev-orbit">
   <div class="gravity-spot">
@@ -71,7 +152,7 @@
   </script>
 </figure>
 <p>Content placed directly in a ring, instead of in a <code>.satellite</code>, is not outlined, but the console reports it. The full list of messages and their fixes is on the <a href="../install.html#console">install page</a>.</p>
-<p class="note">The outlines use <code>:has()</code>. In a browser without it you still get the console messages. The pulsing sign stops when the user prefers reduced motion.</p>
+<p class="note">The outlines use <code>:has()</code>. In a browser without it you still get the console messages. The outlines do not change the measured border box.</p>
 
 <h2 id="satellites">Overlapping discs</h2>
 <p>When two filled satellites on the same ring overlap, <code>dev-orbit</code> names the ring in the console. Try a smaller <code>--o-size-ratio</code> or a larger ring. Orbit compares circles inside the satellite boxes, so two discs can sit diagonally next to each other even when the corners of their boxes overlap.</p>
@@ -80,7 +161,7 @@
 <h2 id="labels">Labels that overlap or overflow</h2>
 <p>With <code>dev-orbit</code> on, Orbit checks the text in satellite capsules after layout. It compares labels across the rings of each <code>.gravity-spot</code>. A label can extend beyond its satellite. The overflow warning appears when the text extends beyond the box of its <code>.bigbang</code>.</p>
 <p>These two labels are too close together. Try changing <code>angle-8</code> to <code>angle-60</code> to give them room. Then change <code>orbit-8</code> to <code>orbit-12</code> to see the first label cross the top edge.</p>
-<figure class="example" data-height="300">
+<figure class="example" data-dev data-height="300">
   <script type="text/plain" data-html>
 <div class="bigbang dev-orbit">
   <div class="gravity-spot">
@@ -97,7 +178,7 @@
   white-space: nowrap;
 }
   </script>
-  <figcaption>Open the browser console to see the warning and the names of the labels.</figcaption>
+  <figcaption>The inspector marks the first overlapping pair in red. The console names both labels.</figcaption>
 </figure>
 <p>To fix an overlap, shorten the labels, spread the satellites out or move some labels to a different ring. For overflow, try moving the labels inward or reducing <code>--o-force</code>. Orbit leaves the layout unchanged.</p>
 <p class="note">Each gravity spot reports the first label overlap and the first overflow once. The check uses rectangular text bounds, so rotated text can trigger a warning even when the letters miss each other. Hidden labels, pairs inside a single satellite and pairs from separate gravity spots are skipped. Remove <code>dev-orbit</code> to turn off label measurements.</p>

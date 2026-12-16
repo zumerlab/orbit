@@ -22,16 +22,16 @@
     .radar .cross .vector { background: color-mix(in oklab, var(--g) 22%, #07100d); }
     .radar .minor .vector { background: color-mix(in oklab, var(--g) 32%, #07100d); }
     .radar .major .vector { background: color-mix(in oklab, var(--g) 60%, #07100d); }
-    .radar .bearing { font: 10px var(--mono); color: color-mix(in oklab, var(--g) 60%, #07100d); }
-    .radar .distance { font: 10px var(--mono); color: color-mix(in oklab, var(--g) 45%, #07100d); white-space: nowrap; translate: 18px -6px; }
+    .radar .bearing { font: 10px var(--font); color: color-mix(in oklab, var(--g) 60%, #07100d); }
+    .radar .distance { font: 10px var(--font); color: color-mix(in oklab, var(--g) 45%, #07100d); white-space: nowrap; translate: 18px -6px; }
     /* The beam: a ring painted with a conic gradient, turning forever. */
     .radar .beam { border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 290deg, color-mix(in srgb, var(--g) 10%, transparent) 320deg, color-mix(in srgb, var(--g) 40%, transparent) 359deg, var(--g) 360deg); animation: sweep var(--period) linear infinite; }
     @keyframes sweep { to { rotate: 360deg; } }
     .radar .contact { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--g); box-shadow: 0 0 10px var(--g); animation: blip var(--period) linear infinite; animation-delay: calc(var(--at) / 360 * var(--period) - var(--period)); }
     .radar .contact.hostile { --g: var(--coral); }
     @keyframes blip { 0% { opacity: 1; scale: 1.5; } 8% { scale: 1; } 85% { opacity: .12; } 100% { opacity: .12; } }
-    .radar .readout strong { font: 600 13px var(--mono); color: var(--g); }
-    .contacts { list-style: none; padding: 0; margin: 16px 0 0; font: 13px var(--mono); display: grid; gap: 6px; }
+    .radar .readout strong { font: 600 13px var(--font); color: var(--g); }
+    .contacts { list-style: none; padding: 0; margin: 16px 0 0; font: 13px var(--font); display: grid; gap: 6px; }
     .contacts li { display: grid; grid-template-columns: 10px 1fr auto auto; gap: 10px; align-items: center; }
     .contacts i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
     .contacts .hostile i { background: var(--coral); }

@@ -38,6 +38,17 @@ function buildCss() {
 
 async function buildJs() {
   await Promise.all([
+    // A side-effect import and a classic script share one SSR-safe entry.
+    build({
+      ...common,
+      entryPoints: ['src/orbit-dev.js'],
+      loader: { '.woff2': 'binary' },
+      banner: { js: banner + '\n/*! Roboto subset for SVG guides\n' + readFileSync('src/fonts/Roboto-LICENSE', 'utf8') + '*/' },
+      outfile: 'dist/orbit-dev.js',
+      format: 'iife',
+      platform: 'browser',
+      target: ['es2018'],
+    }),
     build({
       ...common,
       entryPoints: ['src/orbit.js'],
@@ -72,6 +83,7 @@ function buildMetadata() {
   // Types and editor data for TypeScript, JSX, VS Code and other tools.
   copyFileSync('src/types/orbit.d.ts', 'dist/orbit.d.ts')
   copyFileSync('src/types/react.d.ts', 'dist/react.d.ts')
+  copyFileSync('src/types/dev.d.ts', 'dist/dev.d.ts')
   copyFileSync('src/types/style.d.ts', 'dist/style.d.ts')
   writeFileSync('dist/custom-elements.json', JSON.stringify(customElementsManifest(version), null, 2) + '\n')
   writeFileSync('dist/vscode.html-custom-data.json', JSON.stringify(vscodeHtmlData(), null, 2) + '\n')

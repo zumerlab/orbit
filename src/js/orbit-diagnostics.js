@@ -50,7 +50,7 @@ function crowded(ring) {
   const discs = [];
   for (const satellite of ring.querySelectorAll(':scope > .satellite:not(.at-center, .at-value)')) {
     if (satellite.textContent.trim() || satellite.querySelector('.gravity-spot, .bigbang') || !visible(satellite)) continue;
-    // Ignore transparent containers, including the dashed border added by dev-orbit.
+    // Ignore transparent containers, even when they have an outline.
     const style = ring.ownerDocument.defaultView.getComputedStyle(satellite);
     if (style.backgroundImage === 'none' && /^(?:transparent|rgba\(.*, 0\)|.* \/ 0\))$/.test(style.backgroundColor)) continue;
     const rect = satellite.getBoundingClientRect();
@@ -82,6 +82,16 @@ function firstOverlap(items, intersects) {
       }
     }
   }
+}
+
+// Ordinary HTML can still overflow after packing, for example when the
+// author scales a control. Check the final boxes with the same tolerance.
+export function boxIssues(items, box, report) {
+  const outside = items.find(({ rect }) => rect.left < box.left - 2 || rect.right > box.right + 2 ||
+    rect.top < box.top - 2 || rect.bottom > box.bottom + 2);
+  if (outside) report('overflow', [outside]);
+  const pair = firstOverlap(items, overlaps);
+  if (pair) report('overlap', pair);
 }
 
 // Check the authored 3D controls, never the camera's current orientation.
@@ -131,7 +141,7 @@ function checkDepth(ring) {
 }
 
 /** Inspect the final positions across all lanes of each opt-in system. */
-export function checkCollisions(rings) {
+export function checkCollisions(rings, report) {
   const systems = new Map();
   for (const ring of rings) {
     if (!ring.isConnected || !composedClosest(ring, '.dev-orbit')) continue;
@@ -145,27 +155,28 @@ export function checkCollisions(rings) {
   for (const [spot, lanes] of systems) {
     const universe = composedClosest(spot, '.bigbang');
     if (!universe) continue;
-    const collision = lanes.find(crowded);
-    if (collision) {
+    for (const collision of lanes) {
+      const discs = crowded(collision);
+      if (!discs) continue;
+      report?.('satellite-overlap', discs);
       warnOnce(spot, 'satellite-overlap', `Satellites on .${lane(collision)} overlap. ` +
         'Reduce --o-size-ratio, spread the satellites out or move them to a larger ring.');
+      break;
     }
     const labels = [];
     const range = spot.ownerDocument.createRange();
     for (const ring of lanes) measure(ring, range, labels);
     if (!labels.length) continue;
 
-    const box = universe.getBoundingClientRect();
-    const outside = labels.find(({ rect }) => rect.left < box.left - 2 || rect.right > box.right + 2 ||
-      rect.top < box.top - 2 || rect.bottom > box.bottom + 2);
-    if (outside) {
-      warnOnce(spot, 'label-overflow', `Label ${describe(outside)} overflows its .bigbang. ` +
-        'Try a smaller ring, a shorter label or a smaller --o-force.');
-    }
-    const pair = firstOverlap(labels, overlaps);
-    if (pair) {
-      warnOnce(spot, 'label-overlap', `Labels ${describe(pair[0])} and ${describe(pair[1])} overlap. ` +
-        'Shorten the labels, move one to another ring or increase the space between satellites.');
-    }
+    boxIssues(labels, universe.getBoundingClientRect(), (kind, entries) => {
+      report?.('label-' + kind, entries);
+      if (kind === 'overflow') {
+        warnOnce(spot, 'label-overflow', `Label ${describe(entries[0])} overflows its .bigbang. ` +
+          'Try a smaller ring, a shorter label or a smaller --o-force.');
+      } else {
+        warnOnce(spot, 'label-overlap', `Labels ${describe(entries[0])} and ${describe(entries[1])} overlap. ` +
+          'Shorten the labels, move one to another ring or increase the space between satellites.');
+      }
+    });
   }
 }

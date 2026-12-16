@@ -6,7 +6,7 @@ main nav a:hover { color: var(--accent-ink); }
 .intro { margin: 32px 0 24px; flex-wrap: wrap; align-items: end; }
 h1 { margin: 0 0 8px; font-size: clamp(32px, 4vw, 44px); letter-spacing: -.04em; line-height: 1.1; }
 h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; font-weight: 600; }
-h2 span { color: var(--muted); font: 14px var(--mono); margin-left: 5px; }
+h2 span { color: var(--muted); font: 14px var(--font); margin-left: 5px; }
 p { margin: 6px 0 0; color: var(--soft); font-size: 15px; }
 .actions { display: flex; align-items: center; gap: 14px; }
 button, select { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
@@ -31,10 +31,10 @@ figure {
 #fixture, .counter { position: absolute; inset: 0; }
 .counter {
   display: grid; justify-items: center; align-content: center; gap: 2px;
-  color: #a2afbe; font: 3.1cqw/1.1 var(--mono);
+  color: #a2afbe; font: 3.1cqw/1.1 var(--font);
 }
 .counter strong { font: 600 6.5cqw/1.15 var(--font); letter-spacing: -.05em; color: white; }
-figcaption { font: 13px var(--mono); color: #b7c3cf; }
+figcaption { font: 13px var(--font); color: #b7c3cf; }
 #fixture .gravity-spot > div { --o-size-ratio: .67; }
 #fixture .vector {
   background: var(--accent); border-radius: 2px;
@@ -60,12 +60,12 @@ tr > :nth-child(3) { --bar: var(--violet, #a78bfa); }
 @media (prefers-color-scheme: light) {
   tr > :nth-child(3) { --bar: color-mix(in oklab, var(--violet, #a78bfa), black 32%); }
 }
-tbody { font-family: var(--mono); font-size: 15px; font-variant-numeric: tabular-nums; }
+tbody { font-family: var(--font); font-size: 15px; font-variant-numeric: tabular-nums; }
 tbody button { font-weight: 500; padding: 8px 0; }
 tbody button:enabled { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 5px; }
 tbody button[aria-pressed="true"], tbody button:hover:enabled { color: var(--accent-ink); text-decoration-color: currentColor; }
 td { height: 74px; font-weight: 600; }
-td small { display: block; color: var(--muted); font: 12px/1.4 var(--mono); }
+td small { display: block; color: var(--muted); font: 12px/1.4 var(--font); }
 td i { margin: 4px 14% 0 0; display: block; height: 3px; background: var(--line); }
 td i::before { content: ''; display: block; width: var(--percent); height: 100%; background: var(--bar); }
 .status { margin-top: 18px; color: var(--muted); gap: 8px; min-height: 30px; line-height: 1.4; }

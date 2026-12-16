@@ -71,9 +71,7 @@ async function openEditor(container, id, zone, period, short) {
       .replace(/\/\* demo: ([\w-]+) \*\/([\s\S]*?)\/\* demo: end \*\//g, (_, slug, block) =>
         slug === model.slug ? block.trimEnd() : ''
       )
-      .replace(/\n(?:[ \t]*\n)+/g, '\n\n')
-      .replace(/['"]?\bInter\b['"]?/g, 'system-ui')
-      .replace(/['"]?\bMono\b['"]?/g, 'ui-monospace');
+      .replace(/\n(?:[ \t]*\n)+/g, '\n\n');
 
     const template = drawingTemplate(model, period);
     const repeats = !!template.content.querySelector('[o-repeat]');
@@ -100,7 +98,7 @@ select { background: var(--panel); color: var(--text); font: inherit; padding: 4
   gap: 14px;
   padding: 16px;
   background: ${model.bg};
-  font: 15px/1.4 system-ui, sans-serif;
+  font: 15px/1.4 var(--font);
 }
 ${layout}
 

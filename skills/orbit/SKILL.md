@@ -127,7 +127,7 @@ Rings, satellites and capsules are invisible until you style them with plain CSS
 | `.spin-lock` | satellite | Content turns with its angle (top points at the center) instead of staying upright. |
 | `.at-top`, `.at-bottom`, `.at-top-left` … | bigbang | Puts the center on an edge or corner of the box (half and quarter dials). |
 | `--o-force` | gravity-spot | Reach. Leave it alone; set a length (`300px`) only for a fixed size, or `100cqw` to reach the width of a wide box. |
-| `.dev-orbit` | bigbang | Draws the lanes and checks structure and 3D controls. In flat layouts it also checks overlaps and label overflow. |
+| `.dev-orbit` | ordinary container or bigbang | Outlines boxes. On explicit rings, checks structure and 3D controls, plus collisions in flat layouts. |
 | `o-repeat="60"` | vector, satellite, side | Creates 60 marks including the original. Each kind on a ring gets numeric `--o-index` (from 0), `--o-count` and `--o-fraction` (0 to 1). |
 | `o-weight="2"` | satellite, vector | The gap after this mark weighs twice as much as the default gap. |
 
@@ -344,7 +344,7 @@ Inside a Zumly 1.3 view, the camera marks its own interactive region. Reserve ge
 
 ## Mistakes to avoid
 
-Add `dev-orbit` to the `.bigbang` while building and read the console. Messages start with `[orbit]`. Structure and collision checks run only in developer mode. Remove the class when done.
+Add `dev-orbit` to the ordinary container or `.bigbang` while building. For the optional [SVG inspector](https://zumerlab.com/orbit/craft/visual-aids.html), use a build with the `./dev` export. Add `import '@zumer/orbit/dev'` after the runtime in the development entry or load the matching `dist/orbit-dev.js` script. Hover or focus a mark to inspect its geometry. Check the fallback reason before changing spacing. Read the console for explicit rings. Messages start with `[orbit]`. Structure and collision checks run only in developer mode. Remove the class when done.
 
 | Mistake | What happens | Fix |
 | --- | --- | --- |
@@ -353,7 +353,7 @@ Add `dev-orbit` to the `.bigbang` while building and read the console. Messages 
 | Content directly in a ring | `… is not placed by its ring` | Wrap as `.satellite > .capsule`. |
 | Content directly in a satellite | Orange dotted outline; `… sits directly in a .satellite` | Put it in a `.capsule`. |
 | A ring inside a ring | `… is inside another ring` | Make it a sibling, or nest via `.satellite > .gravity-spot`. |
-| A satellite directly in the gravity-spot | System dimmed with a warning sign | Put it in a ring (`orbit-0` for the center). |
+| A satellite directly in the gravity-spot | Orange dotted outline | Put it in a ring (`orbit-0` for the center). |
 | Sizing with px, `--o-force: 500px` or `Orbit.resize()` (1.x habits) | Fixed-size layout; `Orbit.resize() has nothing to do here` | Size the `.bigbang`; pick lanes and `--o-size-ratio`. |
 | Non-numeric `value`, or `max` ≤ 0 | Nothing drawn; the console names the attribute | Fix the attribute. |
 | Text longer than its arc | Clipped; `<o-arc> text "…" overflows its arc` | Shorten, widen the range, `range="auto"` or `fit-range`. |

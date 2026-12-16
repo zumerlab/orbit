@@ -5,9 +5,7 @@
   overflow: hidden;
   line-height: 1;
   letter-spacing: normal;
-  font:
-    500 2.3cqw/1 'Inter',
-    sans-serif;
+  font: 500 2.3cqw/1 var(--font);
   color: #fff;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -117,9 +115,7 @@
   border-radius: 1.8cqw;
 }
 .zt-rpm .capsule {
-  font:
-    600 5cqw/1 'Mono',
-    monospace;
+  font: 600 5cqw/1 var(--font);
   color: #ff8d48;
 }
 .zt-rpm span {
@@ -178,9 +174,7 @@
   grid-template-columns: 1fr 1.35fr 1fr;
   align-items: center;
   border-top: 0.17cqw solid #ffffff25;
-  font:
-    500 2.75cqw/1 'Mono',
-    monospace;
+  font: 500 2.75cqw/1 var(--font);
 }
 .zt-trackstats div {
   display: flex;
@@ -247,9 +241,7 @@
     0 0 4cqw #52f7dc;
 }
 .zt-cpu-label {
-  font:
-    600 6cqw/1 'Mono',
-    monospace;
+  font: 600 6cqw/1 var(--font);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -270,9 +262,7 @@
   color: var(--zt-aqua);
 }
 .zt-cpu-detail {
-  font:
-    500 5cqw/1 'Mono',
-    monospace;
+  font: 500 5cqw/1 var(--font);
   color: #b8dede;
 }
 .zt-resources {
@@ -306,7 +296,7 @@
 .zt-resource-info {
   display: grid;
   gap: 1.12cqw;
-  font-family: 'Mono', monospace;
+  font-family: var(--font);
 }
 .zt-resource-info b {
   font-size: 2.8cqw;
@@ -559,9 +549,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 6.5%;
-  font:
-    500 2.7cqw/1 'Mono',
-    monospace;
+  font: 500 2.7cqw/1 var(--font);
 }
 .zt-suntimes div {
   display: grid;

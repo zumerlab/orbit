@@ -203,6 +203,12 @@
       }
     }
   }
+  function boxIssues(items, box, report) {
+    const outside = items.find(({ rect }) => rect.left < box.left - 2 || rect.right > box.right + 2 || rect.top < box.top - 2 || rect.bottom > box.bottom + 2);
+    if (outside) report("overflow", [outside]);
+    const pair = firstOverlap(items, overlaps);
+    if (pair) report("overlap", pair);
+  }
   function checkDepth(ring) {
     const spot = ring.parentElement;
     const depth = spot.classList.contains("depth");
@@ -242,7 +248,7 @@
       }
     }
   }
-  function checkCollisions(rings) {
+  function checkCollisions(rings, report) {
     const systems = /* @__PURE__ */ new Map();
     for (const ring of rings) {
       if (!ring.isConnected || !composedClosest(ring, ".dev-orbit")) continue;
@@ -255,23 +261,25 @@
     for (const [spot, lanes] of systems) {
       const universe = composedClosest(spot, ".bigbang");
       if (!universe) continue;
-      const collision = lanes.find(crowded);
-      if (collision) {
+      for (const collision of lanes) {
+        const discs = crowded(collision);
+        if (!discs) continue;
+        report == null ? void 0 : report("satellite-overlap", discs);
         warnOnce(spot, "satellite-overlap", `Satellites on .${lane(collision)} overlap. Reduce --o-size-ratio, spread the satellites out or move them to a larger ring.`);
+        break;
       }
       const labels = [];
       const range = spot.ownerDocument.createRange();
       for (const ring of lanes) measure(ring, range, labels);
       if (!labels.length) continue;
-      const box = universe.getBoundingClientRect();
-      const outside = labels.find(({ rect }) => rect.left < box.left - 2 || rect.right > box.right + 2 || rect.top < box.top - 2 || rect.bottom > box.bottom + 2);
-      if (outside) {
-        warnOnce(spot, "label-overflow", `Label ${describe(outside)} overflows its .bigbang. Try a smaller ring, a shorter label or a smaller --o-force.`);
-      }
-      const pair = firstOverlap(labels, overlaps);
-      if (pair) {
-        warnOnce(spot, "label-overlap", `Labels ${describe(pair[0])} and ${describe(pair[1])} overlap. Shorten the labels, move one to another ring or increase the space between satellites.`);
-      }
+      boxIssues(labels, universe.getBoundingClientRect(), (kind, entries) => {
+        report == null ? void 0 : report("label-" + kind, entries);
+        if (kind === "overflow") {
+          warnOnce(spot, "label-overflow", `Label ${describe(entries[0])} overflows its .bigbang. Try a smaller ring, a shorter label or a smaller --o-force.`);
+        } else {
+          warnOnce(spot, "label-overlap", `Labels ${describe(entries[0])} and ${describe(entries[1])} overlap. Shorten the labels, move one to another ring or increase the space between satellites.`);
+        }
+      });
     }
   }
 
@@ -655,13 +663,13 @@
     const top = direct ? parseFloat(style.paddingTop) : 0;
     const boxWidth = (_b = box == null ? void 0 : box.clientWidth) != null ? _b : view.innerWidth;
     const boxHeight = (_c = box == null ? void 0 : box.clientHeight) != null ? _c : view.innerHeight;
-    let invalid2 = direct && style.position === "static";
+    let invalid2 = direct && style.position === "static" ? "static" : "";
     const wasRadial = direct && ring.hasAttribute("data-orbit-flow");
     const scrollLeft = direct && !wasRadial ? ring.scrollLeft : 0;
     const scrollTop = direct && !wasRadial ? ring.scrollTop : 0;
     if (direct && members.size && !wasRadial) {
       ring.setAttribute("data-orbit-flow", "");
-      invalid2 || (invalid2 = ring.clientWidth < boxWidth || ring.clientHeight < boxHeight);
+      if (ring.clientWidth < boxWidth || ring.clientHeight < boxHeight) invalid2 || (invalid2 = "collapse");
     }
     const width = boxWidth - left - (direct ? parseFloat(style.paddingRight) : 0);
     const height = boxHeight - top - (direct ? parseFloat(style.paddingBottom) : 0);
@@ -684,11 +692,12 @@
         continue;
       }
       const childStyle = direct && view.getComputedStyle(element);
-      if (direct && childStyle.position !== "absolute") invalid2 = true;
+      if (direct && childStyle.position !== "absolute") invalid2 || (invalid2 = "position");
       const { width: w, height: h, dx, dy } = direct ? marginBox(childStyle, ew, eh) : { width: ew, height: eh };
       const item = { element, w: (w + 1) / 2, h: (h + 1) / 2, dx, dy };
       if (direct && element.classList.contains("at-center")) {
-        if (options.center || w > width || h > height) invalid2 = true;
+        if (options.center) invalid2 || (invalid2 = "centers");
+        else if (w > width || h > height) invalid2 || (invalid2 = "center-size");
         if (options.center) place(options.center.element, null);
         options.center = { ...item, x: 0, y: 0, radius: 0, angle: 0 };
         continue;
@@ -708,7 +717,9 @@
         radius = Math.max(0, radius - inset);
       }
     }
-    const overflow = invalid2 || placed.length !== items.length;
+    const overflow = !!invalid2 || placed.length !== items.length;
+    entry.reason = invalid2 || (area > width * height ? "area" : overflow ? "spacing" : "");
+    entry.space = { width, height, left, top, gap: options.gap, gapY: options.gapY };
     function origin(item) {
       if (direct && !overflow) return { x: left + width / 2 - item.dx + "px", y: top + height / 2 - item.dy + "px" };
     }
@@ -1674,6 +1685,7 @@
   }
 
   // src/js/orbit-layout.js
+  var DEV = Symbol.for("zumer.orbit.dev.v1");
   var STATE = Symbol.for("zumer.orbit.layout.state.v1");
   var REGISTRY = Symbol.for("zumer.orbit.layout.registry.v1");
   var PROBE = Symbol.for("zumer.orbit.layout.probe.v1");
@@ -1846,12 +1858,14 @@
     for (const name of ["--o-layout-number", "--o-layout-angle"]) ring.style.removeProperty(name);
   }
   function dispose(state) {
+    var _a;
     if (state.disposed) return;
     state.disposed = true;
     cancel(state);
     settle(state);
     state.observer.disconnect();
     state.resize.disconnect();
+    (_a = state.inspector) == null ? void 0 : _a.destroy();
     for (const remove of state.listeners) remove();
     releaseControls(state);
     disposePaths(state);
@@ -2078,7 +2092,7 @@
     state.scan = false;
   }
   function flush(state) {
-    var _a;
+    var _a, _b, _c;
     if (state.disposed) return;
     if (state.scope.host && !state.scope.host.isConnected) {
       dispose(state);
@@ -2115,7 +2129,8 @@
         visual.update();
         drawn.push(visual);
       }
-      if (debug) checkCollisions(state.rings);
+      (_c = (_b = state.doc)[DEV]) == null ? void 0 : _c.call(_b, state, { samples, cssNumber, composedClosest, boxIssues, checkCollisions });
+      if (debug && !state.inspector) checkCollisions(state.rings);
       state.dirty = /* @__PURE__ */ new Set();
       state.all = false;
     } finally {

@@ -1,4 +1,4 @@
-/* Orbit site. One typeface for text, a monospace only for code. */
+@import url('fonts.css');
 
 :root {
   color-scheme: dark;
@@ -17,8 +17,6 @@
   --paper: #f6f7f9;
   --paper-text: #12161c;
   --code-bg: #0f1318;
-  --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --nav-w: 248px;
 }
 

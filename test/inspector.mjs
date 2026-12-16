@@ -52,6 +52,28 @@ try {
   await page.setViewportSize({ width: 360, height: 790 });
   await page.waitForFunction(old => parseFloat(document.querySelector('#distance').textContent) < old, radius);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  // Exercise the optional inspector in the actual editable example frames.
+  await page.goto(new URL('/craft/visual-aids.html#flow', page.url()).href);
+  const days = page.frameLocator('figure[data-dev] iframe').first();
+  await days.locator('#days input').first().focus();
+  await days.locator('[data-guide="readout"]').waitFor();
+  await days.locator('#size').press('Home');
+  await days.locator('[data-guide="reason"]').waitFor();
+  await days.locator('#guides').uncheck();
+  await days.locator('[data-orbit-inspector]').waitFor({ state: 'detached' });
+  await days.locator('#size').press('End');
+  await days.locator('#guides').check();
+  await days.locator('[data-guide="lane"]').first().waitFor();
+  assert.ok(await days.locator('#days input').first().isChecked());
+  await page.locator('figure[data-dev] iframe').nth(1).scrollIntoViewIfNeeded();
+  const scene = page.frameLocator('figure[data-dev] iframe').nth(1);
+  await scene.locator('[data-guide="curve"]').waitFor();
+  await scene.locator('select').selectOption('helix');
+  await scene.locator('[data-guide="helix"]').waitFor();
+  await scene.locator('[o-camera]').press('ArrowRight');
+  await scene.locator('[o-camera]').press('Home');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);
   console.log('Orbit inspector passed');
 } finally {

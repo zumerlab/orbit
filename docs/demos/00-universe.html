@@ -4,6 +4,7 @@
   <!-- Analytics, cookie consent and events for zumerlab.com -->
   <script async src="/zumerlab.js"></script>
   <meta charset="utf-8" />
+  <link rel="stylesheet" href="../assets/fonts.css">
   <script>
     // #embed shows only the drawing, for the rotating stage on the home page.
     if (location.hash === '#embed') document.documentElement.classList.add('embed');
@@ -17,7 +18,7 @@
   <style>
     :root { color-scheme: dark; --accent: #8adbc7; --warm: #eda979; --line: #303a40; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #101519; color: #e4ecef; font: 15px/1.55 system-ui, sans-serif; }
+    body { margin: 0; background: #101519; color: #e4ecef; font: 15px/1.55 var(--font); }
     main { max-width: 1120px; margin: auto; padding: 28px 24px 64px; }
     a { color: var(--accent); }
     h1 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.04em; line-height: 1.15; margin: 18px 0 8px; }
@@ -26,21 +27,21 @@
     .stage { min-height: 520px; display: grid; place-items: center; padding: 28px; background: #10171c radial-gradient(#26323a 1px, transparent 1px) 0 0 / 22px 22px; overflow: hidden; }
     /* The frame is the parent of the universe. Drag its corner to resize it. */
     .frame { width: 360px; height: 360px; min-width: 120px; min-height: 120px; max-width: 100%; resize: both; overflow: hidden; outline: 1px dashed #4c626c; position: relative; }
-    .frame::after { content: 'parent · drag the corner'; position: absolute; left: 6px; top: 4px; font: 11px ui-monospace, monospace; color: #6f8791; pointer-events: none; }
+    .frame::after { content: 'parent · drag the corner'; position: absolute; left: 6px; top: 4px; font: 11px var(--font); color: #6f8791; pointer-events: none; }
     .universe { outline: 1px solid rgba(138, 219, 199, .5); }
     .universe .lane { border: 1px solid #2c3c45; }
     .universe .lane.edge { border-color: var(--accent); }
     .universe .satellite { border: none; }
     .universe .planet { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--warm); }
-    .universe .core { font: 600 12px ui-monospace, monospace; color: #8199a4; white-space: nowrap; }
+    .universe .core { font: 600 12px var(--font); color: #8199a4; white-space: nowrap; }
     .universe o-progress { --o-fill: var(--accent); --o-back-fill: #22313a; --o-stroke: none; }
     .controls { padding: 22px; border-left: 1px solid var(--line); }
     .field { margin-bottom: 18px; }
     .field label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
-    output { font: 12px ui-monospace, monospace; color: var(--accent); }
+    output { font: 12px var(--font); color: var(--accent); }
     input[type=range] { width: 100%; accent-color: var(--accent); }
     .check { display: flex; gap: 8px; align-items: center; font-size: 13px; margin: 12px 0; }
-    dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font: 12px ui-monospace, monospace; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font: 12px var(--font); }
     dt { color: #8199a4; } dd { margin: 0; color: #e4ecef; }
     .concepts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 28px; }
     .concept { border: 1px solid var(--line); padding: 16px 18px; background: #151c21; }

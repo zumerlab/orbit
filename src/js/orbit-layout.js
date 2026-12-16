@@ -4,15 +4,16 @@
 import { composedClosest, orbitNumber, warnOnce } from './orbit-dom.js';
 import { registerProperties } from './orbit-properties.js';
 import { expandRepeats } from './orbit-repeat.js';
-import { checkCollisions } from './orbit-diagnostics.js';
+import { boxIssues, checkCollisions } from './orbit-diagnostics.js';
 import { bindControls, releaseControls, syncControls, configureLayout } from './orbit-controls.js';
-import { updatePaths, disposePaths } from './orbit-paths.js';
+import { updatePaths, disposePaths, samples } from './orbit-paths.js';
 import { updateFit, disposeFit } from './orbit-fit.js';
 import { updateForces, disposeForces } from './orbit-forces.js';
 import { updateTime, disposeTime } from './orbit-time.js';
 import { updateCameras, disposeCameras } from './orbit-camera.js';
 import { updateLinks, disposeLinks } from './orbit-links.js';
 
+const DEV = Symbol.for('zumer.orbit.dev.v1');
 const STATE = Symbol.for('zumer.orbit.layout.state.v1');
 const REGISTRY = Symbol.for('zumer.orbit.layout.registry.v1');
 const PROBE = Symbol.for('zumer.orbit.layout.probe.v1');
@@ -227,6 +228,7 @@ function dispose(state) {
   settle(state);
   state.observer.disconnect();
   state.resize.disconnect();
+  state.inspector?.destroy();
   for (const remove of state.listeners) remove();
   releaseControls(state);
   disposePaths(state);
@@ -508,7 +510,10 @@ function flush(state) {
       visual.update();
       drawn.push(visual);
     }
-    if (debug) checkCollisions(state.rings);
+    // The optional inspector shares the final geometry and collision pass.
+    // It never participates in placing children or scheduling layout.
+    state.doc[DEV]?.(state, { samples, cssNumber, composedClosest, boxIssues, checkCollisions });
+    if (debug && !state.inspector) checkCollisions(state.rings);
     state.dirty = new Set();
     state.all = false;
   } finally {

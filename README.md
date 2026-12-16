@@ -129,7 +129,9 @@ That is all the structure there is. A few rules keep it working:
 - A ring holds only `.satellite`, `.vector`, `.side`, `<o-arc>` and `<o-progress>`.
 - Content goes in a `.capsule` inside a `.satellite`. Centered content goes in `.orbit-0 > .satellite.at-center > .capsule`.
 
-Add `dev-orbit` to the `.bigbang` while you build. It draws the lanes and warns about misplaced elements, overlapping labels and text outside the universe.
+Add `dev-orbit` to an `o-layout="orbit"` container or a `.bigbang` while you build. CSS outlines the boxes and the runtime checks explicit rings for mistakes, collisions and overflowing labels.
+
+For the [SVG inspector](https://zumerlab.com/orbit/craft/visual-aids.html), add `import '@zumer/orbit/dev'` to the development entry after the normal imports, or load `dist/orbit-dev.js` alongside the matching runtime. Hover or focus a mark to measure its radius, angle and projected position. Narrow the layout to see the reason for a Flexbox fallback. Remove the class to release the guides.
 
 ### Repeat and style marks
 

@@ -12,19 +12,19 @@
 .back {font-size:14px}
 .instructions {font-size:15px;color:var(--soft);margin:0 0 24px}
 .local {justify-self:end}
-.tile,dialog {font:15px/1.4 Inter,Arial,sans-serif}
+.tile,dialog {font:15px/1.4 var(--font)}
 .ui {width:1.3em;height:1.3em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;flex-shrink:0}
 .gallery-tabs {display:flex;align-items:stretch;gap:clamp(15px,2.4vw,42px)}
 .gallery-tabs a {display:flex;align-items:center;justify-content:center;gap:9px;height:60px;color:var(--dim);font-size:14px;font-weight:540;letter-spacing:-.018em;position:relative;padding:0 3px;transition:color .15s}
 .gallery-tabs a:is(:hover,[aria-current]){color:var(--text)}
 .gallery-tabs a[aria-current]::after {content:'';position:absolute;height:3px;bottom:-1px;inset-inline:0;background:var(--accent);border-radius:2px 2px 0 0}
 .gallery-tabs a[aria-current] .ui {stroke:var(--accent)}
-#count {font:500 11px Inter;min-width:18px;height:18px;border-radius:9px;text-align:center;line-height:18px;background:var(--sel);color:var(--text);margin-left:-3px}
+#count {font:500 11px var(--font);min-width:18px;height:18px;border-radius:9px;text-align:center;line-height:18px;background:var(--sel);color:var(--text);margin-left:-3px}
 .local,.toolbar,.options,.segment,footer.wrap,footer.wrap a,.caption,.readout,.location,.detail-nav,.details-top,.card-tools {display:flex;align-items:center}
 
 .local {gap:9px;font-size:13px;color:var(--dim);font-weight:470;white-space:nowrap}
 .local::before {content:"";width:6px;height:6px;border-radius:50%;background:#66d49b;box-shadow:0 0 8px #3af99c42}
-.local time {color:var(--text);font:14px Mono,monospace;letter-spacing:-.03em}
+.local time {color:var(--text);font:14px var(--font);letter-spacing:-.03em}
 .square {position:relative;display:grid;place-items:center;color:var(--dim);width:36px;height:36px;border-radius:50%;transition:background .18s,color .18s}
 .square:hover {background:var(--hover);color:var(--text)}
 
@@ -44,7 +44,7 @@ h1 {font-size:clamp(31px,2.7vw,42px);font-weight:575;line-height:1.16;letter-spa
 .tile {border-radius:10px;position:relative;background:var(--surface);isolation:isolate;box-shadow:inset 0 0 0 1px #ffffff0e;transition:box-shadow .2s}
 .tile:has(.open:hover) {box-shadow:inset 0 0 0 1px #ffffff35}
 .tile .open {position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:2;cursor:zoom-in}
-.number {position:absolute;left:23px;top:21px;color:#93949e;font:13px Mono,monospace;letter-spacing:.04em}
+.number {position:absolute;left:23px;top:21px;color:#93949e;font:13px var(--font);letter-spacing:.04em}
 .clock-tile>.love {position:absolute;top:11px;right:13px}
 .love {z-index:3;color:#b2b3bb}
 .love .ui {width:20px;height:20px}
@@ -56,9 +56,9 @@ h1 {font-size:clamp(31px,2.7vw,42px);font-weight:575;line-height:1.16;letter-spa
 .tile h2 {font-size:clamp(19px,1.47vw,23px);letter-spacing:-.034em;font-weight:595;line-height:1.23}
 .location {color:var(--dim);font-size:13px;gap:.28em;margin-top:6px;letter-spacing:-.012em}
 .location .ui {width:14px;height:14px}
-.readout {font-family:Mono,monospace;font-size:clamp(20px,1.6vw,26px);letter-spacing:-.055em;line-height:1.15;font-weight:400;white-space:nowrap}
+.readout {font-family:var(--font);font-size:clamp(20px,1.6vw,26px);letter-spacing:-.055em;line-height:1.15;font-weight:400;white-space:nowrap}
 .readout .secs {color:var(--dim)}
-.readout sup {font:510 .52em Inter;letter-spacing:0;align-self:flex-end;margin:0 0 .12em .42em}
+.readout sup {font:510 .52em var(--font);letter-spacing:0;align-self:flex-end;margin:0 0 .12em .42em}
 .dash-head {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4% 3.6% 1.8% 5%}
 .card-tools {gap:3px;position:relative;z-index:3}
 .card-tools .square {width:34px;height:34px}
@@ -103,7 +103,7 @@ dialog .panel {margin-top:12px}
 .detail-read .choice select {font-size:14px}
 .detail-copy {color:#c7c8ce;font-size:14px;line-height:1.55;margin:16px auto;padding:0 7%;text-align:center;max-width:670px}
 .detail-nav {border-top:1px solid #fff1;justify-content:space-between;padding:12px 5%;color:var(--dim);font-size:13px}
-.detail-nav output {font:13px Mono}
+.detail-nav output {font:13px var(--font)}
 .detail-nav button {display:flex;align-items:center;gap:6px;padding:8px 0}
 .detail-nav button:hover {color:var(--text)}
 @media (max-width:1100px) {

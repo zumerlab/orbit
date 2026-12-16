@@ -55,7 +55,7 @@
     #0001 0.32deg,
     transparent 0.74deg
   );
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--font);
   font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
   text-align: center;
@@ -301,7 +301,7 @@
   width: 85%;
   height: 82%;
   font-size: 49cqw;
-  font-family: 'Arial', sans-serif;
+  font-family: var(--font);
   background: #fff5de;
   box-shadow: inset 0.17cqw 0.36cqw 0.55cqw 0.17cqw #0009;
 }
@@ -320,10 +320,7 @@
   background: #fff5ca55;
 }
 .tp-dive .tp-mark {
-  font:
-    bold 3.15cqw Georgia,
-    'Times New Roman',
-    serif;
+  font: bold 3.15cqw var(--font);
   letter-spacing: 0.09em;
 }
 .tp-dive .tp-place {
@@ -332,10 +329,7 @@
   font-weight: 500;
 }
 .tp-dive .tp-depth {
-  font:
-    italic 2.73cqw Georgia,
-    'Times New Roman',
-    serif;
+  font: italic 2.73cqw var(--font);
   color: #f7c774;
 }
 .tp-dive .tp-spec {
@@ -438,9 +432,7 @@
 .tp-race .tp-unit o-arc {
   --o-fill: transparent;
   --o-stroke: none;
-  font:
-    700 2.5cqw Inter,
-    sans-serif;
+  font: 700 2.5cqw var(--font);
   letter-spacing: 0.04em;
   color: #ff752e;
 }
@@ -505,9 +497,7 @@
   --o-alignment: 0.88cqw;
 }
 .tp-race .tp-hour-digits {
-  font:
-    650 2.85cqw Inter,
-    sans-serif;
+  font: 650 2.85cqw var(--font);
   letter-spacing: -0.04em;
 }
 .tp-race .tp-hour-digits .capsule {
@@ -524,9 +514,7 @@
   background: var(--tp-orange);
 }
 .tp-race .tp-mark {
-  font:
-    895 3.95cqw Inter,
-    sans-serif;
+  font: 895 3.95cqw var(--font);
   letter-spacing: -0.025em;
   color: #181818;
 }
@@ -569,9 +557,7 @@
 }
 .tp-race .tp-small-numbers {
   color: white;
-  font:
-    590 11.5cqw Inter,
-    sans-serif;
+  font: 590 11.5cqw var(--font);
   letter-spacing: -0.04em;
 }
 .tp-race .tp-small-numbers .capsule {
@@ -705,10 +691,7 @@
   height: 35%;
 }
 .tp-deco .tp-roman {
-  font:
-    500 12.4cqw 'Times New Roman',
-    Times,
-    serif;
+  font: 500 12.4cqw var(--font);
   color: #38251d;
   letter-spacing: -0.062em;
   text-shadow: 0.15cqw 0.26cqw 0.31cqw #a1754660;
@@ -760,10 +743,7 @@
   --o-size-ratio: 0.55;
 }
 .tp-deco .tp-mark {
-  font:
-    500 4.27cqw 'Times New Roman',
-    Times,
-    serif;
+  font: 500 4.27cqw var(--font);
   letter-spacing: 0.105em;
   text-indent: 0.105em;
 }
@@ -789,10 +769,7 @@
     0 0 0.5cqw 0.53cqw #966434;
 }
 .tp-deco .tp-small-numbers {
-  font:
-    500 13.5cqw 'Times New Roman',
-    Times,
-    serif;
+  font: 500 13.5cqw var(--font);
   letter-spacing: -0.035em;
 }
 .tp-deco .tp-small-major .vector {

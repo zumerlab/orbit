@@ -28,7 +28,7 @@
 }
 #target span {
   position: absolute; top: 50%; left: calc(100% + 12px); translate: 0 -50%;
-  font: 500 13px/1.4 var(--mono); background: #0a111bef; color: white;
+  font: 500 13px/1.4 var(--font); background: #0a111bef; color: white;
   padding: 3px 6px; border: 1px solid #61758c; white-space: nowrap;
 }
 #target span::before {
@@ -42,14 +42,14 @@
   padding: 16px 20px; display: grid; grid-template-columns: auto 1fr 1fr;
   gap: 10px; border-top: 1px solid #26313d; color: #a4b3c5; font-size: 13px;
 }
-.plane b { color: white; font: 13px var(--mono); }
+.plane b { color: white; font: 13px var(--font); }
 .plane span + span { text-align: right; }
-#total { font: 13px var(--mono); color: var(--muted); }
+#total { font: 13px var(--font); color: var(--muted); }
 .spatial .navigation { margin-top: 10px; }
 .spatial table { margin: 14px 0 19px; font-size: 13px; }
 .spatial :is(th, td) { padding: 6px 0; font-weight: 450; }
 .spatial th { color: var(--muted); }
-.spatial td { font-family: var(--mono); color: var(--text); }
+.spatial td { font-family: var(--font); color: var(--text); }
 .spatial :is(td, th):nth-child(n+2) { text-align: right; }
 .spatial td:nth-child(2) { color: var(--accent-ink); }
 .spatial .controls { display: grid; gap: 5px; margin-top: 13px; }

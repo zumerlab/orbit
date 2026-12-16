@@ -48,7 +48,8 @@ import '@zumer/orbit';
 <tr><td><code>orbit-properties.css</code></td><td><code>@zumer/orbit/properties</code></td><td>Only the five <code>@property</code> rules, for the page of an app that keeps <code>orbit.css</code> inside shadow roots and runs without the runtime. The runtime registers them itself, so with it this file is not needed.</td></tr>
 <tr><td><code>orbit.mjs</code></td><td><code>@zumer/orbit</code> (import)</td><td>The runtime as an ES module.</td></tr>
 <tr><td><code>orbit.js</code>, <code>orbit.min.js</code></td><td><code>@zumer/orbit</code> (require)</td><td>The runtime as a classic script that sets <code>window.Orbit</code>. About 26&nbsp;kB gzipped when minified.</td></tr>
-<tr><td><code>orbit.d.ts</code>, <code>style.d.ts</code></td><td></td><td>TypeScript types for the API, the elements and the stylesheet import.</td></tr>
+<tr><td><code>orbit-dev.js</code></td><td><code>@zumer/orbit/dev</code></td><td>Optional <a href="craft/visual-aids.html">SVG inspector</a> for layouts marked <code>dev-orbit</code>. Load the runtime too.</td></tr>
+<tr><td><code>orbit.d.ts</code>, <code>dev.d.ts</code>, <code>style.d.ts</code></td><td></td><td>TypeScript types for the API, the elements and the stylesheet import.</td></tr>
 <tr><td><code>react.d.ts</code></td><td><code>@zumer/orbit/react</code></td><td>JSX types for <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code>. Types only, no code. See <a href="frameworks/react.html">React</a>.</td></tr>
 <tr><td><code>custom-elements.json</code></td><td><code>@zumer/orbit/custom-elements.json</code></td><td>A <a href="https://custom-elements-manifest.open-wc.org/">Custom Elements Manifest</a> for tools that read one.</td></tr>
 <tr><td><code>vscode.html-custom-data.json</code></td><td><code>@zumer/orbit/vscode.html-custom-data.json</code></td><td>Attribute completion for VS Code.</td></tr>
@@ -90,7 +91,7 @@ import '@zumer/orbit';
   background: color-mix(in srgb, var(--accent) 16%, var(--panel));
   box-shadow: inset 0 0 0 1.5px var(--accent);
   color: var(--accent);
-  font: 600 15px var(--mono);
+  font: 600 15px var(--font);
   transition: background .2s, color .2s;
 }
 .orbit-8 .satellite:hover {

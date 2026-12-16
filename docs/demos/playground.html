@@ -4,6 +4,7 @@
   <!-- Analytics, cookie consent and events for zumerlab.com -->
   <script async src="/zumerlab.js"></script>
   <meta charset="utf-8">
+  <link rel="stylesheet" href="../assets/fonts.css">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Orbit — playground</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/demos/playground.html">
@@ -11,8 +12,9 @@
   <link rel="stylesheet" href="../orbit/orbit.css">
   <script src="../assets/accent.js"></script>
   <script src="../orbit/orbit.js"></script>
+  <script src="../orbit/orbit-dev.js"></script>
   <style>
-    :root { color-scheme: dark; font: 15px/1.5 system-ui, sans-serif; background: #101519; color: #e4ecef; --accent: #8adbc7; }
+    :root { color-scheme: dark; font: 15px/1.5 var(--font); background: #101519; color: #e4ecef; --accent: #8adbc7; }
     * { box-sizing: border-box; }
     body { margin: 0; }
     main { max-width: 1200px; margin: auto; padding: 32px 28px 64px; }
@@ -27,21 +29,21 @@
     h2 { font-size: 18px; font-weight: 600; margin: 0; letter-spacing: -.02em; }
     .panel { border: 1px solid #303a40; background: #151c21; min-width: 0; }
     .panel-head { padding: 18px 22px; border-bottom: 1px solid #303a40; display: flex; align-items: center; gap: 14px; }
-    .number { color: var(--accent); font: 12px ui-monospace, monospace; }
+    .number { color: var(--accent); font: 12px var(--font); }
     .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 310px; }
     .stage { min-width: 0; min-height: 450px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; background-color: #10171c; background-image: radial-gradient(#334047 1px, transparent 1px); background-size: 24px 24px; }
     .diagram.bigbang { width: min(var(--demo-size, 300px), calc(100% - 56px)); }
     .diagram .guide { border: 1px solid #3d555f; }
     .diagram .satellite { border: 0; }
-    .diagram .point { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #102720; font: 600 12px ui-monospace, monospace; }
+    .diagram .point { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #102720; font: 600 12px var(--font); }
     .diagram.dense .point { width: 5px; height: 5px; font-size: 0; }
-    .center { display: grid; justify-items: center; color: #8199a4; font: 11px ui-monospace, monospace; gap: 4px; white-space: nowrap; }
-    .center strong { color: #e4ecef; font: 500 42px/1 system-ui, sans-serif; letter-spacing: -.05em; }
-    .stage-note { position: absolute; bottom: 15px; left: 20px; color: #879da8; font: 11px ui-monospace, monospace; }
+    .center { display: grid; justify-items: center; color: #8199a4; font: 11px var(--font); gap: 4px; white-space: nowrap; }
+    .center strong { color: #e4ecef; font: 500 42px/1 var(--font); letter-spacing: -.05em; }
+    .stage-note { position: absolute; bottom: 15px; left: 20px; color: #879da8; font: 11px var(--font); }
     .controls { padding: 22px; border-left: 1px solid #303a40; }
     .field { margin-bottom: 20px; }
     .field label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 8px; font-size: 13px; }
-    output { font: 12px ui-monospace, monospace; color: var(--accent); }
+    output { font: 12px var(--font); color: var(--accent); }
     input[type=range] { width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer; }
     input[type=checkbox] { accent-color: var(--accent); }
     .check { display: flex; align-items: center; gap: 7px; font-size: 13px; margin: 18px 0; }
@@ -56,7 +58,7 @@
     .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     details { padding: 16px 22px; border-top: 1px solid #303a40; }
     summary { cursor: pointer; color: #a4b6bd; font-size: 12px; }
-    pre { overflow: auto; font: 12px/1.65 ui-monospace, monospace; color: color-mix(in oklab, var(--accent) 45%, #e4ecef); margin: 16px 0 0; }
+    pre { overflow: auto; font: 12px/1.65 var(--mono); color: color-mix(in oklab, var(--accent) 45%, #e4ecef); margin: 16px 0 0; }
     footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid #303a40; color: #96abb4; font-size: 13px; display: flex; flex-wrap: wrap; gap: 12px 24px; }
     @media (max-width: 760px) { main { padding: 22px 16px 40px; } header { align-items: flex-start; } .brand span { display: block; margin: 0; } nav { flex-direction: column; gap: 5px; text-align: right; } .workspace, .pair { grid-template-columns: 1fr; } .controls { border-left: 0; border-top: 1px solid #303a40; } .stage { min-height: 380px; } }
   </style>
@@ -86,7 +88,7 @@
         <div class="field"><label for="rotation">Start angle <output for="rotation" id="rotation-out">0°</output></label><input id="rotation" type="range" min="0" max="360" value="0" step="5"></div>
         <div class="field"><label for="diameter">Universe width <output for="diameter" id="diameter-out">320 px</output></label><input id="diameter" type="range" min="160" max="400" value="320" step="10"></div>
         <button id="reorder" type="button">Rotate DOM order</button>
-        <label class="check"><input id="debug" type="checkbox"> Show structure</label>
+        <label class="check"><input id="debug" type="checkbox"> Inspect layout</label>
         <p class="hint">Go up to 80 to pass the old 60-item CSS limit. Change the width: the rings follow the universe.</p>
       </div>
     </div>

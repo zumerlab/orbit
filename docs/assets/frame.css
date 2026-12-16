@@ -17,7 +17,6 @@
   --violet: #a78bfa;
   --blue: #60a5fa;
   --lime: #a3e635;
-  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
 /* A light frame, for the few examples that are about paper-like layouts. */
@@ -43,7 +42,7 @@ body {
   overflow: hidden;
   background: radial-gradient(120% 80% at 30% 0%, #151b23 0%, var(--bg) 60%);
   color: var(--text);
-  font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 15px/1.5 var(--font);
 }
 body.light { background: var(--bg); }
 
@@ -56,7 +55,7 @@ code { font-family: var(--mono); font-size: .88em; color: var(--accent); }
 /* Controls under or beside the drawing. */
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: 13px; color: var(--muted); }
 .controls label { display: flex; align-items: center; gap: 8px; }
-.controls output { font-family: var(--mono); color: var(--text); min-width: 3ch; }
+.controls output { font-family: var(--font); color: var(--text); min-width: 3ch; }
 input[type=range] { accent-color: var(--accent); }
 
 button {

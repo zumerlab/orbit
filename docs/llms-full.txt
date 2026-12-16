@@ -136,7 +136,7 @@ Inside it, a `.gravity-spot` is the center. Its gravity reaches as far as the sh
   border-radius: 6px;
   background: var(--bg);
   color: var(--accent);
-  font: 12px var(--mono);
+  font: 12px var(--font);
   white-space: nowrap;
 }
 ```
@@ -183,7 +183,7 @@ Every element on a ring is **one lane thick**. A satellite on `orbit-8` is a cir
   background: var(--accent);
   box-shadow: 0 0 0 3px var(--bg);
   color: var(--bg);
-  font: 600 12px/1 var(--mono);
+  font: 600 12px/1 var(--font);
 }
 /* The number is the thickness, in lanes. */
 .orbit-7 .satellite { font-size: 14px; }
@@ -483,7 +483,7 @@ output {
   font-size: 12px;
   pointer-events: none;
 }
-output::before { content: counter(days); color: #ecf8ff; font: 600 36px/1.1 system-ui; }
+output::before { content: counter(days); color: #ecf8ff; font: 600 36px/1.1 var(--font); }
 #week, output { grid-area: 1 / 1; }
 #week:not([data-orbit-flow]) + output {
   grid-auto-flow: column;
@@ -545,7 +545,7 @@ input {
   cursor: pointer;
 }
 input:checked { border-color: #064e56; background: #064e56; }
-input:checked::before { content: "✓"; display: block; text-align: center; font: bold 12px/15px system-ui; color: white; }
+input:checked::before { content: "✓"; display: block; text-align: center; font: bold 12px/15px var(--font); color: white; }
 @media (forced-colors: active) { input { appearance: auto; } }
 label:hover, label:focus-within { outline: 2px solid #c0f7ff; outline-offset: 2px; }
 ```
@@ -625,7 +625,7 @@ output {
   padding: 14px;
   background: hsl(var(--hue) 82% 67%);
   color: var(--bg);
-  font: 600 16px var(--mono);
+  font: 600 16px var(--font);
 }
 input {
   appearance: none;
@@ -694,7 +694,7 @@ output {
   margin-top: 14px;
   border-top: 1px solid var(--line);
   color: hsl(var(--hue) 82% 67%);
-  font: 600 14px var(--mono);
+  font: 600 14px var(--font);
 }
 input {
   appearance: none;
@@ -775,7 +775,7 @@ output {
   color: hsl(var(--hue) 82% 67%);
   text-align: center;
   white-space: pre;
-  font: 600 13px/1.5 var(--mono);
+  font: 600 13px/1.5 var(--font);
 }
 input {
   appearance: none;
@@ -873,7 +873,8 @@ Everything lives in `dist/`. You can [browse it on unpkg](https://unpkg.com/brow
 | `orbit-properties.css` | `@zumer/orbit/properties` | Only the five `@property` rules, for the page of an app that keeps `orbit.css` inside shadow roots and runs without the runtime. The runtime registers them itself, so with it this file is not needed. |
 | `orbit.mjs` | `@zumer/orbit` (import) | The runtime as an ES module. |
 | `orbit.js`, `orbit.min.js` | `@zumer/orbit` (require) | The runtime as a classic script that sets `window.Orbit`. About 26 kB gzipped when minified. |
-| `orbit.d.ts`, `style.d.ts` | | TypeScript types for the API, the elements and the stylesheet import. |
+| `orbit-dev.js` | `@zumer/orbit/dev` | Optional [SVG inspector](https://zumerlab.com/orbit/craft/visual-aids.html) for layouts marked `dev-orbit`. Load the runtime too. |
+| `orbit.d.ts`, `dev.d.ts`, `style.d.ts` | | TypeScript types for the API, the elements and the stylesheet import. |
 | `react.d.ts` | `@zumer/orbit/react` | JSX types for `<o-arc>` and `<o-progress>`. Types only, no code. See [React](https://zumerlab.com/orbit/frameworks/react.html). |
 | `custom-elements.json` | `@zumer/orbit/custom-elements.json` | A [Custom Elements Manifest](https://custom-elements-manifest.open-wc.org/) for tools that read one. |
 | `vscode.html-custom-data.json` | `@zumer/orbit/vscode.html-custom-data.json` | Attribute completion for VS Code. |
@@ -918,7 +919,7 @@ A layout is a `.bigbang` with a `.gravity-spot` inside, and rings inside that. T
   background: color-mix(in srgb, var(--accent) 16%, var(--panel));
   box-shadow: inset 0 0 0 1.5px var(--accent);
   color: var(--accent);
-  font: 600 15px var(--mono);
+  font: 600 15px var(--font);
   transition: background .2s, color .2s;
 }
 .orbit-8 .satellite:hover {
@@ -1695,7 +1696,7 @@ Every Orbit layout starts with a big bang. The `.bigbang` creates the universe y
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--panel);
-  font: 12px var(--mono);
+  font: 12px var(--font);
   color: var(--muted);
 }
 .sun { background: var(--amber); box-shadow: 0 0 18px var(--amber); }
@@ -1756,7 +1757,7 @@ Drag the corner of the dotted box. The system follows with no JavaScript: make t
   position: absolute;
   left: 8px;
   bottom: 6px;
-  font: 12px var(--mono);
+  font: 12px var(--font);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1789,7 +1790,7 @@ The universe centers its system. An alignment class on the `.bigbang` puts the c
   gap: 12px 44px;
 }
 .cell { display: grid; justify-items: center; gap: 6px; }
-.cell span { font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
+.cell span { font: 12px var(--font); color: var(--muted); white-space: nowrap; }
 .bigbang {
   width: 84px;
   background: color-mix(in srgb, var(--accent) 7%, transparent);
@@ -2219,7 +2220,7 @@ size.addEventListener('input', () => {
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--panel);
-  font: 12px var(--mono);
+  font: 12px var(--font);
   color: var(--muted);
 }
 ```
@@ -2437,7 +2438,7 @@ Use positive numbers, including decimals. Invalid weights fall back to 1. A weig
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--panel);
-  font: 12px var(--mono);
+  font: 12px var(--font);
   color: var(--muted);
 }
 ```
@@ -4418,7 +4419,7 @@ button[aria-pressed="true"] { background: #b0f6db; color: #0b2933; }
   border: 1px solid var(--ink);
   color: var(--ink);
 }
-.satellite::before { content: attr(aria-label); font: 600 14px var(--mono); }
+.satellite::before { content: attr(aria-label); font: 600 14px var(--font); }
 .satellite:checked {
   color: #101925;
   background: var(--ink);
@@ -4605,7 +4606,7 @@ Set `o-layout="force"` on a ring to turn its interior into a circular field. Gra
   color: #98afca;
   width: 31px;
   padding: 3px 0;
-  font: 550 10px var(--mono);
+  font: 550 10px var(--font);
 }
 .vector {
   --o-size-ratio: .32;
@@ -4641,7 +4642,7 @@ Set `o-layout="force"` on a ring to turn its interior into a circular field. Gra
   opacity: .45;
 }
 .star::after { inset: -34%; opacity: .2; }
-.star .capsule { color: #09181c; font: 750 39cqw system-ui; }
+.star .capsule { color: #09181c; font: 750 39cqw var(--font); }
 .controls { justify-content: center; color: #bdc9da; }
 .controls label { min-width: 179px; justify-content: space-between; }
 input[type="range"] { width: 104px; accent-color: #67e4d7; }
@@ -4730,7 +4731,7 @@ o-arc { --o-fill: currentColor; --o-stroke: none; }
   content: attr(o-speed) "×";
   rotate: calc(-1 * var(--o-time-angle));
   color: var(--text);
-  font: 600 8cqw var(--mono);
+  font: 600 8cqw var(--font);
   letter-spacing: -.06em;
 }
 .controls { gap: 4px; }
@@ -4845,7 +4846,7 @@ body {
   background: radial-gradient(circle at 40% 35%, #fffde8, #ffe295 48%, #ed721b);
   box-shadow: 0 0 25px #ffb03588, 0 0 65px #fa863d66;
   color: #672c09;
-  font: 700 clamp(10px, 3.2vmin, 13px) var(--mono);
+  font: 700 clamp(10px, 3.2vmin, 13px) var(--font);
 }
 .vector { width: 4px; background: #96bded55; }
 .vector:nth-child(6n+1) { width: 9px; background: #b8d9ff99; }
@@ -5506,7 +5507,7 @@ Add `theme-cyan` to the `.bigbang`, or to any ancestor. It outlines satellites, 
 
 ## dev-orbit
 
-Add `dev-orbit` while you build. It draws the gravity spot, rings and satellites with dashed red lines, and outlines broken structure. It goes on top of a theme on the same element. See [Visual aids](https://zumerlab.com/orbit/craft/visual-aids.html).
+Add `dev-orbit` while you build. It outlines the rings and satellites without replacing the theme’s colors or borders. Load the optional inspector to measure individual marks and see collisions. See [Visual aids](https://zumerlab.com/orbit/craft/visual-aids.html).
 
 ```html
 <div class="bigbang dev-orbit">
@@ -5620,7 +5621,7 @@ o-arc {
   --o-stroke: none;
 }
 .name {
-  font: 12px var(--mono);
+  font: 12px var(--font);
   color: var(--muted);
 }
 ```
@@ -5670,13 +5671,108 @@ Source: https://zumerlab.com/orbit/craft/visual-aids.html
 
 # Visual aids
 
-Add `dev-orbit` to a `.bigbang` while you build. It draws the gravity spot, the rings and the satellites with dashed red lines, outlines anything in the wrong place, and explains it in the console.
+Add `dev-orbit` to a layout to see where Orbit placed its children. Load the optional inspector to measure each item and find out why a circle switched to Flexbox.
 
-It changes how things look, never where they are, so you can switch it on and off freely. It combines with a theme on the same element. [Themes](https://zumerlab.com/orbit/craft/themes.html) shows a full layout with it on.
+Keep the usual CSS and runtime. In your development build, add one import.
+
+```
+import '@zumer/orbit/style'
+import '@zumer/orbit'
+import '@zumer/orbit/dev'
+```
+
+For a page with classic scripts, load `orbit-dev.js` alongside the matching runtime from the same build.
+
+```
+<script defer src="./dist/orbit.js"></script>
+<script defer src="./dist/orbit-dev.js"></script>
+```
+
+The class works on `o-layout="orbit"`, a `.bigbang` or a wrapper around several systems. Without the extra script you still get dashed CSS outlines, structural hints and console warnings for explicit rings. Both modes keep the original colors, box sizes, controls and tab order.
+
+## Inspect ordinary children
+
+Hover over a day or tab to it. The gold line measures its radius from the center. The readout gives the zero-based index, angle, usable width and height, and CSS gap. Compare that gap with the measured distance to the nearest item box. Narrow the box until the four items wrap. The red message explains which constraint failed.
+
+```html
+<div class="controls">
+  <label>Width <input id="size" type="range" min="110" max="280" value="260"></label>
+  <label><input id="guides" type="checkbox" checked> Guides</label>
+</div>
+<div id="days" class="dev-orbit" o-layout="orbit">
+  <label><input type="checkbox" checked> Mon</label>
+  <label><input type="checkbox"> Wed</label>
+  <label><input type="checkbox" checked> Fri</label>
+  <label><input type="checkbox"> Sun</label>
+</div>
+```
+
+```css
+body { display: grid; justify-items: center; grid-template-rows: 76px 280px; align-items: center; }
+.controls { justify-content: center; }
+#size { width: 105px; }
+#days { width: min(260px, 90vw); gap: 12px; padding: 8px; }
+#days label {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  min-height: 44px;
+  gap: 4px;
+  background: var(--panel);
+  border-radius: 4px;
+  cursor: pointer;
+}
+input { accent-color: var(--teal); }
+```
+
+```js
+const days = document.querySelector('#days')
+document.querySelector('#size').oninput = event => {
+  days.style.width = 'min(' + event.target.value + 'px, 90vw)'
+}
+document.querySelector('#guides').onchange = event => {
+  days.classList.toggle('dev-orbit', event.target.checked)
+}
+```
+
+Each dashed teal curve is a row of items. Blue outlines show viewport boxes. The inspector flags overlaps or items outside the container in red, including those caused by a CSS transform after placement. When labels need an inner row, a second curve appears. A wrapping fallback can mean the items exceed the available area or cannot fit at the current gap and sweep. The inspector also distinguishes a collapsing container, CSS that prevents absolute placement, multiple center items and an oversized center. The same measurements work on an explicit `o-layout="fit"` ring.
+
+## Curves, forces and depth
+
+Change the layout, then drag the scene or focus it and use the arrow keys. Hover over a mark to compare its local XYZ position with its projected position in viewport pixels. Use Home to reset the camera.
+
+```html
+<label>Layout
+  <select o-bind="trail:o-layout">
+    <option value="spiral">Spiral</option>
+    <option value="bezier">Bézier</option>
+    <option value="helix">Helix</option>
+    <option value="sphere">Sphere</option>
+  </select>
+</label>
+<div class="bigbang dev-orbit" o-camera o-pitch="18" aria-label="Orbit paths">
+  <div class="gravity-spot depth">
+    <div class="orbit-8" id="trail" o-layout="spiral">
+      <i class="satellite orbit-lit" o-repeat="32"></i>
+    </div>
+  </div>
+</div>
+```
+
+```css
+body { display: grid; place-items: center; align-content: center; }
+select { margin-left: 6px; font: inherit; }
+.bigbang { width: min(90vw, 330px); }
+.satellite { --o-size-ratio: 1.25; }
+```
+
+Spirals, superellipses, SVG paths and Bézier curves use samples from the layout engine. The helix guide joins successive projected marks. Force layouts show the connections made by `o-attract`. Dense groups show points instead of every index. Select a mark by hovering over it or focusing a control inside it. The SVG ignores pointer events and stays out of the tab order.
+
+Remove `dev-orbit` to stop inspecting a layout. Remove the extra import or script from production. For a shadow root, include Orbit CSS inside it and call `Orbit.refresh(shadowRoot)` after mounting or reconnecting.
 
 ## Wrong children of a gravity spot
 
-A `.gravity-spot` holds rings (`.orbit`, `.orbit-N`) and nested gravity spots, nothing else. If it holds anything else, the whole system is dimmed and a warning sign pulses at its center. Here a satellite sits directly in the gravity spot:
+A `.gravity-spot` holds rings (`.orbit`, `.orbit-N`) and nested gravity spots, nothing else. A misplaced child gets an orange outline. Here a satellite sits directly in the gravity spot:
 
 ```html
 <div class="bigbang dev-orbit">
@@ -5700,7 +5796,7 @@ A `.gravity-spot` holds rings (`.orbit`, `.orbit-N`) and nested gravity spots, n
 
 ## Wrong children of a satellite or a ring
 
-A `.satellite` holds a `.capsule` or a nested `.gravity-spot`. With anything else in it, it gets an orange dotted border and the console names the element. A ring nested in another ring is outlined the same way. This example logs on purpose:
+Put content inside a `.capsule` or nest a `.gravity-spot` inside a satellite. A misplaced element triggers an orange dotted outline and a message in the console. A fit ring also accepts ordinary button content. A ring nested in another ring is outlined the same way. This example logs on purpose:
 
 ```
 [orbit] <div .orbit-10> sits directly in a .satellite. Put content in a .capsule so it stays upright and centered.
@@ -5729,7 +5825,7 @@ A `.satellite` holds a `.capsule` or a nested `.gravity-spot`. With anything els
 
 Content placed directly in a ring, instead of in a `.satellite`, is not outlined, but the console reports it. The full list of messages and their fixes is on the [install page](https://zumerlab.com/orbit/install.html#console).
 
-The outlines use `:has()`. In a browser without it you still get the console messages. The pulsing sign stops when the user prefers reduced motion.
+The outlines use `:has()`. In a browser without it you still get the console messages. The outlines do not change the measured border box.
 
 ## Overlapping discs
 
@@ -5761,7 +5857,7 @@ These two labels are too close together. Try changing `angle-8` to `angle-60` to
 }
 ```
 
-Open the browser console to see the warning and the names of the labels.
+The inspector marks the first overlapping pair in red. The console names both labels.
 
 To fix an overlap, shorten the labels, spread the satellites out or move some labels to a different ring. For overflow, try moving the labels inward or reducing `--o-force`. Orbit leaves the layout unchanged.
 
@@ -8482,7 +8578,7 @@ customElements.whenDefined('o-range').then(paint);
 ```css
 body { display: grid; place-items: center; height: 100vh; }
 form { display: grid; justify-items: center; gap: 12px; }
-output { color: var(--muted); font: 13px var(--mono); }
+output { color: var(--muted); font: 13px var(--font); }
 ```
 
 ```js
@@ -8610,7 +8706,7 @@ customElements.whenDefined('o-time-picker').then(show);
 ```css
 body { display: grid; place-items: center; height: 100vh; }
 form { display: grid; justify-items: center; gap: 14px; }
-output { font-family: var(--mono); }
+output { font-family: var(--font); }
 ```
 
 ```js
@@ -8659,7 +8755,7 @@ Source: https://zumerlab.com/orbit/kit/spinner.html
 ```css
 .row { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 28px 36px; min-height: 100vh; padding: 16px; }
 figure { margin: 0; display: grid; justify-items: center; gap: 12px; }
-figcaption { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+figcaption { font-family: var(--font); font-size: 12px; color: var(--muted); }
 ```
 
 ring
@@ -9349,7 +9445,7 @@ Source: https://zumerlab.com/orbit/kit/color-wheel.html
 ```css
 body { display: grid; place-items: center; align-content: center; gap: 14px; height: 100vh; --accent: #4fd1c5; }
 .readout { margin: 0; }
-.readout strong { font-family: var(--mono); font-size: 22px; color: var(--accent, var(--text)); }
+.readout strong { font-family: var(--font); font-size: 22px; color: var(--accent, var(--text)); }
 ```
 
 ```js
@@ -9869,7 +9965,7 @@ Start angle 0°
 Universe width 320 px
 
 Rotate DOM order
-Show structure
+Inspect layout
 Go up to 80 to pass the old 60-item CSS limit. Change the width: the rings follow the universe.
 
 Show the HTML
@@ -10303,7 +10399,7 @@ A stepped speedometer: fifteen bands on a 240° arc light up with the speed, eac
 .bands o-arc.on { --o-fill: var(--accent); }
 .bands o-arc.on:nth-child(n + 10) { --o-fill: var(--amber); }
 .bands o-arc.on:nth-child(n + 13) { --o-fill: var(--coral); }
-.numbers o-arc { --o-fill: transparent; --o-stroke: none; --o-color: var(--faint); font: 12px var(--mono); }
+.numbers o-arc { --o-fill: transparent; --o-stroke: none; --o-color: var(--faint); font: 12px var(--font); }
 .numbers o-arc.on { --o-color: var(--text); }
 .readout strong { font-size: clamp(28px, 13cqmin, 56px); }
 ```
@@ -10795,7 +10891,7 @@ Three metrics around one center, each ring labeled in the open quarter where it 
 .memory { --c: var(--violet); }
 .disk { --c: var(--amber); }
 .server o-progress { --o-stroke: none; --o-fill: var(--c); --o-back-fill: color-mix(in srgb, var(--c) 14%, transparent); }
-.label o-arc { --o-fill: transparent; --o-stroke: none; --o-color: var(--c); font: 600 13px system-ui, sans-serif; }
+.label o-arc { --o-fill: transparent; --o-stroke: none; --o-color: var(--c); font: 600 13px var(--font); }
 .server .readout strong { font-size: clamp(18px, 14cqmin, 30px); }
 ```
 
@@ -11081,7 +11177,7 @@ A two-level menu: each wedge opens its options on an outer ring that covers only
 
 .menu o-arc {
   --o-fill: #1b232d; --o-stroke: #2c3846; --o-color: var(--muted);
-  font: 600 13px system-ui, sans-serif;
+  font: 600 13px var(--font);
   transition: scale .18s cubic-bezier(.2, .8, .2, 1);
 }
 /* Orbit places arcs with rotate, so a hover scale adds to it. */
@@ -11190,13 +11286,13 @@ Arcs with a `value` follow each other around the ring, so a donut chart is just 
 .chart > .donut { width: min(56%, 100vh - 40px); flex: none; }
 
 .donut o-arc { --o-stroke: none; --o-fill: var(--c); }
-.share { font: 600 12px var(--mono); color: var(--bg); }
+.share { font: 600 12px var(--font); color: var(--bg); }
 
 .key { display: grid; gap: 18px; }
 .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
 .legend li { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center; }
 .legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
-.legend span { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.legend span { font: 13px var(--font); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .key .controls { gap: 8px; }
 button[aria-pressed="true"] { border-color: var(--accent); }
 ```
@@ -11299,7 +11395,7 @@ A pie is a donut with the hole closed: each slice is an arc that reaches all the
 .legend li { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center; padding: 3px 8px; margin-left: -8px; border-radius: 6px; cursor: default; }
 .legend li.on { background: var(--panel); }
 .legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
-.legend span { font: 13px var(--mono); color: var(--muted); padding-left: 12px; }
+.legend span { font: 13px var(--font); color: var(--muted); padding-left: 12px; }
 ```
 
 ```js
@@ -11374,7 +11470,7 @@ Nested data, one ring per level: if both rings count out of the same total, each
 
 .level o-arc {
   --o-stroke: none; --o-fill: var(--c); --o-color: var(--bg);
-  font: 600 12px system-ui, sans-serif;
+  font: 600 12px var(--font);
   transition: opacity .2s;
 }
 .level o-arc:focus-visible { outline: none; --o-stroke: var(--text); --o-stroke-width: 2; }
@@ -11604,7 +11700,7 @@ Each sub-dial is a whole clock inside a satellite, with its own center, ticks an
 .ticks .vector.major { height: 3px; background: var(--text); }
 .subdials .face { background: #0b0f14; box-shadow: inset 0 0 0 1px var(--line); }
 .subdials .ticks .vector { background: var(--muted); }
-.subdials .numbers .capsule { font: max(9px, 70cqmin) var(--mono); color: var(--muted); }
+.subdials .numbers .capsule { font: max(9px, 70cqmin) var(--font); color: var(--muted); }
 .subdials .ticks .vector.major { height: 2px; background: var(--text); }
 .hand { rotate: var(--turn, 0deg); }
 .hand .vector { height: clamp(2px, 1.4cqmin, 6px); border-radius: 3px; background: var(--text); }

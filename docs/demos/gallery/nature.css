@@ -3,9 +3,7 @@
   width: 100%;
   height: 50cqw;
   color: #fbfcff;
-  font:
-    450 2.55cqw/1.2 Inter,
-    sans-serif;
+  font: 450 2.55cqw/1.2 var(--font);
   text-align: left;
   letter-spacing: -0.016em;
   font-variant-numeric: tabular-nums;
@@ -232,18 +230,14 @@
   background: #fff7e7;
 }
 .na-sol-time .satellite {
-  font:
-    520 7.6cqw/1 Inter,
-    sans-serif;
+  font: 520 7.6cqw/1 var(--font);
   letter-spacing: -0.025em;
 }
 .na-ends {
   display: flex;
   justify-content: space-between;
   margin: 1.65cqw -3.8cqw 0;
-  font:
-    400 2.55cqw/1 Mono,
-    monospace;
+  font: 400 2.55cqw/1 var(--font);
 }
 .na-ends span {
   gap: 1cqw;
@@ -312,9 +306,7 @@
   height: 0.53cqw;
 }
 .na-azimuth .satellite {
-  font:
-    400 4.5cqw/1 Mono,
-    monospace;
+  font: 400 4.5cqw/1 var(--font);
   color: #c0d5dd;
 }
 .na-axes .satellite {
@@ -384,9 +376,7 @@
   flex: 1;
 }
 .na-course {
-  font:
-    400 2.24cqw/1.2 Mono,
-    monospace;
+  font: 400 2.24cqw/1.2 var(--font);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: #aed6e3;
@@ -427,9 +417,7 @@
 .na-navrow strong {
   margin-left: auto;
   color: #fff;
-  font:
-    400 3.4cqw/1 Mono,
-    monospace;
+  font: 400 3.4cqw/1 var(--font);
 }
 .na-navrow span {
   width: 3.8cqw;
@@ -496,9 +484,7 @@
 }
 .na-loud span,
 .na-db span {
-  font:
-    400 0.4em/1.3 Mono,
-    monospace;
+  font: 400 0.4em/1.3 var(--font);
   letter-spacing: 0.1em;
   color: #c2bcd5;
 }
@@ -674,9 +660,7 @@
     inset 0.97cqw 0.3cqw 2cqw #fff4;
 }
 .na-order {
-  font:
-    400 2.08cqw/1.2 Mono,
-    monospace;
+  font: 400 2.08cqw/1.2 var(--font);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--na-accent);
@@ -696,9 +680,7 @@
   border-top: 1px solid #eff3ff20;
 }
 .na-data-line strong {
-  font:
-    400 2.48cqw/1.3 Mono,
-    monospace;
+  font: 400 2.48cqw/1.3 var(--font);
   color: #fff;
 }
 

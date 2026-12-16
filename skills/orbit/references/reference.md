@@ -27,9 +27,17 @@ Less common classes and properties, by element. This reference targets Orbit 3.x
 | `.bigbang` | | The universe. Holds one or more `.gravity-spot`. A size container, so it is the containing block of `position: fixed` descendants. |
 | `width` / `height` / `aspect-ratio` | `100%` / `auto` / `1` | Its size. Your own values win (the defaults have zero specificity). Capped by a parent with a definite height, and by the viewport height directly in `<body>`. |
 | `.at-top-left`, `.at-top`, `.at-top-right`, `.at-center-left`, `.at-center-right`, `.at-bottom-left`, `.at-bottom`, `.at-bottom-right` | `.at-center` | Puts the center of the system on that edge or corner of the box. |
-| `.dev-orbit` | | Draws the lanes, outlines misplaced elements, explains them in the console. Changes the look, never the positions. |
+| `.dev-orbit` | | Outlines the lanes and misplaced elements. Enables collision and structure diagnostics. See [the inspector](#svg-inspector). |
 
 A half gauge: a 2:1 bigbang with `.at-bottom`, and `--o-force: 100cqw` on the gravity spot so the reach is the width instead of the shorter side.
+
+## SVG inspector
+
+With a build that includes `orbit-dev.js`, add `import '@zumer/orbit/dev'` in development alongside the runtime and CSS. The classic script equivalent is `<script defer src="./dist/orbit-dev.js"></script>`. Set `class="dev-orbit"` on an ordinary `o-layout="orbit"` container, a bigbang or a shared ancestor. The core also works without the inspector.
+
+- Hover or focus an item to read its index, angle and radius. Fit layouts include the available size and gaps. When radial placement fails, the guide names the failed constraint. Deliberate switches to native Grid and Flexbox clear the guides.
+- Curves show the sampled path. Force layouts show springs. Spatial scenes show local XYZ and screen coordinates. Flat explicit rings highlight the first colliding discs, overlapping labels and overflowing text per gravity spot.
+- Remove the class to release the SVG, observers and listeners. The overlay is decorative and ignores input. See [live examples](https://zumerlab.com/orbit/craft/visual-aids.html).
 
 ## Gravity spot
 

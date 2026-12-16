@@ -18,7 +18,7 @@ function number(ring, name, fallback, min, max) {
 
 // All coordinates are in units of the ring radius. CSS owns the actual
 // dimensions, projection and bearing, even during a resize or animation.
-function samples(ring, layout, count) {
+export function samples(ring, layout, count) {
   const points = [];
   if (layout === 'path' || layout === 'bezier') return curve(ring, layout, count);
   if (layout === 'spiral' || layout === 'logarithmic') {

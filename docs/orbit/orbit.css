@@ -10116,63 +10116,17 @@ Can be used in parent elements or in each orbiter class
     display: none;
   }
 }
-.dev-orbit.bigbang:has(> :not(.gravity-spot, [o-link], [data-orbit-measure])),
-.dev-orbit .bigbang:has(> :not(.gravity-spot, [o-link], [data-orbit-measure])), .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure])),
-.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure])) {
-  border: 2px dotted red !important;
-  border-radius: 50%;
+.dev-orbit:is(.bigbang) > :not(.gravity-spot, [o-link], [data-orbit-measure], :focus-visible), .dev-orbit .bigbang > :not(.gravity-spot, [o-link], [data-orbit-measure], :focus-visible) {
+  outline: 2px dotted #ef542b;
 }
-.dev-orbit.bigbang:has(> :not(.gravity-spot, [o-link], [data-orbit-measure])) > *,
-.dev-orbit .bigbang:has(> :not(.gravity-spot, [o-link], [data-orbit-measure])) > *, .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure])) > *,
-.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure])) > * {
-  filter: grayscale(1) opacity(0.2);
+.dev-orbit:is(.gravity-spot) > :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure], :focus-visible), .dev-orbit .gravity-spot > :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure], :focus-visible) {
+  outline: 2px dotted #ef542b;
 }
-.dev-orbit.bigbang:has(> :not(.gravity-spot, [o-link], [data-orbit-measure]))::after,
-.dev-orbit .bigbang:has(> :not(.gravity-spot, [o-link], [data-orbit-measure]))::after, .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure]))::after,
-.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure]))::after {
-  content: "⚠️";
-  font-size: 130%;
-  animation: orbit-support-pulse 1.5s infinite;
-  z-index: 99;
-  filter: drop-shadow(3px 3px 8px rgb(255, 254, 254));
-  position: absolute;
-}
-.dev-orbit:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)),
-.dev-orbit :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)), .dev-orbit.satellite:has(> :not(.gravity-spot, .capsule, [data-orbit-measure])),
-.dev-orbit .satellite:has(> :not(.gravity-spot, .capsule, [data-orbit-measure])) {
-  border: 2px dotted rgb(255, 81, 0) !important;
-}
-.dev-orbit:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)) > *,
-.dev-orbit :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)) > *, .dev-orbit.satellite:has(> :not(.gravity-spot, .capsule, [data-orbit-measure])) > *,
-.dev-orbit .satellite:has(> :not(.gravity-spot, .capsule, [data-orbit-measure])) > * {
-  opacity: 0.4;
-}
-.dev-orbit:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24))::after,
-.dev-orbit :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):has(> :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24))::after, .dev-orbit.satellite:has(> :not(.gravity-spot, .capsule, [data-orbit-measure]))::after,
-.dev-orbit .satellite:has(> :not(.gravity-spot, .capsule, [data-orbit-measure]))::after {
-  content: "⚠️";
-  animation: orbit-support-pulse 1.5s infinite;
-  z-index: 999;
-  filter: drop-shadow(1px 1px 8px rgb(255, 254, 254));
-  position: absolute;
+.dev-orbit :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24) > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):not(:focus-visible),
+.dev-orbit :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):not([o-layout=fit], .auto-fit) > .satellite:not(:focus-visible):has(> :not(.gravity-spot, .bigbang, .capsule, [data-orbit-measure], [o-link], [o-bind])) {
+  outline: 2px dotted #ef542b;
 }
 
-@keyframes orbit-support-pulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.2);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dev-orbit::after,
-  .dev-orbit *::after {
-    animation: none;
-  }
-}
 /*=================
     ORBIT THEME
 ===================*/
@@ -10356,56 +10310,6 @@ Can be used in parent elements or in each orbiter class
   --o-stroke-width: 2;
 }
 
-/* Developer mode last: it combines with a theme on the same element. */
-.dev-orbit.gravity-spot {
-  background: none;
-  border: 1px dashed var(--o-red-light);
-}
-
-.dev-orbit .gravity-spot {
-  background: none;
-  border: 1px dashed var(--o-red-light);
-}
-.dev-orbit :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24) {
-  border: 1px dashed var(--o-red-light);
-}
-.dev-orbit .satellite {
-  background-color: transparent;
-  border: 1px dashed var(--o-red-light);
-}
-.dev-orbit .vector {
-  border: none;
-  background: var(--o-red-light);
-}
-.dev-orbit .side {
-  border: none;
-  background: var(--o-red-light);
-}
-.dev-orbit o-progress {
-  --o-fill: var(--o-red-lighter);
-  --o-stroke: var(--o-red-lighter);
-  --o-stroke-width: 1;
-  --o-back-fill: var(--o-red-lighter);
-  --o-back-stroke: var(--o-red-lighter);
-  --o-back-stroke-width: 1;
-  fill-opacity: 0.5;
-}
-.dev-orbit o-progress:hover {
-  --o-fill: var(--o-red-light);
-  --o-stroke: var(--o-red-light);
-  --o-stroke-width: 2;
-  --o-back-fill: var(--o-red-light);
-  --o-back-stroke: var(--o-red-light);
-  --o-back-stroke-width: 2;
-}
-.dev-orbit o-arc {
-  --o-fill: var(--o-red-lighter);
-  --o-stroke: var(--o-red-lighter);
-  --o-stroke-width: 1;
-  fill-opacity: 0.5;
-}
-.dev-orbit o-arc:hover {
-  --o-fill: var(--o-red-light);
-  --o-stroke: var(--o-red-light);
-  --o-stroke-width: 2;
+:where(:root:not(:has(> [data-orbit-inspector]))) .dev-orbit :where(.gravity-spot, :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .satellite):not(:focus-visible), :where(:root:not(:has(> [data-orbit-inspector]))) .dev-orbit:where([o-layout=orbit]) > :not(:focus-visible) {
+  outline: 1px dashed var(--o-red-light, #ee5762);
 }

@@ -116,7 +116,7 @@ button[aria-pressed="true"] { background: #b0f6db; color: #0b2933; }
   border: 1px solid var(--ink);
   color: var(--ink);
 }
-.satellite::before { content: attr(aria-label); font: 600 14px var(--mono); }
+.satellite::before { content: attr(aria-label); font: 600 14px var(--font); }
 .satellite:checked {
   color: #101925;
   background: var(--ink);
@@ -288,7 +288,7 @@ input[type="checkbox"]:checked { box-shadow: inset 0 0 0 2px var(--ink), inset 0
   color: #98afca;
   width: 31px;
   padding: 3px 0;
-  font: 550 10px var(--mono);
+  font: 550 10px var(--font);
 }
 .vector {
   --o-size-ratio: .32;
@@ -324,7 +324,7 @@ input[type="checkbox"]:checked { box-shadow: inset 0 0 0 2px var(--ink), inset 0
   opacity: .45;
 }
 .star::after { inset: -34%; opacity: .2; }
-.star .capsule { color: #09181c; font: 750 39cqw system-ui; }
+.star .capsule { color: #09181c; font: 750 39cqw var(--font); }
 .controls { justify-content: center; color: #bdc9da; }
 .controls label { min-width: 179px; justify-content: space-between; }
 input[type="range"] { width: 104px; accent-color: #67e4d7; }
@@ -412,7 +412,7 @@ o-arc { --o-fill: currentColor; --o-stroke: none; }
   content: attr(o-speed) "×";
   rotate: calc(-1 * var(--o-time-angle));
   color: var(--text);
-  font: 600 8cqw var(--mono);
+  font: 600 8cqw var(--font);
   letter-spacing: -.06em;
 }
 .controls { gap: 4px; }
@@ -524,7 +524,7 @@ body {
   background: radial-gradient(circle at 40% 35%, #fffde8, #ffe295 48%, #ed721b);
   box-shadow: 0 0 25px #ffb03588, 0 0 65px #fa863d66;
   color: #672c09;
-  font: 700 clamp(10px, 3.2vmin, 13px) var(--mono);
+  font: 700 clamp(10px, 3.2vmin, 13px) var(--font);
 }
 .vector { width: 4px; background: #96bded55; }
 .vector:nth-child(6n+1) { width: 9px; background: #b8d9ff99; }
