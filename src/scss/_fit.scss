@@ -30,13 +30,16 @@
 // keyboard focus and form state survive a switch to or from native flow.
 :where([o-layout="orbit"][data-orbit-flow]) {
   overflow: visible;
-  > * {
-    position: absolute;
-    inset: 0 auto auto 0;
-    translate:
-      calc(var(--o-layout-fit-cx) - 50% + var(--o-layout-fit-radius) * sin(var(--o-layout-fit-angle)))
-      calc(var(--o-layout-fit-cy) - 50% - var(--o-layout-fit-radius) * cos(var(--o-layout-fit-angle)));
-  }
+}
+
+// Placement must win over a button class that sets position: relative.
+// Removing the marker restores the original rule in the wrapping fallback.
+[o-layout="orbit"][data-orbit-flow] > * {
+  position: absolute;
+  inset: 0 auto auto 0;
+  translate:
+    calc(var(--o-layout-fit-cx) - 50% + var(--o-layout-fit-radius) * sin(var(--o-layout-fit-angle)))
+    calc(var(--o-layout-fit-cy) - 50% - var(--o-layout-fit-radius) * cos(var(--o-layout-fit-angle)));
 }
 
 /* Fit measures the same border boxes the user sees, including native controls.
