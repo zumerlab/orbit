@@ -5869,7 +5869,7 @@ sheet.cssRules[0].style.setProperty('--o-range', '180deg');
 Orbit.refresh(panel);
 ```
 
-For shadow DOM, include the stylesheet inside each shadow root. Arcs and progress register their shadow root on their own; for a shadow tree with only CSS elements, call `Orbit.refresh(shadowRoot)` once. The five custom properties Orbit registers with `@property` (`--o-dir-x`, `--o-dir-y`, `--o-value-angle`, `--o-ellipse-x`, `--o-ellipse-y`) do not register from a stylesheet inside a shadow root, so the runtime registers them itself when it loads. Without the runtime, load `orbit-properties.css` (`@zumer/orbit/properties`) in the page.
+For shadow DOM, include the stylesheet inside each shadow root. Arcs and progress elements register their shadow root automatically. In a shadow tree without either element, call `Orbit.refresh(shadowRoot)` after each mount, for example in `connectedCallback()`. Disconnecting the host releases its observers and camera controls. The five custom properties Orbit registers with `@property` (`--o-dir-x`, `--o-dir-y`, `--o-value-angle`, `--o-ellipse-x`, `--o-ellipse-y`) do not register from a stylesheet inside a shadow root, so the runtime registers them itself when it loads. Without the runtime, load `orbit-properties.css` (`@zumer/orbit/properties`) in the page.
 
 ## Fixed sizes and Orbit.resize()
 
