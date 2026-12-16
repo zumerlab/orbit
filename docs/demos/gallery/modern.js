@@ -55,8 +55,6 @@
         part.toggleAttribute('data-ink', segments[value].includes('abcdefg'[i]));
       });
     });
-    el.querySelectorAll('.md-meter .vector').forEach((mark, i) => {
-      mark.toggleAttribute('data-ink', i <= second);
-    });
+    el.querySelector('.md-meter').style.setProperty('--second', second);
   }
 })();

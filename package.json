@@ -40,10 +40,12 @@
     "bump": "npx @zumerbox/bump && npx @zumerbox/changelog",
     "build": "npm run compile && npm pack",
     "prepublishOnly": "npm run compile",
-    "test": "npm run compile && npm run test:package && npm run test:browser && npm run test:shadow",
+    "test": "npm run compile && npm run test:package && npm run test:browser && npm run test:shadow && npm run test:layout",
+    "test:layout": "node test/geometry.mjs && node test/repeat.mjs && node test/weights.mjs && node test/diagnostics.mjs",
     "test:package": "node test/package.mjs",
     "test:browser": "node test/browser.mjs",
     "test:shadow": "node test/shadow.mjs",
+    "test:demos": "node test/gallery.mjs && node test/inspector.mjs && node test/benchmark.mjs",
     "release:push": "git add CHANGELOG.md && git commit -m \"Bumped version\" && git push --follow-tags"
   },
   "repository": {

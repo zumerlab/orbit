@@ -1,5 +1,6 @@
 import { OrbitBase } from './orbit-base.js';
-import { cssNumber, setAttributeIfChanged, setLayoutProperty, warnOnce } from './orbit-layout.js';
+import { cssNumber, setAttributeIfChanged, setLayoutProperty } from './orbit-layout.js';
+import { warnOnce } from './orbit-dom.js';
 
 const template = typeof document === 'undefined' ? null : document.createElement('template');
 if (template) template.innerHTML = `

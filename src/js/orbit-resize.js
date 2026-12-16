@@ -1,9 +1,16 @@
-import { layoutReady, refreshLayout, warnOnce } from './orbit-layout.js';
+import { angleDelta, lerpAngle, pointer } from './orbit-geometry.js';
+import { expandRepeats as repeat } from './orbit-repeat.js';
+import { layoutReady, refreshLayout } from './orbit-layout.js';
+import { warnOnce } from './orbit-dom.js';
 
 const resizing = new WeakMap();
 const FIXED = /^[+-]?(?:\d+\.?\d*|\.\d+)px$/;
 
 const Orbit = {
+  pointer,
+  angleDelta,
+  lerpAngle,
+  repeat,
   refresh: refreshLayout,
 
   /** A promise that resolves when pending layouts are drawn. */

@@ -1,0 +1,122 @@
+import { composedClosest, warnOnce } from './orbit-dom.js';
+
+function visible(element) {
+  if (element.checkVisibility) return element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+  const style = element.ownerDocument.defaultView.getComputedStyle(element);
+  return style.visibility === 'visible' && style.opacity !== '0';
+}
+
+// Capsules can have empty space on either side, or labels hanging outside
+// them. Measure the text on each line, not the box that holds it.
+function measure(ring, range, labels) {
+  const doc = ring.ownerDocument;
+  for (const capsule of ring.querySelectorAll(':scope > .satellite > .capsule')) {
+    if (capsule.querySelector('.bigbang, .gravity-spot')) continue;
+    const walker = doc.createTreeWalker(capsule, 4 /* SHOW_TEXT */);
+    for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+      const parent = text.parentElement;
+      if (!text.data.trim() || parent.closest('svg, script, style') || !visible(parent)) continue;
+      range.selectNodeContents(text);
+      for (const rect of range.getClientRects()) {
+        if (rect.width > 2 && rect.height > 2) labels.push({ rect, text, ring, satellite: capsule.parentElement });
+      }
+    }
+  }
+}
+
+function lane(ring) {
+  return [...ring.classList].find(token => /^orbit(-\d+)?$/.test(token));
+}
+
+function describe({ text, ring }) {
+  return `"${text.data.trim().replace(/\s+/g, ' ').slice(0, 40)}" on .${lane(ring)}`;
+}
+
+function overlaps(a, b) {
+  const width = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  return width > 2 && height > 2 && width * height > .1 * Math.min(a.width * a.height, b.width * b.height);
+}
+
+// Use inscribed circles so touching corners of the bounding boxes do not count.
+function discsOverlap(a, b) {
+  const dx = a.left + a.width / 2 - b.left - b.width / 2;
+  const dy = a.top + a.height / 2 - b.top - b.height / 2;
+  const radii = (Math.min(a.width, a.height) + Math.min(b.width, b.height)) / 2;
+  return Math.hypot(dx, dy) < radii - 2;
+}
+
+function crowded(ring) {
+  const discs = [];
+  for (const satellite of ring.querySelectorAll(':scope > .satellite:not(.at-center, .at-value)')) {
+    if (satellite.textContent.trim() || satellite.querySelector('.gravity-spot, .bigbang') || !visible(satellite)) continue;
+    // Ignore transparent containers, including the dashed border added by dev-orbit.
+    const style = ring.ownerDocument.defaultView.getComputedStyle(satellite);
+    if (style.backgroundImage === 'none' && /^(?:transparent|rgba\(.*, 0\)|.* \/ 0\))$/.test(style.backgroundColor)) continue;
+    const rect = satellite.getBoundingClientRect();
+    if (rect.width > 2 && rect.height > 2) discs.push({ rect, satellite });
+  }
+  return discs.length > 1 && firstOverlap(discs, discsOverlap);
+}
+
+// Use the widest and tallest boxes as cell dimensions. Each box touches
+// at most four cells. Bound the sample in a cell even for a pile of boxes.
+function firstOverlap(items, intersects) {
+  let width = 1, height = 1;
+  for (const { rect } of items) {
+    width = Math.max(width, rect.width);
+    height = Math.max(height, rect.height);
+  }
+  const cells = new Map();
+  for (const item of items) {
+    const { rect } = item;
+    for (let x = Math.floor(rect.left / width); x <= Math.floor(rect.right / width); x++) {
+      for (let y = Math.floor(rect.top / height); y <= Math.floor(rect.bottom / height); y++) {
+        const key = x + ',' + y;
+        const nearby = cells.get(key) || [];
+        for (const other of nearby) {
+          if (item.satellite !== other.satellite && intersects(rect, other.rect)) return [other, item];
+        }
+        if (nearby.length < 64) nearby.push(item);
+        cells.set(key, nearby);
+      }
+    }
+  }
+}
+
+/** Inspect the final positions across all lanes of each opt-in system. */
+export function checkCollisions(rings) {
+  const systems = new Map();
+  for (const ring of rings) {
+    if (!ring.isConnected || !composedClosest(ring, '.dev-orbit')) continue;
+    const spot = ring.parentElement;
+    if (!systems.has(spot)) systems.set(spot, []);
+    systems.get(spot).push(ring);
+  }
+  for (const [spot, lanes] of systems) {
+    const universe = composedClosest(spot, '.bigbang');
+    if (!universe) continue;
+    const collision = lanes.find(crowded);
+    if (collision) {
+      warnOnce(spot, 'satellite-overlap', `Satellites on .${lane(collision)} overlap. ` +
+        'Reduce --o-size-ratio, spread the satellites out or move them to a larger ring.');
+    }
+    const labels = [];
+    const range = spot.ownerDocument.createRange();
+    for (const ring of lanes) measure(ring, range, labels);
+    if (!labels.length) continue;
+
+    const box = universe.getBoundingClientRect();
+    const outside = labels.find(({ rect }) => rect.left < box.left - 2 || rect.right > box.right + 2 ||
+      rect.top < box.top - 2 || rect.bottom > box.bottom + 2);
+    if (outside) {
+      warnOnce(spot, 'label-overflow', `Label ${describe(outside)} overflows its .bigbang. ` +
+        'Try a smaller ring, a shorter label or a smaller --o-force.');
+    }
+    const pair = firstOverlap(labels, overlaps);
+    if (pair) {
+      warnOnce(spot, 'label-overlap', `Labels ${describe(pair[0])} and ${describe(pair[1])} overlap. ` +
+        'Shorten the labels, move one to another ring or increase the space between satellites.');
+    }
+  }
+}

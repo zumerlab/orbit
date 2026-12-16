@@ -1,4 +1,5 @@
-import { cssNumber, requestLayout, setAttributeIfChanged, setLayoutProperty, warnOnce } from './orbit-layout.js';
+import { cssNumber, requestLayout, setAttributeIfChanged, setLayoutProperty } from './orbit-layout.js';
+import { warnOnce } from './orbit-dom.js';
 
 export class OrbitBase extends (globalThis.HTMLElement || class {}) {
   constructor() {

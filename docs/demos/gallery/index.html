@@ -57,7 +57,7 @@
 <dialog id="detail" aria-labelledby="detailName"></dialog>
 
 <!-- The gallery, live editor and copied pages share these drawings.
-     data-repeat is expanded by the example's JavaScript before layout. -->
+     Orbit expands each o-repeat into the specified number of marks on its lane. -->
 <template id="demo-meridiano">
   <div class="bigbang ax ax-meridian">
     <div class="gravity-spot">
@@ -69,10 +69,10 @@
 
       <!-- Orbit spaces the 60 minute marks and 12 hour marks independently. -->
       <div class="orbit-10 ax-tick">
-        <i class="vector" data-repeat="60"></i>
+        <i class="vector" o-repeat="60"></i>
       </div>
       <div class="orbit-10 ax-major shrink-25">
-        <i class="vector" data-repeat="12"></i>
+        <i class="vector" o-repeat="12"></i>
       </div>
 
       <!-- The first satellite sits at noon. Edit these capsules to change the numerals. -->
@@ -129,49 +129,49 @@
       <div class="orbit-11 ax-dial"></div>
       <div class="orbit-11 ax-border shrink-50"></div>
       <div class="orbit-10 ax-tick">
-        <i class="vector" data-repeat="60"></i>
+        <i class="vector" o-repeat="60"></i>
       </div>
       <div class="orbit-10 ax-major shrink-20">
-        <i class="vector" data-repeat="12"></i>
+        <i class="vector" o-repeat="12"></i>
       </div>
 
       <!-- The cardinal hours alternate with pairs of diamond markers. -->
       <div class="orbit-9 ax-numerals shrink-45">
         <div class="satellite"><div class="capsule">12</div></div>
-        <div class="satellite" data-repeat="2"><div class="capsule">◆</div></div>
+        <div class="satellite" o-repeat="2"><div class="capsule">◆</div></div>
         <div class="satellite"><div class="capsule">3</div></div>
-        <div class="satellite" data-repeat="2"><div class="capsule">◆</div></div>
+        <div class="satellite" o-repeat="2"><div class="capsule">◆</div></div>
         <div class="satellite"><div class="capsule">6</div></div>
-        <div class="satellite" data-repeat="2"><div class="capsule">◆</div></div>
+        <div class="satellite" o-repeat="2"><div class="capsule">◆</div></div>
         <div class="satellite"><div class="capsule">9</div></div>
-        <div class="satellite" data-repeat="2"><div class="capsule">◆</div></div>
+        <div class="satellite" o-repeat="2"><div class="capsule">◆</div></div>
       </div>
       <div class="orbit-8 ax-line shrink-40"></div>
 
       <!-- Adjust the star count on each lane. setupSelene sets each star’s size and angle. -->
       <div class="orbit-1 ax-sky">
-        <div class="satellite" data-repeat="5"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="5"><div class="capsule"></div></div>
       </div>
       <div class="orbit-2 ax-sky">
-        <div class="satellite" data-repeat="8"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="8"><div class="capsule"></div></div>
       </div>
       <div class="orbit-3 ax-sky">
-        <div class="satellite" data-repeat="11"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="11"><div class="capsule"></div></div>
       </div>
       <div class="orbit-4 ax-sky">
-        <div class="satellite" data-repeat="14"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="14"><div class="capsule"></div></div>
       </div>
       <div class="orbit-5 ax-sky">
-        <div class="satellite" data-repeat="17"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="17"><div class="capsule"></div></div>
       </div>
       <div class="orbit-6 ax-sky">
-        <div class="satellite" data-repeat="20"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="20"><div class="capsule"></div></div>
       </div>
       <div class="orbit-7 ax-sky">
-        <div class="satellite" data-repeat="23"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="23"><div class="capsule"></div></div>
       </div>
       <div class="orbit-8 ax-sky">
-        <div class="satellite" data-repeat="26"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="26"><div class="capsule"></div></div>
       </div>
 
       <!-- Two fine rings cross behind the crescent on orbit 4. -->
@@ -179,7 +179,7 @@
       <div class="orbit-7 ax-ecliptic-b shrink-30"></div>
       <div class="orbit-4 ax-luna shrink-10">
         <div class="satellite angle-0">
-          <div class="capsule"><div class="ax-moon"><i data-repeat="3"></i></div></div>
+          <div class="capsule"><div class="ax-moon"><i></i><i></i><i></i></div></div>
         </div>
       </div>
 
@@ -210,7 +210,7 @@
         <div class="satellite angle-180">
           <div class="gravity-spot">
             <div class="orbit-11 ax-sub-ticks">
-              <i class="vector" data-repeat="30"></i>
+              <i class="vector" o-repeat="30"></i>
             </div>
             <div class="orbit-8 ax-sub-figures">
               <div class="satellite"><div class="capsule">60</div></div>
@@ -251,7 +251,7 @@
 
       <!-- Vary the number of vectors to change the spacing of the bezel grooves. -->
       <div class="orbit-12 ax-grooves shrink-45">
-        <i class="vector" data-repeat="120"></i>
+        <i class="vector" o-repeat="120"></i>
       </div>
       <div class="orbit-12 ax-bevel shrink-70"></div>
 
@@ -271,7 +271,7 @@
         <div class="satellite"><div class="capsule">55</div></div>
       </div>
       <div class="orbit-11 ax-scale-dots shrink-30 from-15">
-        <i class="vector" data-repeat="12"></i>
+        <i class="vector" o-repeat="12"></i>
       </div>
       <div class="orbit-10 ax-lip"></div>
       <div class="orbit-10 ax-dial shrink-35"></div>
@@ -279,10 +279,10 @@
 
       <!-- The minute and hour marks share a center on separate lanes. -->
       <div class="orbit-10 ax-tick shrink-90">
-        <i class="vector" data-repeat="60"></i>
+        <i class="vector" o-repeat="60"></i>
       </div>
       <div class="orbit-9 ax-major shrink-40">
-        <i class="vector" data-repeat="12"></i>
+        <i class="vector" o-repeat="12"></i>
       </div>
 
       <!-- The empty second capsule leaves room for the day and date at three. -->
@@ -331,12 +331,12 @@
       <div class="orbit-12 ax-lip shrink-85"></div>
       <div class="orbit-11 ax-dial"></div>
       <div class="orbit-10 ax-tick">
-        <i class="vector" data-repeat="60"></i>
+        <i class="vector" o-repeat="60"></i>
       </div>
 
       <!-- Twelve dots share the scale with four large numerals. -->
       <div class="orbit-10 ax-points shrink-15">
-        <div class="satellite" data-repeat="12"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="12"><div class="capsule"></div></div>
       </div>
       <div class="orbit-8 ax-numbers shrink-30">
         <div class="satellite"><div class="capsule">12</div></div>
@@ -381,10 +381,10 @@
 
       <!-- The bezel uses separate lanes for its minute marks, bars and numbers. -->
       <div class="orbit-11 shrink-15 tp-bezel-ticks" style="--o-size-ratio: 0.37512">
-        <span class="vector" data-repeat="60"></span>
+        <span class="vector" o-repeat="60"></span>
       </div>
       <div class="orbit-11 shrink-85 tp-bezel-bars" style="--o-size-ratio: 1.46305">
-        <span class="vector" data-repeat="12"></span>
+        <span class="vector" o-repeat="12"></span>
       </div>
 
       <!-- A locked satellite turns with the dial. The flip class points the number outward. -->
@@ -399,12 +399,12 @@
       <div class="orbit-10 shrink-90 tp-throat" style="--o-size-ratio: 1.0989"></div>
       <div class="orbit-9 shrink-30 tp-enamel" style="--o-size-ratio: 1.03448"></div>
       <div class="orbit-9 shrink-80 tp-chapter" style="--o-size-ratio: 0.54878">
-        <span class="vector" data-repeat="60"></span>
+        <span class="vector" o-repeat="60"></span>
       </div>
 
       <!-- Twelve luminous markers sit inside the minute track. CSS hides the one at three. -->
       <div class="orbit-7 shrink-10 tp-lume" style="--o-size-ratio: 1.26812">
-        <div class="satellite" data-repeat="12"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="12"><div class="capsule"></div></div>
       </div>
 
       <!-- The date window replaces the hidden marker. -->
@@ -453,7 +453,7 @@
 
       <!-- Orbit distributes the ticks and five-minute labels around separate lanes. -->
       <div class="orbit-11 md-indexes">
-        <div class="vector" data-repeat="60"></div>
+        <div class="vector" o-repeat="60"></div>
       </div>
       <div class="orbit-11 md-scale shrink-55">
         <div class="satellite"><div class="capsule">00</div></div>
@@ -485,7 +485,7 @@
       </div>
       <div class="orbit-7 md-crystal shrink-25"></div>
       <div class="orbit-7 md-stars shrink-60">
-        <div class="satellite" data-repeat="60"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="60"><div class="capsule"></div></div>
       </div>
 
       <!-- A single centered capsule holds the date and digital readout. -->
@@ -576,16 +576,16 @@
 
       <!-- Change range-60 to adjust the orange sector of the minute track. -->
       <div class="orbit-10 shrink-60 tp-chapter" style="--o-size-ratio: 0.53191">
-        <span class="vector" data-repeat="60"></span>
+        <span class="vector" o-repeat="60"></span>
       </div>
       <div class="orbit-10 shrink-60 tp-accent range-60" style="--o-size-ratio: 0.69149">
         <o-arc></o-arc>
       </div>
       <div class="orbit-9 shrink-40 tp-batons" style="--o-size-ratio: 1.88372">
-        <span class="vector" data-repeat="12"></span>
+        <span class="vector" o-repeat="12"></span>
       </div>
       <div class="orbit-10 shrink-60 tp-indices" style="--o-size-ratio: 0.40426">
-        <span class="vector" data-repeat="12"></span>
+        <span class="vector" o-repeat="12"></span>
       </div>
       <div class="orbit-8 shrink-90 tp-hour-digits" style="--o-size-ratio: 1.57746">
         <div class="satellite"><div class="capsule"></div></div>
@@ -609,10 +609,10 @@
             <div class="orbit-12 shrink-35 tp-inner" style="--o-size-ratio: 1.03004"></div>
             <div class="orbit-11 shrink-5 tp-record" style="--o-size-ratio: 1.00457"></div>
             <div class="orbit-10 tp-small-track" style="--o-size-ratio: 1.45">
-              <span class="vector" data-repeat="24"></span>
+              <span class="vector" o-repeat="24"></span>
             </div>
             <div class="orbit-10 shrink-20 tp-small-major" style="--o-size-ratio: 1.93878">
-              <span class="vector" data-repeat="4"></span>
+              <span class="vector" o-repeat="4"></span>
             </div>
             <div class="orbit-8 shrink-95 tp-small-numbers" style="--o-size-ratio: 7.26241">
               <div class="satellite"><div class="capsule">24</div></div>
@@ -640,10 +640,10 @@
             <div class="orbit-12 shrink-35 tp-inner" style="--o-size-ratio: 1.03004"></div>
             <div class="orbit-11 shrink-5 tp-record" style="--o-size-ratio: 1.00457"></div>
             <div class="orbit-10 tp-small-track" style="--o-size-ratio: 1.45">
-              <span class="vector" data-repeat="30"></span>
+              <span class="vector" o-repeat="30"></span>
             </div>
             <div class="orbit-10 shrink-20 tp-small-major" style="--o-size-ratio: 1.93878">
-              <span class="vector" data-repeat="6"></span>
+              <span class="vector" o-repeat="6"></span>
             </div>
             <div class="orbit-8 shrink-95 tp-small-numbers" style="--o-size-ratio: 7.26241">
               <div class="satellite"><div class="capsule">60</div></div>
@@ -673,10 +673,10 @@
             <div class="orbit-12 shrink-35 tp-inner" style="--o-size-ratio: 1.03004"></div>
             <div class="orbit-11 shrink-5 tp-record" style="--o-size-ratio: 1.00457"></div>
             <div class="orbit-10 tp-small-track" style="--o-size-ratio: 1.45">
-              <span class="vector" data-repeat="30"></span>
+              <span class="vector" o-repeat="30"></span>
             </div>
             <div class="orbit-10 shrink-20 tp-small-major" style="--o-size-ratio: 1.93878">
-              <span class="vector" data-repeat="6"></span>
+              <span class="vector" o-repeat="6"></span>
             </div>
             <div class="orbit-8 shrink-95 tp-small-numbers" style="--o-size-ratio: 7.26241">
               <div class="satellite"><div class="capsule">60</div></div>
@@ -701,7 +701,7 @@
 
       <!-- The mark at noon and the three main hands belong to the outer dial. -->
       <div class="orbit-6 tp-badge" style="--o-size-ratio: 2.9">
-        <div class="satellite angle-0"><div class="capsule"><i data-repeat="3"></i></div></div>
+        <div class="satellite angle-0"><div class="capsule"><i></i><i></i><i></i></div></div>
       </div>
       <div class="orbit-5 shrink-40 tp-mark" style="--o-size-ratio: 6.52174">
         <div class="satellite angle-0"><div class="capsule">CORSA</div></div>
@@ -731,20 +731,20 @@
     <div class="gravity-spot">
       <!-- Offset the brass beads and their rods by half the angle between two rays. -->
       <div class="orbit-8 md-rods from-15">
-        <div class="vector" data-repeat="12"></div>
+        <div class="vector" o-repeat="12"></div>
       </div>
       <div class="orbit-10 md-beads from-15">
-        <div class="satellite" data-repeat="12"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="12"><div class="capsule"></div></div>
       </div>
       <div class="orbit-8 md-beams">
-        <div class="vector" data-repeat="12"></div>
+        <div class="vector" o-repeat="12"></div>
       </div>
       <div class="orbit-7 md-bezel shrink-55"></div>
       <div class="orbit-7 md-enamel shrink-85"></div>
 
       <!-- Space 60 minute ticks around the dial, with the hour numbers just inside. -->
       <div class="orbit-6 md-ticks shrink-30">
-        <div class="vector" data-repeat="60"></div>
+        <div class="vector" o-repeat="60"></div>
       </div>
       <div class="orbit-5 md-numerals shrink-15">
         <div class="satellite"><div class="capsule">12</div></div>
@@ -789,7 +789,7 @@
 
       <!-- Each vector forms one ridge on the outer bezel. -->
       <div class="orbit-12 md-ridges shrink-65">
-        <div class="vector" data-repeat="60"></div>
+        <div class="vector" o-repeat="60"></div>
       </div>
       <div class="orbit-11 md-case"></div>
 
@@ -809,20 +809,20 @@
         <o-arc value="3" start="89.5"></o-arc>
       </div>
       <div class="orbit-10 md-vents from-90">
-        <div class="vector" data-repeat="2"></div>
+        <div class="vector" o-repeat="2"></div>
       </div>
       <div class="orbit-10 md-screws from-45">
-        <div class="satellite" data-repeat="4"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="4"><div class="capsule"></div></div>
       </div>
       <div class="orbit-9 md-flange"></div>
       <div class="orbit-9 md-minutes shrink-65">
-        <div class="vector" data-repeat="60"></div>
+        <div class="vector" o-repeat="60"></div>
       </div>
       <div class="orbit-8 md-display shrink-15"></div>
 
       <!-- The movement lights one tick per second on this inner scale. -->
       <div class="orbit-8 md-meter shrink-70">
-        <div class="vector" data-repeat="60"></div>
+        <div class="vector" o-repeat="60"></div>
       </div>
       <div class="orbit-0 md-lcd">
         <div class="satellite at-center">
@@ -836,11 +836,14 @@
 
             <!-- Each pair of digits uses seven bars per digit. The last pair shows seconds. -->
             <div class="md-screen">
-              <span class="md-digit" data-repeat="2"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="md-digit"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="md-digit"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
               <span class="md-colon"></span>
-              <span class="md-digit" data-repeat="2"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="md-digit"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="md-digit"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
               <div class="md-small">
-                <span class="md-digit" data-repeat="2"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="md-digit"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="md-digit"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
               </div>
             </div>
             <div class="md-lower">SERIES &nbsp; TC-08</div>
@@ -866,10 +869,10 @@
       <div class="orbit-11 shrink-80 tp-rail" style="--o-size-ratio: 1.07843"></div>
       <div class="orbit-10 shrink-45 tp-rail" style="--o-size-ratio: 1.04712"></div>
       <div class="orbit-10 shrink-10 tp-chapter" style="--o-size-ratio: 0.65657">
-        <span class="vector" data-repeat="60"></span>
+        <span class="vector" o-repeat="60"></span>
       </div>
       <div class="orbit-10 shrink-10 tp-diamonds" style="--o-size-ratio: 0.67677">
-        <div class="satellite spin-lock" data-repeat="12"><div class="capsule"></div></div>
+        <div class="satellite spin-lock" o-repeat="12"><div class="capsule"></div></div>
       </div>
 
       <!-- The numerals face outward. The traditional watch dial uses IIII for four. -->
@@ -892,16 +895,16 @@
 
       <!-- Two sets of overlapping satellites form the guilloché. Try changing from-4. -->
       <div class="orbit-5 shrink-60 tp-petals" style="--o-size-ratio: 5">
-        <div class="satellite" data-repeat="42"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="42"><div class="capsule"></div></div>
       </div>
       <div class="orbit-5 shrink-60 tp-petals from-4" style="--o-size-ratio: 4.54545">
-        <div class="satellite" data-repeat="42"><div class="capsule"></div></div>
+        <div class="satellite" o-repeat="42"><div class="capsule"></div></div>
       </div>
       <div class="orbit-6 shrink-60 tp-silk" style="--o-size-ratio: 1.11111"></div>
 
       <!-- The nine vectors fan out across a 46-degree arc. -->
       <div class="orbit-5 shrink-15 tp-crest range-46 from-337 fit-range" style="--o-size-ratio: 0.83505">
-        <span class="vector" data-repeat="9"></span>
+        <span class="vector" o-repeat="9"></span>
       </div>
       <div class="orbit-4 shrink-70 tp-mark" style="--o-size-ratio: 7.27273">
         <div class="satellite angle-0"><div class="capsule">ÁUREA</div></div>
@@ -917,10 +920,10 @@
             <div class="orbit-12 shrink-35 tp-inner" style="--o-size-ratio: 1.03004"></div>
             <div class="orbit-11 shrink-5 tp-record" style="--o-size-ratio: 1.00457"></div>
             <div class="orbit-10 tp-small-track" style="--o-size-ratio: 1.45">
-              <span class="vector" data-repeat="60"></span>
+              <span class="vector" o-repeat="60"></span>
             </div>
             <div class="orbit-10 shrink-20 tp-small-major" style="--o-size-ratio: 1.93878">
-              <span class="vector" data-repeat="4"></span>
+              <span class="vector" o-repeat="4"></span>
             </div>
             <div class="orbit-8 shrink-95 tp-small-numbers" style="--o-size-ratio: 7.26241">
               <div class="satellite"><div class="capsule">60</div></div>
@@ -1036,7 +1039,7 @@
     <div class="bigbang zt-dial zt-gas" style="--zt-accent: #ff8d48">
       <div class="gravity-spot range-255" style="--o-from: 232.5deg">
         <div class="orbit-11 fit-range zt-side-ticks">
-          <div class="vector" data-repeat="31"></div>
+          <div class="vector" o-repeat="31"></div>
         </div>
         <div class="orbit-9 shrink-20" style="--o-size-ratio: 1.2">
           <o-progress value="68" shape="rounded" style="--o-fill: var(--zt-accent); --o-back-fill: #414249"></o-progress>
@@ -1068,10 +1071,10 @@
 
         <!-- The 51 ticks mark 200 RPM each. Every fifth tick lines up with a label. -->
         <div class="orbit-11 shrink-5 zt-cuts fit-range">
-          <div class="vector" data-repeat="51"></div>
+          <div class="vector" o-repeat="51"></div>
         </div>
         <div class="orbit-10 shrink-80 fit-range zt-revs">
-          <div class="vector" data-repeat="51"></div>
+          <div class="vector" o-repeat="51"></div>
         </div>
         <div class="orbit-8 shrink-40 fit-range zt-digits" style="--o-size-ratio: 2">
           <div class="satellite"><div class="capsule">0</div></div>
@@ -1108,7 +1111,7 @@
     <div class="bigbang zt-dial zt-heat" style="--zt-accent: #f1f2f3">
       <div class="gravity-spot range-255" style="--o-from: 232.5deg">
         <div class="orbit-11 fit-range zt-side-ticks">
-          <div class="vector" data-repeat="31"></div>
+          <div class="vector" o-repeat="31"></div>
         </div>
         <div class="orbit-9 shrink-20" style="--o-size-ratio: 1.2">
           <o-progress value="72.31" shape="rounded" style="--o-fill: var(--zt-accent); --o-back-fill: #414249"></o-progress>
@@ -1148,7 +1151,7 @@
       <div class="bigbang na-sky at-bottom" role="img" aria-label="Local time 09:24. Daylight elapsed 22%">
         <div class="gravity-spot">
           <div class="orbit-12 range-180 from-270 fit-range na-sky-marks">
-            <div class="vector" data-repeat="37"></div>
+            <div class="vector" o-repeat="37"></div>
           </div>
 
           <!-- Change the progress value to move the Sun along the arc. -->
@@ -1244,7 +1247,7 @@
 
           <!-- Fit 60 intervals between the first and last ticks. -->
           <div class="orbit-12" style="--o-from: 218deg; --o-range: 284deg; --o-max: 480; --o-fit-range: 1">
-            <div class="vector" data-repeat="61"></div>
+            <div class="vector" o-repeat="61"></div>
           </div>
 
           <!-- The stars sit at fixed angles on three inner lanes. -->
@@ -1298,9 +1301,9 @@
         <div class="orbit-11 zt-grid"></div>
         <div class="orbit-10 zt-grid"></div>
 
-        <!-- Each vector represents one CPU sample. Change data-repeat to resize the history. -->
+        <!-- Each vector represents one CPU sample. Change o-repeat to resize the history. -->
         <div class="orbit-9 zt-signal">
-          <div class="vector outer-orbit" data-repeat="120"></div>
+          <div class="vector outer-orbit" o-repeat="120"></div>
         </div>
 
         <!-- The at-value satellite follows the tip of the progress arc. -->
@@ -1398,7 +1401,7 @@
 
         <!-- Use 120 vectors for 3-degree steps. Every fifth tick is longer. -->
         <div class="orbit-11 na-degrees">
-          <div class="vector" data-repeat="120"></div>
+          <div class="vector" o-repeat="120"></div>
         </div>
         <div class="orbit-9 na-azimuth">
           <div class="satellite angle-15"><div class="capsule">15</div></div>
@@ -1435,7 +1438,7 @@
           <div class="satellite na-small"><div class="capsule">NW</div></div>
         </div>
         <div class="orbit-2 na-rose">
-          <div class="vector" data-repeat="8"></div>
+          <div class="vector" o-repeat="8"></div>
         </div>
 
         <!-- The wind marker sits halfway along a 26-degree arc. -->
@@ -1484,7 +1487,7 @@
 
         <!-- Each tick on the outer scale represents one percentage point. -->
         <div class="orbit-12">
-          <div class="vector" data-repeat="100"></div>
+          <div class="vector" o-repeat="100"></div>
         </div>
 
         <!-- Orbit stacks the four allocations. Satellites mark each arc at its midpoint. -->
@@ -1539,7 +1542,12 @@
     <div class="zt-stars" aria-hidden="true"></div>
     <div class="zt-peaks" aria-hidden="true"></div>
     <div class="zt-trees" aria-hidden="true">
-      <i data-repeat="48"></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
     </div>
     <div class="zt-ridge" aria-hidden="true"></div>
 
@@ -1553,7 +1561,7 @@
 
         <!-- These 51 marks divide 12½ hours of daylight into 15-minute intervals. -->
         <div class="orbit-10 zt-hours fit-range">
-          <div class="vector" data-repeat="51"></div>
+          <div class="vector" o-repeat="51"></div>
         </div>
         <div class="orbit-0" style="--o-size-ratio: 16">
           <div class="satellite at-center">
@@ -1597,10 +1605,10 @@
     <div class="bigbang na-spectrum" role="img" aria-label="Integrated loudness">
       <div class="gravity-spot">
         <div class="orbit-6 na-harmonics">
-          <div class="vector" data-repeat="124"></div>
+          <div class="vector" o-repeat="124"></div>
         </div>
         <div class="orbit-12 na-pulse">
-          <div class="vector" data-repeat="72"></div>
+          <div class="vector" o-repeat="72"></div>
         </div>
         <div class="orbit-5 na-fader"></div>
 
@@ -1625,7 +1633,7 @@
       <div class="bigbang na-vu" role="img" aria-label="Left peak">
         <div class="gravity-spot">
           <div class="orbit-11 na-peaks range-215 from-252 fit-range">
-            <div class="vector" data-repeat="46"></div>
+            <div class="vector" o-repeat="46"></div>
           </div>
           <div class="orbit-8 na-end">
             <div class="vector angle-252"></div>
@@ -1644,7 +1652,7 @@
       <div class="bigbang na-vu" role="img" aria-label="Right peak">
         <div class="gravity-spot">
           <div class="orbit-11 na-peaks range-215 from-252 fit-range">
-            <div class="vector" data-repeat="46"></div>
+            <div class="vector" o-repeat="46"></div>
           </div>
           <div class="orbit-8 na-end">
             <div class="vector angle-252"></div>
@@ -1664,7 +1672,13 @@
 
 <template id="demo-solar-system">
   <div class="na-panel na-astro" style="--na-accent: #ff926e">
-    <div aria-hidden="true" class="na-dust"><i data-repeat="50"></i></div>
+    <div aria-hidden="true" class="na-dust">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
 
     <div class="bigbang na-planets" role="img" aria-label="Orbit of Mars">
       <div class="gravity-spot">
@@ -1688,7 +1702,7 @@
           <div class="satellite na-planet na-p3 angle-126" style="--o-size-ratio: 1"><div class="capsule"></div></div>
         </div>
         <div class="orbit-12 na-coordinate">
-          <div class="vector" data-repeat="72"></div>
+          <div class="vector" o-repeat="72"></div>
         </div>
       </div>
     </div>

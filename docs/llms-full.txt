@@ -473,7 +473,7 @@ To get that completion, add this to `.vscode/settings.json`:
 
 ## Try it
 
-A layout is a `.bigbang` with a `.gravity-spot` inside, and rings inside that. Put things on the rings: satellites with your content, arcs, progress, ticks. This one is a ring of eight satellites around a label. Edit it here, or press *Copy page* and save it as an `index.html`: it loads Orbit from unpkg and needs nothing else.
+A layout is a `.bigbang` with a `.gravity-spot` inside, and rings inside that. This one is a ring of eight satellites around a label. Edit it here, or press *Copy page* and save it as `index.html`. The copy loads the same Orbit build as this site. It can include features ahead of the latest npm release.
 
 ```html
 <div class="bigbang">
@@ -521,7 +521,7 @@ A layout is a `.bigbang` with a `.gravity-spot` inside, and rings inside that. P
 
 ## When something looks wrong
 
-Orbit explains common mistakes in the browser console, in messages that start with `[orbit]`. Messages about structure appear when `dev-orbit` is on the `.bigbang`; the others always appear. [Visual aids](https://zumerlab.com/orbit/craft/visual-aids.html) shows what `dev-orbit` draws.
+Orbit explains common mistakes in the browser console, in messages that start with `[orbit]`. Enable `dev-orbit` on the `.bigbang` to check the structure and spot collisions or labels outside the box. [Visual aids](https://zumerlab.com/orbit/craft/visual-aids.html) shows what `dev-orbit` draws.
 
 | You see | Because | Fix |
 | Nothing, and the console says *has no size* | The `.bigbang` is 0px wide or tall, usually in a parent that shrinks to fit. | Give the `.bigbang` or its parent a width. |
@@ -1753,6 +1753,112 @@ set();
 ```
 
 Five satellites and the range they share. Try `range-180` with and without `fit-range`.
+
+## Repeat a mark
+
+Put `o-repeat="60"` on a vector to draw a minute scale. Orbit keeps that element as the first mark and inserts 59 copies next to it. Edit the count in the HTML below. The colors, the delays and the number in the middle all follow.
+
+```html
+<main class="stage">
+  <div class="bigbang">
+    <div class="gravity-spot">
+      <div class="orbit-10">
+        <div class="vector" o-repeat="60"></div>
+      </div>
+      <div class="orbit-0" style="--o-size-ratio: 10">
+        <div class="satellite at-center">
+          <div class="capsule readout"><strong id="count"></strong><span>marks</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+```
+
+```css
+.orbit-10 { border: 1px solid var(--line); }
+.vector {
+  height: 3px;
+  border-radius: 2px;
+  background: hsl(calc(165 + 155 * var(--o-fraction)) 80% 68%);
+}
+.vector:nth-child(5n + 1) { --o-size-ratio: 2.2; }
+@media (prefers-reduced-motion: no-preference) {
+  .vector {
+    animation: light-up .35s both;
+    animation-delay: calc(.8s * var(--o-index) / var(--o-count));
+  }
+  @keyframes light-up { from { opacity: .15; } }
+}
+```
+
+```js
+// Only the readout needs JavaScript. Orbit creates the marks automatically.
+Orbit.ready().then(() => {
+  const ticks = getComputedStyle(document.querySelector('.vector'));
+  document.getElementById('count').textContent = ticks.getPropertyValue('--o-count');
+});
+```
+
+Try the same technique on the bars of [Spectrum · Bass](https://zumerlab.com/orbit/demos/gallery/index.html#spectrum/source/bass), or [inspect the bars](https://zumerlab.com/orbit/demos/inspector.html#bass) one at a time.
+
+Repetition works on `.vector`, `.satellite` and `.side` directly inside a ring. Use an integer from 1 to 10,000. For nested repeats the counts along a branch can multiply to at most 10,000. Invalid counts leave one original and log a warning.
+
+Copies are real DOM nodes. Orbit copies the markup at creation time, omits IDs and keeps existing copies when the count changes. Use classes to style the group and listen for events on the ring. If a framework owns each item’s state, render its list directly. To work with the copies before insertion, call [`Orbit.repeat(fragment)`](https://zumerlab.com/orbit/craft/runtime.html).
+
+### Style by position
+
+The runtime sets three numeric CSS properties on *every* mark, including those you write by hand. Indices follow document order within each kind on a ring. Satellites, vectors, sides, arcs, arcs with `start`, and progress bands each have their own count.
+
+| Property | For four marks | Meaning |
+| `--o-index` | 0, 1, 2, 3 | Zero-based position. |
+| `--o-count` | 4, 4, 4, 4 | Number of items of that kind. |
+| `--o-fraction` | 0, ⅓, ⅔, 1 | Index divided by count minus one. A single item gets 0. |
+
+## Give a gap more space
+
+Set `o-weight` on a satellite or vector to size the gap *after* it. Each gap normally weighs 1. In this example, A has weight 3, so the six units of space give A a 180° gap and the other three marks 60° each.
+
+```html
+<main class="stage">
+  <div class="bigbang">
+    <div class="gravity-spot">
+      <div class="orbit-9">
+        <div class="satellite" o-weight="3"><div class="capsule">A</div></div>
+        <div class="satellite"><div class="capsule">B</div></div>
+        <div class="satellite"><div class="capsule">C</div></div>
+        <div class="satellite"><div class="capsule">D</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <label>Weight of A <input id="weight" type="range" min=".5" max="6" step=".5" value="3"></label>
+    <output id="value" for="weight">3</output>
+  </div>
+</main>
+```
+
+```css
+.stage { gap: 8px; align-content: center; }
+.stage > .bigbang { width: min(100%, 100vh - 82px); }
+.orbit-9 { border: 1px dashed var(--faint); }
+.satellite { --o-size-ratio: 2.8; background: var(--accent); }
+.satellite[o-weight] { background: var(--amber); }
+.capsule { color: var(--bg); font-weight: 700; }
+```
+
+```js
+const first = document.querySelector('[o-weight]');
+const slider = document.getElementById('weight');
+slider.addEventListener('input', () => {
+  first.setAttribute('o-weight', slider.value);
+  document.getElementById('value').value = slider.value;
+});
+```
+
+Slide down to 1 for equal gaps. Add `range-180 from-270 fit-range` to the ring to try a semicircle.
+
+Use positive numbers, including decimals. Invalid weights fall back to 1. A weighted group divides the whole range among its own kind. With `.fit-range`, the last mark sits on the endpoint, so its weight drops out. A fixed `.angle-N` still wins for that element.
 
 ## The center
 
@@ -4210,6 +4316,42 @@ Content placed directly in a ring, instead of in a `.satellite`, is not outlined
 
 The outlines use `:has()`. In a browser without it you still get the console messages. The pulsing sign stops when the user prefers reduced motion.
 
+## Overlapping discs
+
+When two filled satellites on the same ring overlap, `dev-orbit` names the ring in the console. Try a smaller `--o-size-ratio` or a larger ring. Orbit compares circles inside the satellite boxes, so two discs can sit diagonally next to each other even when the corners of their boxes overlap.
+
+Each gravity spot reports the first disc overlap once. The check skips transparent containers, hidden satellites, nested systems, `.at-center` and `.at-value`. Satellites with text use the label check below.
+
+## Labels that overlap or overflow
+
+With `dev-orbit` on, Orbit checks the text in satellite capsules after layout. It compares labels across the rings of each `.gravity-spot`. A label can extend beyond its satellite. The overflow warning appears when the text extends beyond the box of its `.bigbang`.
+
+These two labels are too close together. Try changing `angle-8` to `angle-60` to give them room. Then change `orbit-8` to `orbit-12` to see the first label cross the top edge.
+
+```html
+<div class="bigbang dev-orbit">
+  <div class="gravity-spot">
+    <div class="orbit-8">
+      <div class="satellite angle-0"><div class="capsule">North</div></div>
+      <div class="satellite angle-8"><div class="capsule">East</div></div>
+    </div>
+  </div>
+</div>
+```
+
+```css
+.capsule {
+  font-size: 16px;
+  white-space: nowrap;
+}
+```
+
+Open the browser console to see the warning and the names of the labels.
+
+To fix an overlap, shorten the labels, spread the satellites out or move some labels to a different ring. For overflow, try moving the labels inward or reducing `--o-force`. Orbit leaves the layout unchanged.
+
+Each gravity spot reports the first label overlap and the first overflow once. The check uses rectangular text bounds, so rotated text can trigger a warning even when the letters miss each other. Hidden labels, pairs inside a single satellite and pairs from separate gravity spots are skipped. Remove `dev-orbit` to turn off label measurements.
+
 ## Arcs on ellipses
 
 `<o-arc>` and `<o-progress>` are drawn on circles only. On a ring stretched into an ellipse with `--o-ellipse-x` or `--o-ellipse-y`, they are hidden, and the console says so. Satellites and vectors follow the ellipse; sides do not. See [Orbits](https://zumerlab.com/orbit/reference/orbit.html#ellipses).
@@ -4220,7 +4362,7 @@ Source: https://zumerlab.com/orbit/craft/runtime.html
 
 # Runtime and resizing
 
-Most of the time there is nothing to call. Layouts follow their box, and the runtime notices changes on its own. The few functions it exports are for waiting, forcing an update, and old fixed-size layouts.
+Most of the time there is nothing to call. Layouts follow their box, and the runtime notices changes on its own. The runtime also helps you measure pointer positions, turn dials and prepare layouts before they appear on the page.
 
 ## Sizing needs no code
 
@@ -4273,7 +4415,55 @@ The `.bigbang` is square and as wide as its parent, and a parent with a height k
 
 Orbit watches the page for added, removed and reordered elements, for `class` changes, for inline `--o-*` and font properties, for the attributes of `<o-arc>` and `<o-progress>`, and for containers that change size. It batches what it sees into the next animation frame. That is why a framework can re-render a layout, or you can change `value` on an `<o-progress>`, and the drawing follows with no extra call.
 
+Orbit also watches `o-repeat` and `o-weight`. Changing a repeat count adds or removes copies. Changing a weight adjusts the share of space after a satellite or vector.
+
+Call `Orbit.repeat(root)` to expand [repeated elements](https://zumerlab.com/orbit/reference/orbit.html#repeat) immediately. Without an argument it works on the whole document. Here a template contains a ring with `<div class="vector" o-repeat="60"></div>`. You can mark every fifth tick before inserting the ring.
+
+```js
+const template = document.querySelector('#tick-ring');
+const fragment = template.content.cloneNode(true);
+Orbit.repeat(fragment);
+fragment.querySelectorAll('.vector').forEach((tick, i) => {
+  if (i % 5 === 0) tick.classList.add('major');
+});
+document.querySelector('.gravity-spot').append(fragment);
+```
+
 Everything else leaves the drawing alone: another attribute, an inline property Orbit does not read (a `transform`, a custom property of yours), and the pointer or the focus moving over a ring. So hover and focus styles are plain CSS, `o-arc:hover { --o-fill: … }`, and cost no redraw. When a hover, a `data-` attribute or a custom property of yours should change the geometry (`--o-range`, `--o-size-ratio`, `--o-stroke-width`), use a class, or call `Orbit.refresh()` with the element.
+
+## Pointer positions and turns
+
+`Orbit.pointer(element, event)` measures a point from the center of the element’s bounding box. Pass a pointer event, a mouse event or any object with `clientX` and `clientY`. The result has four fields.
+
+- `angle` runs clockwise from 0° at the top to just below 360°. At the exact center it returns 0°.
+- `radius` is the distance from the center in CSS pixels.
+- `x` and `y` are offsets in CSS pixels, positive to the right and down.
+
+For a needle that tracks the pointer, add only the shortest turn to its previous rotation. Moving from 350° to 10° then turns the needle 20° clockwise.
+
+```js
+const dial = document.querySelector('.bigbang');
+const needle = dial.querySelector('.needle-ring');
+let rotation = 0;
+dial.addEventListener('pointermove', event => {
+  const { angle, radius } = Orbit.pointer(dial, event);
+  if (radius === 0) return;
+  rotation += Orbit.angleDelta(rotation, angle);
+  needle.style.rotate = rotation + 'deg';
+});
+```
+
+`Orbit.angleDelta(from, to)` returns the shortest signed turn in degrees. Positive turns go clockwise. An exact half-turn gives −180°.
+
+`Orbit.lerpAngle(from, to, t)` takes a fraction `t` of that turn, starting at `from`. It keeps the angle continuous across the top of the dial, so you can use the result directly in a CSS rotation.
+
+```js
+Orbit.angleDelta(10, 350)     // -20
+Orbit.lerpAngle(350, 10, 0.5) // 360
+Orbit.lerpAngle(350, 10, 1)   // 370
+```
+
+Try these measurements in the [interactive inspector](https://zumerlab.com/orbit/demos/inspector.html).
 
 ## Waiting for the drawing
 
@@ -7805,7 +7995,7 @@ Source: https://zumerlab.com/orbit/examples/
 
 What you can build with Orbit. The first ones are full pages with live controls; start with the universe model, it shows how size works. The rest are smaller pieces with the code open under them: edit it, or copy the whole page.
 
-For ready-made components, see [Orbit Kit](https://zumerlab.com/orbit/kit/index.html).
+Explore the geometry of a dial in the [Inspector](https://zumerlab.com/orbit/demos/inspector.html) or [measure layout time](https://zumerlab.com/orbit/demos/benchmark.html) with up to 2,000 marks. For ready-made components, see [Orbit Kit](https://zumerlab.com/orbit/kit/index.html).
 
 ## Full pages
 
@@ -7876,6 +8066,118 @@ For ready-made components, see [Orbit Kit](https://zumerlab.com/orbit/kit/index.
 - [Sci-fi interface](https://zumerlab.com/orbit/examples/scifi.html): Arcs and dashes at different depths, tilting with the pointer.
 - [Abstract orbital map](https://zumerlab.com/orbit/examples/abstract_map.html): Planets that are systems of their own, each ring turning.
 - [Chemical structure](https://zumerlab.com/orbit/examples/chemical_structures.html): Caffeine, from sides and satellites.
+
+---
+
+Source: https://zumerlab.com/orbit/demos/inspector.html
+
+# Orbit inspector
+
+Hover to inspect the nearest mark. Click or tap to pin it, or step through the marks with the arrow keys.
+
+Weighted dial
+Spectrum · Bass
+
+Show guides
+
+Pointer
+θ —
+r —
+x —
+y —
+
+## Selection
+
+Pin
+
+←
+
+→
+
+Angle
+
+Radius
+
+Ring
+
+--o-index
+
+--o-count
+
+--o-fraction
+
+Start angle 0°
+
+First satellite weight 2
+
+[Edit the Bass example →](https://zumerlab.com/orbit/demos/gallery/index.html#spectrum/source/bass)
+
+The angle starts at the top and increases clockwise. Radius is measured to the center of the mark in CSS pixels.
+
+## How to read the inspector
+
+Turn on guides to add `.dev-orbit` to the universe. The dashed circles show the lanes. Each ring numbers its satellites and vectors separately, starting at zero. `--o-fraction` tracks the position in this sequence from 0 to 1, even when the gaps vary.
+
+On the weighted dial, `o-repeat` creates the tick marks. Increase `o-weight` on satellite 0 to widen the gap after it.
+
+`Orbit.pointer()` measures the pointer and each mark from the same center. The guide uses `Orbit.lerpAngle()` to turn the short way across 0°. Try stepping between the last and first marks.
+
+This inspector needs JavaScript to measure the drawing.
+
+---
+
+Source: https://zumerlab.com/orbit/demos/benchmark.html
+
+# Layout benchmark
+
+Compare the time to place new vectors and move existing ones in this browser.
+
+Trials per size
+
+3
+5
+10
+
+Run benchmark
+
+500vectors
+
+10 rings × 50 vectors
+
+## Timings ms
+
+Median and full range for each size. Select a count to preview it.
+
+| Vectors | First layout | Update |
+| 100 | — | — |
+| 500 | — | — |
+| 2,000 | — | — |
+
+Run all three sizes to compare.
+Save JSON
+
+Enable JavaScript to run the benchmark.
+
+## How to read the results
+
+**First layout** mounts a fresh tree of ten rings, replacing the previous one.
+Orbit expands `o-repeat` and positions every vector during the measurement.
+**Update** shifts each ring by 13° with `--o-from`, keeping every vector in place in the DOM.
+
+Each timer starts at a frame boundary and includes the wait for `Orbit.ready()` and a final geometry read.
+Frame scheduling affects the results. These timings exclude the final paint and GPU work.
+
+Each size gets one warm-up pair and the selected number of timed pairs. Keep this tab visible and the window size fixed.
+Save the individual samples and browser details as JSON to compare runs.
+
+## Test environment
+
+Browser—
+Viewport—
+Orbit diameter—
+Display scale—
+Logical cores—
+Runtime[orbit.js](https://zumerlab.com/orbit/orbit/orbit.js)
 
 ---
 

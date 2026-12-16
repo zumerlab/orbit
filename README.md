@@ -99,7 +99,29 @@ That is all the structure there is. A few rules keep it working:
 - A ring holds only `.satellite`, `.vector`, `.side`, `<o-arc>` and `<o-progress>`.
 - Content goes in a `.capsule` inside a `.satellite`. Centered content goes in `.orbit-0 > .satellite.at-center > .capsule`.
 
-Add `dev-orbit` to the `.bigbang` while you build. It draws the lanes, outlines anything in the wrong place and explains it in the console.
+Add `dev-orbit` to the `.bigbang` while you build. It draws the lanes and warns about misplaced elements, overlapping labels and text outside the universe.
+
+### Repeat and style marks
+
+The current repository build can draw all 60 minute ticks from one vector. Try this inside a gravity spot.
+
+```html
+<div class="orbit-10">
+  <div class="vector tick" o-repeat="60"></div>
+</div>
+```
+
+```css
+.tick {
+  background: hsl(calc(165 + 155 * var(--o-fraction)) 80% 68%);
+  animation-delay: calc(1s * var(--o-index) / var(--o-count));
+}
+.tick:nth-child(5n + 1) { --o-size-ratio: 2; }
+```
+
+`o-repeat` counts the original and works on vectors, satellites and sides. Each kind on a ring gets a zero-based `--o-index`, its own `--o-count`, and `--o-fraction` from 0 to 1. A single mark has fraction 0. On satellites and vectors, `o-weight="2"` doubles the gap **after** a mark relative to a gap of weight 1. The last gap drops out with `.fit-range`.
+
+[Edit the examples](https://zumerlab.com/orbit/reference/orbit.html#repeat) · [Inspect the Bass spectrum](https://zumerlab.com/orbit/demos/inspector.html#bass) · [Benchmark 100, 500 and 2,000 vectors](https://zumerlab.com/orbit/demos/benchmark.html)
 
 ### Size is a fraction of the universe
 
@@ -248,13 +270,17 @@ import { Orbit } from '@zumer/orbit'
 await Orbit.ready()                 // every pending arc is drawn
 gauge.addEventListener('o-rendered', () => measure(gauge))  // one arc redrew
 Orbit.refresh(panel)                // update now, e.g. after editing a stylesheet through CSSOM
+Orbit.repeat(fragment)              // expand a detached template before customizing its marks
+const { angle, radius, x, y } = Orbit.pointer(dial, event) // clockwise from north, CSS pixels
+Orbit.angleDelta(350, 10)           // +20 degrees
+Orbit.lerpAngle(350, 10, 0.5)       // 360 degrees, halfway across the top
 ```
 
 `Orbit.resize(target)` only matters for systems with a fixed px `--o-force`: it scales them with the target's width, taking 500px as 1×, and returns a function that stops it.
 
 For shadow DOM, include the stylesheet inside each shadow root. Arcs and progress register their shadow root on their own; for a shadow tree with only CSS elements, call `Orbit.refresh(shadowRoot)` once. The custom properties Orbit registers with `@property` do not register from a stylesheet inside a shadow root, so the runtime registers them itself; without the runtime, load `@zumer/orbit/properties` (`dist/orbit-properties.css`) in the page.
 
-The runtime redraws for added, removed and reordered elements, `class` changes, inline `--o-*` and font properties, the attributes of `<o-arc>` and `<o-progress>`, and containers that change size. Other attributes, inline properties it does not read and the pointer or focus moving over a ring leave the drawing alone: hover styles are plain CSS.
+The runtime redraws for added, removed and reordered elements, changes to `class`, `o-repeat`, `o-weight`, inline `--o-*` and font properties, the attributes of `<o-arc>` and `<o-progress>`, and containers that change size. Moving the pointer or focus over a ring leaves the drawing alone. Hover styles are plain CSS.
 
 Override Orbit through the documented custom properties. The runtime manages `data-orbit-ring`, `--o-layout-*`, `--o-arc-start` and `--o-arc-anchor` itself.
 

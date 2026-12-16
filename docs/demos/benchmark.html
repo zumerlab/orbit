@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Layout benchmark · Orbit</title>
+  <meta name="description" content="Measure first layout and updates for 100, 500 and 2,000 Orbit vectors in your browser. Compare medians and download raw timings.">
+  <link rel="canonical" href="https://zumerlab.com/orbit/demos/benchmark.html">
+  <link rel="icon" href="../brand/favicon.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/accent.js"></script>
+  <link rel="stylesheet" href="../orbit/orbit.css">
+  <link rel="stylesheet" href="benchmark.css">
+  <script defer src="../orbit/orbit.js"></script>
+  <script defer src="benchmark.js"></script>
+</head>
+<body>
+<header data-site-head></header>
+<main>
+  <nav aria-label="Benchmark">
+    <a href="../examples/index.html#demos">← All examples</a>
+    <a href="benchmark.js">View source</a>
+  </nav>
+  <div class="intro">
+    <div>
+      <h1>Layout benchmark</h1>
+      <p>Compare the time to place new vectors and move existing ones in this browser.</p>
+    </div>
+    <div class="actions">
+      <label>Trials per size
+        <select id="trials">
+          <option>3</option>
+          <option selected>5</option>
+          <option>10</option>
+        </select>
+      </label>
+      <button type="button" class="button primary" id="run" disabled>Run benchmark</button>
+    </div>
+  </div>
+
+  <section class="bench" aria-label="Interactive benchmark">
+    <figure>
+      <div class="dial">
+        <div id="fixture" aria-hidden="true"></div>
+        <div class="counter"><strong id="count">500</strong>vectors</div>
+      </div>
+      <figcaption id="caption">10 rings × 50 vectors</figcaption>
+    </figure>
+    <div class="results">
+      <h2>Timings <span>ms</span></h2>
+      <p>Median and full range for each size. Select a count to preview it.</p>
+      <table aria-label="First layout and update times in milliseconds">
+        <thead>
+          <tr>
+            <th scope="col">Vectors</th>
+            <th scope="col">First layout</th>
+            <th scope="col">Update</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><button data-count="100" aria-pressed="false">100</button></th><td>—</td><td>—</td></tr>
+          <tr><th scope="row"><button data-count="500" aria-pressed="true">500</button></th><td>—</td><td>—</td></tr>
+          <tr><th scope="row"><button data-count="2000" aria-pressed="false">2,000</button></th><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <div class="status">
+        <span role="status" id="status">Run all three sizes to compare.</span>
+        <button type="button" id="save" disabled>Save JSON</button>
+      </div>
+      <progress id="progress" aria-label="Trials completed" value="0" hidden></progress>
+      <noscript>Enable JavaScript to run the benchmark.</noscript>
+    </div>
+  </section>
+
+  <div class="notes">
+    <section>
+      <h2>How to read the results</h2>
+      <p><strong>First layout</strong> mounts a fresh tree of ten rings, replacing the previous one.
+        Orbit expands <code>o-repeat</code> and positions every vector during the measurement.
+        <strong>Update</strong> shifts each ring by 13° with <code>--o-from</code>, keeping every vector in place in the DOM.</p>
+      <p>Each timer starts at a frame boundary and includes the wait for <code>Orbit.ready()</code> and a final geometry read.
+        Frame scheduling affects the results. These timings exclude the final paint and GPU work.</p>
+      <p>Each size gets one warm-up pair and the selected number of timed pairs. Keep this tab visible and the window size fixed.
+        Save the individual samples and browser details as JSON to compare runs.</p>
+    </section>
+    <section>
+      <h2>Test environment</h2>
+      <dl>
+        <dt>Browser</dt><dd id="browser">—</dd>
+        <dt>Viewport</dt><dd id="viewport">—</dd>
+        <dt>Orbit diameter</dt><dd id="diameter">—</dd>
+        <dt>Display scale</dt><dd id="scale">—</dd>
+        <dt>Logical cores</dt><dd id="cores">—</dd>
+        <dt>Runtime</dt><dd><a href="../orbit/orbit.js">orbit.js</a></dd>
+      </dl>
+    </section>
+  </div>
+</main>
+
+<!-- Each timed trial starts with ten fresh Orbit rings. The marks are distributed equally. -->
+<template id="scene">
+  <div class="bigbang">
+    <div class="gravity-spot">
+      <div class="orbit-3"><i class="vector" o-repeat="50"></i></div>
+      <div class="orbit-4"><i class="vector" o-repeat="50"></i></div>
+      <div class="orbit-5"><i class="vector" o-repeat="50"></i></div>
+      <div class="orbit-6"><i class="vector" o-repeat="50"></i></div>
+      <div class="orbit-7"><i class="vector" o-repeat="50"></i></div>
+      <div class="orbit-8"><i class="vector" o-repeat="50"></i></div>
+      <div class="orbit-9"><i class="vector" o-repeat="50"></i></div>
+      <div class="orbit-10"><i class="vector" o-repeat="50"></i></div>
+      <div class="orbit-11"><i class="vector" o-repeat="50"></i></div>
+      <div class="orbit-12"><i class="vector" o-repeat="50"></i></div>
+    </div>
+  </div>
+</template>
+<script src="../assets/site.js" data-root="../"></script>
+</body>
+</html>

@@ -460,6 +460,8 @@
   background: #eaeaffcc;
 }
 .na-harmonics .vector {
+  /* Spread one full turn of hues over the current number of bars. */
+  --na-tone: hsl(calc(187 + round(nearest, 360 * var(--o-index) / var(--o-count), 1)) 94% 66%);
   height: 0.91cqw;
   background: var(--na-tone);
   border-radius: 1cqw;

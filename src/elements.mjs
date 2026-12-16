@@ -33,6 +33,9 @@ export const elements = [
     },
     cssProperties: [
       ...colors,
+      ['--o-index', 'Zero-based index among arcs of the same kind. Placed arcs form a separate group.'],
+      ['--o-count', 'Number of arcs in this group.'],
+      ['--o-fraction', 'Position in the group from 0 to 1. A single arc has fraction 0.'],
       ['--o-color', 'Text color.'],
       ['--o-gap', 'Space between sibling arcs. Default 1; cascades from the ring or system.'],
       ['--o-max', 'Value that fills the range when there is no max attribute. Default 100; cascades from the ring or system.'],
@@ -51,6 +54,9 @@ export const elements = [
     },
     cssProperties: [
       ...colors,
+      ['--o-index', 'Zero-based index among progress bands on this ring.'],
+      ['--o-count', 'Number of progress bands on this ring.'],
+      ['--o-fraction', 'Position among progress bands from 0 to 1. A single band has fraction 0.'],
       ['--o-back-fill', 'Track color.'],
       ['--o-back-stroke', 'Track outline color.'],
       ['--o-back-stroke-width', 'Track outline width, unitless.'],
@@ -95,6 +101,10 @@ export function customElementsManifest(version) {
 export function vscodeHtmlData() {
   return {
     version: 1.1,
+    globalAttributes: [
+      { name: 'o-repeat', description: 'Total number of .vector, .satellite or .side elements to create on a ring, including this one. Integer from 1 to 10000.' },
+      { name: 'o-weight', description: 'Relative size of the gap after a .satellite or .vector. Positive number, default 1.' },
+    ],
     tags: elements.map(element => ({
       name: element.name,
       description: element.description,

@@ -242,6 +242,104 @@ set();
   <figcaption>Five satellites and the range they share. Try <code>range-180</code> with and without <code>fit-range</code>.</figcaption>
 </figure>
 
+<h2 id="repeat">Repeat a mark</h2>
+<p>Put <code>o-repeat="60"</code> on a vector to draw a minute scale. Orbit keeps that element as the first mark and inserts 59 copies next to it. Edit the count in the HTML below. The colors, the delays and the number in the middle all follow.</p>
+<figure class="example" data-height="330" data-title="Repeated minute marks">
+  <script type="text/plain" data-html>
+<main class="stage">
+  <div class="bigbang">
+    <div class="gravity-spot">
+      <div class="orbit-10">
+        <div class="vector" o-repeat="60"></div>
+      </div>
+      <div class="orbit-0" style="--o-size-ratio: 10">
+        <div class="satellite at-center">
+          <div class="capsule readout"><strong id="count"></strong><span>marks</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+.orbit-10 { border: 1px solid var(--line); }
+.vector {
+  height: 3px;
+  border-radius: 2px;
+  background: hsl(calc(165 + 155 * var(--o-fraction)) 80% 68%);
+}
+.vector:nth-child(5n + 1) { --o-size-ratio: 2.2; }
+@media (prefers-reduced-motion: no-preference) {
+  .vector {
+    animation: light-up .35s both;
+    animation-delay: calc(.8s * var(--o-index) / var(--o-count));
+  }
+  @keyframes light-up { from { opacity: .15; } }
+}
+  </script>
+  <script type="text/plain" data-js>
+// Only the readout needs JavaScript. Orbit creates the marks automatically.
+Orbit.ready().then(() => {
+  const ticks = getComputedStyle(document.querySelector('.vector'));
+  document.getElementById('count').textContent = ticks.getPropertyValue('--o-count');
+});
+  </script>
+  <figcaption>Try the same technique on the bars of <a href="../demos/gallery/index.html#spectrum/source/bass">Spectrum · Bass</a>, or <a href="../demos/inspector.html#bass">inspect the bars</a> one at a time.</figcaption>
+</figure>
+<p>Repetition works on <code>.vector</code>, <code>.satellite</code> and <code>.side</code> directly inside a ring. Use an integer from 1 to 10,000. For nested repeats the counts along a branch can multiply to at most 10,000. Invalid counts leave one original and log a warning.</p>
+<p>Copies are real DOM nodes. Orbit copies the markup at creation time, omits IDs and keeps existing copies when the count changes. Use classes to style the group and listen for events on the ring. If a framework owns each item’s state, render its list directly. To work with the copies before insertion, call <a href="../craft/runtime.html"><code>Orbit.repeat(fragment)</code></a>.</p>
+
+<h3 id="index">Style by position</h3>
+<p>The runtime sets three numeric CSS properties on <em>every</em> mark, including those you write by hand. Indices follow document order within each kind on a ring. Satellites, vectors, sides, arcs, arcs with <code>start</code>, and progress bands each have their own count.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Property</th><th>For four marks</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>--o-index</code></td><td>0, 1, 2, 3</td><td>Zero-based position.</td></tr>
+<tr><td><code>--o-count</code></td><td>4, 4, 4, 4</td><td>Number of items of that kind.</td></tr>
+<tr><td><code>--o-fraction</code></td><td>0, ⅓, ⅔, 1</td><td>Index divided by count minus one. A single item gets 0.</td></tr>
+</tbody></table></div>
+
+<h2 id="weights">Give a gap more space</h2>
+<p>Set <code>o-weight</code> on a satellite or vector to size the gap <em>after</em> it. Each gap normally weighs 1. In this example, A has weight 3, so the six units of space give A a 180° gap and the other three marks 60° each.</p>
+<figure class="example" data-height="360" data-title="Weighted gaps">
+  <script type="text/plain" data-html>
+<main class="stage">
+  <div class="bigbang">
+    <div class="gravity-spot">
+      <div class="orbit-9">
+        <div class="satellite" o-weight="3"><div class="capsule">A</div></div>
+        <div class="satellite"><div class="capsule">B</div></div>
+        <div class="satellite"><div class="capsule">C</div></div>
+        <div class="satellite"><div class="capsule">D</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <label>Weight of A <input id="weight" type="range" min=".5" max="6" step=".5" value="3"></label>
+    <output id="value" for="weight">3</output>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+.stage { gap: 8px; align-content: center; }
+.stage > .bigbang { width: min(100%, 100vh - 82px); }
+.orbit-9 { border: 1px dashed var(--faint); }
+.satellite { --o-size-ratio: 2.8; background: var(--accent); }
+.satellite[o-weight] { background: var(--amber); }
+.capsule { color: var(--bg); font-weight: 700; }
+  </script>
+  <script type="text/plain" data-js>
+const first = document.querySelector('[o-weight]');
+const slider = document.getElementById('weight');
+slider.addEventListener('input', () => {
+  first.setAttribute('o-weight', slider.value);
+  document.getElementById('value').value = slider.value;
+});
+  </script>
+  <figcaption>Slide down to 1 for equal gaps. Add <code>range-180 from-270 fit-range</code> to the ring to try a semicircle.</figcaption>
+</figure>
+<p>Use positive numbers, including decimals. Invalid weights fall back to 1. A weighted group divides the whole range among its own kind. With <code>.fit-range</code>, the last mark sits on the endpoint, so its weight drops out. A fixed <code>.angle-N</code> still wins for that element.</p>
+
 <h2 id="center">The center</h2>
 <p><code>orbit-0</code> is the center of the system. Put a <code>.satellite.at-center</code> in it for centered content, and size it with <code>--o-size-ratio</code> on <code>orbit-0</code>: the value is its diameter in lanes, so <code>12</code> reaches <code>orbit-6</code> and <code>24</code> fills the universe.</p>
 <figure class="example" data-height="340">

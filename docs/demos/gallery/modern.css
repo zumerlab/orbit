@@ -469,11 +469,10 @@
 .md-trail .md-meter .vector {
   height: 2.17cqw;
   --o-size-ratio: 0.52;
-  background: #27302222;
-}
-.md-trail .md-meter .vector[data-ink] {
-  background: #262d1d;
-  box-shadow: 0.13cqw 0.15cqw 0.12cqw #696d47;
+  /* Light each tick from zero through the current second. */
+  --lit: clamp(0, var(--second, 0) + 1 - var(--o-index), 1);
+  background: color-mix(in srgb, #262d1d calc(100% * var(--lit)), #27302222);
+  box-shadow: 0.13cqw 0.15cqw 0.12cqw rgb(105 109 71 / var(--lit));
 }
 .md-trail .md-lcd .capsule {
   display: grid;

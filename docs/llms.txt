@@ -48,8 +48,8 @@ Install: `npm install @zumer/orbit`, then `import '@zumer/orbit/style'` and `imp
 - [Depth layers](https://zumerlab.com/orbit/craft/depth.html): Stack Orbit rings in 3D with .depth, data-depth and .layer-front. Layers keep their apparent size and animate when they move forward or back.
 - [Themes](https://zumerlab.com/orbit/craft/themes.html): Orbit's default theme, theme-cyan and the dev-orbit helper. All have zero specificity, so one class of yours always wins.
 - [Colors](https://zumerlab.com/orbit/craft/colors.html): Orbit's color palette: ten hues in seven shades each, as CSS custom properties.
-- [Visual aids](https://zumerlab.com/orbit/craft/visual-aids.html): dev-orbit draws the lanes of an Orbit layout, outlines elements in the wrong place and explains them in the console.
-- [Runtime and resizing](https://zumerlab.com/orbit/craft/runtime.html): How Orbit sizes layouts without code, and the small runtime API: Orbit.ready(), the o-rendered event, Orbit.refresh() and Orbit.resize() for fixed-size systems.
+- [Visual aids](https://zumerlab.com/orbit/craft/visual-aids.html): dev-orbit draws the lanes of an Orbit layout, outlines elements in the wrong place and warns about overlapping satellites and labels that overlap or overflow.
+- [Runtime and resizing](https://zumerlab.com/orbit/craft/runtime.html): Learn how Orbit sizes layouts, repeats elements and tracks changes. Read pointer angles, interpolate across zero and wait for layouts to finish drawing.
 
 ## Frameworks
 
@@ -85,6 +85,8 @@ Install: `npm install @zumer/orbit`, then `import '@zumer/orbit/style'` and `imp
 ## See it working
 
 - [Examples](https://zumerlab.com/orbit/examples/): A gallery of Orbit examples: gauges, progress rings, knobs, charts, watch faces, calendars, mandalas and more, each live and editable.
+- [Inspector](https://zumerlab.com/orbit/demos/inspector.html): Inspect the angle, radius and layout properties of Orbit satellites and vectors. Change a weight or rotate a ring to see how the layout responds.
+- [Layout benchmark](https://zumerlab.com/orbit/demos/benchmark.html): Measure first layout and updates for 100, 500 and 2,000 Orbit vectors in your browser. Compare medians and download raw timings.
 - [Use cases](https://zumerlab.com/orbit/use-cases/): Where Orbit fits: dashboards, IoT and hardware, fitness apps, audio tools and game interfaces.
 
 ## Examples

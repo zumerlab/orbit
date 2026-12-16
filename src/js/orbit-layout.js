@@ -1,38 +1,16 @@
 // CSS owns presentation; this scheduler owns discovery, ordering and invalidation.
 // One observer per document batches related changes into one animation frame.
 // Shared across repeated classic-script loads and ESM/classic entrypoints.
+import { composedClosest, orbitNumber, warnOnce } from './orbit-dom.js';
 import { registerProperties } from './orbit-properties.js';
+import { expandRepeats } from './orbit-repeat.js';
+import { checkCollisions } from './orbit-diagnostics.js';
 
 const STATE = Symbol.for('zumer.orbit.layout.state.v1');
 const REGISTRY = Symbol.for('zumer.orbit.layout.registry.v1');
 const PROBE = Symbol.for('zumer.orbit.layout.probe.v1');
 const VISUALS = 'o-arc, o-progress';
 const OBSERVE = { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true };
-
-export function orbitNumber(element) {
-  for (const token of element.classList || []) {
-    if (/^orbit-\d+$/.test(token)) return Number(token.slice(6));
-  }
-  return element.classList?.contains('orbit') ? null : undefined;
-}
-
-const WARNED = Symbol.for('zumer.orbit.warned.v1');
-
-/** Log a message once per element and key, so layout loops never flood the console. */
-export function warnOnce(element, key, message) {
-  const seen = element[WARNED] || (element[WARNED] = new Set());
-  if (seen.has(key)) return;
-  seen.add(key);
-  console.warn(`[orbit] ${message}`);
-}
-
-/** closest() that also climbs out of shadow roots, like container queries do. */
-export function composedClosest(element, selector) {
-  for (let current = element; current; current = current.parentElement || current.getRootNode?.().host) {
-    if (current.matches?.(selector)) return current;
-  }
-  return null;
-}
 
 const KINDS = '.satellite, .vector, .side, o-arc, o-progress';
 
@@ -63,7 +41,7 @@ function diagnose(ring) {
         'Put it on a round ring.');
     }
   }
-  if (!composedClosest(ring, '.dev-orbit')) return;
+  if (!composedClosest(ring, '.dev-orbit')) return false;
   for (const child of ring.children) {
     if (orbitNumber(child) !== undefined) {
       warnOnce(child, 'nested-ring', `${describe(child)} is inside another ring. Rings must be direct children of .gravity-spot; ` +
@@ -79,6 +57,7 @@ function diagnose(ring) {
       }
     }
   }
+  return true;
 }
 
 /** Write an attribute only when it changes: a same-value write still repaints SVG. */
@@ -123,25 +102,64 @@ export function cssNumber(element, value, fallback = 0, type = 'number') {
 
 function group(element) {
   // An arc with start is placed on the ring's scale: it takes no slot.
-  if (element.localName === 'o-arc') return element.hasAttribute('start') ? null : 'arc';
+  if (element.localName === 'o-arc') return element.hasAttribute('start') ? 'placed' : 'arc';
+  if (element.localName === 'o-progress') return 'progress';
   for (const name of ['satellite', 'vector', 'side']) if (element.classList.contains(name)) return name;
   return null;
 }
 
+function gapWeight(element) {
+  const raw = element.getAttribute('o-weight');
+  if (raw === null) return 1;
+  const weight = Number(raw);
+  if (Number.isFinite(weight) && weight > 0) return weight;
+  warnOnce(element, 'weight', `${describe(element)} needs a positive o-weight. Using 1.`);
+  return 1;
+}
+
+// Each weight sizes the gap AFTER its point. The last gap disappears on an
+// open (fit-range) scale. Express both positions in units of the ring's step
+// so CSS still handles range, direction, offsets and responsive fit changes.
+function weightedSlots(items, steps, fitSteps) {
+  const weights = items.map(gapWeight);
+  const slots = [0];
+  let largest = 0;
+  for (const weight of weights) largest = Math.max(largest, weight);
+  for (const weight of weights) slots.push(slots.at(-1) + weight / largest);
+  const total = slots.pop();
+  const open = slots.at(-1);
+  return slots.map(distance => {
+    const closedSlot = distance / total * steps;
+    const fitSlot = open ? distance / open * fitSteps : 0;
+    return `calc(${closedSlot} + ${fitSlot - closedSlot} * var(--o-fit-range, 0))`;
+  });
+}
+
 function layoutRing(ring) {
-  const counts = { arc: 0, satellite: 0, vector: 0, side: 0 };
+  const groups = { arc: [], satellite: [], vector: [], side: [], placed: [], progress: [] };
   for (const child of ring.children) {
     const kind = group(child);
-    if (kind) setLayoutProperty(child, '--o-layout-index', counts[kind]++ - (kind === 'side' ? 1 : 0));
-    else if (child.localName === 'o-progress') setLayoutProperty(child, '--o-layout-index', 0);
+    if (kind) groups[kind].push(child);
   }
-  const count = Math.max(counts.arc, counts.satellite, counts.vector, 1);
+  const count = Math.max(groups.arc.length, groups.satellite.length, groups.vector.length, 1);
   // Preserve Orbit's existing mixed-group convention. Sides close a polygon
   // and therefore never subtract the fit-range endpoint. fit-range puts points
   // on both ends of the range; arcs are spans, so a ring of arcs only fills it.
-  const points = counts.satellite || counts.vector;
-  const divisor = counts.side ? String(counts.side) : points ? `max(1, ${count} - var(--o-fit-range, 0))` : String(count);
+  const sides = groups.side.length;
+  const points = groups.satellite.length || groups.vector.length;
+  const divisor = sides ? String(sides) : points ? `max(1, ${count} - var(--o-fit-range, 0))` : String(count);
   setLayoutProperty(ring, '--o-layout-angle', `calc(var(--o-range, 360deg) / ${divisor})`);
+  for (const [kind, items] of Object.entries(groups)) {
+    const weighted = (kind === 'satellite' || kind === 'vector') && items.some(item => item.hasAttribute('o-weight'));
+    const slots = weighted && weightedSlots(items, sides || count, sides || Math.max(1, count - 1));
+    items.forEach((item, i) => {
+      const slot = kind === 'side' ? i - 1 : kind === 'progress' || kind === 'placed' ? 0 : i;
+      setLayoutProperty(item, '--o-layout-index', weighted ? slots[i] : slot);
+      setLayoutProperty(item, '--o-index', i);
+      setLayoutProperty(item, '--o-count', items.length);
+      setLayoutProperty(item, '--o-fraction', items.length > 1 ? i / (items.length - 1) : 0);
+    });
+  }
 }
 
 function isScope(root) {
@@ -210,8 +228,8 @@ function invalidateDescendants(state, target = state.scope) {
 
 function hasLayoutStructure(node) {
   if (node.nodeType !== 1 || node.hasAttribute('data-orbit-measure')) return false;
-  if (orbitNumber(node) !== undefined || node.matches('.gravity-spot, o-arc, o-progress')) return true;
-  return !!node.querySelector('.gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress');
+  if (orbitNumber(node) !== undefined || node.matches('.gravity-spot, o-arc, o-progress, [o-repeat], [data-orbit-copy]')) return true;
+  return !!node.querySelector('.gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress, [o-repeat], [data-orbit-copy]');
 }
 
 function hasStylesheet(node) {
@@ -243,24 +261,26 @@ function inlineStyleChanged(before, after) {
   return false;
 }
 
-// An attribute change matters when it can change geometry: a class (selectors),
-// an inline --o-* or font property, or an attribute of an arc or progress.
+// Observe selectors, repeats, weights, inline --o-* and font properties,
+// and the attributes of arcs and progress bands.
 // Anything else, like a transform or a custom property of the page written on
 // an ancestor, leaves the drawing alone.
 function attributeMatters(record, target) {
   const name = record.attributeName;
-  if (name === 'class') return true;
+  if (name === 'class' || name === 'o-repeat' || name === 'o-weight') return true;
   if (name === 'style') return inlineStyleChanged(record.oldValue, target.getAttribute('style'));
   return !!target.matches?.(VISUALS);
 }
 
 function needsDiscovery(record, state) {
   if (record.type === 'childList') {
+    if (record.nextSibling?.hasAttribute?.('data-orbit-copy')) return true;
     return [...record.addedNodes, ...record.removedNodes].some(hasLayoutStructure);
   }
+  if (record.attributeName === 'o-repeat') return true;
   if (record.attributeName !== 'class') return false;
   const element = record.target;
-  return state.rings.has(element) || element.classList.contains('gravity-spot') ||
+  return state.rings.has(element) || element.hasAttribute('o-repeat') || element.classList.contains('gravity-spot') ||
     orbitNumber(element) !== undefined ||
     (record.oldValue || '').split(/\s+/).some(token => token === 'gravity-spot' || token === 'orbit' || /^orbit-\d+$/.test(token));
 }
@@ -361,6 +381,7 @@ function ensureState(scope) {
 }
 
 function discover(state) {
+  expandRepeats(state.scope);
   const nextRings = new Set();
   const automaticCounts = new Map();
   for (const ring of state.scope.querySelectorAll('.gravity-spot > *')) {
@@ -401,19 +422,24 @@ function flush(state) {
     if (state.scan) discover(state);
     const dirty = state.all ? new Set([...state.rings, ...state.visuals]) : state.dirty;
     const visuals = new Set();
+    const rings = [];
     for (const target of dirty) {
       if (!target.isConnected) continue;
       if (state.rings.has(target)) {
         layoutRing(target);
-        diagnose(target);
+        rings.push(target);
         for (const visual of target.querySelectorAll(VISUALS)) visuals.add(visual);
       } else if (state.visuals.has(target)) visuals.add(target);
     }
+    // Batch the ring writes above before diagnostics read the layout.
+    let debug = false;
+    for (const ring of rings) if (diagnose(ring)) debug = true;
     // DOM order matters for cumulative arcs, including reorders and removals.
     for (const visual of state.visuals) if (visuals.has(visual) && visual.update) {
       visual.update();
       drawn.push(visual);
     }
+    if (debug) checkCollisions(state.rings);
     state.dirty = new Set();
     state.all = false;
   } finally {

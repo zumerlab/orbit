@@ -1,4 +1,3 @@
-// The gallery runs setup after expanding data-repeat on the dashboard.
 (() => {
   function updateTelemetry(root, index) {
     const [speed, rpm, gear, fuel, oil, km, time, delta] = [

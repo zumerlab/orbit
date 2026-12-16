@@ -119,13 +119,6 @@
     );
   }
 
-  function setupSleep(root) {
-    // Every fifth tick extends farther out from the scale.
-    root.querySelectorAll('.orbit-12 .vector').forEach((tick, i) => {
-      tick.style.setProperty('--o-size-ratio', i % 5 === 0 ? 0.72 : 0.33);
-    });
-  }
-
   pieces[13] = {
     name: 'Sleep',
     source: 'metrics',
@@ -136,7 +129,6 @@
       'Read the sleep stages clockwise, from bedtime to waking. The selected date is the day you woke up.',
     periods: ['Today', 'Yesterday', '2 days ago'],
     update: updateSleep,
-    setup: setupSleep,
   };
 
   function updatePortfolio(root, index = 0) {

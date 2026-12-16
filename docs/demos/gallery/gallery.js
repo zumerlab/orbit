@@ -1,14 +1,3 @@
-// This demo helper copies one mark. Orbit distributes the resulting siblings.
-function repeatMarks(root) {
-  for (const mark of root.querySelectorAll('[data-repeat]')) {
-    const count = Number(mark.dataset.repeat);
-    mark.removeAttribute('data-repeat');
-    // Limit accidental large counts while typing in the live editor.
-    if (!Number.isInteger(count) || count < 1 || count > 1000) continue;
-    for (let i = 1; i < count; i++) mark.after(mark.cloneNode(true));
-  }
-}
-
 // Make edits on an inert copy. Orbit only sees the finished drawing.
 function drawingTemplate(model, period) {
   const template = document.getElementById('demo-' + model.slug).cloneNode(true);
@@ -155,8 +144,11 @@ function drawingTemplate(model, period) {
     const root = $(model.zone ? '.object' : '.panel', container);
     const period = saved.periods[id] || 0;
     const { content } = drawingTemplate(model, period);
-    repeatMarks(content);
-    model.setup?.(content, period);
+    if (model.setup) {
+      // Setup reads individual marks before the fragment joins the document.
+      Orbit.repeat(content);
+      model.setup(content, period);
+    }
     root.replaceChildren(content);
   }
   function tile(id) {
