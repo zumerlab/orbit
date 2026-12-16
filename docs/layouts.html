@@ -483,8 +483,8 @@ for (const input of document.querySelectorAll('input')) {
   // One full-width editor at a time. Closing a tab preserves its edits.
   comparison.addEventListener('click', event => {
     const tab = event.target.closest('button[data-tab]');
-    if (tab?.getAttribute('aria-selected') !== 'true') return;
-    for (const other of comparison.querySelectorAll('button[data-tab][aria-selected="true"]')) {
+    if (tab?.getAttribute('aria-expanded') !== 'true') return;
+    for (const other of comparison.querySelectorAll('button[data-tab][aria-expanded="true"]')) {
       if (other !== tab) other.click();
     }
   });

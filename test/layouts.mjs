@@ -25,9 +25,34 @@ try {
     if (mode === 'orbit') assert.ok(await schedule.evaluate(el => el.hasAttribute('data-orbit-flow')));
     else assert.equal(await schedule.evaluate(el => getComputedStyle(el).display), mode);
   }
-  await demo.locator('[data-tab=html]').click();
-  assert.match(await demo.locator('textarea').inputValue(), /id="week" o-layout="orbit"/);
-  await demo.locator('[data-tab=html]').click();
+  // Each example has a separate editor. Its language buttons toggle the
+  // same panel and expose which source is open to assistive technology.
+  const ids = await page.locator('figure.example .code').evaluateAll(nodes => nodes.map(node => node.id));
+  assert.ok(ids.every(Boolean) && new Set(ids).size === ids.length);
+  const html = demo.getByRole('button', { name: 'HTML', exact: true });
+  const stylesheet = demo.getByRole('button', { name: 'CSS', exact: true });
+  const editor = demo.locator('textarea');
+  for (const button of [html, stylesheet]) {
+    assert.equal(await button.getAttribute('aria-controls'), ids[0]);
+    assert.equal(await button.getAttribute('aria-expanded'), 'false');
+  }
+  await html.press('Enter');
+  assert.equal(await html.getAttribute('aria-expanded'), 'true');
+  const original = await editor.inputValue();
+  assert.match(original, /id="week" o-layout="orbit"/);
+  // Tab and Shift+Tab leave the editor without modifying the example.
+  for (const key of ['Tab', 'Shift+Tab']) {
+    await editor.press(key);
+    assert.ok(await editor.evaluate(el => document.activeElement !== el));
+    assert.equal(await editor.inputValue(), original);
+  }
+  await stylesheet.press('Space');
+  assert.equal(await html.getAttribute('aria-expanded'), 'false');
+  assert.equal(await stylesheet.getAttribute('aria-expanded'), 'true');
+  assert.equal(await editor.getAttribute('aria-label'), 'Weekly schedule · CSS');
+  await stylesheet.press('Enter');
+  assert.equal(await stylesheet.getAttribute('aria-expanded'), 'false');
+  assert.ok(await editor.isHidden());
   const examples = page.locator('.comparison figure.example');
   assert.equal(await examples.count(), 3);
   const [flex, grid, wheel] = [0, 1, 2].map(i => examples.nth(i).frameLocator('iframe'));
