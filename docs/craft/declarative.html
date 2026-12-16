@@ -75,6 +75,7 @@
   <script type="text/plain" data-css>
 .stage {
   height: 100vh;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   padding: 10px;
   background:
@@ -92,11 +93,12 @@ nav {
 }
 button {
   flex: 1;
+  min-width: 0;
   min-height: 42px;
   color: #acbcd0;
   border-radius: 11px;
   border: 0;
-  padding: 0 8px;
+  padding: 0 4px;
   background: transparent;
 }
 button[aria-pressed="true"] { background: #b0f6db; color: #0b2933; }
@@ -611,7 +613,13 @@ body {
   background: radial-gradient(closest-side at 50% 42%, #39214566, transparent),
               radial-gradient(ellipse at top, #1a2339, #090d16 82%);
 }
-.stage { height: 100vh; grid-template-rows: 1fr auto; gap: 8px; padding: 10px; }
+.stage {
+  height: 100vh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 8px;
+  padding: 10px;
+}
 .stage > .bigbang { width: min(100%, 100vh - 80px); }
 .scale { border: 1px solid #7ebafb22; }
 .scale .vector { --o-size-ratio: .18; height: 1px; background: #9abaf455; }
@@ -629,7 +637,7 @@ body {
 #lane[o-layout="helix"] { --o-tilt-x: 65deg; --o-tilt-z: -27deg; }
 .controls { justify-content: center; gap: 14px; }
 .controls label { display: grid; gap: 1px; }
-.controls input { width: min(34vw, 150px); min-height: 32px; margin: 0; }
+.controls input { min-width: 0; width: min(34vw, 150px); min-height: 32px; margin: 0; }
 .controls select {
   font: inherit;
   color: var(--text);
