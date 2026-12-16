@@ -2342,7 +2342,7 @@ Orbit.ready().then(() => {
 });
 ```
 
-Try the same technique on the bars of [Spectrum · Bass](https://zumerlab.com/orbit/demos/gallery/index.html#spectrum/source/bass), or [inspect the bars](https://zumerlab.com/orbit/demos/inspector.html#bass) one at a time.
+Try the same technique on the bars of [Spectrum · Bass](https://zumerlab.com/orbit/examples/index.html#spectrum/source/bass), or [inspect the bars](https://zumerlab.com/orbit/demos/inspector.html#bass) one at a time.
 
 Repetition works on `.vector`, `.satellite` and `.side` directly inside a ring. Use an integer from 1 to 10,000. For nested repeats the counts along a branch can multiply to at most 10,000. Invalid counts leave one original and log a warning.
 
@@ -9566,7 +9566,12 @@ Swatches are buttons named after their label or their color, with `aria-pressed`
 
 Source: https://zumerlab.com/orbit/examples/
 
+Local time
+
 # Examples
+
+24 h
+12 h
 
 ## Orbit 3
 
@@ -9656,6 +9661,7 @@ Source: https://zumerlab.com/orbit/examples/
 [Observatory](https://zumerlab.com/orbit/demos/observatory.html)
 [Benchmark](https://zumerlab.com/orbit/demos/benchmark.html)
 [Orbit Kit](https://zumerlab.com/orbit/kit/index.html)
+Back to top
 
 ---
 
@@ -9700,7 +9706,7 @@ Start angle 0°
 
 First satellite weight 2
 
-[Edit the Bass example](https://zumerlab.com/orbit/demos/gallery/index.html#spectrum/source/bass)
+[Edit the Bass example](https://zumerlab.com/orbit/examples/index.html#spectrum/source/bass)
 
 The angle starts at the top and increases clockwise. Radius is measured to the center of the mark in CSS pixels.
 
@@ -9912,23 +9918,6 @@ Where Orbit fits, where it does not, and which examples to start from.
 - [Fitness and health apps](https://zumerlab.com/orbit/use-cases/fitness-and-health-apps.html): Activity rings and workout readouts.
 - [Audio app interfaces](https://zumerlab.com/orbit/use-cases/audio-app-ui.html): Knobs and meters for audio tools.
 - [Sci-fi and game interfaces](https://zumerlab.com/orbit/use-cases/sci-fi-game-uis.html): HUDs, menus and decorative geometry.
-
----
-
-Source: https://zumerlab.com/orbit/demos/gallery/
-
-[All examples](https://zumerlab.com/orbit/examples/index.html#all)
-
-Local time
-
-# World clocks and dashboards
-
-24 h
-12 h
-
-Open a clock to change its city or a dashboard to compare sample data. Choose **Edit source** to try the code and copy a standalone page.
-
-Enable JavaScript to run the examples.
 
 ---
 

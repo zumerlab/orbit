@@ -96,7 +96,7 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 
 ## See it working
 
-- [Examples](https://zumerlab.com/orbit/examples/): A gallery of Orbit examples: gauges, progress rings, knobs, charts, watch faces, calendars, mandalas and more, each live and editable.
+- [Examples](https://zumerlab.com/orbit/examples/): Browse live Orbit examples, from world clocks and dashboards to 3D molecules, gauges and charts. Edit their HTML, CSS and JavaScript or copy a page.
 - [Inspector](https://zumerlab.com/orbit/demos/inspector.html): Inspect the angle, radius and layout properties of Orbit satellites and vectors. Change a weight or rotate a ring to see how the layout responds.
 - [3D inspector](https://zumerlab.com/orbit/demos/spatial.html): Rotate three Orbit layouts, select an HTML satellite and compare its local coordinates with its position on screen. Copy the HTML, CSS and camera settings.
 - [Orbital observatory](https://zumerlab.com/orbit/demos/observatory.html): Drag a 3D planetary system, tilt individual orbits and explore how perspective and light affect Orbit satellites.
@@ -105,7 +105,6 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 
 ## Examples
 
-- [World clocks and dashboards](https://zumerlab.com/orbit/demos/gallery/): Ten working clocks and ten radial dashboards. Pick a city or a dataset, then edit the HTML, CSS and JavaScript or copy a standalone page.
 - [Heliotrope](https://zumerlab.com/orbit/examples/orbit-3/heliotrope.html): Change the seed count or unwind the disk into a spiral.
 - [Filament](https://zumerlab.com/orbit/examples/orbit-3/filament.html): Drag the sculpture to turn it. Change the surface without replacing the beads.
 - [Escapement](https://zumerlab.com/orbit/examples/orbit-3/escapement.html): Run two hands and a rotor from one time source. Slow the mechanism down or pause it.

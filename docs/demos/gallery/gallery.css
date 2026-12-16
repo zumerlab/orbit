@@ -8,15 +8,15 @@
 :where(.wrap, dialog) :where(button,select) {cursor:pointer;font:inherit;color:inherit;border:0;background:none;margin:0;padding:0}
 .wrap button,.wrap a,dialog button { -webkit-tap-highlight-color:transparent;touch-action:manipulation }
 .wrap h1,.wrap h2,dialog h2 {margin:0}
-.mast-inner {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid var(--line)}
+.mast-inner {display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--line)}
 .wrap .back,footer.wrap a {font-size:14px;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
 .instructions {font-size:15px;color:var(--soft);margin:0 0 24px}
 .local {justify-self:end}
 .tile,dialog {font:15px/1.4 var(--font)}
 .ui {width:1.3em;height:1.3em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;flex-shrink:0}
 .gallery-tabs {display:flex;align-items:stretch;gap:clamp(15px,2.4vw,42px)}
-.gallery-tabs a {display:flex;align-items:center;justify-content:center;gap:9px;height:60px;color:var(--dim);font-size:14px;font-weight:540;letter-spacing:-.018em;position:relative;padding:0 3px;transition:color .15s}
-.gallery-tabs a:is(:hover,[aria-current]){color:var(--text)}
+.gallery-tabs :is(a,button) {display:flex;align-items:center;justify-content:center;gap:9px;height:60px;color:var(--dim);font-size:14px;font-weight:540;letter-spacing:-.018em;position:relative;padding:0 3px;transition:color .15s}
+.gallery-tabs :is(a,button):is(:hover,[aria-current],[aria-expanded=true]){color:var(--text)}
 .gallery-tabs a[aria-current]::after {content:'';position:absolute;height:3px;bottom:-1px;inset-inline:0;background:var(--accent);border-radius:2px 2px 0 0}
 .gallery-tabs a[aria-current] .ui {stroke:var(--accent)}
 #count {font:500 11px var(--font);min-width:18px;height:18px;border-radius:9px;text-align:center;line-height:18px;background:var(--sel);color:var(--text);margin-left:-3px}
@@ -111,17 +111,16 @@ dialog .panel {margin-top:12px}
 @media (max-width:930px) {
   .collection {grid-template-columns:repeat(2,minmax(0,1fr))}
   .dash-set {grid-template-columns:1fr;max-width:750px;margin-inline:auto}
-  .gallery-tabs a {font-size:13px;gap:6px;height:70px}
+  .gallery-tabs :is(a,button) {font-size:13px;gap:6px;height:70px}
 
   .toolbar {margin:22px 0 10px}
 }
 @media (max-width:750px) {
   :root {--space:5vw}
-  .mast-inner {grid-template-columns:1fr auto;padding-top:14px}
-  .gallery-tabs {grid-row:2;grid-column:1/-1;gap:0;justify-content:space-between}
-  .gallery-tabs a {height:46px;padding-inline:0}
+  .gallery-tabs {gap:0;justify-content:space-between;grid-column:1/-1}
+  .gallery-tabs :is(a,button) {height:46px;padding-inline:0}
 
-  .local span {display:inline}
+  .local {display:none}
   .toolbar {margin:18px 0 10px}
   h1 {font-size:26px}
   .options {gap:8px}
@@ -160,11 +159,11 @@ dialog .panel {margin-top:12px}
   .detail-copy {font-size:13px}
   .detail-nav {padding:9px 5%}
   .local {font-size:12px;gap:7px}
-  .gallery-tabs a {gap:5px}
+  .gallery-tabs :is(a,button) {gap:5px}
 }
 @media (max-width:395px) {
   .local span,#count {display:none}
-  .gallery-tabs a {font-size:12px}
+  .gallery-tabs :is(a,button) {font-size:12px}
   .gallery-tabs .ui {width:15px}
 
   .dash-head h2,.details-top h2 {font-size:16px}
@@ -179,7 +178,11 @@ dialog .panel {margin-top:12px}
 @media(prefers-reduced-motion:reduce){
   .wrap *,.wrap *::before,.wrap *::after,dialog,dialog *{animation:none!important;transition:none!important}
 }
-.separator {display:flex;gap:14px;align-items:baseline;margin:40px 0 20px;font-size:23px;font-weight:570;letter-spacing:-.03em}
+.wrap .separator {display:flex;gap:14px;align-items:baseline;margin:40px 0 20px;font-size:23px;font-weight:570;letter-spacing:-.03em}
+.separator a {color:inherit}
+.separator a:hover {text-decoration:underline;text-underline-offset:4px}
+.wrap .separator:first-child {margin-top:0}
+.separator #format {margin-inline-start:auto;align-self:center}
 .separator small {font-weight:450;letter-spacing:0}
 .dash-tile {overflow:clip}
 .dash-tile .open:focus-visible {outline-offset:-3px}
@@ -187,11 +190,11 @@ dialog .panel {margin-top:12px}
 dialog[data-id="17"] {background:#221d30}
 dialog[data-id="17"] .panel {background:linear-gradient(180deg,#221d30 0%,#273260 17%,#8e7487 41%,#ffad70 74%,#231d2e 75%)}
 @media(max-width:930px){
-  body:has(#format[hidden]) #layout {display:none}
+  body[data-tab="dashboards"] #layout {display:none}
   .list .dash-set {max-width:750px}
 }
 @media(max-width:350px){
-  .gallery-tabs a {font-size:11px;gap:4px}
+  .gallery-tabs :is(a,button) {font-size:11px;gap:4px}
   .choice select {font-size:11px}
   .details-top h2,.dash-head h2 {font-size:15px}
   .card-tools .square {width:26px}

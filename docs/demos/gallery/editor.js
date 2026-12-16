@@ -49,7 +49,7 @@ async function openEditor(container, id, zone, period, short) {
   container.append(fig);
 
   const load = async (file) => {
-    const response = await fetch(file);
+    const response = await fetch(at('demos/gallery/' + file));
     if (!response.ok) throw new Error(file);
     return response.text();
   };
@@ -108,9 +108,9 @@ ${css.trim()}`);
     const bar = fig.querySelector('.bar');
     const help = document.createElement('p');
     help.className = 'source-help';
-    help.innerHTML = 'Try <a href="../../reference/orbit.html" target="_blank" rel="noopener">orbit-6</a> for half the radius or <code>orbit-12</code> for the edge.' +
-      (repeats ? ' Change <a href="../../reference/orbit.html#repeat" target="_blank" rel="noopener"><code>o-repeat</code></a> to set the number of marks.' : '') +
-      (model.slug === 'spectrum' ? ' <a href="../inspector.html#bass" target="_blank" rel="noopener">Inspect the Bass bars</a>.' : '');
+    help.innerHTML = 'Try <a href="../reference/orbit.html" target="_blank" rel="noopener">orbit-6</a> for half the radius or <code>orbit-12</code> for the edge.' +
+      (repeats ? ' Change <a href="../reference/orbit.html#repeat" target="_blank" rel="noopener"><code>o-repeat</code></a> to set the number of marks.' : '') +
+      (model.slug === 'spectrum' ? ' <a href="../demos/inspector.html#bass" target="_blank" rel="noopener">Inspect the Bass bars</a>.' : '');
     bar.before(help);
     bar.querySelector('[data-tab="html"]').click();
     if (container.open) bar.scrollIntoView({ block: 'center' });

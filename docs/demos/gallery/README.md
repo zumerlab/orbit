@@ -1,6 +1,6 @@
 # Orbit examples, world clocks and radial dashboards
 
-The [examples index](../../examples/index.html) and this gallery share the layout switch, favorites and detail navigation. The original clock and dashboard IDs remain numeric. The other examples use stable URL slugs. The index keeps its links in HTML so the pages are still reachable without the gallery script.
+The [examples gallery](../../examples/index.html) combines demos, clocks, dashboards and all other examples in one view. The original clock and dashboard IDs remain numeric. The other examples use stable URL slugs. The index keeps its links in HTML so the pages are still reachable without the gallery script.
 
 To add a drawing, link its page from the appropriate list in `#directory` in the index. Use a unique file name and a short `data-feature` description. [catalog.js](../../examples/catalog.js) reads the page's editable figures, including variants. Standalone demos provide a main element, inline styles and a final script. The HTML editor, preview and page copy all read the same source. Only nearby previews stay mounted.
 
@@ -12,7 +12,7 @@ Open **Edit source** in any detail view to change the HTML, CSS and JavaScript w
 
 ## Try an edit
 
-Open [Spectrum with the Bass sample](https://zumerlab.com/orbit/demos/gallery/#spectrum/source/bass). The HTML tab opens first. Look for the lane that holds the colored bars. In the [inspector](https://zumerlab.com/orbit/demos/inspector.html#bass), select a bar to read its exact angle, radius and CSS values.
+Open [Spectrum with the Bass sample](https://zumerlab.com/orbit/examples/#spectrum/source/bass). The HTML tab opens first. Look for the lane that holds the colored bars. In the [inspector](https://zumerlab.com/orbit/demos/inspector.html#bass), select a bar to read its exact angle, radius and CSS values.
 
 ```html
 <div class="orbit-6 na-harmonics">
@@ -26,7 +26,7 @@ The editor puts the selected sample's initial values in the HTML. You can edit t
 
 ## Run locally
 
-From the repository root, run `npm ci` and `npm run docs`. Open the [examples index](http://127.0.0.1:5174/examples/index.html#demos), [world clocks](http://127.0.0.1:5174/demos/gallery/index.html#clocks) or [dashboards](http://127.0.0.1:5174/demos/gallery/index.html#dashboards). Serve the files over HTTP so the editor can read the demo sources.
+From the repository root, run `npm ci` and `npm run docs`. Open the [examples index](http://127.0.0.1:5174/examples/index.html#all), [world clocks](http://127.0.0.1:5174/examples/index.html#clocks) or [dashboards](http://127.0.0.1:5174/examples/index.html#dashboards). Serve the files over HTTP so the editor can read the demo sources.
 
 With the server running, run `npx playwright install chromium` once and then `npm run test:demos` in a second terminal. It checks the gallery, the [inspector](http://127.0.0.1:5174/demos/inspector.html#bass) and the [benchmark](http://127.0.0.1:5174/demos/benchmark.html).
 
@@ -36,26 +36,26 @@ Use **Edit HTML** to open a demo in the live editor. The **Template** column lin
 
 | Edit HTML | Template | JavaScript | CSS |
 | --- | --- | --- | --- |
-| [Meridiano](https://zumerlab.com/orbit/demos/gallery/#meridiano/source) | [HTML](index.html#L61-L121) | [atelier.js](atelier.js) | [atelier.css](atelier.css) |
-| [Selene](https://zumerlab.com/orbit/demos/gallery/#selene/source) | [HTML](index.html#L123-L244) | [atelier.js](atelier.js) | [atelier.css](atelier.css) |
-| [Vector](https://zumerlab.com/orbit/demos/gallery/#vector/source) | [HTML](index.html#L246-L323) | [atelier.js](atelier.js) | [atelier.css](atelier.css) |
-| [Bauhaus](https://zumerlab.com/orbit/demos/gallery/#bauhaus/source) | [HTML](index.html#L325-L372) | [atelier.js](atelier.js) | [atelier.css](atelier.css) |
-| [Atlántico](https://zumerlab.com/orbit/demos/gallery/#atlantico/source) | [HTML](index.html#L374-L446) | [timepieces.js](timepieces.js) | [timepieces.css](timepieces.css) |
-| [Púlsar](https://zumerlab.com/orbit/demos/gallery/#pulsar/source) | [HTML](index.html#L448-L507) | [modern.js](modern.js) | [modern.css](modern.css) |
-| [Corsa](https://zumerlab.com/orbit/demos/gallery/#corsa/source) | [HTML](index.html#L509-L727) | [timepieces.js](timepieces.js) | [timepieces.css](timepieces.css) |
-| [Solsticio](https://zumerlab.com/orbit/demos/gallery/#solsticio/source) | [HTML](index.html#L729-L783) | [modern.js](modern.js) | [modern.css](modern.css) |
-| [Cumbre](https://zumerlab.com/orbit/demos/gallery/#cumbre/source) | [HTML](index.html#L785-L857) | [modern.js](modern.js) | [modern.css](modern.css) |
-| [Áurea](https://zumerlab.com/orbit/demos/gallery/#aurea/source) | [HTML](index.html#L859-L957) | [timepieces.js](timepieces.js) | [timepieces.css](timepieces.css) |
-| [Activity](https://zumerlab.com/orbit/demos/gallery/#activity/source) | [HTML](index.html#L959-L1034) | [metrics.js](metrics.js) | [metrics.css](metrics.css) |
-| [Telemetry](https://zumerlab.com/orbit/demos/gallery/#telemetry/source) | [HTML](index.html#L1036-L1138) | [tech.js](tech.js) | [tech.css](tech.css) |
-| [Daylight](https://zumerlab.com/orbit/demos/gallery/#daylight/source) | [HTML](index.html#L1140-L1192) | [nature.js](nature.js) | [nature.css](nature.css) |
-| [Sleep](https://zumerlab.com/orbit/demos/gallery/#sleep/source) | [HTML](index.html#L1194-L1294) | [metrics.js](metrics.js) | [metrics.css](metrics.css) |
-| [System](https://zumerlab.com/orbit/demos/gallery/#system/source) | [HTML](index.html#L1296-L1394) | [tech.js](tech.js) | [tech.css](tech.css) |
-| [Navigation](https://zumerlab.com/orbit/demos/gallery/#navigation/source) | [HTML](index.html#L1396-L1481) | [nature.js](nature.js) | [nature.css](nature.css) |
-| [Portfolio](https://zumerlab.com/orbit/demos/gallery/#portfolio/source) | [HTML](index.html#L1483-L1538) | [metrics.js](metrics.js) | [metrics.css](metrics.css) |
-| [Solar power](https://zumerlab.com/orbit/demos/gallery/#solar-power/source) | [HTML](index.html#L1540-L1600) | [tech.js](tech.js) | [tech.css](tech.css) |
-| [Spectrum](https://zumerlab.com/orbit/demos/gallery/#spectrum/source) | [HTML](index.html#L1602-L1671) | [nature.js](nature.js) | [nature.css](nature.css) |
-| [Solar system](https://zumerlab.com/orbit/demos/gallery/#solar-system/source) | [HTML](index.html#L1673-L1729) | [nature.js](nature.js) | [nature.css](nature.css) |
+| [Meridiano](https://zumerlab.com/orbit/examples/#meridiano/source) | [HTML](../../examples/index.html#L158-L218) | [atelier.js](atelier.js) | [atelier.css](atelier.css) |
+| [Selene](https://zumerlab.com/orbit/examples/#selene/source) | [HTML](../../examples/index.html#L220-L341) | [atelier.js](atelier.js) | [atelier.css](atelier.css) |
+| [Vector](https://zumerlab.com/orbit/examples/#vector/source) | [HTML](../../examples/index.html#L343-L420) | [atelier.js](atelier.js) | [atelier.css](atelier.css) |
+| [Bauhaus](https://zumerlab.com/orbit/examples/#bauhaus/source) | [HTML](../../examples/index.html#L422-L469) | [atelier.js](atelier.js) | [atelier.css](atelier.css) |
+| [Atlántico](https://zumerlab.com/orbit/examples/#atlantico/source) | [HTML](../../examples/index.html#L471-L543) | [timepieces.js](timepieces.js) | [timepieces.css](timepieces.css) |
+| [Púlsar](https://zumerlab.com/orbit/examples/#pulsar/source) | [HTML](../../examples/index.html#L545-L604) | [modern.js](modern.js) | [modern.css](modern.css) |
+| [Corsa](https://zumerlab.com/orbit/examples/#corsa/source) | [HTML](../../examples/index.html#L606-L824) | [timepieces.js](timepieces.js) | [timepieces.css](timepieces.css) |
+| [Solsticio](https://zumerlab.com/orbit/examples/#solsticio/source) | [HTML](../../examples/index.html#L826-L880) | [modern.js](modern.js) | [modern.css](modern.css) |
+| [Cumbre](https://zumerlab.com/orbit/examples/#cumbre/source) | [HTML](../../examples/index.html#L882-L954) | [modern.js](modern.js) | [modern.css](modern.css) |
+| [Áurea](https://zumerlab.com/orbit/examples/#aurea/source) | [HTML](../../examples/index.html#L956-L1054) | [timepieces.js](timepieces.js) | [timepieces.css](timepieces.css) |
+| [Activity](https://zumerlab.com/orbit/examples/#activity/source) | [HTML](../../examples/index.html#L1056-L1131) | [metrics.js](metrics.js) | [metrics.css](metrics.css) |
+| [Telemetry](https://zumerlab.com/orbit/examples/#telemetry/source) | [HTML](../../examples/index.html#L1133-L1235) | [tech.js](tech.js) | [tech.css](tech.css) |
+| [Daylight](https://zumerlab.com/orbit/examples/#daylight/source) | [HTML](../../examples/index.html#L1237-L1289) | [nature.js](nature.js) | [nature.css](nature.css) |
+| [Sleep](https://zumerlab.com/orbit/examples/#sleep/source) | [HTML](../../examples/index.html#L1291-L1391) | [metrics.js](metrics.js) | [metrics.css](metrics.css) |
+| [System](https://zumerlab.com/orbit/examples/#system/source) | [HTML](../../examples/index.html#L1393-L1491) | [tech.js](tech.js) | [tech.css](tech.css) |
+| [Navigation](https://zumerlab.com/orbit/examples/#navigation/source) | [HTML](../../examples/index.html#L1493-L1578) | [nature.js](nature.js) | [nature.css](nature.css) |
+| [Portfolio](https://zumerlab.com/orbit/examples/#portfolio/source) | [HTML](../../examples/index.html#L1580-L1635) | [metrics.js](metrics.js) | [metrics.css](metrics.css) |
+| [Solar power](https://zumerlab.com/orbit/examples/#solar-power/source) | [HTML](../../examples/index.html#L1637-L1697) | [tech.js](tech.js) | [tech.css](tech.css) |
+| [Spectrum](https://zumerlab.com/orbit/examples/#spectrum/source) | [HTML](../../examples/index.html#L1699-L1768) | [nature.js](nature.js) | [nature.css](nature.css) |
+| [Solar system](https://zumerlab.com/orbit/examples/#solar-system/source) | [HTML](../../examples/index.html#L1770-L1826) | [nature.js](nature.js) | [nature.css](nature.css) |
 
 [clock.js](clock.js) drives all ten clocks. [gallery.js](gallery.js) handles navigation, display preferences and favorites. Preferences stay in local storage. Use the left and right arrow keys to navigate an open detail view and Escape to close it.
 

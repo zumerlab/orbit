@@ -13,25 +13,35 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
     await page.route('https://api.github.com/**', route => route.fulfill({ json: {} }));
     page.setDefaultTimeout(8000);
     await page.goto(base);
-    const tiles = page.locator('.example-tile');
+    const tiles = page.locator('#gallery .tile');
     const detail = page.locator('#detail');
     const preview = detail.frameLocator('.preview');
     await tiles.first().waitFor();
     const total = await tiles.count();
-    assert.equal(total, await page.locator('#directory a.card').count());
-    assert.ok(total >= 49);
+    assert.equal(total, await page.locator('#directory a.card').count() + 20);
+    assert.ok(total >= 69);
+    const order = await tiles.locator('h2').allTextContents();
     await page.getByRole('button', {name:'List', exact:true}).click();
     await page.locator('#gallery.list').waitFor();
     await page.getByRole('button', {name:'Grid', exact:true}).click();
     await tiles.first().locator('.love').click();
-    await page.locator('.gallery-tabs a[href$="#favorites"]').click();
+    await page.locator('.clock-tile .love').first().click();
+    await page.locator('.dash-tile .love').first().click();
+    await page.locator('.gallery-tabs a[href="#favorites"]').click();
+    await page.locator('body[data-tab="favorites"]').waitFor();
+    assert.equal(await tiles.count(), 3);
     await page.locator('.example-tile .open').click();
     await preview.locator('#head').waitFor();
     await detail.locator('.dismiss').click();
+    await page.locator('.clock-tile .love').click();
+    await page.locator('.dash-tile .love').click();
     await page.locator('.example-tile .love').click();
     await page.locator('#gallery .empty').waitFor();
 
-    await page.goto(base + '#orbit-3');
+    await page.locator('#categories').click();
+    await page.locator('#topics a[href="#orbit-3"]').click();
+    await page.locator('body[data-tab="orbit-3"]').waitFor();
+    await page.locator('#topics').waitFor({state:'hidden'});
     await tiles.first().waitFor();
     assert.equal(await tiles.count(), 6);
     await tiles.first().locator('.open').click();
@@ -39,19 +49,29 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
     await preview.locator('#head[o-layout="spiral"]').waitFor();
     await preview.getByRole('slider').press('Home');
     await preview.locator('#head .satellite:nth-child(55):last-child').waitFor({state:'attached'});
-    await detail.locator('[data-tab="html"]').click();
+    await detail.locator('summary').click();
+    await detail.locator('[data-tab="html"][aria-expanded=true]').waitFor();
+    assert.ok(page.url().endsWith('#heliotrope/source'));
     const area = detail.locator('textarea');
     await area.fill((await area.inputValue()).replace('o-repeat="377"', 'o-repeat="100"'));
     await preview.locator('#head .satellite:nth-child(100):last-child').waitFor({state:'attached'});
     await detail.locator('.dismiss').click();
 
-    await page.locator('.example-index a[href="#all"]').click();
-    await page.locator('.example-tile').nth(total - 1).waitFor({state:'attached'});
+    await page.locator('.gallery-tabs a[href="#all"]').click();
+    await tiles.nth(total - 1).waitFor({state:'attached'});
     await tiles.first().locator('.open').click();
     const names = new Set();
     for (let i = 0; i < total; i++) {
       const title = await detail.locator('h2').textContent();
       names.add(title);
+      assert.equal(title, order[i], 'Next follows gallery order');
+      if (await detail.getAttribute('data-kind') !== 'example') {
+        await detail.locator('summary').click();
+        await detail.locator('[data-tab="html"][aria-expanded=true]').waitFor();
+        assert.match(await area.inputValue(), /bigbang/, title);
+        if (i + 1 < total) await detail.locator('[data-step="1"]').click();
+        continue;
+      }
       await preview.locator('.bigbang, [o-layout]').first().waitFor({state: 'attached'});
       assert.ok(await detail.locator('.live > a').getAttribute('href'));
       await preview.locator('body').evaluate(el => el.ownerDocument.defaultView.Orbit.ready());
@@ -132,7 +152,8 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
           await preview.locator('.bonds .side').nth(10).waitFor({state:'attached'});
         }
       }
-      await detail.locator('[data-tab="html"]').click();
+      await detail.locator('summary').click();
+      await detail.locator('[data-tab="html"][aria-expanded=true]').waitFor();
       assert.match(await area.inputValue(), /bigbang|o-layout/, title);
       if (i + 1 < total) await detail.locator('[data-step="1"]').click();
     }

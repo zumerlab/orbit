@@ -14,9 +14,8 @@ const catalog = (() => {
     template.innerHTML = text;
     return template.content;
   }
-  async function entries() {
-    const list = directory || parse(await load(base)).querySelector('#directory');
-    return [...list.querySelectorAll('h2')].flatMap(heading =>
+  function entries() {
+    return [...directory.querySelectorAll('h2')].flatMap(heading =>
       [...heading.nextElementSibling.querySelectorAll('a.card')].map(link => {
         const url = new URL(link.getAttribute('href'), base);
         const slug = url.hash.slice(1) || url.pathname.split('/').pop().replace(/\.html$/, '');
@@ -71,44 +70,39 @@ const catalog = (() => {
     return cache.get(piece.url);
   }
 
-  // Unmount offscreen clocks and animations. Only source text stays cached.
-  const observer = new IntersectionObserver(changes => {
-    for (const {target, isIntersecting} of changes) {
-      if (!isIntersecting) {
-        target.replaceChildren();
-        continue;
-      }
-      const piece = target.piece;
-      const frame = document.createElement('iframe');
-      frame.title = piece.name;
-      frame.tabIndex = -1;
-      target.replaceChildren(frame);
-      Promise.all([sources(piece), frameReady]).then(([[state]]) => {
-        if (!frame.isConnected) return;
-        const crop = piece.slug === 'playground' || piece.slug === '00-universe';
-        const css = state.css + `
-          body { overflow: hidden; }
-          .stage { min-height: 100vh; }
-          .controls, .embed .notes { display: none !important; }
-          .stage:has(> .controls) { grid-template-rows: 1fr; }
-          .stage > .bigbang { max-height: 94vh; }
-          ${crop ? 'main { padding: 0; } main > :not(.layout, #layout), .panel > :not(.workspace), .workspace > :not(.stage), .layout > :not(.stage) { display: none; } .stage { min-height: 100vh; } .layout, .workspace { display: block; }' : ''}
-        `;
-        frame.srcdoc = exampleDocument({...state, css});
-      }).catch(() => { if (frame.isConnected) target.textContent = 'Preview unavailable'; });
-    }
-  }, {rootMargin: '120px'});
-  function observe(target, piece) {
-    target.piece = piece;
-    observer.observe(target);
+  function preview(target, piece) {
+    const frame = document.createElement('iframe');
+    frame.title = piece.name;
+    frame.tabIndex = -1;
+    target.replaceChildren(frame);
+    Promise.all([sources(piece), frameReady]).then(([[state]]) => {
+      if (!frame.isConnected) return;
+      const crop = piece.slug === 'playground' || piece.slug === '00-universe';
+      const css = state.css + `
+        body { overflow: hidden; }
+        .stage { min-height: 100vh; }
+        .controls, .embed .notes { display: none !important; }
+        .stage:has(> .controls) { grid-template-rows: 1fr; }
+        .stage > .bigbang { max-height: 94vh; }
+        ${crop ? 'main { padding: 0; } main > :not(.layout, #layout), .panel > :not(.workspace), .workspace > :not(.stage), .layout > :not(.stage) { display: none; } .stage { min-height: 100vh; } .layout, .workspace { display: block; }' : ''}
+      `;
+      frame.srcdoc = exampleDocument({...state, css});
+    }).catch(() => { if (frame.isConnected) target.textContent = 'Preview unavailable'; });
   }
-  async function open(container, piece) {
+  function edit(source) {
+    const bar = source.querySelector('.bar');
+    if (!bar) return;
+    if (!bar.querySelector('[aria-expanded="true"]')) bar.querySelector('[data-tab="html"]').click();
+    bar.scrollIntoView({block: 'center'});
+  }
+  async function open(container, piece, source) {
     const link = document.createElement('a');
     link.href = piece.url;
     link.textContent = 'Full example';
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
     status.textContent = 'Loading example…';
+    source.hidden = true;
     container.append(status, link);
     try {
       const states = await sources(piece);
@@ -121,8 +115,13 @@ const catalog = (() => {
         fig.className = 'example';
         fig.dataset.title = piece.name;
         fig.dataset.height = states[index].height;
-        block.replaceChildren(fig);
+        source.querySelector('figure')?.remove();
+        source.append(fig);
         example(fig, 'catalog', {...states[index]});
+        // Keep one live preview when the code panel opens or closes.
+        block.replaceChildren(fig.querySelector('.preview'));
+        source.hidden = false;
+        if (source.open) edit(source);
       }
       if (states.length > 1) {
         const select = document.createElement('select');
@@ -139,9 +138,9 @@ const catalog = (() => {
       status.textContent = 'Could not load this example. ';
       const retry = document.createElement('button');
       retry.textContent = 'Retry';
-      retry.onclick = () => { container.replaceChildren(); open(container, piece); };
+      retry.onclick = () => { container.replaceChildren(); open(container, piece, source); };
       status.append(retry);
     }
   }
-  return {directory, entries, observe, open, clear: () => observer.disconnect()};
+  return {directory, entries, preview, open, edit};
 })();

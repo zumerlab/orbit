@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
-const gallery = `http://127.0.0.1:${process.env.PORT ?? 5174}/demos/gallery/index.html`;
+const gallery = `http://127.0.0.1:${process.env.PORT ?? 5174}/examples/index.html`;
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
@@ -10,11 +10,16 @@ try {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.clock.setFixedTime(new Date('2025-05-17T15:42:20Z'));
-  await page.goto(new URL('/examples/index.html#demos', gallery).href);
-  const cards = page.locator('a.card[href*="demos/gallery/"]');
-  assert.equal(await cards.count(), 2);
-  await cards.filter({ hasText: 'World clocks' }).click();
+  const legacy = new URL('/demos/gallery/index.html', gallery).href;
+  await page.goto(legacy + '#spectrum/source/bass');
+  await page.waitForURL(gallery + '#spectrum/source/bass');
+  await page.locator('#detail .source [data-tab="html"][aria-expanded=true]').waitFor();
+  await page.goto(new URL('/demos/index.html', gallery).href);
+  await page.waitForURL(gallery + '#demos');
+  const initial = await page.evaluate(() => performance.timeOrigin);
+  await page.locator('.gallery-tabs a[href="#clocks"]').click();
   await page.waitForURL(gallery + '#clocks');
+  assert.equal(await page.evaluate(() => performance.timeOrigin), initial, 'collections share one page');
 
   const tiles = page.locator('#gallery .tile');
   const detail = page.locator('#detail');
