@@ -209,7 +209,7 @@
   --o-size-ratio: 0.4;
   background: #ffeecd80;
 }
-.na-sky-marks .na-long {
+.na-sky-marks .vector:nth-child(3n + 1) {
   height: 0.38cqw;
   --o-size-ratio: 0.74;
   background: #ffeeddc2;
@@ -302,10 +302,12 @@
   background: radial-gradient(#26485766 14%, #102732 90%);
 }
 .na-degrees .vector {
+  --o-size-ratio: 0.56;
   background: #9dbfc9;
   height: 0.33cqw;
 }
-.na-degrees .na-major {
+.na-degrees .vector:nth-child(5n + 1) {
+  --o-size-ratio: 1.2;
   background: #f8ffff;
   height: 0.53cqw;
 }
@@ -336,7 +338,7 @@
   clip-path: polygon(0 0, 100% 50%, 0 100%);
   background: linear-gradient(#6395a8 50%, #2b576b 50%);
 }
-.na-rose .na-little {
+.na-rose .vector:nth-child(even) {
   --o-size-ratio: 3.35;
   --o-alignment: 1.5cqw;
   height: 6cqw;
@@ -381,8 +383,7 @@
 .na-chart {
   flex: 1;
 }
-.na-course,
-.na-order {
+.na-course {
   font:
     400 2.24cqw/1.2 Mono,
     monospace;
@@ -454,7 +455,7 @@
   --o-size-ratio: 0.3;
   background: #cbceef70;
 }
-.na-pulse .na-long {
+.na-pulse .vector:nth-child(6n + 1) {
   --o-size-ratio: 0.65;
   background: #eaeaffcc;
 }
@@ -499,6 +500,9 @@
   letter-spacing: 0.1em;
   color: #c2bcd5;
 }
+.na-left {
+  order: -1;
+}
 .na-channel {
   width: 21cqw;
   position: relative;
@@ -509,8 +513,14 @@
 .na-peaks .vector {
   --o-size-ratio: 2.45;
   height: 1.7cqw;
-  background: var(--na-tone);
+  background: #52ecb2;
   border-radius: 0.8cqw;
+}
+.na-peaks .vector:nth-child(n + 33) {
+  background: #f2c963;
+}
+.na-peaks .vector:nth-child(n + 40) {
+  background: #ff677b;
 }
 .na-peaks .na-dim {
   opacity: 0.18;
@@ -566,8 +576,12 @@
   width: 45cqw;
 }
 .na-coordinate .vector {
+  --o-size-ratio: 0.17;
   height: 0.36cqw;
   background: #ffffff52;
+}
+.na-coordinate .vector:nth-child(6n + 1) {
+  --o-size-ratio: 0.5;
 }
 .na-track {
   border: max(1px, 0.25cqw) solid #d9dfef40;
@@ -658,8 +672,12 @@
     inset 0.97cqw 0.3cqw 2cqw #fff4;
 }
 .na-order {
+  font:
+    400 2.08cqw/1.2 Mono,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
   color: var(--na-accent);
-  font-size: 2.08cqw;
 }
 .na-planet-title {
   font-size: 5.6cqw;

@@ -223,3 +223,15 @@ dialog[data-id="17"] .panel {background:linear-gradient(180deg,#221d30 0%,#27326
 }
 
 .wrap [hidden],.wrap[hidden] {display:none!important}
+
+.source .source-help {margin:0;padding:10px 14px;font:13px/1.5 var(--font);color:#c6d1db;border-top:1px solid var(--line)}
+.source .source-help a,.source .source-help code {font:13px var(--mono);color:var(--accent)}
+.source .source-help a {text-underline-offset:3px}
+.source .example textarea,.source .example pre.hl {font-size:13px;padding:12px}
+.source .example textarea {max-height:52dvh}
+@media(max-width:575px){
+  .source {width:96%}
+  .source .example textarea,.source .example pre.hl {
+    font-size:12px;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:none
+  }
+}

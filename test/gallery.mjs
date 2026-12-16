@@ -6,6 +6,7 @@ const gallery = `http://127.0.0.1:${process.env.PORT ?? 5174}/demos/gallery/inde
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
+  page.setDefaultTimeout(45000);
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.clock.setFixedTime(new Date('2025-05-17T15:42:20Z'));
@@ -20,6 +21,16 @@ try {
   const clocks = tiles.filter({ has: page.locator('[data-clock="city"]') });
   await clocks.first().waitFor();
   assert.equal(await clocks.count(), 10, 'ten world clocks');
+  // All gallery items must have real, editable Orbit markup before scripts run.
+  const templates = await page.evaluate(() =>
+    window.pieces.map(({ slug }) => {
+      const drawing = document.getElementById('demo-' + slug).content;
+      return !!drawing.querySelector('.bigbang .gravity-spot [class^="orbit-"]');
+    })
+  );
+  assert.equal(templates.length, 20);
+  assert.ok(templates.every(Boolean));
+
   const first = clocks.first();
   const name = await first.locator('h2').innerText();
   await first.locator('.open').click();
@@ -59,22 +70,53 @@ try {
   assert.equal(await detail.locator('#detailName').innerText(), 'Selene');
   const source = detail.locator('details.source');
   await source.locator('summary').click();
-  await source.locator('.example .bar [data-tab="js"]').click();
-  assert.match(await source.locator('.example textarea').inputValue(), /gravity-spot|orbit-|bigbang/);
+  const code = source.locator('.example textarea');
+  await source.locator('[data-tab="html"][aria-selected="true"]').waitFor();
+  assert.match(await code.inputValue(), /class="orbit-10 ax-tick"/);
   await source.frameLocator('.example iframe').locator('.bigbang').first().waitFor();
 
   const city = detail.locator('[data-select="city"]');
-  const code = source.locator('.example textarea');
   await city.selectOption({ label: 'UTC' });
   await source.locator('.bar [data-tab="js"]').click();
-  assert.match(await code.inputValue(), /updateClock\(drawing, model, "UTC"/);
+  assert.match(await code.inputValue(), /updateClock\(drawing, "UTC"/);
   const edited = (await code.inputValue()) + '\n// Edited';
   await code.fill(edited);
   await city.selectOption({ label: 'London' });
   assert.equal(await code.inputValue(), edited, 'changing cities preserves edited code');
   await source.locator('.reset').click();
   await source.locator('.bar [data-tab="js"]').click();
-  assert.match(await code.inputValue(), /updateClock\(drawing, model, "Europe\/London"/);
+  assert.match(await code.inputValue(), /updateClock\(drawing, "Europe\/London"/);
+  // Open a specific dashboard sample directly in the editor.
+  await page.goto(gallery + '#spectrum/source/bass');
+  await detail.getByRole('heading', { name: 'Spectrum' }).waitFor();
+  await source.locator('[data-tab="html"][aria-selected="true"]').waitFor();
+  const markup = await code.inputValue();
+  assert.match(markup, /<option selected>Bass<\/option>/);
+  assert.match(markup, /class="orbit-6 na-harmonics"/);
+  assert.match(markup, /−17\.5/);
+
+  const preview = source.frameLocator('iframe');
+  const bars = preview.locator('.na-harmonics .vector');
+  await bars.nth(123).waitFor();
+  await code.fill(markup.replace('data-repeat="124"', 'data-repeat="48"'));
+  await bars.nth(48).waitFor({ state: 'detached' });
+  await bars.nth(47).waitFor();
+  assert.equal(await bars.count(), 48);
+  await preview.locator('select').selectOption({ label: 'Vocals' });
+  assert.equal(await preview.locator('[data-loudness]').innerText(), '−19.6');
+  assert.equal(await bars.count(), 48, 'switching samples keeps the edited HTML');
+
+  // Intercept "Copy page" without changing the system clipboard.
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText(text) { window.copied = text; } },
+  }));
+  await source.locator('[data-act="copy"]').click();
+  await page.waitForFunction(() => window.copied);
+  const copied = await page.evaluate(() => window.copied);
+  assert.match(copied, /data-repeat="48"/);
+  assert.match(copied, /@zumer\/orbit\/dist\/orbit.min.js/);
+  assert.doesNotMatch(copied, /model\.render|drawing\.innerHTML|pieces\[/);
+
   assert.deepEqual(errors, []);
   console.log('Gallery smoke test passed.');
 } finally {

@@ -54,7 +54,7 @@
   background: #19191d;
   height: 0.38cqw;
 }
-.zt-speed .zt-cuts .vector.zt-major {
+.zt-speed .zt-cuts .vector:nth-child(5n + 1) {
   height: 0.68cqw;
 }
 .zt-speed .zt-revs .vector {
@@ -62,7 +62,7 @@
   background: #868689;
   height: 0.43cqw;
 }
-.zt-speed .zt-revs .zt-major {
+.zt-speed .zt-revs .vector:nth-child(5n + 1) {
   --o-size-ratio: 0.9;
   height: 0.97cqw;
   background: #fff;
@@ -513,7 +513,7 @@
   height: 0.2cqw;
   background: #ffebcd91;
 }
-.zt-hours .vector.zt-hour {
+.zt-hours .vector:nth-child(4n + 1) {
   --o-size-ratio: 0.59;
   height: 0.35cqw;
   background: #fff8d2;
