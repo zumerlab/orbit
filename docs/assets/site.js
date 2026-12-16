@@ -385,10 +385,13 @@ function example(fig, n) {
   const tabs = ['html', 'css', 'js'].filter((k) => state[k]);
   const bar = document.createElement('div');
   bar.className = 'bar';
-  bar.innerHTML = tabs.map((k) => `<button type="button" data-tab="${k}" aria-selected="false">${k.toUpperCase()}</button>`).join('') +
+  bar.innerHTML = tabs.map((k) => `<button type="button" data-tab="${k}" aria-expanded="false">${k.toUpperCase()}</button>`).join('') +
     '<span class="spacer"></span><button type="button" data-act="copy">Copy page</button>';
   const code = document.createElement('div');
   code.className = 'code';
+  code.id = `example-code-${n}`;
+  const toggles = bar.querySelectorAll('[data-tab]');
+  for (const toggle of toggles) toggle.setAttribute('aria-controls', code.id);
   // The textarea is transparent over a highlighted copy of its text.
   const shade = document.createElement('pre');
   shade.className = 'hl';
@@ -397,7 +400,6 @@ function example(fig, n) {
   area.spellcheck = false;
   area.setAttribute('autocapitalize', 'off');
   area.setAttribute('autocomplete', 'off');
-  area.setAttribute('aria-label', 'Example code');
   code.append(shade, area);
   const paint = () => {
     // A trailing newline needs a character after it to take up a line.
@@ -421,8 +423,9 @@ function example(fig, n) {
     const closing = tab === k && fig.classList.contains('open');
     fig.classList.toggle('open', !closing);
     tab = closing ? null : k;
-    for (const t of bar.querySelectorAll('[data-tab]')) t.setAttribute('aria-selected', String(t.dataset.tab === tab));
+    for (const toggle of toggles) toggle.setAttribute('aria-expanded', String(toggle.dataset.tab === tab));
     if (tab) {
+      area.setAttribute('aria-label', `${frame.title} · ${tab.toUpperCase()}`);
       area.value = state[tab];
       area.style.height = 'auto';
       area.style.height = `${Math.min(520, Math.max(180, area.scrollHeight + 4))}px`;
@@ -440,12 +443,6 @@ function example(fig, n) {
     });
     clearTimeout(timer);
     timer = setTimeout(render, 300);
-  });
-  area.addEventListener('keydown', (e) => {
-    if (e.key !== 'Tab' || e.shiftKey) return;
-    e.preventDefault();
-    area.setRangeText('  ', area.selectionStart, area.selectionEnd, 'end');
-    area.dispatchEvent(new Event('input'));
   });
   const cap = fig.querySelector('figcaption');
   fig.insertBefore(frame, cap);
