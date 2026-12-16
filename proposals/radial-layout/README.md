@@ -4,7 +4,7 @@
 
 Can a container distribute the boxes that participate in layout at equal angular intervals, with one radius that responds to their sizes? Could an existing layout or path primitive express this?
 
-[Standalone experiment](experiment.html) · [Compare with Orbit 3](comparison.html) · [Measurement code](../../test/radial-comparison.mjs)
+[Proposed CSSWG issue](csswg-issue.md) · [Standalone experiment](experiment.html) · [Compare with Orbit 3](comparison.html) · [Measurement code](../../test/radial-comparison.mjs)
 
 ## Two design constraints
 
@@ -142,3 +142,9 @@ Measured with Playwright 1.63.0 in Chromium 153.0.8010.12, Firefox 155.0 and Web
 2. How should minimum gaps, collisions, oversized items and fallback interact? What can authors detect reliably?
 3. What happens with intrinsic sizing, percentages, fragmentation, baselines, anonymous boxes and absolutely positioned static positions?
 4. Should a default preserve physical bearings for compasses in RTL and vertical writing modes? How could authors opt into logical ordering?
+
+## Discussion route
+
+The [proposed issue](csswg-issue.md) is ready for author review. Use its first heading as the title and the remaining Markdown as the body. The links pin both files to the same tested revision. The [CSSWG issue template](https://github.com/w3c/csswg-drafts/blob/main/.github/ISSUE_TEMPLATE) allows an unprefixed title for a feature with no clear home.
+
+Before posting, check for [new related discussions](https://github.com/w3c/csswg-drafts/issues?q=is%3Aissue+radial+layout) and follow the [contributor guidelines](https://github.com/w3c/csswg-drafts/blob/main/CONTRIBUTING.md). The first step is discussing the use case. Substantive specification contributions require participation in the relevant working group or a non-member patent licensing commitment.
