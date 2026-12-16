@@ -8,22 +8,10 @@
 :where(.wrap, dialog) :where(button,select) {cursor:pointer;font:inherit;color:inherit;border:0;background:none;margin:0;padding:0}
 .wrap button,.wrap a,dialog button { -webkit-tap-highlight-color:transparent;touch-action:manipulation }
 .wrap h1,.wrap h2,dialog h2 {margin:0}
-.mast-inner {display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--line)}
-.wrap .back,footer.wrap a {font-size:14px;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
-.instructions {font-size:15px;color:var(--soft);margin:0 0 24px}
-.local {justify-self:end}
-.tile,dialog {font:15px/1.4 var(--font)}
+dialog {--dim:#aaacb4;--text:#fafafb;--hover:#ffffff12;color:var(--text);color-scheme:dark;font:15px/1.4 var(--font)}
 .ui {width:1.3em;height:1.3em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;flex-shrink:0}
-.gallery-tabs {display:flex;align-items:stretch;gap:clamp(15px,2.4vw,42px)}
-.gallery-tabs :is(a,button) {display:flex;align-items:center;justify-content:center;gap:9px;height:60px;color:var(--dim);font-size:14px;font-weight:540;letter-spacing:-.018em;position:relative;padding:0 3px;transition:color .15s}
-.gallery-tabs :is(a,button):is(:hover,[aria-current],[aria-expanded=true]){color:var(--text)}
-.gallery-tabs a[aria-current]::after {content:'';position:absolute;height:3px;bottom:-1px;inset-inline:0;background:var(--accent);border-radius:2px 2px 0 0}
 .gallery-tabs a[aria-current] .ui {stroke:var(--accent)}
-#count {font:500 11px var(--font);min-width:18px;height:18px;border-radius:9px;text-align:center;line-height:18px;background:var(--sel);color:var(--text);margin-left:-3px}
-.local,.toolbar,.options,.segment,footer.wrap,footer.wrap a,.caption,.readout,.location,.detail-nav,.details-top,.card-tools {display:flex;align-items:center}
-
-.local {gap:9px;font-size:13px;color:var(--dim);font-weight:470;white-space:nowrap}
-.local time {color:var(--text);font:14px var(--font);letter-spacing:-.03em}
+.toolbar,.options,.segment,.readout,.detail-nav,.details-top,.card-tools {display:flex;align-items:center}
 .square {position:relative;display:grid;place-items:center;color:var(--dim);width:36px;height:36px;border-radius:50%;transition:background .18s,color .18s}
 .square:hover {background:var(--hover);color:var(--text)}
 
@@ -36,28 +24,14 @@ h1 {font-size:clamp(31px,2.7vw,42px);font-weight:575;line-height:1.16;letter-spa
 .segment button[aria-pressed=true] {background:var(--sel);color:var(--text);box-shadow:0 1px 3px #0002}
 #format button {min-width:48px}
 #layout .ui {width:18px;height:18px;stroke-width:2}
-.collection {display:grid;gap:var(--gap);grid-template-columns:repeat(3,minmax(0,1fr))}
-.collection+.collection {margin-top:var(--gap)}
-.dash-set {grid-template-columns:repeat(2,minmax(0,1fr))}
-.tile,dialog {--dim:#aaacb4;--text:#fafafb;--hover:#ffffff12;color:var(--text);color-scheme:dark}
-.tile {position:relative;background:var(--surface);isolation:isolate;box-shadow:inset 0 0 0 1px #ffffff0e;transition:box-shadow .2s}
-.tile:has(.open:hover) {box-shadow:inset 0 0 0 1px #ffffff35}
 .tile .open {position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:2;cursor:zoom-in}
-.clock-tile>.love {position:absolute;top:11px;right:13px}
 .love {z-index:3;color:#b2b3bb}
 .love .ui {width:20px;height:20px}
 .love[aria-pressed=true] .ui {stroke:var(--accent);fill:var(--accent)}
 .object {width:72%;aspect-ratio:1;pointer-events:none}
-.clock-tile .object {margin:11% auto 9.5%;transition:scale .32s cubic-bezier(.18,.68,.35,1)}
-.clock-tile:has(.open:hover) .object {scale:1.025}
-.caption {padding:0 6.45% 5.9%;justify-content:space-between;gap:8px}
-.tile h2 {font-size:clamp(19px,1.47vw,23px);letter-spacing:-.034em;font-weight:595;line-height:1.23}
-.location {color:var(--dim);font-size:13px;gap:.28em;margin-top:6px;letter-spacing:-.012em}
-.location .ui {width:14px;height:14px}
 .readout {font-family:var(--font);font-size:clamp(20px,1.6vw,26px);letter-spacing:-.055em;line-height:1.15;font-weight:400;white-space:nowrap}
 .readout .secs {color:var(--dim)}
 .readout sup {font:510 .52em var(--font);letter-spacing:0;align-self:flex-end;margin:0 0 .12em .42em}
-.dash-head {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4% 3.6% 1.8% 5%}
 .card-tools {gap:3px;position:relative;z-index:3}
 .card-tools .square {width:34px;height:34px}
 .choice {position:relative;display:inline-flex;align-items:center;margin-right:8px;background:#ffffff0a;border:1px solid #ffffff19;color:#e4e4e6}
@@ -65,23 +39,13 @@ h1 {font-size:clamp(31px,2.7vw,42px);font-weight:575;line-height:1.16;letter-spa
 .choice:hover {background:#ffffff16}
 .choice option {color:#eee;background:#26272b}
 .panel {width:100%;aspect-ratio:2;container-type:inline-size;pointer-events:none;line-height:normal;color:#fff}
-.sample-note {display:inline-flex;font-size:13px;color:var(--dim);gap:6px;align-items:center;white-space:nowrap}
 .empty {padding:12vh 12px 15vh;text-align:center;color:var(--dim)}
 .empty>.ui {margin:0 auto 22px;width:44px;height:44px;stroke-width:1.25;color:var(--accent)}
 .empty h2 {font-size:24px;letter-spacing:-.04em;font-weight:580;color:var(--text);margin:0 0 10px}
 .empty a {border-bottom:1px solid var(--dim)}
 .empty a:hover {color:var(--text)}
-footer.wrap {border-top:1px solid var(--line);padding:24px 0 40px;margin-top:55px;justify-content:space-between;color:var(--dim);font-size:13px}
-footer.wrap a {display:inline-flex;gap:4px}
-footer a:hover {color:var(--text)}
-.list .collection {grid-template-columns:1fr}
-.list .clock-tile {display:flex;align-items:center;gap:4%;padding:18px 3%}
-.list .clock-tile .object {width:clamp(95px,12%,140px);margin:0}
-.list .caption {flex:1;padding:0 8% 0 0}
-.list .clock-tile .love {top:50%;transform:translateY(-50%);right:2%}
-.list .dash-set {max-width:910px;margin-inline:auto}
 html:has(dialog[open]) {overflow:hidden}
-dialog {width:min(94%,680px);max-width:unset;border:1px solid #ffffff15;border-radius:24px;padding:0;max-height:94dvh;background:var(--surface,#17181c);box-shadow:0 20px 100px #0006;overscroll-behavior:contain;scrollbar-width:thin}
+dialog {width:min(94%,680px);max-width:unset;border:1px solid #ffffff15;border-radius:0;padding:0;max-height:94dvh;background:var(--surface,#17181c);box-shadow:0 20px 100px #0006;overscroll-behavior:contain;scrollbar-width:thin}
 dialog[open]{animation:rise .2s ease-out}
 dialog::backdrop {background:#060709cb;backdrop-filter:blur(10px)}
 @keyframes rise {from{opacity:0;transform:translateY(12px)}}
@@ -101,55 +65,8 @@ dialog .panel {margin-top:12px}
 .detail-nav output {font:13px var(--font)}
 .detail-nav button {display:flex;align-items:center;gap:6px;padding:8px 0}
 .detail-nav button:hover {color:var(--text)}
-@media (max-width:1100px) {
-  :root{--space:3.4vw}
-  .local span {display:none}
-  .clock-tile>.love {top:7px;right:7px}
-  .caption {padding-inline:6%}
-  .readout {font-size:19px}
-}
-@media (max-width:930px) {
-  .collection {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .dash-set {grid-template-columns:1fr;max-width:750px;margin-inline:auto}
-  .gallery-tabs :is(a,button) {font-size:13px;gap:6px;height:70px}
-
-  .toolbar {margin:22px 0 10px}
-}
-@media (max-width:750px) {
-  :root {--space:5vw}
-  .gallery-tabs {gap:0;justify-content:space-between;grid-column:1/-1}
-  .gallery-tabs :is(a,button) {height:46px;padding-inline:0}
-
-  .local {display:none}
-  .toolbar {margin:18px 0 10px}
-  h1 {font-size:26px}
-  .options {gap:8px}
-  .segment {padding:3px;border-radius:9px}
-  .wrap .segment button {height:28px;min-width:32px;border-radius:6px}
-  #format button {min-width:40px}
-  .caption {padding:0 6% 7%}
-  .caption .readout {font-size:17px}
-  .list .caption {display:block}
-  .list .caption .readout {margin-top:6px}
-}
 @media (max-width:620px) {
-  .collection {grid-template-columns:1fr}
-  .clock-set {max-width:440px;margin-inline:auto}
-  .clock-tile .object {width:70%}
-  .caption .readout {font-size:21px}
-  h1 {font-size:25px}
-
-  dialog {border-radius:17px}
-  .instructions {font-size:14px;margin-bottom:16px}
-  .tile h2 {font-size:19px}
   .details-top h2{font-size:21px}
-  .list .caption .readout {font-size:17px}
-  .list .clock-tile {padding:15px 8% 15px 4%;gap:6%}
-  .list .clock-tile .object {width:32%}
-  .list .clock-tile .love {right:3%}
-  .sample-note {font-size:11px}
-  .dash-head {padding:15px 3% 8px 5%}
-  .dash-head h2 {font-size:17px}
   .card-tools {gap:0}
   .card-tools .square {width:30px;height:32px}
   .card-tools .ui {width:18px;height:18px}
@@ -158,50 +75,19 @@ dialog .panel {margin-top:12px}
   .detail-read .readout {font-size:21px}
   .detail-copy {font-size:13px}
   .detail-nav {padding:9px 5%}
-  .local {font-size:12px;gap:7px}
-  .gallery-tabs :is(a,button) {gap:5px}
-}
-@media (max-width:395px) {
-  .local span,#count {display:none}
-  .gallery-tabs :is(a,button) {font-size:12px}
-  .gallery-tabs .ui {width:15px}
-
-  .dash-head h2,.details-top h2 {font-size:16px}
-  .card-tools .square {width:28px}
-  .sample-note .ui {display:none}
-  .tile .readout {font-size:18px}
-  .options {gap:5px}
-  #format button {min-width:34px;font-size:12px}
-  #layout button {min-width:29px}
-  h1 {font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){
   .wrap *,.wrap *::before,.wrap *::after,dialog,dialog *{animation:none!important;transition:none!important}
 }
-.wrap .separator {display:flex;gap:14px;align-items:baseline;margin:40px 0 20px;font-size:23px;font-weight:570;letter-spacing:-.03em}
-.separator a {color:inherit}
-.separator a:hover {text-decoration:underline;text-underline-offset:4px}
-.wrap .separator:first-child {margin-top:0}
-.separator #format {margin-inline-start:auto;align-self:center}
-.separator small {font-weight:450;letter-spacing:0}
-.dash-tile {overflow:clip}
-.dash-tile .open:focus-visible {outline-offset:-3px}
-[data-id="17"] .detail-copy {color:#f8f5ff}
-dialog[data-id="17"] {background:#221d30}
-dialog[data-id="17"] .panel {background:linear-gradient(180deg,#221d30 0%,#273260 17%,#8e7487 41%,#ffad70 74%,#231d2e 75%)}
-@media(max-width:930px){
-  body[data-tab="dashboards"] #layout {display:none}
-  .list .dash-set {max-width:750px}
-}
+[data-slug="solar-power"] .detail-copy {color:#f8f5ff}
+dialog[data-slug="solar-power"] {background:#221d30}
+dialog[data-slug="solar-power"] .panel {background:linear-gradient(180deg,#221d30 0%,#273260 17%,#8e7487 41%,#ffad70 74%,#231d2e 75%)}
 @media(max-width:350px){
-  .gallery-tabs :is(a,button) {font-size:11px;gap:4px}
   .choice select {font-size:11px}
-  .details-top h2,.dash-head h2 {font-size:15px}
-  .card-tools .square {width:26px}
+  .details-top h2 {font-size:15px}
   .detail-read {flex-direction:column}
   .detail-nav button {font-size:12px}
 }
-
 .source {margin:14px auto 20px;width:91%;text-align:center}
 .source summary {cursor:pointer;color:var(--accent);display:inline-block;border:1px solid #ffffff33;font:550 14px var(--font);padding:7px 14px}
 .source summary:hover,.source[open] summary {background:#ffffff0c;border-color:var(--accent)}

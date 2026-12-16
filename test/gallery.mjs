@@ -15,10 +15,15 @@ try {
   await page.waitForURL(gallery + '#spectrum/source/bass');
   await page.locator('#detail .source [data-tab="html"][aria-expanded=true]').waitFor();
   await page.goto(new URL('/demos/index.html', gallery).href);
-  await page.waitForURL(gallery + '#demos');
+  await page.waitForURL(gallery + '#all');
+  await page.locator('#gallery [data-slug="observatory"]').waitFor();
+  await page.goto(gallery + '#demos');
+  await page.waitForURL(gallery + '#all');
+  assert.equal(await page.locator('a[href="#demos"]').count(), 0);
   const initial = await page.evaluate(() => performance.timeOrigin);
   await page.locator('.gallery-tabs a[href="#clocks"]').click();
   await page.waitForURL(gallery + '#clocks');
+  await page.locator('body[data-tab="clocks"]').waitFor();
   assert.equal(await page.evaluate(() => performance.timeOrigin), initial, 'collections share one page');
 
   const tiles = page.locator('#gallery .tile');
@@ -39,7 +44,9 @@ try {
   assert.equal(templates.length, 20);
   assert.ok(templates.every(Boolean));
 
-  const first = clocks.first();
+  const first = page.locator('#gallery [data-slug="meridiano"]');
+  await first.scrollIntoViewIfNeeded();
+  await first.locator('.ax-tick .vector').nth(59).waitFor({state:'attached'});
   await page.evaluate(() => Orbit.ready());
   assert.equal(await first.locator('.ax-tick .vector').count(), 60, 'automatic expansion of minute ticks');
   assert.equal(await first.locator('.ax-major .vector').count(), 12, 'automatic expansion of hour ticks');
@@ -54,6 +61,9 @@ try {
   assert.equal(await first.locator('[data-clock="city"]').innerText(), 'UTC');
 
   await detail.locator('.love').click();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('orbit-gallery-1')));
+  assert.deepEqual(saved.favorites, [0], 'saved IDs survive reordering');
+  assert.equal(saved.cities[0], 'UTC');
   await detail.locator('.dismiss').click();
   await page.locator('.gallery-tabs a[href="#favorites"]').click();
   await page.locator('.gallery-tabs a[href="#favorites"][aria-current="page"]').waitFor();
@@ -64,10 +74,12 @@ try {
   assert.ok(await page.locator('.empty a').first().evaluate((a) => a === document.activeElement));
 
   await page.locator('.gallery-tabs a[href="#dashboards"]').click();
+  await page.locator('body[data-tab="dashboards"]').waitFor();
   const dashboards = tiles.filter({ has: page.locator('[data-select="period"]') });
   await dashboards.first().waitFor();
   assert.equal(await dashboards.count(), 10, 'ten dashboards with period selectors');
   const activity = dashboards.filter({ has: page.getByRole('heading', { name: 'Activity' }) });
+  await activity.scrollIntoViewIfNeeded();
   const ring = activity.locator('o-progress').first();
   await ring.locator('path').first().waitFor({ state: 'attached' });
   const before = await ring.getAttribute('value');
@@ -171,6 +183,15 @@ try {
   await standalone.locator('select').selectOption({ label: 'Vocals' });
   assert.notEqual(await standalone.locator('[data-loudness]').innerText(), '−17.5');
 
+  // The home page opens examples in the same gallery as the index.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(new URL('/index.html', gallery).href);
+  await page.frameLocator('#showcase iframe.on').locator('#system').waitFor();
+  const caption = page.locator('#showcase-link');
+  assert.equal(await caption.getAttribute('href'), 'examples/index.html#observatory');
+  await page.locator('#showcase .dots button[aria-label="Speedometer"]').click();
+  await caption.click();
+  await page.locator('#detail[open][data-slug="04-arrow-gauge"]').waitFor();
   assert.deepEqual(errors, []);
   console.log('Gallery smoke test passed.');
 } finally {

@@ -1,8 +1,16 @@
 // Run against the documentation server. The index reuses each published page's source.
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { basename, sep } from 'node:path';
 import { chromium, firefox, webkit } from 'playwright';
 
 const base = `http://127.0.0.1:${process.env.PORT ?? 5174}/examples/index.html`;
+// Check the source directories too. Counting visible tiles alone misses omitted pages.
+const pages = ['demos', 'examples'].flatMap(folder =>
+  readdirSync(new URL('../docs/' + folder + '/', import.meta.url), { recursive: true })
+    .filter(file => file.endsWith('.html') && basename(file) !== 'index.html')
+    .map(file => '/' + folder + '/' + file.split(sep).join('/'))
+);
 for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
   const browser = await ({chromium, firefox, webkit})[name].launch();
   try {
@@ -18,8 +26,16 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
     const preview = detail.frameLocator('.preview');
     await tiles.first().waitFor();
     const total = await tiles.count();
-    assert.equal(total, await page.locator('#directory a.card').count() + 20);
-    assert.ok(total >= 69);
+    const linked = await page.locator('#directory a.card').evaluateAll(links => links.map(link => link.pathname));
+    assert.deepEqual(pages.filter(path => !linked.includes(path)), [], 'every standalone example belongs in the gallery');
+    const templates = await page.locator('template[id^="demo-"]').evaluateAll(nodes => nodes.map(node => node.id.slice(5)));
+    const slugs = await tiles.evaluateAll(items => items.map(item => item.dataset.slug));
+    assert.deepEqual(templates.filter(slug => !slugs.includes(slug)), [], 'every template belongs in the gallery');
+    assert.equal(total, linked.length + templates.length);
+    assert.ok(total >= 73);
+    assert.equal(await tiles.first().getAttribute('data-slug'), 'observatory');
+    assert.equal(new Set(slugs).size, total);
+    assert.equal(await page.locator('#gallery .separator, #categories, #topics').count(), 0);
     const order = await tiles.locator('h2').allTextContents();
     await page.getByRole('button', {name:'List', exact:true}).click();
     await page.locator('#gallery.list').waitFor();
@@ -31,18 +47,31 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
     await page.locator('body[data-tab="favorites"]').waitFor();
     assert.equal(await tiles.count(), 3);
     await page.locator('.example-tile .open').click();
-    await preview.locator('#head').waitFor();
+    await preview.locator('#system').waitFor();
+    await preview.locator('#next').click();
+    assert.notEqual(await preview.locator('#name').innerText(), 'Nerea');
+    await preview.locator('#system').press('ArrowRight');
+    assert.notEqual(await preview.locator('#yaw').innerText(), '0°');
     await detail.locator('.dismiss').click();
     await page.locator('.clock-tile .love').click();
     await page.locator('.dash-tile .love').click();
     await page.locator('.example-tile .love').click();
     await page.locator('#gallery .empty').waitFor();
 
-    await page.locator('#categories').click();
-    await page.locator('#topics a[href="#orbit-3"]').click();
-    await page.locator('body[data-tab="orbit-3"]').waitFor();
-    await page.locator('#topics').waitFor({state:'hidden'});
-    await tiles.first().waitFor();
+    await page.locator('.gallery-tabs a[href="#gauges"]').click();
+    await page.locator('body[data-tab="gauges"]').waitFor();
+    await tiles.filter({hasText:'Speedometer'}).first().waitFor();
+    await page.locator('[data-slug="fuel-gauge"]').waitFor();
+    await page.locator('.gallery-tabs a[href="#all"]').click();
+    await tiles.nth(total - 1).waitFor({state:'attached'});
+    const search = page.getByRole('searchbox');
+    await search.fill('observatory');
+    assert.equal(await tiles.count(), 1);
+    await search.fill('no results like this');
+    await page.getByText('Clear search').click();
+    assert.equal(await tiles.count(), total);
+    await page.goto(base + '#orbit-3');
+    await page.locator('#gallery .tile[data-slug=heliotrope]:first-child').waitFor();
     assert.equal(await tiles.count(), 6);
     await tiles.first().locator('.open').click();
     await preview.getByRole('button', { name: 'Spiral' }).click();
@@ -57,7 +86,7 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
     await preview.locator('#head .satellite:nth-child(100):last-child').waitFor({state:'attached'});
     await detail.locator('.dismiss').click();
 
-    await page.locator('.gallery-tabs a[href="#all"]').click();
+    await search.fill('');
     await tiles.nth(total - 1).waitFor({state:'attached'});
     await tiles.first().locator('.open').click();
     const names = new Set();
@@ -75,7 +104,17 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
       await preview.locator('.bigbang, [o-layout]').first().waitFor({state: 'attached'});
       assert.ok(await detail.locator('.live > a').getAttribute('href'));
       await preview.locator('body').evaluate(el => el.ownerDocument.defaultView.Orbit.ready());
-      if (title === 'Filament') {
+      if (title === '3D inspector') {
+        await preview.locator('[data-layout="helix"]').click();
+        await preview.locator('.constellation[aria-label="Helix"]').waitFor();
+      } else if (title === 'Orbit inspector') {
+        await preview.locator('#example').selectOption('bass');
+        await preview.locator('.na-harmonics .vector').nth(123).waitFor({state:'attached'});
+      } else if (title === 'Layout benchmark') {
+        await preview.locator('[data-count="100"]').click();
+        await preview.locator('#fixture .vector').nth(99).waitFor({state:'attached'});
+        assert.equal(await preview.locator('#fixture .vector').count(), 100);
+      } else if (title === 'Filament') {
         await preview.getByText('Sphere', {exact:true}).click();
         await preview.locator('#wire[o-layout="sphere"]').waitFor({state:'attached'});
       } else if (title === 'Escapement') {

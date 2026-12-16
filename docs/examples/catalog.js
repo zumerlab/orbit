@@ -15,23 +15,31 @@ const catalog = (() => {
     return template.content;
   }
   function entries() {
-    return [...directory.querySelectorAll('h2')].flatMap(heading =>
-      [...heading.nextElementSibling.querySelectorAll('a.card')].map(link => {
-        const url = new URL(link.getAttribute('href'), base);
-        const slug = url.hash.slice(1) || url.pathname.split('/').pop().replace(/\.html$/, '');
-        return {
-          url: url.href, slug, category: heading.id,
-          name: link.querySelector('strong').textContent,
-          feature: link.dataset.feature || heading.textContent,
-          description: link.querySelector('span').textContent,
-          bg: '#14191f',
-        };
-      })
-    );
+    return [...directory.querySelectorAll('[data-topics]')].map(item => {
+      const topics = item.dataset.topics.split(' ');
+      if (item.dataset.model) {
+        // Existing settings and the editor use the original template index.
+        const key = window.pieces.findIndex(model => model.slug === item.dataset.model);
+        return {...window.pieces[key], key, topics};
+      }
+      const link = item.querySelector('a.card');
+      const url = new URL(link.getAttribute('href'), base);
+      const slug = url.hash.slice(1) || url.pathname.split('/').pop().replace(/\.html$/, '');
+      return {
+        url: url.href, slug, key: slug, topics,
+        name: link.querySelector('strong').textContent,
+        feature: link.dataset.feature, keywords: item.dataset.keywords,
+        description: link.querySelector('span').textContent,
+        bg: '#14191f',
+      };
+    });
   }
 
   let demoStyles;
   async function read(piece) {
+    if (['observatory', 'inspector', 'spatial', 'benchmark'].includes(piece.slug)) {
+      return [await instrumentExample(piece, load, parse)];
+    }
     const page = parse(await load(piece.url));
     const figures = [...page.querySelectorAll('figure.example')];
     if (figures.length) return figures.map(fig => {
@@ -85,6 +93,7 @@ const catalog = (() => {
         .stage:has(> .controls) { grid-template-rows: 1fr; }
         .stage > .bigbang { max-height: 94vh; }
         ${crop ? 'main { padding: 0; } main > :not(.layout, #layout), .panel > :not(.workspace), .workspace > :not(.stage), .layout > :not(.stage) { display: none; } .stage { min-height: 100vh; } .layout, .workspace { display: block; }' : ''}
+        ${state.thumbnailCSS || ''}
       `;
       frame.srcdoc = exampleDocument({...state, css});
     }).catch(() => { if (frame.isConnected) target.textContent = 'Preview unavailable'; });

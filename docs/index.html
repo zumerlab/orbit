@@ -145,7 +145,7 @@
     .orbit-view .words { width: 37cqw; margin-left: calc(var(--lx) + var(--l) / 2 - 18.5cqw); }
     .orbit-view .words p { margin: 0; font-size: max(13px, 1.5cqw); line-height: 1.6; text-align: center; color: var(--soft); pointer-events: auto; view-transition-name: para; }
 
-    /* The second system: the disc with the demo, the eight examples as dots on
+    /* The second system: the disc with the demo, the examples as dots on
        the bottom third of the lane around it, and the caption under them. */
     .orbit-view .caption { --o-from: 180deg; --o-orbit-ratio: .6; }
     .orbit-view .caption o-arc { color: var(--soft); font-size: max(11px, 2.5cqmin); font-weight: 500; view-transition-name: caption; }
@@ -171,7 +171,7 @@
   <section class="hero">
     <div>
       <h1>HTML on circles.</h1>
-      <p class="lede">Orbit arranges HTML around a center. Try <a href="layouts.html#container"><code>o-layout="orbit"</code></a> on a group of links, or build a dial or a <a href="demos/observatory.html">3D scene</a> with CSS and the Orbit runtime.</p>
+      <p class="lede">Orbit arranges HTML around a center. Try <a href="layouts.html#container"><code>o-layout="orbit"</code></a> on a group of links, or build a dial or a <a href="examples/index.html#observatory">3D scene</a> with CSS and the Orbit runtime.</p>
       <div class="actions">
         <a class="button primary" href="layouts.html">Compare layouts</a>
         <a class="button" href="examples/index.html">See examples</a>
@@ -181,9 +181,9 @@
     </div>
 
     <div class="hero-stage">
-      <div class="showcase" id="showcase" aria-roledescription="carousel" aria-label="Demos">
+      <div class="showcase" id="showcase" aria-roledescription="carousel" aria-label="Examples">
         <div class="screen"></div>
-        <div class="bar"><a href="#" id="showcase-link"></a><div class="dots" role="group" aria-label="Choose a demo"></div></div>
+        <div class="bar"><a href="#" id="showcase-link"></a><div class="dots" role="group" aria-label="Choose an example"></div></div>
       </div>
     </div>
   </section>
@@ -245,7 +245,7 @@ document.querySelector('input').addEventListener('input', (e) => {
   <ul class="cards">
     <li><a class="card" href="universe.html"><strong>How Orbit thinks</strong><span>See how a ring gets its size and position.</span></a></li>
     <li><a class="card" href="guide.html"><strong>Build a knob</strong><span>From an empty box to a control you can drag, step by step.</span></a></li>
-    <li><a class="card" href="examples/index.html"><strong>Examples</strong><span>Edit the HTML for gauges, charts and clocks.</span></a></li>
+    <li><a class="card" href="examples/index.html"><strong>Examples</strong><span>Rotate a planetary system, try an instrument or edit a dashboard.</span></a></li>
     <li><a class="card" href="kit/index.html"><strong>Orbit Kit</strong><span>Ready-made gauges, donuts, knobs and clocks, one tag each.</span></a></li>
     <li><a class="card" href="migrating.html"><strong>Migrating to Orbit 3</strong><span>Keep your ring sizes and update the markup for ticks.</span></a></li>
   </ul>
@@ -259,13 +259,14 @@ document.querySelector('input').addEventListener('input', (e) => {
   // another. It stops on hover or focus, and never moves on its own if the
   // visitor asked for reduced motion.
   const shows = [
+    ['observatory.html', 'Orbital observatory', 'drag to rotate'],
     ['04-arrow-gauge.html', 'Speedometer', 'zones, ticks and a needle'],
     ['11-depth-layers.html', 'Depth layers', 'move the pointer, click a face'],
     ['10-radar.html', 'Radar', 'a sweeping beam'],
     ['01-minimal-gauge.html', 'Progress rings', 'three goals'],
     ['05-knob.html', 'Knob', 'drag it'],
     ['09-compass.html', 'Compass', 'a card that turns'],
-    ['02-donut-multilayer.html', 'Donut chart', 'hover the legend'],
+    ['02-donut-multilayer.html', 'Spending breakdown', 'hover the legend'],
     ['08-nested-orbits.html', 'Nested systems', 'a moon around a planet'],
   ];
   const box = document.getElementById('showcase'), screen = box.querySelector('.screen');
@@ -299,7 +300,7 @@ document.querySelector('input').addEventListener('input', (e) => {
     frame(current);
     frames.forEach((f, n) => { if (!f) return; f.classList.toggle('on', n === current); f.tabIndex = n === current ? 0 : -1; });
     frame((current + 1) % shows.length); // load the next one ahead
-    link.href = `demos/${shows[current][0]}`;
+    link.href = `examples/index.html#${shows[current][0].replace(/\.html$/, '')}`;
     link.innerHTML = `${shows[current][1]} <span>· ${shows[current][2]}</span>`;
     [...dots.children].forEach((d, n) => d.setAttribute('aria-current', String(n === current)));
     document.dispatchEvent(new CustomEvent('orbit-demo', { detail: current }));
@@ -326,7 +327,7 @@ document.querySelector('input').addEventListener('input', (e) => {
   // Page or Orbit. The Orbit view shows the same hero as two systems, in the
   // order of the page's two columns: the first holds the headline, the install
   // line, the three ways in and the words; the second is the demo in a disc,
-  // with the eight examples as dots under it. It is built here, from what the
+  // with the examples as dots under it. It is built here, from what the
   // page says, the first time it is asked for; Orbit itself loads then too, so
   // the page does not wait for it. The view is in the URL: ?view=orbit.
   // (shows, show, stop and current come from the script above.)

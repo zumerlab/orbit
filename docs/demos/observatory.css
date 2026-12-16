@@ -100,7 +100,23 @@
   --o-depth-duration: 0s;
   --o-light-x: -.17;
   --o-light-y: -.14;
+  /* Compose each marker's tilt with the camera before painting it. WebKit can
+     otherwise flatten the lanes and turn planets and labels edge-on. */
+  transform: none;
+  --view: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
+    rotateX(var(--o-pitch)) rotateY(var(--o-yaw));
 }
+#system .depth > div {
+  transform: none;
+  --plane: var(--view) rotateY(var(--o-tilt-y, 0deg)) rotateX(var(--o-tilt-x, 0deg));
+}
+#system .satellite { transform: var(--plane) var(--o-lift) var(--o-transform) var(--o-face); }
+#system .vector { transform: var(--plane) var(--o-lift) var(--o-transform); }
+#system o-arc {
+  rotate: none;
+  transform: var(--plane) rotate(calc(var(--o-from) + var(--o-angle-composite)));
+}
+
 .path {
   border: 0;
   --o-from: calc(var(--bearing) + var(--travel));
@@ -283,3 +299,42 @@
   .settings, .sliders { margin: 0; }
   .sliders { gap: 8px; margin-top: 12px; }
 }
+
+/* The gallery editor and its standalone copy share a compact viewport. */
+body.embed { overflow: auto; background: #10141f; }
+.embed .observatory { padding: 0; --line-2: #394256; --soft: #c3ccd6; }
+.embed .intro { margin: 0; padding: 10px 16px; }
+.embed .intro p { margin: 0; font-size: 14px; }
+.embed .console { min-height: calc(100vh - 62px); border: 0; border-radius: 0; }
+@media (min-width: 720px) and (max-width: 880px) {
+  .embed .console { grid-template-columns: minmax(0, 1fr) 284px; }
+  .embed .sky { height: auto; }
+  .embed .console aside { display: block; padding: 20px 16px; align-self: stretch; }
+  .embed .facts { margin-bottom: 16px; }
+}
+@media (max-width: 719px) {
+  .embed .intro { justify-content: center; padding-block: 8px; }
+  .embed .intro > div:first-child, .embed .facts { display: none; }
+  .embed .transport button, .embed .transport select { height: 36px; }
+  .embed .console { min-height: calc(100vh - 52px); grid-template-rows: minmax(260px, 1fr) auto; }
+  .embed .sky { height: auto; }
+  :where(.embed) #system .depth { --o-force: min(86cqw, 99cqh); }
+  .embed .console aside { display: block; padding: 10px 14px; }
+  .embed .profile { margin: 6px 0 10px; gap: 12px; }
+  .embed .portrait { width: 46px; }
+  .embed .profile h2 { font-size: 20px; }
+  .embed .profile p { margin: 0; font-size: 13px; }
+  .embed .settings { margin: 0; }
+  .embed .sliders { gap: 4px; margin-top: 8px; }
+}
+
+/* The homepage uses the same camera, without the settings panel. */
+.showcase body { overflow: hidden; }
+.showcase .observatory { padding: 0; }
+.showcase header, .showcase .observatory > :not(.console),
+.showcase .console aside, .showcase .sky > :not(#system) { display: none; }
+.showcase .observatory .console { display: block; border: 0; border-radius: 0; min-height: 0; }
+.showcase .observatory .sky { height: 100vh; }
+.showcase #system .depth { --o-force: 88cqmin; }
+.showcase #system .planet { filter: brightness(1.25); }
+.showcase .path o-arc { --o-size-ratio: .095; --o-fill: #b1d2f8ad; }

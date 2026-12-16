@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Examples · Orbit</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/examples/">
-  <meta name="description" content="Browse live Orbit examples, from world clocks and dashboards to 3D molecules, gauges and charts. Edit their HTML, CSS and JavaScript or copy a page.">
+  <meta name="description" content="Browse live Orbit examples, from a 3D observatory to clocks, dashboards, molecular models and charts. Edit their HTML, CSS and JavaScript or copy a page.">
   <link rel="icon" href="../brand/favicon.svg">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/accent.js"></script>
@@ -30,123 +30,115 @@
 <body>
 <header data-site-head></header>
 <main class="wrap catalog">
-  <div class="mast-inner" hidden>
-    <nav class="gallery-tabs" aria-label="Collections">
-      <a href="#all">All</a>
-      <a href="#demos">Demos</a>
-      <a href="#clocks"><span data-icon="clock"></span>Clocks</a>
-      <a href="#dashboards"><span data-icon="dash"></span>Dashboards</a>
-      <button id="categories" aria-controls="topics" aria-expanded="false">Categories</button>
-      <a href="#favorites"><span data-icon="heart"></span>Favorites<small id="count" hidden></small></a>
-    </nav>
-    <div class="local" hidden><span>Local time</span><time id="now"></time></div>
-    <nav id="topics" aria-label="Example categories" hidden></nav>
-  </div>
   <div class="toolbar">
     <h1>Examples</h1>
     <div class="options" hidden>
-      <div id="format" class="segment" role="group" aria-label="Time format">
+      <div id="format" class="segment" role="group" aria-label="Time format" hidden>
         <button data-mode="24">24 h</button>
         <button data-mode="12">12 h</button>
       </div>
+      <input type="search" id="search" placeholder="Search" aria-label="Search examples" autocomplete="off">
       <div id="layout" class="segment" role="group" aria-label="Layout">
         <button data-mode="grid" title="Grid" aria-label="Grid"><span data-icon="grid"></span></button>
         <button data-mode="list" title="List" aria-label="List"><span data-icon="list"></span></button>
       </div>
     </div>
   </div>
-  <p class="instructions" hidden></p>
+  <nav class="gallery-tabs" aria-label="Filter examples" hidden>
+    <a href="#all">All</a>
+    <a href="#3d">3D</a>
+    <a href="#clocks">Clocks</a>
+    <a href="#dashboards">Dashboards</a>
+    <a href="#controls">Controls</a>
+    <a href="#gauges">Gauges</a>
+    <a href="#charts">Charts</a>
+    <a href="#patterns">Patterns</a>
+    <a href="#science">Science</a>
+    <a href="#tools">Tools</a>
+    <a href="#favorites"><span data-icon="heart"></span>Favorites<small id="count" hidden></small></a>
+  </nav>
   <div id="gallery"></div>
+  <!-- Order here is the reading order in the gallery and the detail view.
+       A data-model entry uses a template below. Other entries are direct links. -->
   <div id="directory" class="page">
-<h2 id="orbit-3">Orbit 3</h2>
-<ul class="cards">
-<li><a class="card" href="orbit-3/heliotrope.html" data-feature="Fibonacci and spiral paths"><strong>Heliotrope</strong><span>Change the seed count or unwind the disk into a spiral.</span></a></li>
-<li><a class="card" href="orbit-3/filament.html" data-feature="3D camera and torus"><strong>Filament</strong><span>Drag the sculpture to turn it. Change the surface without replacing the beads.</span></a></li>
-<li><a class="card" href="orbit-3/escapement.html" data-feature="Synchronized motion"><strong>Escapement</strong><span>Run two hands and a rotor from one time source. Slow the mechanism down or pause it.</span></a></li>
-<li><a class="card" href="orbit-3/circuit.html" data-feature="SVG paths and repeat"><strong>Circuit</strong><span>Choose a course and move the timing marker along it.</span></a></li>
-<li><a class="card" href="orbit-3/chords.html" data-feature="Native controls and o-bind"><strong>Chord wheel</strong><span>Pick a root note and compare the intervals in major and minor triads. Switch to a grid to keep the same notes in chromatic order.</span></a></li>
-<li><a class="card" href="orbit-3/archipelago.html" data-feature="Forces and links"><strong>Archipelago</strong><span>Adjust gravity and repulsion to redraw the shipping routes between two islands.</span></a></li>
-</ul>
-<h2 id="molecules">Molecules</h2>
-<ul class="cards">
-<li><a class="card" href="molecular-models.html" data-feature="3D camera and atomic coordinates"><strong>Molecules in 3D</strong><span>Rotate six PubChem models. Toggle the labels or hide the hydrogens.</span></a></li>
-<li><a class="card" href="chemical_structures.html" data-feature="Shared atoms and double bonds"><strong>Caffeine and its relatives</strong><span>Compare the methyl groups on caffeine, theobromine and theophylline.</span></a></li>
-<li><a class="card" href="benzene-isomers.html" data-feature="Position isomers"><strong>Benzene ring isomers</strong><span>Move a hydroxyl group to a different carbon with o-bind.</span></a></li>
-</ul>
-<h2 id="demos">Interactive demos</h2>
-<ul class="cards">
-<li><a class="card" href="../demos/00-universe.html" data-feature="Container sizing"><img class="thumb dark" src="../demos/thumbs/00-universe.webp" alt="" loading="lazy"><strong>The universe model</strong><span>Resize the parent to see how Orbit sizes each ring.</span></a></li>
-<li><a class="card" href="../demos/playground.html" data-feature="Live HTML and geometry"><img class="thumb dark" src="../demos/thumbs/playground.webp" alt="" loading="lazy"><strong>Playground</strong><span>Change the geometry and read the resulting HTML.</span></a></li>
-<li><a class="card" href="../demos/01-minimal-gauge.html" data-feature="Three activity goals"><img class="thumb dark" src="../demos/thumbs/01-minimal-gauge.webp" alt="" loading="lazy"><strong>Progress rings</strong><span>Set a separate goal for each ring.</span></a></li>
-<li><a class="card" href="../demos/02-donut-multilayer.html" data-feature="Spending by category"><img class="thumb dark" src="../demos/thumbs/02-donut-multilayer.webp" alt="" loading="lazy"><strong>Spending breakdown</strong><span>Hover over the legend to identify a slice.</span></a></li>
-<li><a class="card" href="../demos/03-radial-menu.html" data-feature="Keyboard selection"><img class="thumb dark" src="../demos/thumbs/03-radial-menu.webp" alt="" loading="lazy"><strong>Radial menu</strong><span>Choose a wedge with the pointer or keyboard.</span></a></li>
-<li><a class="card" href="../demos/04-arrow-gauge.html" data-feature="Needle and speed zones"><img class="thumb dark" src="../demos/thumbs/04-arrow-gauge.webp" alt="" loading="lazy"><strong>Speedometer</strong><span>Ticks, numbers, zones and a needle on one 270° dial.</span></a></li>
-<li><a class="card" href="../demos/05-knob.html" data-feature="Drag or scroll"><img class="thumb dark" src="../demos/thumbs/05-knob.webp" alt="" loading="lazy"><strong>Knob</strong><span>Turn the knob by dragging, scrolling or using the keyboard.</span></a></li>
-<li><a class="card" href="../demos/06-semicircle.html" data-feature="Battery charge"><img class="thumb dark" src="../demos/thumbs/06-semicircle.webp" alt="" loading="lazy"><strong>Half gauge</strong><span>A battery in 20 cells on a 2:1 universe.</span></a></li>
-<li><a class="card" href="../demos/07-satellites.html" data-feature="Nested groups"><img class="thumb dark" src="../demos/thumbs/07-satellites.webp" alt="" loading="lazy"><strong>Team map</strong><span>Faces on three rings, sized by closeness.</span></a></li>
-<li><a class="card" href="../demos/08-nested-orbits.html" data-feature="Orbital periods"><img class="thumb dark" src="../demos/thumbs/08-nested-orbits.webp" alt="" loading="lazy"><strong>Nested systems</strong><span>A moon orbiting a planet orbiting a sun.</span></a></li>
-<li><a class="card" href="../demos/09-compass.html" data-feature="Heading and bearings"><img class="thumb dark" src="../demos/thumbs/09-compass.webp" alt="" loading="lazy"><strong>Compass</strong><span>A card that turns under a fixed mark.</span></a></li>
-<li><a class="card" href="../demos/10-radar.html" data-feature="Moving contacts"><img class="thumb dark" src="../demos/thumbs/10-radar.webp" alt="" loading="lazy"><strong>Radar</strong><span>A sweeping beam and contacts that flash in time.</span></a></li>
-<li><a class="card" href="../demos/11-depth-layers.html" data-feature="Perspective and tilt"><img class="thumb dark" src="../demos/thumbs/11-depth-layers.webp" alt="" loading="lazy"><strong>Depth layers</strong><span>Composite layers in 3D, with tilt.</span></a></li>
-</ul>
-<h2 id="gauges">Gauges</h2>
-<ul class="cards">
-<li><a class="card" href="gauges/180-degree-gauge.html" data-feature="Rating scale"><img class="thumb dark" src="thumbs/180-degree-gauge.webp" alt="" loading="lazy"><strong>180° gauge</strong><span>Five named zones and a needle on a half circle.</span></a></li>
-<li><a class="card" href="gauges/240-degree-gauge.html" data-feature="Segmented speed scale"><img class="thumb dark" src="thumbs/240-degree-gauge.webp" alt="" loading="lazy"><strong>240° gauge</strong><span>A stepped speedometer: bands light up with the speed.</span></a></li>
-<li><a class="card" href="gauges/fuel-gauge.html" data-feature="Range and reserve"><img class="thumb dark" src="thumbs/fuel-gauge.webp" alt="" loading="lazy"><strong>Fuel gauge</strong><span>A 90° dial with E, F and a reserve, in a box cut to fit.</span></a></li>
-</ul>
-<h2 id="progress">Progress rings</h2>
-<ul class="cards">
-<li><a class="card" href="progress/circular-progress-with-background.html" data-feature="Upload status"><img class="thumb dark" src="thumbs/circular-progress-with-background.webp" alt="" loading="lazy"><strong>Progress with background</strong><span>A fill over its track, number in the middle.</span></a></li>
-<li><a class="card" href="progress/dashed-circular-progress-bar.html" data-feature="Step counter"><img class="thumb dark" src="thumbs/dashed-circular-progress-bar.webp" alt="" loading="lazy"><strong>Dashed progress</strong><span>Ten segments for progress counted in steps.</span></a></li>
-<li><a class="card" href="progress/circular-progress-with-handle.html" data-feature="Brightness control"><img class="thumb dark" src="thumbs/circular-progress-with-handle.webp" alt="" loading="lazy"><strong>Progress with handle</strong><span>A circular slider you can drag.</span></a></li>
-<li><a class="card" href="progress/stacked-circular-progress-bars.html" data-feature="Server usage"><img class="thumb dark" src="thumbs/stacked-circular-progress-bars.webp" alt="" loading="lazy"><strong>Stacked progress</strong><span>Three live metrics, labeled in the open quarter.</span></a></li>
-</ul>
-<h2 id="knobs">Knobs and menus</h2>
-<ul class="cards">
-<li><a class="card" href="knobs/knob-with-progress-bar.html" data-feature="Audio gain"><img class="thumb dark" src="thumbs/knob-with-progress-bar.webp" alt="" loading="lazy"><strong>Knob with progress bar</strong><span>A gain knob whose arc grows from the center.</span></a></li>
-<li><a class="card" href="knobs/led-knob.html" data-feature="Stepped volume"><img class="thumb dark" src="thumbs/led-knob.webp" alt="" loading="lazy"><strong>LED knob</strong><span>Eleven LEDs and a knob that snaps between them.</span></a></li>
-<li><a class="card" href="piemenu.html" data-feature="Type and color"><img class="thumb dark" src="thumbs/piemenu.webp" alt="" loading="lazy"><strong>Pie menu</strong><span>Wedges that open their options on an outer ring.</span></a></li>
-</ul>
-<h2 id="charts">Charts</h2>
-<ul class="cards">
-<li><a class="card" href="charts/donut-chart.html" data-feature="Energy use"><img class="thumb dark" src="thumbs/donut-chart.webp" alt="" loading="lazy"><strong>Donut chart</strong><span>Five arcs with values, and two weeks to switch.</span></a></li>
-<li><a class="card" href="charts/pie-chart.html" data-feature="Travel survey"><img class="thumb dark" src="thumbs/pie-chart.webp" alt="" loading="lazy"><strong>Pie chart</strong><span>Slices that slide out on hover and focus.</span></a></li>
-<li><a class="card" href="charts/sunburst-chart.html" data-feature="Weekly time budget"><img class="thumb dark" src="thumbs/sunburst-chart.webp" alt="" loading="lazy"><strong>Sunburst chart</strong><span>Two levels of nested data that line up on their own.</span></a></li>
-</ul>
-<h2 id="watches">Watches and clocks</h2>
-<ul class="cards">
-<li><a class="card" href="watches/minimalist-analog-clock.html" data-feature="Local time"><img class="thumb" src="thumbs/minimalist-analog-clock.webp" alt="" loading="lazy"><strong>Minimalist analog clock</strong><span>Ticks, numbers and three hands, on the real time.</span></a></li>
-<li><a class="card" href="watches/chronograph-watch-face.html" data-feature="Stopwatch and subdials"><img class="thumb" src="thumbs/chronograph-watch-face.webp" alt="" loading="lazy"><strong>Chronograph</strong><span>Three sub-dials, each its own system, and a working stopwatch.</span></a></li>
-<li><a class="card" href="watches/roman-numeral-clock-face.html" data-feature="Curved numerals"><img class="thumb" src="thumbs/roman-numeral-clock-face.webp" alt="" loading="lazy"><strong>Roman numeral clock</strong><span>Numerals along the radius, with spin-lock and flip.</span></a></li>
-<li><a class="card" href="watches/smartwatch-face.html" data-feature="Steps and battery"><img class="thumb" src="thumbs/smartwatch-face.webp" alt="" loading="lazy"><strong>Smartwatch face</strong><span>Time and date as curved text along the bezel.</span></a></li>
-<li><a class="card" href="circular_time.html" data-feature="Countdown"><img class="thumb" src="thumbs/circular_time.webp" alt="" loading="lazy"><strong>Circular timer</strong><span>Turn the wheel to set it; three rings share one angle.</span></a></li>
-</ul>
-<h2 id="calendar">Calendars</h2>
-<ul class="cards">
-<li><a class="card" href="calendar/circular-year-calendar.html" data-feature="Months and seasons"><img class="thumb" src="thumbs/circular-year-calendar.webp" alt="" loading="lazy"><strong>Circular year calendar</strong><span>Seasons, months and days on one dial; step through the year.</span></a></li>
-<li><a class="card" href="calendar/index.html#chronodex" data-feature="Hourly schedule"><img class="thumb" src="thumbs/chronodex.webp" alt="" loading="lazy"><strong>Chronodex day planner</strong><span>A day as wedges; click one to plan that hour.</span></a></li>
-</ul>
-<h2 id="mandalas">Mandalas</h2>
-<ul class="cards">
-<li><a class="card" href="mandalas/geometric-square-mandala.html" data-feature="Rotational symmetry"><img class="thumb" src="thumbs/geometric-square-mandala.webp" alt="" loading="lazy"><strong>Geometric square mandala</strong><span>Nested squares, copied and turned; one to eight folds.</span></a></li>
-<li><a class="card" href="mandalas/radial-symmetry-mandala.html" data-feature="Nested circles"><img class="thumb" src="thumbs/radial-symmetry-mandala.webp" alt="" loading="lazy"><strong>Radial symmetry mandala</strong><span>Rings of circles with six, eight or twelve folds.</span></a></li>
-<li><a class="card" href="mandalas/index.html#starters" data-feature="Flower and rosette"><img class="thumb" src="thumbs/overlapping-circles.webp" alt="" loading="lazy"><strong>Starter patterns</strong><span>A hexagonal flower and a rosette.</span></a></li>
-</ul>
-<h2 id="more">Interfaces and diagrams</h2>
-<ul class="cards">
-<li><a class="card" href="dashboard.html" data-feature="Live instruments"><img class="thumb dark" src="thumbs/dashboard.webp" alt="" loading="lazy"><strong>Car dashboard</strong><span>A live clock and two pods, each its own system.</span></a></li>
-<li><a class="card" href="layered-status-rings.html" data-feature="System status"><img class="thumb dark" src="thumbs/layered-status-rings.webp" alt="" loading="lazy"><strong>Layered status rings</strong><span>Channels stacked in depth; alerts come to the front.</span></a></li>
-<li><a class="card" href="scifi.html" data-feature="Depth and motion"><img class="thumb" src="thumbs/scifi.webp" alt="" loading="lazy"><strong>Sci-fi interface</strong><span>Arcs and dashes at different depths, tilting with the pointer.</span></a></li>
-<li><a class="card" href="abstract_map.html" data-feature="Planets and moons"><img class="thumb" src="thumbs/abstract_map.webp" alt="" loading="lazy"><strong>Abstract orbital map</strong><span>Planets that are systems of their own, each ring turning.</span></a></li>
-</ul>
+  <ul class="cards">
+    <li data-topics="3d science" data-keywords="planets space astronomy 3D camera"><a class="card" href="../demos/observatory.html" data-feature="Rotate the sky and tilt planetary orbits"><strong>Orbital observatory</strong><span>Follow four fictional planets at different speeds. Tilt their orbits to see which ones cross the star.</span></a></li>
+    <li data-topics="clocks" data-model="corsa" hidden></li>
+    <li data-topics="patterns" data-keywords="fibonacci"><a class="card" href="orbit-3/heliotrope.html" data-feature="Sunflower spirals"><strong>Heliotrope</strong><span>Change the seed count or unwind the disk into a spiral.</span></a></li>
+    <li data-topics="3d science" data-keywords="chemistry molecules atoms water methane caffeine benzene"><a class="card" href="molecular-models.html" data-feature="Six rotating models"><strong>Molecules in 3D</strong><span>Rotate six PubChem models. Toggle the labels or hide the hydrogens.</span></a></li>
+    <li data-topics="clocks"><a class="card" href="orbit-3/escapement.html" data-feature="Mechanical movement"><strong>Escapement</strong><span>Run two hands and a rotor from one time source. Slow the mechanism down or pause it.</span></a></li>
+    <li data-topics="dashboards charts" data-model="spectrum" hidden></li>
+    <li data-topics="gauges"><a class="card" href="../demos/10-radar.html" data-feature="Track moving contacts"><img class="thumb dark" src="../demos/thumbs/10-radar.webp" alt="" loading="lazy"><strong>Radar</strong><span>A sweeping beam and contacts that flash in time.</span></a></li>
+    <li data-topics="controls" data-keywords="music o-bind"><a class="card" href="orbit-3/chords.html" data-feature="Major and minor triads"><strong>Chord wheel</strong><span>Pick a root note and compare the intervals in major and minor triads. Switch to a grid to keep the same notes in chromatic order.</span></a></li>
+    <li data-topics="dashboards charts" data-model="solar-power" hidden></li>
+    <li data-topics="3d patterns" data-keywords="torus 3D camera"><a class="card" href="orbit-3/filament.html" data-feature="Bead sculpture"><strong>Filament</strong><span>Drag the sculpture to turn it. Change the surface without replacing the beads.</span></a></li>
+    <li data-topics="gauges charts"><a class="card" href="../demos/01-minimal-gauge.html" data-feature="Daily activity goals"><img class="thumb dark" src="../demos/thumbs/01-minimal-gauge.webp" alt="" loading="lazy"><strong>Progress rings</strong><span>Set a separate goal for each ring.</span></a></li>
+    <li data-topics="controls"><a class="card" href="../demos/03-radial-menu.html" data-feature="Keyboard navigation"><img class="thumb dark" src="../demos/thumbs/03-radial-menu.webp" alt="" loading="lazy"><strong>Radial menu</strong><span>Choose a wedge with the pointer or keyboard.</span></a></li>
+    <li data-topics="clocks" data-model="selene" hidden></li>
+    <li data-topics="dashboards gauges" data-model="telemetry" hidden></li>
+    <li data-topics="charts"><a class="card" href="orbit-3/archipelago.html" data-feature="Island shipping routes"><strong>Archipelago</strong><span>Adjust gravity and repulsion to redraw the shipping routes between two islands.</span></a></li>
+    <li data-topics="controls"><a class="card" href="orbit-3/circuit.html" data-feature="Race track and lap time"><strong>Circuit</strong><span>Choose a course and move the timing marker along it.</span></a></li>
+    <li data-topics="dashboards charts" data-model="activity" hidden></li>
+    <li data-topics="3d"><a class="card" href="scifi.html" data-feature="Depth and motion"><img class="thumb" src="thumbs/scifi.webp" alt="" loading="lazy"><strong>Sci-fi interface</strong><span>Arcs and dashes at different depths, tilting with the pointer.</span></a></li>
+    <li data-topics="clocks" data-model="bauhaus" hidden></li>
+    <li data-topics="3d tools"><a class="card" href="../demos/spatial.html" data-feature="Spheres, helices and depth"><strong>3D inspector</strong><span>Turn the scene, pick a satellite and follow its coordinates from the ring to the screen.</span></a></li>
+    <li data-topics="science" data-keywords="chemistry molecules"><a class="card" href="chemical_structures.html" data-feature="Shared atoms and double bonds"><strong>Caffeine and its relatives</strong><span>Compare the methyl groups on caffeine, theobromine and theophylline.</span></a></li>
+    <li data-topics="dashboards science" data-model="solar-system" hidden></li>
+    <li data-topics="gauges"><a class="card" href="../demos/04-arrow-gauge.html" data-feature="Needle and speed zones"><img class="thumb dark" src="../demos/thumbs/04-arrow-gauge.webp" alt="" loading="lazy"><strong>Speedometer</strong><span>Ticks, numbers, zones and a needle on one 270° dial.</span></a></li>
+    <li data-topics="charts"><a class="card" href="../demos/07-satellites.html" data-feature="Nested groups"><img class="thumb dark" src="../demos/thumbs/07-satellites.webp" alt="" loading="lazy"><strong>Team map</strong><span>Faces on three rings, sized by closeness.</span></a></li>
+    <li data-topics="charts"><a class="card" href="charts/sunburst-chart.html" data-feature="Weekly time budget"><img class="thumb dark" src="thumbs/sunburst-chart.webp" alt="" loading="lazy"><strong>Sunburst chart</strong><span>Two levels of nested data that line up on their own.</span></a></li>
+    <li data-topics="clocks" data-model="atlantico" hidden></li>
+    <li data-topics="dashboards gauges" data-model="navigation" hidden></li>
+    <li data-topics="controls"><a class="card" href="knobs/led-knob.html" data-feature="Stepped volume"><img class="thumb dark" src="thumbs/led-knob.webp" alt="" loading="lazy"><strong>LED knob</strong><span>Eleven LEDs and a knob that snaps between them.</span></a></li>
+    <li data-topics="patterns"><a class="card" href="mandalas/radial-symmetry-mandala.html" data-feature="Nested circles"><img class="thumb" src="thumbs/radial-symmetry-mandala.webp" alt="" loading="lazy"><strong>Radial symmetry mandala</strong><span>Rings of circles with six, eight or twelve folds.</span></a></li>
+    <li data-topics="clocks" data-model="vector" hidden></li>
+    <li data-topics="clocks"><a class="card" href="calendar/circular-year-calendar.html" data-feature="Months and seasons"><img class="thumb" src="thumbs/circular-year-calendar.webp" alt="" loading="lazy"><strong>Circular year calendar</strong><span>Seasons, months and days on one dial; step through the year.</span></a></li>
+    <li data-topics="dashboards" data-model="daylight" hidden></li>
+    <li data-topics="charts"><a class="card" href="../demos/02-donut-multilayer.html" data-feature="Spending by category"><img class="thumb dark" src="../demos/thumbs/02-donut-multilayer.webp" alt="" loading="lazy"><strong>Spending breakdown</strong><span>Hover over the legend to identify a slice.</span></a></li>
+    <li data-topics="3d"><a class="card" href="../demos/11-depth-layers.html" data-feature="Perspective and tilt"><img class="thumb dark" src="../demos/thumbs/11-depth-layers.webp" alt="" loading="lazy"><strong>Depth layers</strong><span>Composite layers in 3D, with tilt.</span></a></li>
+    <li data-topics="dashboards gauges" data-model="system" hidden></li>
+    <li data-topics="gauges"><a class="card" href="../demos/09-compass.html" data-feature="Heading and bearings"><img class="thumb dark" src="../demos/thumbs/09-compass.webp" alt="" loading="lazy"><strong>Compass</strong><span>A card that turns under a fixed mark.</span></a></li>
+    <li data-topics="clocks" data-model="pulsar" hidden></li>
+    <li data-topics="science" data-keywords="chemistry molecules"><a class="card" href="benzene-isomers.html" data-feature="Position isomers"><strong>Benzene ring isomers</strong><span>Move a hydroxyl group to a different carbon with o-bind.</span></a></li>
+    <li data-topics="controls"><a class="card" href="../demos/05-knob.html" data-feature="Drag or scroll"><img class="thumb dark" src="../demos/thumbs/05-knob.webp" alt="" loading="lazy"><strong>Knob</strong><span>Turn the knob by dragging, scrolling or using the keyboard.</span></a></li>
+    <li data-topics="dashboards charts" data-model="portfolio" hidden></li>
+    <li data-topics="charts"><a class="card" href="charts/pie-chart.html" data-feature="Travel survey"><img class="thumb dark" src="thumbs/pie-chart.webp" alt="" loading="lazy"><strong>Pie chart</strong><span>Slices that slide out on hover and focus.</span></a></li>
+    <li data-topics="science"><a class="card" href="abstract_map.html" data-feature="Planets and moons"><img class="thumb" src="thumbs/abstract_map.webp" alt="" loading="lazy"><strong>Abstract orbital map</strong><span>Planets that are systems of their own, each ring turning.</span></a></li>
+    <li data-topics="dashboards charts" data-model="sleep" hidden></li>
+    <li data-topics="clocks" data-model="meridiano" hidden></li>
+    <li data-topics="patterns"><a class="card" href="mandalas/geometric-square-mandala.html" data-feature="Rotational symmetry"><img class="thumb" src="thumbs/geometric-square-mandala.webp" alt="" loading="lazy"><strong>Geometric square mandala</strong><span>Nested squares, copied and turned; one to eight folds.</span></a></li>
+    <li data-topics="dashboards gauges"><a class="card" href="dashboard.html" data-feature="Live instruments"><img class="thumb dark" src="thumbs/dashboard.webp" alt="" loading="lazy"><strong>Car dashboard</strong><span>A live clock and two pods, each its own system.</span></a></li>
+    <li data-topics="tools"><a class="card" href="../demos/inspector.html" data-feature="Angles and distances"><strong>Orbit inspector</strong><span>Pick a mark to see how Orbit calculates its position. Compare a dial with a sound spectrum.</span></a></li>
+    <li data-topics="controls"><a class="card" href="piemenu.html" data-feature="Type and color"><img class="thumb dark" src="thumbs/piemenu.webp" alt="" loading="lazy"><strong>Pie menu</strong><span>Wedges that open their options on an outer ring.</span></a></li>
+    <li data-topics="gauges"><a class="card" href="../demos/06-semicircle.html" data-feature="Battery charge"><img class="thumb dark" src="../demos/thumbs/06-semicircle.webp" alt="" loading="lazy"><strong>Half gauge</strong><span>A battery in 20 cells on a 2:1 universe.</span></a></li>
+    <li data-topics="clocks" data-model="solsticio" hidden></li>
+    <li data-topics="science"><a class="card" href="../demos/08-nested-orbits.html" data-feature="Orbital periods"><img class="thumb dark" src="../demos/thumbs/08-nested-orbits.webp" alt="" loading="lazy"><strong>Nested systems</strong><span>A moon orbiting a planet orbiting a sun.</span></a></li>
+    <li data-topics="clocks controls"><a class="card" href="circular_time.html" data-feature="Countdown"><img class="thumb" src="thumbs/circular_time.webp" alt="" loading="lazy"><strong>Circular timer</strong><span>Turn the wheel to set it; three rings share one angle.</span></a></li>
+    <li data-topics="charts"><a class="card" href="charts/donut-chart.html" data-feature="Energy use"><img class="thumb dark" src="thumbs/donut-chart.webp" alt="" loading="lazy"><strong>Donut chart</strong><span>Five arcs with values, and two weeks to switch.</span></a></li>
+    <li data-topics="tools"><a class="card" href="../demos/playground.html" data-feature="Live HTML and geometry"><img class="thumb dark" src="../demos/thumbs/playground.webp" alt="" loading="lazy"><strong>Playground</strong><span>Change the geometry and read the resulting HTML.</span></a></li>
+    <li data-topics="clocks" data-model="aurea" hidden></li>
+    <li data-topics="3d gauges"><a class="card" href="layered-status-rings.html" data-feature="System status"><img class="thumb dark" src="thumbs/layered-status-rings.webp" alt="" loading="lazy"><strong>Layered status rings</strong><span>Channels stacked in depth; alerts come to the front.</span></a></li>
+    <li data-topics="controls"><a class="card" href="knobs/knob-with-progress-bar.html" data-feature="Audio gain"><img class="thumb dark" src="thumbs/knob-with-progress-bar.webp" alt="" loading="lazy"><strong>Knob with progress bar</strong><span>A gain knob whose arc grows from the center.</span></a></li>
+    <li data-topics="gauges"><a class="card" href="gauges/240-degree-gauge.html" data-feature="Segmented speed scale"><img class="thumb dark" src="thumbs/240-degree-gauge.webp" alt="" loading="lazy"><strong>240° gauge</strong><span>A stepped speedometer: bands light up with the speed.</span></a></li>
+    <li data-topics="clocks"><a class="card" href="calendar/index.html#chronodex" data-feature="Hourly schedule"><img class="thumb" src="thumbs/chronodex.webp" alt="" loading="lazy"><strong>Chronodex day planner</strong><span>A day as wedges; click one to plan that hour.</span></a></li>
+    <li data-topics="patterns"><a class="card" href="mandalas/index.html#starters" data-feature="Flower and rosette"><img class="thumb" src="thumbs/overlapping-circles.webp" alt="" loading="lazy"><strong>Starter patterns</strong><span>A hexagonal flower and a rosette.</span></a></li>
+    <li data-topics="clocks"><a class="card" href="watches/smartwatch-face.html" data-feature="Steps and battery"><img class="thumb" src="thumbs/smartwatch-face.webp" alt="" loading="lazy"><strong>Smartwatch face</strong><span>Time and date as curved text along the bezel.</span></a></li>
+    <li data-topics="gauges"><a class="card" href="progress/dashed-circular-progress-bar.html" data-feature="Step counter"><img class="thumb dark" src="thumbs/dashed-circular-progress-bar.webp" alt="" loading="lazy"><strong>Dashed progress</strong><span>Ten segments for progress counted in steps.</span></a></li>
+    <li data-topics="tools"><a class="card" href="../demos/00-universe.html" data-feature="Resize a ring system"><img class="thumb dark" src="../demos/thumbs/00-universe.webp" alt="" loading="lazy"><strong>The universe model</strong><span>Resize the parent to see how Orbit sizes each ring.</span></a></li>
+    <li data-topics="clocks" data-model="cumbre" hidden></li>
+    <li data-topics="gauges controls"><a class="card" href="progress/circular-progress-with-handle.html" data-feature="Brightness control"><img class="thumb dark" src="thumbs/circular-progress-with-handle.webp" alt="" loading="lazy"><strong>Progress with handle</strong><span>A circular slider you can drag.</span></a></li>
+    <li data-topics="gauges"><a class="card" href="gauges/180-degree-gauge.html" data-feature="Rating scale"><img class="thumb dark" src="thumbs/180-degree-gauge.webp" alt="" loading="lazy"><strong>180° gauge</strong><span>Five named zones and a needle on a half circle.</span></a></li>
+    <li data-topics="clocks"><a class="card" href="watches/chronograph-watch-face.html" data-feature="Stopwatch and subdials"><img class="thumb" src="thumbs/chronograph-watch-face.webp" alt="" loading="lazy"><strong>Chronograph</strong><span>Three sub-dials, each its own system, and a working stopwatch.</span></a></li>
+    <li data-topics="gauges charts"><a class="card" href="progress/stacked-circular-progress-bars.html" data-feature="Server usage"><img class="thumb dark" src="thumbs/stacked-circular-progress-bars.webp" alt="" loading="lazy"><strong>Stacked progress</strong><span>Three live metrics, labeled in the open quarter.</span></a></li>
+    <li data-topics="gauges"><a class="card" href="gauges/fuel-gauge.html" data-feature="Range and reserve"><img class="thumb dark" src="thumbs/fuel-gauge.webp" alt="" loading="lazy"><strong>Fuel gauge</strong><span>A 90° dial with E, F and a reserve, in a box cut to fit.</span></a></li>
+    <li data-topics="clocks"><a class="card" href="watches/roman-numeral-clock-face.html" data-feature="Curved numerals"><img class="thumb" src="thumbs/roman-numeral-clock-face.webp" alt="" loading="lazy"><strong>Roman numeral clock</strong><span>Numerals along the radius, with spin-lock and flip.</span></a></li>
+    <li data-topics="tools"><a class="card" href="../demos/benchmark.html" data-feature="Rendering time"><strong>Layout benchmark</strong><span>Change the number of marks and measure the layout time in your browser.</span></a></li>
+    <li data-topics="clocks"><a class="card" href="watches/minimalist-analog-clock.html" data-feature="Local time"><img class="thumb" src="thumbs/minimalist-analog-clock.webp" alt="" loading="lazy"><strong>Minimalist analog clock</strong><span>Ticks, numbers and three hands, on the real time.</span></a></li>
+    <li data-topics="gauges"><a class="card" href="progress/circular-progress-with-background.html" data-feature="Upload status"><img class="thumb dark" src="thumbs/circular-progress-with-background.webp" alt="" loading="lazy"><strong>Progress with background</strong><span>A fill over its track, number in the middle.</span></a></li>
+  </ul>
   </div>
   <footer class="resources">
     <a href="../craft/declarative.html">Declarative layouts</a>
-    <a href="../demos/inspector.html">Inspector</a>
-    <a href="../demos/spatial.html">3D inspector</a>
-    <a href="../demos/observatory.html">Observatory</a>
-    <a href="../demos/benchmark.html">Benchmark</a>
     <a href="../kit/index.html">Orbit Kit</a>
     <a href="#top" id="up">Back to top</a>
   </footer>
@@ -1835,6 +1827,7 @@
 <script defer src="../demos/gallery/nature.js"></script>
 <script defer src="../demos/gallery/clock.js"></script>
 <script defer src="../demos/gallery/editor.js"></script>
+<script defer src="instruments.js"></script>
 <script defer src="catalog.js"></script>
 <script defer src="../demos/gallery/gallery.js"></script>
 </body>

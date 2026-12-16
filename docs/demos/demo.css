@@ -51,7 +51,6 @@ code { font-family: var(--mono); font-size: .88em; color: var(--accent); }
 }
 .demo-head .back { padding-block: 8px; font-size: 14px; }
 .demo-head .back:hover, .demo-head .back:focus-visible { color: var(--text); }
-.demo-head .num { font-variant-numeric: tabular-nums; color: var(--muted); margin-inline-start: auto; }
 
 .stage {
   display: grid;

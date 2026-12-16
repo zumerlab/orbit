@@ -12,13 +12,16 @@
   <script src="../assets/accent.js"></script>
   <link rel="stylesheet" href="../orbit/orbit.css">
   <link rel="stylesheet" href="observatory.css">
+  <script>
+    if (location.hash === '#embed') document.documentElement.classList.add('showcase');
+  </script>
   <script defer src="../orbit/orbit.js"></script>
   <script defer src="observatory.js"></script>
 </head>
 <body>
 <header data-site-head></header>
 <main class="observatory">
-  <a class="back" href="../examples/index.html#demos">All examples</a>
+  <a class="back" href="../examples/index.html#all">All examples</a>
   <div class="intro">
     <div>
       <h1>Orbital observatory</h1>
