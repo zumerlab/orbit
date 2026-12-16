@@ -12,7 +12,7 @@
  * form reset/restore; it submits the color as hex, rgb() or hsl() (`format`).
  * Emits `input` while changing and `change` when a gesture commits.
  */
-import { OrbitKitElement, FormControl, define, injectStyleOnce, universe, hub, fixed, escapeHTML as e, FORM_ATTRS, withShared } from './base.js';
+import { OrbitKitElement, FormControl, define, injectStyleOnce, universe, hub, fixed, escapeHTML as e, pointerLanes, FORM_ATTRS, withShared } from './base.js';
 import { parseColor, rgbToHex, hsvToRgb, rgbToHsv, colorName, formatColor } from './color.js';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -213,17 +213,9 @@ export class OrbitColorWheel extends FormControl(OrbitKitElement) {
     this._emitValue(type, this.value, { rgb: formatColor(rgb, 'rgb'), hsl: formatColor(rgb, 'hsl'), name: colorName(rgb) });
   }
 
-  /** Where a pointer is, in lanes from the center (a lane is a twelfth of the radius). */
-  _lanes(event) {
-    const r = this._box?.getBoundingClientRect?.();
-    if (!r?.width) return null;
-    const lane = Math.min(r.width, r.height) / 24;
-    return { x: (event.clientX - (r.left + r.width / 2)) / lane, y: (event.clientY - (r.top + r.height / 2)) / lane };
-  }
-
   _onDown(event) {
     if (this._isDisabled() || event.button !== 0 || this._pointerId != null || event.target?.closest?.('.ok-cw-swatch')) return;
-    const p = this._lanes(event);
+    const p = pointerLanes(event, this._box);
     const cfg = this._cfg;
     if (!p || !cfg) return;
     const d = Math.hypot(p.x, p.y);
@@ -243,13 +235,13 @@ export class OrbitColorWheel extends FormControl(OrbitKitElement) {
 
   _onMove(event) {
     if (event.pointerId !== this._pointerId || this._isDisabled()) return;
-    const p = this._lanes(event);
+    const p = pointerLanes(event, this._box);
     if (p) this._move(p);
   }
 
   _move(p) {
     const { half } = this._cfg;
-    if (this._mode === 'hue') this._commit({ ...this._hsv, h: Math.atan2(p.x, -p.y) * 180 / Math.PI });
+    if (this._mode === 'hue') this._commit({ ...this._hsv, h: p.angle });
     else this._commit({ ...this._hsv, s: (p.x + half) / (2 * half), v: (half - p.y) / (2 * half) });
   }
 

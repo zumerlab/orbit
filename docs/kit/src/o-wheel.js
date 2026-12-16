@@ -16,7 +16,7 @@
  * while it spins. Methods: spin(index?) returns a Promise with the result.
  * Properties: items, spinning, result. Events (bubbling): spin, tick, result.
  */
-import { OrbitKitElement, define, injectStyleOnce, universe, hub, fixed, finiteNumber, cssValue, escapeHTML as e } from './base.js';
+import { OrbitKitElement, define, injectStyleOnce, universe, hub, fixed, finiteNumber, cssValue, pointerLanes, escapeHTML as e } from './base.js';
 import { contrastText } from './color.js';
 
 /** The demos' accents: all light, so labels are dark and read well. */
@@ -299,10 +299,8 @@ export class OrbitWheel extends OrbitKitElement {
   /** The button, or anywhere on the wheel itself (not the corners of its box). */
   _onClick(event) {
     if (event.target?.closest?.('.ok-wheel-spin')) { this.spin(); return; }
-    const box = this.querySelector('.bigbang')?.getBoundingClientRect?.();
-    if (!box || !box.width) return;
-    const dx = event.clientX - (box.left + box.width / 2), dy = event.clientY - (box.top + box.height / 2);
-    if (Math.hypot(dx, dy) <= Math.min(box.width, box.height) / 2 * ROTOR) this.spin();
+    const point = pointerLanes(event, this.querySelector('.bigbang'));
+    if (point && Math.hypot(point.x, point.y) <= 12 * ROTOR) this.spin();
   }
 
   _onKey(event) {

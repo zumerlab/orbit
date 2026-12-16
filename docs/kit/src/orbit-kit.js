@@ -1,5 +1,5 @@
 /**
- * @zumer/orbit-kit: ready-made components on top of Orbit 2.
+ * @zumer/orbit-kit: ready-made components on top of Orbit 2 or 3.
  *
  * Importing this entry registers every kit component. Orbit itself (its CSS
  * and the <o-arc> / <o-progress> elements) must be on the page; it is a peer

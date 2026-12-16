@@ -124,8 +124,7 @@ export class OrbitMenu extends FormControl(OrbitKitElement) {
 
   build(cfg) {
     injectStyleOnce('orbit-kit-menu', MENU_CSS);
-    const active = this.ownerDocument?.activeElement;
-    const restoreFocus = active === this || (active && this.contains?.(active));
+    const restoreFocus = !!this._focusedElement();
     const focusKey = this._nextFocus || this._focusKey;
     this._nextFocus = null;
     this._cfg = cfg;
@@ -268,7 +267,7 @@ export class OrbitMenu extends FormControl(OrbitKitElement) {
       if (this._isDisabled()) return;
       const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
       const options = this._options || [];
-      const index = Math.max(0, options.indexOf(this.ownerDocument?.activeElement));
+      const index = Math.max(0, options.indexOf(this._focusedElement()));
       if ((Object.hasOwn(keys, event.key) || event.key === 'Home' || event.key === 'End') && options.length) {
         event.preventDefault();
         const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : (index + keys[event.key] + options.length) % options.length;

@@ -435,6 +435,7 @@ export class OrbitRange extends FormControl(OrbitKitElement) {
     event.preventDefault();
     let cfg = this.readConfig();
     const angle = pointerAngle(event, this._box);
+    if (angle == null) return;
     let which = handle ? handle.dataset.handle : onBand ? 'band' : null;
     const startValue = this.value;
     if (!which) {
@@ -461,6 +462,7 @@ export class OrbitRange extends FormControl(OrbitKitElement) {
     const drag = this._drag;
     if (!drag || event.pointerId !== drag.id || this._isDisabled()) return;
     const angle = pointerAngle(event, this._box);
+    if (angle == null) return;
     // Unwrap the angle so a full turn keeps counting instead of jumping at 12 o'clock.
     drag.acc += mod(angle - drag.last + 180, 360) - 180;
     drag.last = angle;
