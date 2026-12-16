@@ -15,7 +15,7 @@ function measure(ring, range, labels) {
     const walker = doc.createTreeWalker(capsule, 4 /* SHOW_TEXT */);
     for (let text = walker.nextNode(); text; text = walker.nextNode()) {
       const parent = text.parentElement;
-      if (!text.data.trim() || parent.closest('svg, script, style') || !visible(parent)) continue;
+      if (!text.data.trim() || parent.closest('svg, script, style, [data-orbit-measure]') || !visible(parent)) continue;
       range.selectNodeContents(text);
       for (const rect of range.getClientRects()) {
         if (rect.width > 2 && rect.height > 2) labels.push({ rect, text, ring, satellite: capsule.parentElement });
@@ -84,11 +84,60 @@ function firstOverlap(items, intersects) {
   }
 }
 
+// Check the authored 3D controls, never the camera's current orientation.
+function checkDepth(ring) {
+  const spot = ring.parentElement;
+  const depth = spot.classList.contains('depth');
+  const shape = ring.matches('.sphere') ? '.sphere' : ring.matches('.helix') ? '.helix' : '';
+  if (shape && !depth) {
+    warnOnce(ring, 'shape-depth', `${shape} on .${lane(ring)} needs a .gravity-spot.depth parent. Add .depth to the gravity spot.`);
+  }
+  if (ring.matches('.sphere.helix')) {
+    warnOnce(ring, 'shape-conflict', `.${lane(ring)} has both .sphere and .helix. Choose one satellite layout per ring.`);
+  }
+  if (spot.matches('.sphere, .helix') || (depth && ring.querySelector(':scope > .satellite:is(.sphere, .helix)'))) {
+    warnOnce(spot, 'shape-placement', 'Put .sphere or .helix on a ring such as .orbit-8 inside .gravity-spot.depth.');
+  }
+
+  const view = ring.ownerDocument.defaultView;
+  const style = view.getComputedStyle(ring);
+  const tilts = ['--o-tilt-x', '--o-tilt-y', '--o-tilt-z'];
+  for (const key of tilts) {
+    const angle = style.getPropertyValue(key).trim();
+    if (!angle || /^0(?:deg|rad|grad|turn)?$/.test(angle)) continue;
+    if (!view.CSS.supports('transform', `rotateX(${angle})`)) {
+      warnOnce(ring, key, `${key} on .${lane(ring)} needs a CSS angle such as 30deg or .25turn.`);
+    } else if (!depth) {
+      warnOnce(ring, 'tilt-depth', `${key} on .${lane(ring)} needs .depth on the parent .gravity-spot.`);
+    }
+  }
+
+  // Check direct children only. A nested system has its own gravity spot and depth settings.
+  for (const satellite of ring.querySelectorAll(':scope > .satellite')) {
+    const sat = view.getComputedStyle(satellite);
+    const z = sat.getPropertyValue('--o-z').trim();
+    const ownZ = satellite.style.getPropertyValue('--o-z') ||
+      (z && z !== '0' && z !== style.getPropertyValue('--o-z').trim());
+    if (!depth && (ownZ || satellite.hasAttribute('data-depth'))) {
+      warnOnce(ring, 'satellite-depth', `A satellite on .${lane(ring)} sets --o-z or data-depth outside .gravity-spot.depth. ` +
+        'Add .depth to the gravity spot containing this ring.');
+    } else if (ownZ && z && !view.CSS.supports('transform', `scaleZ(${z})`)) {
+      warnOnce(ring, 'satellite-z', `Satellite --o-z on .${lane(ring)} uses unitless pixels. Use 40 instead of 40px.`);
+    }
+    if (tilts.some(key => satellite.style.getPropertyValue(key))) {
+      warnOnce(ring, 'tilt-placement', `Move --o-tilt-x, --o-tilt-y or --o-tilt-z from the satellite to .${lane(ring)}.`);
+    }
+  }
+}
+
 /** Inspect the final positions across all lanes of each opt-in system. */
 export function checkCollisions(rings) {
   const systems = new Map();
   for (const ring of rings) {
     if (!ring.isConnected || !composedClosest(ring, '.dev-orbit')) continue;
+    checkDepth(ring);
+    // Points at different depths can share screen coordinates by design.
+    if (composedClosest(ring, '.gravity-spot.depth, .bigbang.orbit-camera')) continue;
     const spot = ring.parentElement;
     if (!systems.has(spot)) systems.set(spot, []);
     systems.get(spot).push(ring);

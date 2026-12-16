@@ -115,7 +115,43 @@ for (const name of browsers) {
     assert.equal(overlap().length, 1, 'labeled discs get only the label warning');
     assert.match(overlap()[0], /Labels/);
 
-    warnings.length = 0;
+    // 3D diagnostics are opt-in. Only controls on direct children belong to this ring.
+    const depth = (rings, extra = '') => system(rings, 'dev-orbit ' + extra)
+      .replace('class="gravity-spot"', 'class="gravity-spot depth"');
+    const shape = (cls, styles = '') =>
+      `<div class="orbit-8 ${cls}" style="${styles}">${label('One')}${label('Two')}</div>`;
+    await fixture(system(shape('sphere helix', '--o-tilt-x:15px'), ''));
+    assert.deepEqual(warnings, [], 'misplaced shapes are quiet outside developer mode');
+    for (const cls of ['sphere', 'helix']) {
+      await fixture(system(shape(cls)));
+      assert(warnings.some(message => message.includes('.' + cls) && message.includes('.gravity-spot.depth')));
+    }
+    await fixture(depth(shape('sphere helix')));
+    assert.equal(warnings.filter(message => message.includes('both .sphere and .helix')).length, 1);
+    await fixture(depth(shape('helix', '--o-tilt-x:30px')));
+    assert(warnings.some(message => /--o-tilt-x.*CSS angle/.test(message)));
+    await fixture(system(shape('', '--o-tilt-y:25deg')));
+    assert(warnings.some(message => /--o-tilt-y.*depth/.test(message)));
+    await fixture(depth(ring('<div class="satellite" style="--o-tilt-z:30deg;--o-z:40px"></div>')));
+    assert(warnings.some(message => /satellite to .orbit-6/.test(message)));
+    assert(warnings.some(message => /--o-z.*unitless/.test(message)));
+    for (const attribute of ['style="--o-z:40"', 'data-depth="2"']) {
+      await fixture(system(ring(`<div class="satellite" ${attribute}></div>`.repeat(10))));
+      await page.evaluate(() => Orbit.refresh());
+      assert.equal(warnings.filter(message => message.includes('outside .gravity-spot.depth')).length, 1);
+    }
+
+    await fixture(depth(shape('sphere', '--o-tilt-z:.25turn') + shape('helix', '--o-tilt-y:calc(45deg / 2)') +
+      ring('<div class="satellite" style="--o-z:-40"></div><div class="satellite" data-depth="1"></div>') +
+      crowded, 'orbit-camera'));
+    assert.deepEqual(warnings, [], 'valid 3D controls and intentional projected overlaps are quiet');
+    await fixture(depth('<div class="orbit-5" data-depth="2"></div><div class="orbit-7" style="--o-z:20"></div>'));
+    assert.deepEqual(warnings, [], 'existing layer stacks do not need a camera or 3D layout class');
+
+    const probe = '<span data-orbit-measure></span>';
+    await fixture(system(ring(probe + '<div class="satellite">' + probe + '</div>')));
+    assert.deepEqual(warnings, [], 'projection probes are not layout children');
+
     // A host outside the observed shadow root can enable diagnostics.
     await page.evaluate(({ css, markup }) => {
       const host = document.createElement('div');
@@ -127,7 +163,7 @@ for (const name of browsers) {
     }, { css, markup: system(crowded, '') });
     assert.equal(overlap().length, 1, 'diagnostics follow the host across a shadow boundary');
     assert.deepEqual(errors, [], `${name} has no page errors`);
-    console.log(`${name}: dev-orbit label and satellite diagnostics passed`);
+    console.log(`${name}: dev-orbit label, satellite and depth diagnostics passed`);
   } finally {
     await browser.close();
   }

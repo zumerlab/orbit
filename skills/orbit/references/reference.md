@@ -7,6 +7,8 @@ Less common classes and properties, by element. Everything here is Orbit 2.x. Th
 - [Bigbang](#bigbang)
 - [Gravity spot](#gravity-spot)
 - [Rings](#rings)
+- [Spatial layouts](#spatial-layouts)
+- [Camera and coordinates](#camera-and-coordinates)
 - [Satellites](#satellites)
 - [Capsules](#capsules)
 - [Vectors](#vectors)
@@ -58,6 +60,41 @@ Set these on the `.gravity-spot` for the whole system, or on a ring or element f
 | `--o-index`, `--o-count`, `--o-fraction` | Runtime outputs per kind on a ring, including manually authored marks. Zero-based index, group size and index divided by (count − 1). A single mark has fraction 0. Placed arcs form their own group. |
 | `.shrink-5` … `.shrink-100` (steps of 5) | Moves the ring toward the previous lane by that percentage of a lane. The elements keep their size. |
 | `.gooey-fx`, `.gooey-fx-medium`, `.gooey-fx-max` | Blends touching elements into a blob with an SVG filter. Not supported in Safari. |
+
+## Spatial layouts
+
+Use `.bigbang.orbit-camera > .gravity-spot.depth > .orbit-N` for a shared viewpoint. A static stack of layers only needs `.depth`. The [3D inspector](https://zumerlab.com/orbit/demos/spatial.html) shows the controls in action.
+
+| Where | Control | Effect |
+| --- | --- | --- |
+| Ring | `--o-tilt-x`, `--o-tilt-y`, `--o-tilt-z` | CSS angles such as `35deg`. Tilt the entire ring, including arcs, vectors and satellites. |
+| Ring | `.sphere` | Distribute satellites over a sphere with the ring's radius, using a golden-angle step. |
+| Ring | `.helix` | Place satellites from end to end. `--o-turns` defaults to 2. `--o-rise` is a length per turn, by default 75% of the ring radius. |
+| Ring, satellite or vector | `data-depth="0"` … `"8"` | Each step moves back by 110 CSS pixels by default. Set `--o-depth-step` on the gravity spot to change it. |
+| Ring, satellite or vector | `--o-z` | Override the step with a unitless pixel offset. Positive moves toward the viewer. A mark's offset is relative to its ring or curved surface. |
+| Satellite | `.orbit-billboard` | Cancel camera and ring rotations so the capsule faces the viewer. |
+| Satellite | `.orbit-lit` | Face the viewer and shade a round marker. Set its color with `--o-material` and the light direction with `--o-light-x`, `--o-light-y` and `--o-light-z`. |
+
+Choose one of `.sphere` and `.helix` per ring. Both use runtime numbering and leave `.at-center` and `.at-value` in place. In developer mode, Orbit warns about misplaced depth controls and invalid angles. It skips screen-space collisions in projected systems because separate depths can coincide on screen.
+
+## Camera and coordinates
+
+`Orbit.camera(bigbang, options)` adds `.orbit-camera` if needed. Set `yaw` and `pitch` in degrees, `zoom` as a multiplier and `perspective` in unitless pixels. The initial values come from the options, then CSS (`--o-yaw`, `--o-pitch`, `--o-zoom`, `--o-perspective`), with defaults of 0°, 0°, 1 and 900. In CSS, use angle units for yaw and pitch.
+
+- Read `camera.state`, call `camera.set({ pitch: 25 })` for a partial change or `camera.reset()` for the initial view. Pass `onChange(state)` in the options to receive updates.
+- Input is enabled by default. Set `interactive: false` for programmatic control. Call `camera.destroy()` on teardown to remove handlers and restore prior settings.
+- After `await Orbit.ready()`, `Orbit.position(mark)` reads `{ x, y, z, angle, radius }` from a connected satellite or vector, before ring tilt and camera projection. The origin is the ring center. X increases rightward, Y downward and Z toward the viewer. Radius is the distance in the XY plane.
+- `Orbit.project(ring, { x, y, z })` returns viewport `{ clientX, clientY }`. The inverse, `Orbit.pointer(ring, event, { space: 'local', z })`, returns local `{ x, y, angle, radius }`. Both default to Z = 0. The two-argument pointer call measures in screen space.
+
+```js
+const point = Orbit.position(mark);
+if (point) {
+  const screen = Orbit.project(ring, point);
+  if (screen) console.log(screen.clientX, screen.clientY);
+}
+```
+
+For many points at one depth, capture `const plane = Orbit.plane(ring, z)` once and reuse `plane.project({ x, y })` and `plane.pointer(event)`. Capture again after scrolling, resizing or moving the camera or ring. Guard against `null` for unavailable positions and projections, including edge-on planes.
 
 ## Satellites
 

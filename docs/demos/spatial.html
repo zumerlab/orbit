@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D inspector · Orbit</title>
+  <meta name="description" content="Rotate three Orbit layouts, select an HTML satellite and compare its local coordinates with its position on screen. Copy the HTML, CSS and camera settings.">
+  <link rel="canonical" href="https://zumerlab.com/orbit/demos/spatial.html">
+  <link rel="icon" href="../brand/favicon.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/accent.js"></script>
+  <link rel="stylesheet" href="../orbit/orbit.css">
+  <link rel="stylesheet" href="inspector.css">
+  <link rel="stylesheet" href="spatial.css">
+  <script defer src="../orbit/orbit.js"></script>
+  <script defer src="spatial.js"></script>
+
+  <!-- The live layout and the copyable CSS use the same rules. -->
+  <style id="shared-css">
+    .constellation {
+      width: min(100%, 500px);
+      background: radial-gradient(circle, #122438, #0c121c 72%);
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    .constellation:active { cursor: grabbing; }
+    .constellation .orbit-lit {
+      cursor: pointer;
+      box-shadow: 0 0 0.35em var(--o-material),
+        0 0 1em color-mix(in srgb, var(--o-material) 44%, transparent);
+    }
+  </style>
+  <style id="sphere-css">
+    .constellation .sphere { --o-size-ratio: 0.61; }
+    .sphere .orbit-lit {
+      --o-material: hsl(calc(166 + 94 * var(--o-fraction)) 95% 68%);
+    }
+  </style>
+  <style id="helix-css">
+    .constellation .helix {
+      --o-turns: 2;
+      --o-rise: 23cqmin;
+      --o-size-ratio: 0.78;
+    }
+    .helix .orbit-lit {
+      --o-material: hsl(calc(325 + 84 * var(--o-fraction)) 96% 68%);
+    }
+  </style>
+  <style id="ring-css">
+    .constellation .tilted {
+      --o-tilt-x: 30deg;
+      --o-tilt-y: 20deg;
+      --o-size-ratio: 1.1;
+      border: none;
+    }
+    .tilted .orbit-lit {
+      --o-material: hsl(calc(208 + 92 * var(--o-fraction)) 98% 73%);
+    }
+    .tilted [o-weight] {
+      --o-material: #ffbe58;
+      --o-size-ratio: 1.7;
+      --o-z: 30;
+    }
+  </style>
+</head>
+<body>
+<header data-site-head></header>
+<main class="inspector spatial">
+  <nav aria-label="Inspector">
+    <a href="inspector.html">← 2D inspector</a>
+    <a href="#source">See code ↓</a>
+  </nav>
+  <h1>3D inspector</h1>
+  <p id="instructions">Drag to rotate the camera or focus the scene and use the arrow keys. Select a point to see where it lands on screen.</p>
+
+  <section class="workbench" aria-label="3D geometry">
+    <div class="preview">
+      <nav class="tools" aria-label="Layout">
+        <a href="#sphere" data-layout="sphere">Sphere</a>
+        <a href="#helix" data-layout="helix">Helix</a>
+        <a href="#ring" data-layout="ring">Tilted ring</a>
+      </nav>
+      <div class="stage">
+        <div id="mount"></div>
+        <div id="target" aria-hidden="true" hidden><span></span></div>
+        <span id="visibility" hidden>Outside the view</span>
+      </div>
+      <div class="plane">
+        <span>Pointer at <b id="depth">Z = 0</b></span>
+        <span>X <b id="pointer-x">—</b></span>
+        <span>Y <b id="pointer-y">—</b></span>
+      </div>
+    </div>
+
+    <aside>
+      <div class="selection">
+        <h2>Satellite</h2>
+        <span id="total"></span>
+      </div>
+      <div class="navigation">
+        <button id="prev" aria-label="Previous satellite">←</button>
+        <select id="mark" aria-label="Selected satellite"></select>
+        <button id="next" aria-label="Next satellite">→</button>
+      </div>
+
+      <table aria-label="Coordinates relative to the center">
+        <thead>
+          <tr><th scope="col">Measure</th><th scope="col">Local</th><th scope="col">Screen</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">X</th><td id="local-x"></td><td id="screen-x"></td></tr>
+          <tr><th scope="row">Y</th><td id="local-y"></td><td id="screen-y"></td></tr>
+          <tr><th scope="row">Z</th><td id="local-z"></td><td>—</td></tr>
+          <tr><th scope="row">Angle</th><td id="local-angle"></td><td id="screen-angle"></td></tr>
+          <tr><th scope="row">Radius</th><td id="local-radius"></td><td id="screen-radius"></td></tr>
+        </tbody>
+      </table>
+
+      <div class="selection">
+        <h2>Camera</h2>
+        <button id="reset">Reset</button>
+      </div>
+      <div class="controls">
+        <label for="yaw">Yaw <output id="yaw-out" for="yaw"></output></label>
+        <input id="yaw" type="range" min="-180" max="180" step="1">
+        <label for="pitch">Pitch <output id="pitch-out" for="pitch"></output></label>
+        <input id="pitch" type="range" min="-89" max="89" step="1">
+        <label for="zoom">Zoom <output id="zoom-out" for="zoom"></output></label>
+        <input id="zoom" type="range" min="0.45" max="2" step="0.01">
+        <label for="perspective">Perspective <output id="perspective-out" for="perspective"></output></label>
+        <input id="perspective" type="range" min="500" max="2000" step="10">
+      </div>
+    </aside>
+  </section>
+
+  <section class="explanation" aria-label="Reading the coordinates">
+    <div>
+      <h2 id="layout-title"></h2>
+      <p id="layout-description"></p>
+    </div>
+    <div>
+      <h2>From ring to screen</h2>
+      <p><code>Orbit.position()</code> gives the point in its ring’s space. <code>Orbit.project()</code> places it on the screen. Both columns measure from the center. The pointer follows the selected point’s local Z plane.</p>
+    </div>
+  </section>
+
+  <section id="source">
+    <h2>Use this scene</h2>
+    <p><a href="../install.html">Load Orbit</a> first, then add these snippets. The JavaScript includes your current camera settings.</p>
+    <div class="source-bar">
+      <div role="group" aria-label="Code language">
+        <button data-lang="html" aria-pressed="true">HTML</button>
+        <button data-lang="css" aria-pressed="false">CSS</button>
+        <button data-lang="js" aria-pressed="false">JS</button>
+      </div>
+      <button id="copy">Copy HTML</button>
+    </div>
+    <pre tabindex="0"><code id="snippet"></code></pre>
+    <span role="status" id="feedback"></span>
+  </section>
+  <noscript>This inspector needs JavaScript to rotate the scene and measure the satellites.</noscript>
+</main>
+
+<template id="sphere-layout">
+  <div class="bigbang orbit-camera constellation" tabindex="0" role="group" aria-label="Sphere">
+    <div class="gravity-spot depth">
+      <div class="orbit-8 sphere">
+        <div class="satellite orbit-lit" o-repeat="128"></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="helix-layout">
+  <div class="bigbang orbit-camera constellation" tabindex="0" role="group" aria-label="Helix">
+    <div class="gravity-spot depth">
+      <div class="orbit-7 helix">
+        <div class="satellite orbit-lit" o-repeat="72"></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="ring-layout">
+  <div class="bigbang orbit-camera constellation" tabindex="0" role="group" aria-label="Tilted ring">
+    <div class="gravity-spot depth">
+      <div class="orbit-9 tilted">
+        <div class="satellite orbit-lit" o-weight="4"></div>
+        <div class="satellite orbit-lit" o-repeat="23"></div>
+      </div>
+    </div>
+  </div>
+</template>
+<script src="../assets/site.js" data-root="../"></script>
+</body>
+</html>

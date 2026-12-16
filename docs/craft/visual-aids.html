@@ -102,6 +102,18 @@
 <p>To fix an overlap, shorten the labels, spread the satellites out or move some labels to a different ring. For overflow, try moving the labels inward or reducing <code>--o-force</code>. Orbit leaves the layout unchanged.</p>
 <p class="note">Each gravity spot reports the first label overlap and the first overflow once. The check uses rectangular text bounds, so rotated text can trigger a warning even when the letters miss each other. Hidden labels, pairs inside a single satellite and pairs from separate gravity spots are skipped. Remove <code>dev-orbit</code> to turn off label measurements.</p>
 
+<h2 id="depth">Checking a 3D layout</h2>
+<p>Add <code>dev-orbit</code> to the outer box. Each ring can arrange satellites on a sphere or along a helix. Use one layout per ring and put <code>depth</code> on the gravity spot that holds it.</p>
+<pre><code>&lt;div class="bigbang orbit-camera dev-orbit"&gt;
+  &lt;div class="gravity-spot depth"&gt;
+    &lt;div class="orbit-8 helix" style="--o-tilt-x: 25deg"&gt;
+      &lt;div class="satellite orbit-lit" o-repeat="16"&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<p>If a tilt has no effect, set <code>--o-tilt-x</code>, <code>--o-tilt-y</code> or <code>--o-tilt-z</code> on the ring and use a CSS angle such as <code>25deg</code>. For a satellite at a specific depth, use <code>data-depth</code> or a unitless pixel offset such as <code>--o-z: -40</code>. Orbit warns when the immediate gravity spot lacks <code>depth</code>.</p>
+<p>Two satellites at different depths can appear on top of each other from one angle. Orbit skips the screen-space overlap and overflow checks in a depth system or an Orbit camera. Rotate the view to inspect the spacing.</p>
+
 <h2>Arcs on ellipses</h2>
 <p><code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code> are drawn on circles only. On a ring stretched into an ellipse with <code>--o-ellipse-x</code> or <code>--o-ellipse-y</code>, they are hidden, and the console says so. Satellites and vectors follow the ellipse; sides do not. See <a href="../reference/orbit.html#ellipses">Orbits</a>.</p>
     </article>

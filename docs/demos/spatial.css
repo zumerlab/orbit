@@ -1,0 +1,79 @@
+/* Site layout, separate from the copyable scene CSS in spatial.html. */
+.spatial .workbench { grid-template-columns: minmax(0, 1.6fr) minmax(325px, 1fr); }
+.spatial .tools {
+  display: flex; gap: clamp(16px, 4vw, 36px);
+  justify-content: center; padding: 0;
+}
+.tools a {
+  color: #a9b7ca; border-bottom: 2px solid transparent;
+  padding: 15px 2px 13px; text-decoration: none; font-weight: 500;
+}
+.tools a:hover { color: #fff; }
+.tools a[aria-current] { color: var(--accent); border-color: currentColor; }
+.stage {
+  position: relative; min-width: 0; overflow: hidden;
+  display: grid; place-items: center; padding: 10px;
+  background-image: radial-gradient(circle, #687da337 .85px, transparent 1px),
+    radial-gradient(circle at 50% 47%, #142840, #0c121c 69%);
+  background-size: 20px 20px, 100% 100%; background-position: center;
+}
+#mount { width: min(100%, 500px); aspect-ratio: 1; }
+#mount .constellation { background: transparent; }
+#mount .constellation:focus-visible { outline-offset: -2px; }
+#mount .satellite:hover { outline: 1px solid white; outline-offset: 3px; }
+#target {
+  position: absolute; translate: -50% -50%; pointer-events: none;
+  border: 1px solid white; border-radius: 50%; aspect-ratio: 1;
+  box-shadow: 0 0 0 2px #040b1870, 0 0 16px #ffffff25;
+}
+#target span {
+  position: absolute; top: 50%; left: calc(100% + 12px); translate: 0 -50%;
+  font: 500 13px/1.4 var(--mono); background: #0a111bef; color: white;
+  padding: 3px 6px; border: 1px solid #61758c; white-space: nowrap;
+}
+#target span::before {
+  position: absolute; content: ''; top: 50%; right: 100%; width: 13px;
+  height: 1px; background: #a6bcd3;
+}
+#target.flip span { left: auto; right: calc(100% + 12px); }
+#target.flip span::before { right: auto; left: 100%; }
+#visibility { position: absolute; bottom: 15px; background: #111923; padding: 5px 10px; }
+.plane {
+  padding: 16px 20px; display: grid; grid-template-columns: auto 1fr 1fr;
+  gap: 10px; border-top: 1px solid #26313d; color: #a4b3c5; font-size: 13px;
+}
+.plane b { color: white; font: 13px var(--mono); }
+.plane span + span { text-align: right; }
+#total { font: 13px var(--mono); color: var(--muted); }
+.spatial .navigation { margin-top: 10px; }
+.spatial table { margin: 14px 0 19px; font-size: 13px; }
+.spatial :is(th, td) { padding: 6px 0; font-weight: 450; }
+.spatial th { color: var(--muted); }
+.spatial td { font-family: var(--mono); color: var(--text); }
+.spatial :is(td, th):nth-child(n+2) { text-align: right; }
+.spatial td:nth-child(2) { color: var(--accent-ink); }
+.spatial .controls { display: grid; gap: 5px; margin-top: 13px; }
+.spatial .controls label { color: var(--soft); }
+.spatial .controls output { color: var(--text); }
+.spatial .controls input { margin-bottom: 6px; }
+#reset { height: 32px; font-size: 13px; }
+.explanation {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 40px; margin: 28px 0 18px;
+}
+#source { border-top: 1px solid var(--line); padding: 24px 0; }
+.source-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 16px; }
+.source-bar, .source-bar button { color: #cccfd8; background: #161e29; }
+.source-bar button { min-height: 42px; font: 13px var(--font); border: 0; cursor: pointer; padding: 0 14px; }
+.source-bar button[aria-pressed="true"] { color: var(--accent); background: var(--code-bg); }
+.source-bar button:hover { color: white; }
+#source pre { margin: 0; border: none; }
+#feedback { font-size: 13px; color: var(--soft); }
+@media (max-width: 980px) {
+  .plane { padding: 13px; }
+  .plane b { display: block; }
+}
+@media (max-width: 760px) {
+  .spatial .workbench, .explanation { grid-template-columns: minmax(0, 1fr); }
+  .source-bar button { padding: 0 9px; }
+}

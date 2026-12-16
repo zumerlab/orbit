@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://zumerlab.com/orbit/</loc><lastmod>2026-11-12</lastmod></url>
+  <url><loc>https://zumerlab.com/orbit/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/agents.html</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/craft/colors.html</loc><lastmod>2026-11-12</lastmod></url>
-  <url><loc>https://zumerlab.com/orbit/craft/depth.html</loc><lastmod>2026-11-12</lastmod></url>
+  <url><loc>https://zumerlab.com/orbit/craft/depth.html</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/craft/runtime.html</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/craft/themes.html</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/craft/visual-aids.html</loc><lastmod>2026-12-16</lastmod></url>
@@ -22,7 +22,9 @@
   <url><loc>https://zumerlab.com/orbit/demos/benchmark.html</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/demos/gallery/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/demos/inspector.html</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://zumerlab.com/orbit/demos/observatory.html</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/demos/playground.html</loc><lastmod>2026-11-12</lastmod></url>
+  <url><loc>https://zumerlab.com/orbit/demos/spatial.html</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/examples/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/examples/abstract_map.html</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/examples/calendar/</loc><lastmod>2026-11-12</lastmod></url>
@@ -84,6 +86,7 @@
   <url><loc>https://zumerlab.com/orbit/kit/time-picker.html</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/kit/timer.html</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/kit/wheel.html</loc><lastmod>2026-11-12</lastmod></url>
+  <url><loc>https://zumerlab.com/orbit/layouts.html</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/migrating.html</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/reference/arc.html</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://zumerlab.com/orbit/reference/bigbang.html</loc><lastmod>2026-11-12</lastmod></url>

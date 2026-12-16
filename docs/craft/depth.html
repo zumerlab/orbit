@@ -5,9 +5,9 @@
   <script async src="/zumerlab.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Depth layers · Orbit</title>
+  <title>Depth, 3D layouts and cameras · Orbit</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/craft/depth.html">
-  <meta name="description" content="Stack Orbit rings in 3D with .depth, data-depth and .layer-front. Layers keep their apparent size and animate when they move forward or back.">
+  <meta name="description" content="Tilt a dial, measure local angles, distribute HTML on a sphere or helix, and move through the scene with an Orbit camera.">
   <link rel="icon" href="../brand/favicon.svg">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/accent.js"></script>
@@ -18,8 +18,10 @@
   <nav class="site-nav" data-site-nav></nav>
   <main class="page">
     <article class="prose">
-<h1>Depth layers</h1>
-<p class="lede">Add <code>depth</code> to a <code>.gravity-spot</code> and its rings stack on the z axis. The layer in front is the one people read and use; the others wait behind it.</p>
+<h1>Depth and 3D layouts</h1>
+<p class="lede">A menu can follow a tilted ring. A timeline can climb a helix. Each item stays in the DOM, so a button can still take focus and a link can still open a page.</p>
+<p>Try the <a href="../demos/observatory.html">observatory</a> or inspect a point in the <a href="../demos/spatial.html">3D inspector</a>. Here you can <a href="#layers">stack rings</a>, <a href="#spatial">build a scene</a> and <a href="#local">read a tilted dial</a>.</p>
+<h2 id="layers">Stack rings</h2>
 <p>Each direct child of the <code>.depth</code> element is a layer: a ring, or a nested <code>.gravity-spot</code> when a layer needs several rings of its own.</p>
 <ul>
 <li><code>data-depth="1"</code> moves a layer one step back. Values go from <code>0</code> to <code>8</code>.</li>
@@ -82,6 +84,128 @@ document.querySelector('#next').addEventListener('click', () => {
 });
   </script>
 </figure>
+
+<h2 id="spatial">Build a scene</h2>
+<p>Put <code>.orbit-camera</code> on the <code>.bigbang</code> and <code>.depth</code> on its direct child. The camera moves every ring together. Drag the example to see how the points fill a <a href="../demos/spatial.html#sphere">sphere</a>. Replace <code>sphere</code> with <code>helix</code> in the HTML to wind them around the z axis.</p>
+<figure class="example" data-title="Orbit camera" data-height="340">
+  <script type="text/plain" data-html>
+<main class="stage">
+  <div class="bigbang orbit-camera" aria-label="Rotating point cloud">
+    <div class="gravity-spot depth">
+      <div class="orbit-8 sphere">
+        <div class="satellite orbit-lit" o-repeat="72"></div>
+      </div>
+    </div>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+.depth { --o-material: var(--accent); }
+.helix { --o-turns: 2.5; --o-rise: 64px; }
+  </script>
+  <script type="text/plain" data-js>
+const scene = document.querySelector('.bigbang');
+const camera = Orbit.camera(scene, { pitch: 32, yaw: -18, perspective: 750 });
+  </script>
+  <figcaption>Drag or use the arrow keys. Zoom with + and −. Home restores the initial view.</figcaption>
+</figure>
+<p>The camera reads <code>--o-pitch</code> and <code>--o-yaw</code> as CSS angles, <code>--o-zoom</code> as a scale and <code>--o-perspective</code> in unitless pixels. JavaScript accepts numeric degrees. Set <code>interactive: false</code> for external controls or use just the CSS class for a fixed view. Keep the nearest point closer to the center than the camera, especially when zooming in.</p>
+<pre><code class="language-js">camera.set({ yaw: camera.state.yaw + 15, zoom: 1.2 })
+camera.reset()   // back to the initial view
+camera.destroy() // remove controls and restore the original inline styles on unmount</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Where</th><th>What changes</th></tr></thead>
+<tbody>
+<tr><td>Any layer</td><td>Set <code>--o-tilt-x</code>, <code>--o-tilt-y</code> and <code>--o-tilt-z</code> to CSS angles. Each layer turns around its own center.</td></tr>
+<tr><td>Satellite or vector</td><td>Set <code>--o-z: 30</code> to lift a mark 30 CSS pixels from its ring, or use <code>data-depth="1"</code> to move it one step back. This offset follows the tilt.</td></tr>
+<tr><td><code>.sphere</code> ring</td><td>Distributes satellites over a sphere. Each point gets an equal-area band and advances by the golden angle, about 137.5°. The ring radius sets the sphere radius.</td></tr>
+<tr><td><a href="../demos/spatial.html#helix"><code>.helix</code> ring</a></td><td>Distributes satellites from end to end around the local z axis. <code>--o-turns</code> defaults to 2. <code>--o-rise</code> is a length per turn, by default 75% of the radius.</td></tr>
+<tr><td><code>.orbit-billboard</code> satellite</td><td>Keeps a label facing the viewer as its ring and the camera turn.</td></tr>
+<tr><td><code>.orbit-lit</code> satellite</td><td>Faces the viewer and shades <code>--o-material</code> with a highlight and a shadow. Adjust the light direction with <code>--o-light-x</code>, <code>--o-light-y</code> and <code>--o-light-z</code>. These are local CSS effects. They approximate reflections and do not cast shadows on other objects.</td></tr>
+</tbody></table></div>
+<p>Sphere and helix use satellite order. Use <code>o-weight</code> on an ordinary ring when you want unequal angular gaps. All three layouts accept <code>--o-from</code> and <code>.ccw</code>.</p>
+
+<h2 id="local">Read a tilted dial</h2>
+<p>Click a mark or move the slider. The amber mark has a weight of 3, so the next mark is 90° away. The angle on screen changes with the camera. The angle on the dial stays the same.</p>
+<figure class="example" data-title="Tilted dial" data-height="335">
+  <script type="text/plain" data-html>
+<main class="stage">
+  <div class="bigbang orbit-camera">
+    <div class="gravity-spot depth">
+      <div class="orbit-8 scale">
+        <div class="vector" o-repeat="60"></div>
+      </div>
+      <div class="orbit-9" id="dial">
+        <div class="satellite orbit-lit" o-weight="3"></div>
+        <div class="satellite orbit-lit" o-repeat="9"></div>
+        <div class="vector"></div>
+      </div>
+    </div>
+  </div>
+  <label class="controls">
+    Angle <input type="range" min="0" max="359" value="330">
+    <output>330°</output>
+  </label>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+.stage { grid-template-rows: 1fr auto; height: 100vh; }
+.stage > .bigbang {
+  --o-pitch: 48deg;
+  --o-yaw: -16deg;
+  width: min(100%, 100vh - 62px);
+  cursor: crosshair;
+}
+#dial {
+  --o-size-ratio: 1.65;
+  --o-material: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--faint);
+  border-radius: 50%;
+}
+[o-weight] { --o-material: var(--amber); }
+.scale .vector { --o-size-ratio: .32; background: var(--faint); }
+.scale .vector:nth-child(5n+1) { --o-size-ratio: .7; background: var(--text); }
+#dial::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+#dial .vector {
+  --o-size-ratio: 9;
+  --o-alignment: calc(var(--o-radius) / 2);
+  height: 4px;
+  background: var(--amber);
+  border-radius: 4px;
+  transition: rotate .18s ease-out;
+}
+output { width: 4ch; }
+  </script>
+  <script type="text/plain" data-js>
+const dial = document.querySelector('#dial');
+const needle = dial.querySelector('.vector');
+const slider = document.querySelector('input');
+const reading = document.querySelector('output');
+let angle = Number(slider.value);
+
+function point(target) {
+  angle += Orbit.angleDelta(angle, target);
+  needle.style.rotate = angle + 'deg';
+  slider.value = target;
+  reading.value = target + '°';
+}
+point(angle);
+slider.addEventListener('input', () => point(Number(slider.value)));
+document.querySelector('.bigbang').addEventListener('click', event => {
+  const mark = event.target.closest('.satellite');
+  const hit = mark ? Orbit.position(mark) : Orbit.pointer(dial, event, { space: 'local' });
+  if (hit && hit.radius > 1) point(Math.round(hit.angle) % 360);
+});
+  </script>
+  <figcaption>Try 359° and then 0°. The needle crosses north by one degree.</figcaption>
+</figure>
+<p><code>Orbit.pointer</code> returns <code>null</code> when a local plane is edge-on. For a batch of readings use <code>Orbit.plane</code> and take a new snapshot after the view moves. See <a href="runtime.html">runtime geometry</a> for projecting a point back to the screen.</p>
 
 <h2>A whole system as a layer</h2>
 <p>A layer can hold several rings, a label and a face that move together. Make it a nested <code>.gravity-spot</code> with <code>data-depth</code>. It has the same reach as its parent, so it needs no <code>--o-force</code>, and it does not block the pointer outside its satellites.</p>
@@ -226,7 +350,7 @@ document.addEventListener('pointerleave', () => {
 <ul>
 <li><strong>Layers are direct children of <code>.depth</code>.</strong> An element in between flattens the 3D context.</li>
 <li><strong>Rings outside <code>.depth</code> are not transformed.</strong> <code>data-depth</code> alone does nothing.</li>
-<li><strong>Satellites, vectors, sides, <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code> are never layers.</strong> They keep their own transforms; put them in a ring and move the ring.</li>
+<li><strong>Marks belong to rings.</strong> A satellite or vector can have its own z offset. To move sides, arcs and progress indicators together, move their ring.</li>
 <li><strong>Back layers still receive clicks.</strong> Rings ignore the pointer and satellites accept it, so a click on a satellite of a back layer reaches it. That is how the faces above come forward.</li>
 </ul>
 <p>The <a href="../demos/11-depth-layers.html">depth demo</a> has the gauges above at full size, and <a href="../examples/layered-status-rings.html">layered status rings</a> a fuller example with alerts.</p>

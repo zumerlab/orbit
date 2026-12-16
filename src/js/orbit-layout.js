@@ -43,6 +43,7 @@ function diagnose(ring) {
   }
   if (!composedClosest(ring, '.dev-orbit')) return false;
   for (const child of ring.children) {
+    if (child.hasAttribute('data-orbit-measure')) continue;
     if (orbitNumber(child) !== undefined) {
       warnOnce(child, 'nested-ring', `${describe(child)} is inside another ring. Rings must be direct children of .gravity-spot; ` +
         'to nest a system, put a .gravity-spot directly inside a .satellite.');
@@ -51,7 +52,7 @@ function diagnose(ring) {
         'wrap content as <div class="satellite"><div class="capsule">…</div></div>.');
     } else if (child.classList.contains('satellite')) {
       for (const inner of child.children) {
-        if (!inner.matches('.capsule, .gravity-spot, .bigbang')) {
+        if (!inner.matches('.capsule, .gravity-spot, .bigbang, [data-orbit-measure]')) {
           warnOnce(inner, 'satellite-child', `${describe(inner)} sits directly in a .satellite. Put content in a .capsule so it stays upright and centered.`);
         }
       }
@@ -239,7 +240,9 @@ function hasStylesheet(node) {
 
 // The inline properties the drawing reads: Orbit's own, and the font (arc
 // text is measured). Sizes reach the ResizeObserver on their own.
-const READ_INLINE = /^(?:--o-|font|letter-spacing|word-spacing)/;
+// Moving the camera changes only the projection. Keep drag events out of
+// discovery, slot numbering and SVG redraws, including in shadow trees.
+const READ_INLINE = /^(?:--o-(?!(?:yaw|pitch|zoom|perspective)$)|font|letter-spacing|word-spacing)/;
 
 function readDeclarations(text) {
   const declarations = new Map();
@@ -267,7 +270,7 @@ function inlineStyleChanged(before, after) {
 // an ancestor, leaves the drawing alone.
 function attributeMatters(record, target) {
   const name = record.attributeName;
-  if (name === 'class' || name === 'o-repeat' || name === 'o-weight') return true;
+  if (name === 'class' || name === 'o-repeat' || name === 'o-weight' || name === 'data-depth') return true;
   if (name === 'style') return inlineStyleChanged(record.oldValue, target.getAttribute('style'));
   return !!target.matches?.(VISUALS);
 }
@@ -322,6 +325,9 @@ function createState(scope) {
     for (const record of records) {
       const target = record.target.nodeType === 3 ? record.target.parentElement : record.target;
       if (!target || target.hasAttribute?.('data-orbit-measure')) continue;
+      // Measuring a plane must not schedule another layout or o-rendered event.
+      if (record.type === 'childList' && [...record.addedNodes, ...record.removedNodes]
+        .every(node => node.hasAttribute?.('data-orbit-measure'))) continue;
       if (record.type === 'attributes' && !attributeMatters(record, target)) continue;
       const structural = needsDiscovery(record, state);
       if (structural) state.scan = true;

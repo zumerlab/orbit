@@ -1,4 +1,5 @@
-import { angleDelta, lerpAngle, pointer } from './orbit-geometry.js';
+import { angleDelta, lerpAngle, plane, pointer, position, project } from './orbit-geometry.js';
+import { camera } from './orbit-camera.js';
 import { expandRepeats as repeat } from './orbit-repeat.js';
 import { layoutReady, refreshLayout } from './orbit-layout.js';
 import { warnOnce } from './orbit-dom.js';
@@ -8,6 +9,10 @@ const FIXED = /^[+-]?(?:\d+\.?\d*|\.\d+)px$/;
 
 const Orbit = {
   pointer,
+  plane,
+  project,
+  position,
+  camera,
   angleDelta,
   lerpAngle,
   repeat,

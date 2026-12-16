@@ -104,6 +104,7 @@ export function vscodeHtmlData() {
     globalAttributes: [
       { name: 'o-repeat', description: 'Total number of .vector, .satellite or .side elements to create on a ring, including this one. Integer from 1 to 10000.' },
       { name: 'o-weight', description: 'Relative size of the gap after a .satellite or .vector. Positive number, default 1.' },
+      { name: 'data-depth', description: 'Depth steps behind the front plane for a layer, satellite or vector in .depth.', values: Array.from({ length: 9 }, (_, n) => ({ name: String(n) })) },
     ],
     tags: elements.map(element => ({
       name: element.name,

@@ -1,16 +1,17 @@
 ---
 name: orbit
-description: Builds radial and circular interfaces with Orbit 2 (@zumer/orbit), a CSS layout system with a small runtime, in plain HTML or any framework. Use when the user asks for a gauge, dial, knob, radial or pie menu, donut chart, progress ring, activity rings, watch or clock face, compass, curved text along a circle, or any layout of items around a center, and whenever code mentions @zumer/orbit, bigbang, gravity-spot, orbit-N, satellite, capsule, o-arc, o-progress or dev-orbit. Covers install, the required structure, angle, range and size controls, the o-arc and o-progress elements, tested recipes, common mistakes and the runtime API.
+description: Builds radial and 3D interfaces with Orbit 2 (@zumer/orbit), a CSS layout system with a small runtime, in plain HTML or any framework. Use when the user asks for a gauge, dial, knob, radial or pie menu, donut chart, progress ring, activity rings, watch or clock face, compass, curved text along a circle, a sphere or helix of HTML elements, a tilted ring, an Orbit camera, or any layout of items around a center, and whenever code mentions @zumer/orbit, bigbang, gravity-spot, orbit-N, satellite, capsule, o-arc, o-progress or dev-orbit. Covers install, the required structure, angle, range and size controls, the o-arc and o-progress elements, tested recipes, common mistakes and the runtime API.
 ---
 
 # Orbit
 
-Orbit lays HTML out on circles. You write plain markup with a few classes; CSS does the geometry and a small runtime numbers the rings, spaces their children and draws the SVG arcs. This skill is for **Orbit 2.x**. Orbit 1.x worked differently (every system was 500px across and needed `Orbit.resize()`); do not write from memory of 1.x.
+Orbit arranges HTML around a center in two or three dimensions. CSS handles the geometry. A small runtime numbers the rings, spaces their children and draws the SVG arcs. This skill is for **Orbit 2.x**. Orbit 1.x worked differently (every system was 500px across and needed `Orbit.resize()`); do not write from memory of 1.x.
 
 ## When to use it
 
 - Use it for anything arranged around a center: gauges, dials, knobs, radial menus, donut and pie charts, progress rings, watch faces, compasses, curved labels, items on a circle.
-- Do not use it for page layout, navigation between screens, data fetching, or charts that are not radial (bars, lines). Orbit only places and draws; values, state and events are yours.
+- Use Flexbox for a row or column, Grid for a matrix and Orbit when position around a center matters. [Compare the same six colors in all three layouts](https://zumerlab.com/orbit/layouts.html).
+- For 3D, use a tilted ring for a dial, a sphere for a cloud of markers or a helix for a sequence. Orbit can handle camera input. Your application supplies the data and selection state.
 - If a ready-made component fits, Orbit Kit is the shortcut. It is a separate package with one tag per component (`<o-gauge>`, `<o-knob>`, `<o-donut>`, `<o-menu>`, `<o-clock>` and more): `npm install @zumer/orbit @zumer/orbit-kit`, then `import '@zumer/orbit-kit'` after the two Orbit imports. Docs: https://zumerlab.com/orbit/kit/
 
 ## Install
@@ -56,7 +57,7 @@ The script sets `window.Orbit`; the module exports `Orbit` (plus `OrbitArc`, `Or
 3. Centered content is `.orbit-0 > .satellite.at-center > .capsule`; size it with `--o-size-ratio` on `orbit-0` (its diameter in lanes: `12` reaches `orbit-6`).
 4. To nest a system, put a `.gravity-spot` directly inside a `.satellite`. It reaches the satellite's edge and starts from the defaults (nothing is inherited from the outer system).
 
-Rings, satellites and capsules are invisible until you style them with plain CSS (`border`, `background`, `border-radius`). Rings paint in document order: later rings are on top.
+Rings, satellites and capsules are invisible until you style them with plain CSS (`border`, `background`, `border-radius`). In a flat system, later rings paint on top. In a depth system, position along Z also affects what you see.
 
 ## Controls used most
 
@@ -73,7 +74,7 @@ Rings, satellites and capsules are invisible until you style them with plain CSS
 | `.spin-lock` | satellite | Content turns with its angle (top points at the center) instead of staying upright. |
 | `.at-top`, `.at-bottom`, `.at-top-left` … | bigbang | Puts the center on an edge or corner of the box (half and quarter dials). |
 | `--o-force` | gravity-spot | Reach. Leave it alone; set a length (`300px`) only for a fixed size, or `100cqw` to reach the width of a wide box. |
-| `.dev-orbit` | bigbang | Draws the lanes and warns about structure, overlapping labels and text outside the universe. |
+| `.dev-orbit` | bigbang | Draws the lanes and checks structure and 3D controls. In flat layouts it also checks overlaps and label overflow. |
 | `o-repeat="60"` | vector, satellite, side | Creates 60 marks including the original. Each kind on a ring gets numeric `--o-index` (from 0), `--o-count` and `--o-fraction` (0 to 1). |
 | `o-weight="2"` | satellite, vector | The gap after this mark weighs twice as much as the default gap. |
 
@@ -222,6 +223,29 @@ For raw numbers instead of percentages, set `--o-max` on the ring to their total
 
 Curved text (titles along a ring, labels that read upright at the bottom) is in [references/reference.md](references/reference.md#curved-text).
 
+## Spatial layouts
+
+Use matching CSS and JS from a build that includes `Orbit.camera`. Keep the usual hierarchy and add `depth` to the gravity spot. Put `sphere` or `helix` on a ring to distribute satellites in 3D. A plain ring can tilt with the same controls.
+
+```html
+<div class="bigbang orbit-camera" id="coil" aria-label="Helix">
+  <div class="gravity-spot depth">
+    <div class="orbit-7 helix" style="--o-turns: 2; --o-rise: 16cqw; --o-tilt-x: 35deg">
+      <div class="satellite orbit-lit" o-repeat="48"></div>
+    </div>
+  </div>
+</div>
+```
+
+```js
+// Run after the markup and Orbit runtime have loaded.
+const coil = document.querySelector('#coil');
+const camera = Orbit.camera(coil, { yaw: 20, pitch: 10 });
+// Call camera.destroy() when removing the view.
+```
+
+Drag or use arrow keys to rotate, +/− to zoom and Home to reset. Use `.orbit-billboard` on satellites with text to keep them facing the viewer. See [spatial controls and projection](references/reference.md#spatial-layouts) and the [3D inspector](https://zumerlab.com/orbit/demos/spatial.html).
+
 ## Mistakes to avoid
 
 Add `dev-orbit` to the `.bigbang` while building and read the console. Messages start with `[orbit]`. Structure and collision checks run only in developer mode. Remove the class when done.
@@ -238,13 +262,16 @@ Add `dev-orbit` to the `.bigbang` while building and read the console. Messages 
 | Non-numeric `value`, or `max` ≤ 0 | Nothing drawn; the console names the attribute | Fix the attribute. |
 | Text longer than its arc | Clipped; `<o-arc> text "…" overflows its arc` | Shorten, widen the range, `range="auto"` or `fit-range`. |
 | Expecting clicks or `:hover` on an arc | Nothing | Add `interactive`. |
+| A sphere or helix looks flat | Its ring lacks a depth context or the view looks down the axis. | Put the ring directly in `.gravity-spot.depth` and tilt it. |
+| A tilted dial tracks the wrong pointer angle | Screen and ring coordinates differ. | Use `Orbit.pointer(ring, event, { space: 'local' })` and handle `null` when edge-on. |
 
 ## Runtime API
 
-The runtime watches added, removed and reordered elements, changes to `class`, `o-repeat`, `o-weight`, inline `--o-*` properties, the attributes of `<o-arc>` and `<o-progress>`, and container size.
+The runtime watches added, removed and reordered elements, changes to `class`, `o-repeat`, `o-weight`, inline `--o-*` properties, the attributes of `<o-arc>` and `<o-progress>`, and container size. Camera changes use CSS transforms and leave the ring layout intact.
 
 - `Orbit.repeat(fragment)` expands marks synchronously when a detached template needs customization before insertion. Layout expands repeats automatically.
 - `Orbit.pointer(element, event)` returns `{ angle, radius, x, y }` measured from the element’s center. Degrees increase clockwise from north. Distances are in CSS pixels.
+- `Orbit.position(mark)` reads a satellite or vector relative to its ring. `Orbit.project(ring, point)` maps its local XYZ to viewport coordinates. Use `Orbit.plane(ring, z)` for multiple points at one depth. Check for `null` before using each result.
 - `Orbit.angleDelta(350, 10)` gives 20 degrees. `Orbit.lerpAngle(350, 10, 0.5)` returns 360 so a needle takes the shortest turn.
 
 - `await Orbit.ready()`: resolves when every pending layout is drawn. Accepts an element, document or shadow root. Use it in tests and before measuring.

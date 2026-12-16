@@ -37,7 +37,10 @@ $layer-selector: ':is(#{$orbit-selector}, [data-depth], .layer-front):not(.satel
     scale(calc(
       (1 + var(--o-depth-grow, 0) * var(--o-depth, 0)) *
       (1 - var(--o-depth-compensate, 1) * var(--o-z) / var(--o-perspective))
-    ));
+    ))
+    rotateZ(var(--o-tilt-z, 0deg))
+    rotateY(var(--o-tilt-y, 0deg))
+    rotateX(var(--o-tilt-x, 0deg));
   transform-style: preserve-3d;
   transition:
     transform var(--o-depth-duration, .8s) var(--o-depth-easing, cubic-bezier(.2, .8, .2, 1)),
