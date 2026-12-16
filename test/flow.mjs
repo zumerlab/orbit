@@ -197,6 +197,39 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     assert(spaced.every(item => item.inside && item.position === 'absolute'));
     assert(spaced.every(item => Math.abs(item.radius - 122) < .5), 'radius reserves both margins');
 
+    // Mirroring logical padding and margins does not resize any border
+    // box. Changing the inherited direction must still move the origin.
+    await padded.evaluate(el => {
+      el.style.cssText = 'width:340px;height:340px;padding-inline:80px 10px';
+      el.innerHTML = '<button style="width:56px;height:36px;margin-inline-start:8px">Go</button>'.repeat(5);
+      el.lastElementChild.className = 'at-center';
+    });
+    const checkCenter = async (x, y) => {
+      await ready();
+      const center = await padded.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        const button = el.lastElementChild.getBoundingClientRect();
+        return [button.left + button.width / 2 - box.left, button.top + button.height / 2 - box.top];
+      });
+      assert.deepEqual(center, [x, y], 'center child follows logical padding and margin');
+    };
+    await checkCenter(209, 170);
+    await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+    await checkCenter(131, 170);
+    await padded.evaluate(el => { el.dir = 'ltr'; });
+    await checkCenter(209, 170);
+    await padded.evaluate(el => el.removeAttribute('dir'));
+    await checkCenter(131, 170);
+    await page.evaluate(() => { document.body.style.direction = 'ltr'; });
+    await checkCenter(209, 170);
+    await page.evaluate(() => { document.body.style.writingMode = 'vertical-rl'; });
+    await checkCenter(170, 209);
+    await page.evaluate(() => {
+      document.body.style.removeProperty('writing-mode');
+      document.body.style.removeProperty('direction');
+      document.documentElement.removeAttribute('dir');
+    });
+
     await page.evaluate(({ css, styles, menu }) => {
       const shadow = document.body.appendChild(document.createElement('section')).attachShadow({ mode: 'open' });
       shadow.innerHTML = `<style>${css}${styles}</style>${menu}`;
