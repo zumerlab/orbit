@@ -45,7 +45,6 @@ async function openEditor(container, id, zone, period, short) {
   fig.dataset.title = model.name;
   fig.dataset.height = model.zone ? '400' : '360';
   const summary = container.querySelector('summary');
-  summary.textContent = 'Edit source';
   fig.addEventListener('input', () => { fig.dataset.edited = 'true'; }, { once: true });
   container.append(fig);
 

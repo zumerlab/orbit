@@ -38,11 +38,11 @@
   <div class="bigbang" role="img" aria-label="Hexagon surrounded by six circles">
     <div class="gravity-spot">
       <!-- Six circles, 60° apart, each as wide as the distance to the center. -->
-      <div class="orbit-5 petals" style="--o-size-ratio: 10"></div>
+      <div class="orbit-5 petals" style="--o-size-ratio: 10"><div class="satellite" o-repeat="6"></div></div>
       <!-- The hexagon: a system in a satellite, with six sides on its orbit-12. -->
       <div class="orbit-0" style="--o-size-ratio: 10">
         <div class="satellite at-center">
-          <div class="gravity-spot"><div class="orbit-12 hexagon"></div></div>
+          <div class="gravity-spot"><div class="orbit-12 hexagon"><div class="side" o-repeat="6"></div></div></div>
         </div>
       </div>
     </div>
@@ -50,12 +50,9 @@
 </div>
   </script>
   <script type="text/plain" data-css>
-.petals .satellite { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+body { background: #ebdfbf; --accent: #155546; --amber: #a33721; }
+.petals .satellite { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .hexagon .side { height: 2px; background: var(--amber); }
-  </script>
-  <script type="text/plain" data-js>
-document.querySelector('.petals').innerHTML = '<div class="satellite"></div>'.repeat(6);
-document.querySelector('.hexagon').innerHTML = '<div class="side"></div>'.repeat(6);
   </script>
 </figure>
 <ul>

@@ -44,11 +44,12 @@
 </main>
   </script>
   <script type="text/plain" data-css>
+body { background: #271f19; --amber: #ffc65d; --muted: #d9c6ae; }
 .stage { gap: 8px; align-content: center; }
 .stage > .dimmer { width: min(100%, 100vh - 70px); touch-action: none; cursor: grab; }
 .controls { margin: 0; }
 
-.dimmer o-progress { --o-stroke: none; --o-fill: var(--amber); --o-back-fill: #1d2630; }
+.dimmer o-progress { --o-stroke: none; --o-fill: var(--amber); --o-back-fill: #4d3d2f; }
 .handle-ring { rotate: var(--turn, 0deg); }
 .handle {
   width: 100%; aspect-ratio: 1; border-radius: 50%;

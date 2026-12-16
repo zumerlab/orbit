@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Analytics, cookie consent and events for zumerlab.com -->
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heliotrope · Orbit</title>
+  <link rel="canonical" href="https://zumerlab.com/orbit/examples/orbit-3/heliotrope.html">
+  <meta name="description" content="Change the seed count or unwind the disk into a spiral.">
+  <link rel="icon" href="../../brand/favicon.svg">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/accent.js"></script>
+</head>
+<body>
+<header data-site-head></header>
+<div class="site">
+  <nav class="site-nav" data-site-nav></nav>
+  <main class="page">
+    <article class="prose">
+<h1>Heliotrope</h1>
+<p class="lede">Change the seed count or unwind the disk into a spiral.</p>
+<figure class="example" data-height="480" data-title="Heliotrope">
+  <script type="text/plain" data-html>
+<main class="stage">
+  <div class="bigbang" role="img" aria-label="Sunflower with a spiral of seeds">
+    <div class="gravity-spot">
+      <div class="orbit-9 petals"><i class="satellite" o-repeat="55"></i></div>
+      <div class="orbit-8 petals inner"><i class="satellite" o-repeat="34"></i></div>
+      <div class="orbit-6" id="head" o-layout="fibonacci" o-turns="9" o-transition="650ms">
+        <i class="satellite" id="seed" o-repeat="377"></i>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <div>
+      <button o-bind="head:o-layout" value="fibonacci">Disk</button>
+      <button o-bind="head:o-layout" value="spiral">Spiral</button>
+    </div>
+    <label>Seeds <input type="range" min="55" max="520" value="377" o-bind="seed:o-repeat"></label>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+body { background: var(--ground); color: var(--ink); overflow: auto; }
+.stage {
+  height: 100vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+.stage > .bigbang { width: min(100%, 100vh - 108px); }
+.controls { justify-content: center; color: inherit; gap: 8px 18px; }
+.controls input { width: min(32vw, 150px); accent-color: var(--key); }
+.controls button { color: inherit; border-color: currentColor; background: transparent; }
+.controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+:focus-visible { outline-color: var(--key); }
+:root { --ground: #18342d; --ink: #fff1cc; --key: #ffca59; }
+.petals .satellite {
+  --o-transform-custom: rotate(calc(360deg * var(--o-index) / var(--o-count) - 12deg));
+  width: 6cqi;
+  height: 21cqi;
+  border-radius: 85% 0 75% 10%;
+  background: linear-gradient(70deg, #a94213, #f6a923 60%, #ffe684);
+  border: 1px solid #542e1426;
+}
+.inner { rotate: 4deg; }
+.inner .satellite {
+  width: 8cqi;
+  height: 20cqi;
+  background: linear-gradient(85deg, #9e3c0e, #ffb426 44%, #ffe38a);
+}
+#head { border-radius: 50%; background: #301c14; box-shadow: 0 0 0 1.7cqi #61331a; }
+#head .satellite {
+  --o-size-ratio: calc(.22 + .48 * var(--o-fraction));
+  background: hsl(calc(29 + 18 * var(--o-fraction)) 72% calc(24% + 47% * var(--o-fraction)));
+  border-radius: 60% 35%;
+  --o-transform-custom: rotate(calc(137.508deg * var(--o-index)));
+}
+#head .satellite:nth-child(5n) { background: #fff0a9; }
+  </script>
+</figure>
+<h2>How it works</h2>
+<p>Each seed uses the same HTML. <code>o-repeat</code> sets the count and <code>--o-fraction</code> controls the color and size. The petals sit on two separate rings. Switching paths moves the same seeds.</p>
+<p><a href="../index.html#orbit-3">Orbit 3 examples</a> · <a href="../../craft/declarative.html">Declarative layouts</a></p>
+    </article>
+    <nav data-pager></nav>
+  </main>
+</div>
+<script src="../../assets/site.js" data-root="../../"></script>
+</body>
+</html>

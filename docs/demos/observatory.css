@@ -15,8 +15,8 @@
   width: 19px; height: 19px; fill: none; stroke: currentColor;
   stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
 }
-.back { color: var(--muted); font-size: 13px; text-decoration: none; }
-.back:hover { color: var(--accent-ink); }
+.back { font-size: 14px; }
+.back:hover { color: var(--text); }
 .intro, .transport, .picker, .step, .profile, .facts, .settings, .view-data, .view-controls, .zoom, .labels {
   display: flex; align-items: center; justify-content: space-between;
 }
@@ -204,10 +204,10 @@
   background: linear-gradient(146deg, #161d2b, #111623 85%);
   display: grid; align-content: center;
 }
-.picker { color: var(--steel); font-size: 13px; }
+.picker { flex-wrap: wrap; gap: 8px; color: var(--steel); font-size: 13px; }
 .picker b { font: 13px var(--digits); margin-left: 6px; color: white; }
 .step { gap: 7px; }
-.step button { border-radius: 50%; }
+.step button { width: auto; padding-inline: 10px; border-radius: 0; }
 .profile { justify-content: flex-start; gap: 22px; margin: 22px 0; }
 .portrait { width: 30%; flex-shrink: 0; }
 .profile h2 { font-weight: 575; letter-spacing: -.04em; font-size: 30px; line-height: 1.18; }
@@ -241,7 +241,7 @@
 .sliders input::-moz-range-track { height: 4px; background: #394256; }
 .sliders input::-moz-range-progress { height: 4px; background: var(--signal); }
 .guide { margin-top: 17px; color: var(--soft); font-size: 14px; }
-.guide summary { cursor: pointer; color: var(--text); font-weight: 520; }
+.guide summary { width: fit-content; cursor: pointer; color: var(--accent-ink); padding-block: 9px; text-decoration: underline; text-underline-offset: 3px; }
 .guide p { margin: 12px 0; max-width: 85ch; }
 .guide nav { display: flex; gap: 24px; flex-wrap: wrap; }
 

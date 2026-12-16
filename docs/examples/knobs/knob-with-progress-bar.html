@@ -26,7 +26,7 @@
   <div class="bigbang knob" tabindex="0" role="slider" aria-label="Gain"
        aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0">
     <div class="gravity-spot">
-      <div class="orbit-11 range-270 from-225 fit-range ticks" id="ticks" style="--o-size-ratio: .7"></div>
+      <div class="orbit-11 range-270 from-225 fit-range ticks" id="ticks" style="--o-size-ratio: .7"><div class="vector" o-repeat="25"></div></div>
       <div class="orbit-10 range-270 from-225 track" style="--o-size-ratio: .8"><o-arc></o-arc></div>
       <!-- The arc fills its ring; the script moves the ring's start and range. -->
       <div class="orbit-10 gain" style="--o-size-ratio: .8"><o-arc shape="rounded"></o-arc></div>
@@ -47,6 +47,8 @@
 </main>
   </script>
   <script type="text/plain" data-css>
+body { background: #191f25; --accent: #80c6ff; --faint: #65788b; }
+.knob .body { border: 3px solid #11191f; }
 .stage > .knob { width: min(100%, 100vh - 40px); touch-action: none; cursor: grab; }
 .knob:active { cursor: grabbing; }
 
@@ -71,7 +73,6 @@
 .knob .readout strong { font-size: clamp(20px, 7cqmin, 30px); }
   </script>
   <script type="text/plain" data-js>
-document.getElementById('ticks').innerHTML = '<div class="vector"></div>'.repeat(25);
 const knob = document.querySelector('.knob'), gain = knob.querySelector('.gain');
 let value = 0;
 const set = v => {

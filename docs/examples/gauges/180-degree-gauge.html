@@ -44,15 +44,17 @@
 </main>
   </script>
   <script type="text/plain" data-css>
+body { background: #141e27; --muted: #c2d0da; }
+.rating .hub { box-shadow: 0 0 0 3px #151e29, 0 0 0 4px #8091a0; }
 .stage { gap: 14px; align-content: center; }
 .stage > .rating { width: min(100%, 520px, 200vh - 340px); aspect-ratio: 2 / 1; }
 
-.zones o-arc { --o-stroke: none; --o-fill: var(--c); opacity: .3; transition: opacity .3s; }
+.zones o-arc { --o-stroke: none; --o-fill: var(--c); opacity: .42; transition: opacity .3s; }
 .zones o-arc.on { opacity: 1; }
 .names o-arc { --o-fill: transparent; --o-stroke: none; --o-color: var(--muted); font-size: 13px; }
 .names o-arc.on { --o-color: var(--text); }
 
-.needle-ring { rotate: var(--needle, -90deg); transition: rotate .5s cubic-bezier(.3, 1.4, .5, 1); }
+.needle-ring { rotate: var(--needle, -90deg); transition: rotate .5s ease-out; }
 .needle { height: 4px; border-radius: 2px; background: var(--text); }
 .hub { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--panel); border: 2px solid var(--text); }
 .readout strong { color: var(--c); }

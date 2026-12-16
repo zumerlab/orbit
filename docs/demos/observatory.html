@@ -18,7 +18,7 @@
 <body>
 <header data-site-head></header>
 <main class="observatory">
-  <a class="back" href="../examples/index.html#demos">← All examples</a>
+  <a class="back" href="../examples/index.html#demos">All examples</a>
   <div class="intro">
     <div>
       <h1>Orbital observatory</h1>
@@ -113,12 +113,8 @@
       <div class="picker">
         <span>Planet <b id="position">02 / 04</b></span>
         <div class="step">
-          <button id="previous" aria-label="Previous planet">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
-          </button>
-          <button id="next" aria-label="Next planet">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-          </button>
+          <button id="previous" aria-label="Previous planet">Previous</button>
+          <button id="next" aria-label="Next planet">Next</button>
         </div>
       </div>
 
@@ -165,7 +161,7 @@
     <summary>How the observatory works</summary>
     <p>The four planets are fictional. Each <code>.orbit-N</code> sets a radius around the star. The X and Y sliders tilt that plane with <code>--o-tilt-x</code> and <code>--o-tilt-y</code>. Planet depth offsets only the selected satellite along its local Z axis with <code>--o-z</code>.</p>
     <p>Play advances <code>--o-from</code> at a different rate on each ring. The <code>orbit-lit</code> satellites face the camera and respond to a common light. Change the view to see which paths pass in front of the star.</p>
-    <p id="keys">Focus the sky and use the arrow keys to rotate, + and − to zoom, and Home to reset the camera. Use the planet arrows to select a body even when it is hidden.</p>
+    <p id="keys">Focus the sky and use the arrow keys to rotate, + and − to zoom, and Home to reset the camera. Use Previous and Next to select a planet even when it is hidden.</p>
     <nav aria-label="Observatory resources">
       <a href="../craft/depth.html">Depth layers</a>
       <a href="observatory.css">Styles</a>

@@ -10,7 +10,7 @@ Source: https://zumerlab.com/orbit/
 
 # HTML on circles.
 
-Flexbox follows a line. Grid organizes rows and columns. Orbit arranges HTML around a center. Try [`o-layout="orbit"`](https://zumerlab.com/orbit/layouts.html#container) on a group of links, or build a dial or a [3D scene](https://zumerlab.com/orbit/demos/observatory.html) with CSS and the Orbit runtime.
+Orbit arranges HTML around a center. Try [`o-layout="orbit"`](https://zumerlab.com/orbit/layouts.html#container) on a group of links, or build a dial or a [3D scene](https://zumerlab.com/orbit/demos/observatory.html) with CSS and the Orbit runtime.
 
 [Compare layouts](https://zumerlab.com/orbit/layouts.html)
 [See examples](https://zumerlab.com/orbit/examples/index.html)
@@ -20,7 +20,7 @@ Flexbox follows a line. Grid organizes rows and columns. Orbit arranges HTML aro
 
 ## A small solar system
 
-Orbit borrows its words from the sky. It sounds like a gimmick for about a minute. After that it is the easiest way to remember what each piece does.
+In the example below, the progress ring sits on the tenth of twelve lanes. Change `orbit-10` to `orbit-6` to move the ring halfway between the center and the edge.
 
 - `.bigbang` The universe. Its box is the only size you set.
 - `.gravity-spot` The center. Its gravity reaches the edge of the universe.
@@ -72,13 +72,13 @@ document.querySelector('input').addEventListener('input', (e) => {
 
 A whole Orbit: a progress ring and a label. Nothing in it has a size in pixels, so the same markup works as a badge or a full-screen dial. Move the slider, or open the code and change it.
 
-## Start somewhere
+## Guides and examples
 
-- [How Orbit thinks](https://zumerlab.com/orbit/universe.html): The model in one page, with live examples. Read this first.
+- [How Orbit thinks](https://zumerlab.com/orbit/universe.html): See how a ring gets its size and position.
 - [Build a knob](https://zumerlab.com/orbit/guide.html): From an empty box to a control you can drag, step by step.
-- [Examples](https://zumerlab.com/orbit/examples/index.html): Full pages with live controls, and small layouts to copy: gauges, a radar, watches, depth in 3D.
+- [Examples](https://zumerlab.com/orbit/examples/index.html): Edit the HTML for gauges, charts and clocks.
 - [Orbit Kit](https://zumerlab.com/orbit/kit/index.html): Ready-made gauges, donuts, knobs and clocks, one tag each.
-- [Migrating to Orbit 3](https://zumerlab.com/orbit/migrating.html): Coming from 2.x or 1.x? Keep your ring sizes and try a simpler way to draw ticks.
+- [Migrating to Orbit 3](https://zumerlab.com/orbit/migrating.html): Keep your ring sizes and update the markup for ticks.
 
 Orbit is open source under the MIT license, made by [Zumerlab](https://github.com/zumerlab). If it saves you time, you can [sponsor its development](https://github.com/sponsors/tinchox5). See how to upgrade from [Orbit 2.x](https://zumerlab.com/orbit/migrating.html#from-2-x) or [1.x](https://zumerlab.com/orbit/migrating.html#from-1-x).
 
@@ -405,7 +405,7 @@ This is common enough to have a class: [`.outward-y`](https://zumerlab.com/orbit
 .bigbang                          the universe: its box sets the size
 └── .gravity-spot                 the center; reaches the shorter side
     ├── .orbit-N                  a lane, N twelfths of the way out
-    │   ├── .satellite > .capsule ← your content
+    │   ├── .satellite > .capsule (your content)
     │   ├── .vector · .side       rays and chords
     │   └── <o-arc> · <o-progress>
     └── .orbit-M …
@@ -9568,29 +9568,36 @@ Source: https://zumerlab.com/orbit/examples/
 
 # Examples
 
-What you can build with Orbit. The first ones are full pages with live controls; start with the universe model, it shows how size works. The rest are smaller pieces with the code open under them: edit it, or copy the whole page.
+## Orbit 3
 
-Try [seven declarative layouts](https://zumerlab.com/orbit/craft/declarative.html) with editable HTML and CSS. Fit a menu, shape a field of particles, rotate a 3D scene or connect two moving systems.
+- [Heliotrope](https://zumerlab.com/orbit/examples/orbit-3/heliotrope.html): Change the seed count or unwind the disk into a spiral.
+- [Filament](https://zumerlab.com/orbit/examples/orbit-3/filament.html): Drag the sculpture to turn it. Change the surface without replacing the beads.
+- [Escapement](https://zumerlab.com/orbit/examples/orbit-3/escapement.html): Run two hands and a rotor from one time source. Slow the mechanism down or pause it.
+- [Circuit](https://zumerlab.com/orbit/examples/orbit-3/circuit.html): Choose a course and move the timing marker along it.
+- [Chord wheel](https://zumerlab.com/orbit/examples/orbit-3/chords.html): Pick a root note and compare the intervals in major and minor triads. Switch to a grid to keep the same notes in chromatic order.
+- [Archipelago](https://zumerlab.com/orbit/examples/orbit-3/archipelago.html): Adjust gravity and repulsion to redraw the shipping routes between two islands.
 
-Inspect the geometry of a [dial](https://zumerlab.com/orbit/demos/inspector.html) or a [3D layout](https://zumerlab.com/orbit/demos/spatial.html), rotate the [observatory](https://zumerlab.com/orbit/demos/observatory.html), or [measure layout time](https://zumerlab.com/orbit/demos/benchmark.html) with up to 2,000 marks. For ready-made components, see [Orbit Kit](https://zumerlab.com/orbit/kit/index.html).
+## Molecules
 
-## Full pages
+- [Molecules in 3D](https://zumerlab.com/orbit/examples/molecular-models.html): Rotate six PubChem models. Toggle the labels or hide the hydrogens.
+- [Caffeine and its relatives](https://zumerlab.com/orbit/examples/chemical_structures.html): Compare the methyl groups on caffeine, theobromine and theophylline.
+- [Benzene ring isomers](https://zumerlab.com/orbit/examples/benzene-isomers.html): Move a hydroxyl group to a different carbon with o-bind.
 
-- [The universe model](https://zumerlab.com/orbit/demos/00-universe.html): Resize the space and watch the system follow: lanes, reach and size.
-- [Playground](https://zumerlab.com/orbit/demos/playground.html): Satellites, stacked arcs and progress shapes with live controls.
-- [Progress rings](https://zumerlab.com/orbit/demos/01-minimal-gauge.html): Three goals, rounded ends, one thickness for all.
-- [Donut chart](https://zumerlab.com/orbit/demos/02-donut-multilayer.html): Stacked values with a hoverable legend.
-- [Radial menu](https://zumerlab.com/orbit/demos/03-radial-menu.html): Six wedges with icons, hover and keyboard.
+## Interactive demos
+
+- [The universe model](https://zumerlab.com/orbit/demos/00-universe.html): Resize the parent to see how Orbit sizes each ring.
+- [Playground](https://zumerlab.com/orbit/demos/playground.html): Change the geometry and read the resulting HTML.
+- [Progress rings](https://zumerlab.com/orbit/demos/01-minimal-gauge.html): Set a separate goal for each ring.
+- [Spending breakdown](https://zumerlab.com/orbit/demos/02-donut-multilayer.html): Hover over the legend to identify a slice.
+- [Radial menu](https://zumerlab.com/orbit/demos/03-radial-menu.html): Choose a wedge with the pointer or keyboard.
 - [Speedometer](https://zumerlab.com/orbit/demos/04-arrow-gauge.html): Ticks, numbers, zones and a needle on one 270° dial.
-- [Knob](https://zumerlab.com/orbit/demos/05-knob.html): Drag, scroll or use the keys; a system inside a satellite.
+- [Knob](https://zumerlab.com/orbit/demos/05-knob.html): Turn the knob by dragging, scrolling or using the keyboard.
 - [Half gauge](https://zumerlab.com/orbit/demos/06-semicircle.html): A battery in 20 cells on a 2:1 universe.
 - [Team map](https://zumerlab.com/orbit/demos/07-satellites.html): Faces on three rings, sized by closeness.
 - [Nested systems](https://zumerlab.com/orbit/demos/08-nested-orbits.html): A moon orbiting a planet orbiting a sun.
 - [Compass](https://zumerlab.com/orbit/demos/09-compass.html): A card that turns under a fixed mark.
 - [Radar](https://zumerlab.com/orbit/demos/10-radar.html): A sweeping beam and contacts that flash in time.
 - [Depth layers](https://zumerlab.com/orbit/demos/11-depth-layers.html): Composite layers in 3D, with tilt.
-- [World clocks](https://zumerlab.com/orbit/demos/gallery/index.html#clocks): Ten live clocks with city selectors and editable source.
-- [Radial dashboards](https://zumerlab.com/orbit/demos/gallery/index.html#dashboards): Ten interactive panels with sample data and editable source.
 
 ## Gauges
 
@@ -9642,7 +9649,13 @@ Inspect the geometry of a [dial](https://zumerlab.com/orbit/demos/inspector.html
 - [Layered status rings](https://zumerlab.com/orbit/examples/layered-status-rings.html): Channels stacked in depth; alerts come to the front.
 - [Sci-fi interface](https://zumerlab.com/orbit/examples/scifi.html): Arcs and dashes at different depths, tilting with the pointer.
 - [Abstract orbital map](https://zumerlab.com/orbit/examples/abstract_map.html): Planets that are systems of their own, each ring turning.
-- [Chemical structure](https://zumerlab.com/orbit/examples/chemical_structures.html): Caffeine, from sides and satellites.
+
+[Declarative layouts](https://zumerlab.com/orbit/craft/declarative.html)
+[Inspector](https://zumerlab.com/orbit/demos/inspector.html)
+[3D inspector](https://zumerlab.com/orbit/demos/spatial.html)
+[Observatory](https://zumerlab.com/orbit/demos/observatory.html)
+[Benchmark](https://zumerlab.com/orbit/demos/benchmark.html)
+[Orbit Kit](https://zumerlab.com/orbit/kit/index.html)
 
 ---
 
@@ -9667,9 +9680,9 @@ y —
 
 Pin
 
-←
+Previous
 
-→
+Next
 
 Angle
 
@@ -9687,7 +9700,7 @@ Start angle 0°
 
 First satellite weight 2
 
-[Edit the Bass example →](https://zumerlab.com/orbit/demos/gallery/index.html#spectrum/source/bass)
+[Edit the Bass example](https://zumerlab.com/orbit/demos/gallery/index.html#spectrum/source/bass)
 
 The angle starts at the top and increases clockwise. Radius is measured to the center of the mark in CSS pixels.
 
@@ -9717,9 +9730,9 @@ Y —
 
 ## Satellite
 
-←
+Previous
 
-→
+Next
 
 | Measure | Local | Screen |
 | X | | |
@@ -9766,7 +9779,7 @@ This inspector needs JavaScript to rotate the scene and measure the satellites.
 
 Source: https://zumerlab.com/orbit/demos/observatory.html
 
-[← All examples](https://zumerlab.com/orbit/examples/index.html#demos)
+[All examples](https://zumerlab.com/orbit/examples/index.html#demos)
 
 # Orbital observatory
 
@@ -9801,6 +9814,9 @@ Reset view
 
 Planet 02 / 04
 
+Previous
+Next
+
 ## Nerea
 
 Ocean world
@@ -9824,7 +9840,7 @@ The four planets are fictional. Each `.orbit-N` sets a radius around the star. T
 
 Play advances `--o-from` at a different rate on each ring. The `orbit-lit` satellites face the camera and respond to a common light. Change the view to see which paths pass in front of the star.
 
-Focus the sky and use the arrow keys to rotate, + and − to zoom, and Home to reset the camera. Use the planet arrows to select a body even when it is hidden.
+Focus the sky and use the arrow keys to rotate, + and − to zoom, and Home to reset the camera. Use Previous and Next to select a planet even when it is hidden.
 
 Enable JavaScript for the camera and planet controls.
 
@@ -9899,9 +9915,1151 @@ Where Orbit fits, where it does not, and which examples to start from.
 
 ---
 
+Source: https://zumerlab.com/orbit/demos/gallery/
+
+[All examples](https://zumerlab.com/orbit/examples/index.html#all)
+
+Local time
+
+# World clocks and dashboards
+
+24 h
+12 h
+
+Open a clock to change its city or a dashboard to compare sample data. Choose **Edit source** to try the code and copy a standalone page.
+
+Enable JavaScript to run the examples.
+
+---
+
+Source: https://zumerlab.com/orbit/examples/orbit-3/heliotrope.html
+
+# Heliotrope
+
+Change the seed count or unwind the disk into a spiral.
+
+```html
+<main class="stage">
+  <div class="bigbang" role="img" aria-label="Sunflower with a spiral of seeds">
+    <div class="gravity-spot">
+      <div class="orbit-9 petals"><i class="satellite" o-repeat="55"></i></div>
+      <div class="orbit-8 petals inner"><i class="satellite" o-repeat="34"></i></div>
+      <div class="orbit-6" id="head" o-layout="fibonacci" o-turns="9" o-transition="650ms">
+        <i class="satellite" id="seed" o-repeat="377"></i>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <div>
+      <button o-bind="head:o-layout" value="fibonacci">Disk</button>
+      <button o-bind="head:o-layout" value="spiral">Spiral</button>
+    </div>
+    <label>Seeds <input type="range" min="55" max="520" value="377" o-bind="seed:o-repeat"></label>
+  </div>
+</main>
+```
+
+```css
+body { background: var(--ground); color: var(--ink); overflow: auto; }
+.stage {
+  height: 100vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+.stage > .bigbang { width: min(100%, 100vh - 108px); }
+.controls { justify-content: center; color: inherit; gap: 8px 18px; }
+.controls input { width: min(32vw, 150px); accent-color: var(--key); }
+.controls button { color: inherit; border-color: currentColor; background: transparent; }
+.controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+:focus-visible { outline-color: var(--key); }
+:root { --ground: #18342d; --ink: #fff1cc; --key: #ffca59; }
+.petals .satellite {
+  --o-transform-custom: rotate(calc(360deg * var(--o-index) / var(--o-count) - 12deg));
+  width: 6cqi;
+  height: 21cqi;
+  border-radius: 85% 0 75% 10%;
+  background: linear-gradient(70deg, #a94213, #f6a923 60%, #ffe684);
+  border: 1px solid #542e1426;
+}
+.inner { rotate: 4deg; }
+.inner .satellite {
+  width: 8cqi;
+  height: 20cqi;
+  background: linear-gradient(85deg, #9e3c0e, #ffb426 44%, #ffe38a);
+}
+#head { border-radius: 50%; background: #301c14; box-shadow: 0 0 0 1.7cqi #61331a; }
+#head .satellite {
+  --o-size-ratio: calc(.22 + .48 * var(--o-fraction));
+  background: hsl(calc(29 + 18 * var(--o-fraction)) 72% calc(24% + 47% * var(--o-fraction)));
+  border-radius: 60% 35%;
+  --o-transform-custom: rotate(calc(137.508deg * var(--o-index)));
+}
+#head .satellite:nth-child(5n) { background: #fff0a9; }
+```
+
+## How it works
+
+Each seed uses the same HTML. `o-repeat` sets the count and `--o-fraction` controls the color and size. The petals sit on two separate rings. Switching paths moves the same seeds.
+
+[Orbit 3 examples](https://zumerlab.com/orbit/examples/index.html#orbit-3) · [Declarative layouts](https://zumerlab.com/orbit/craft/declarative.html)
+
+---
+
+Source: https://zumerlab.com/orbit/examples/orbit-3/filament.html
+
+# Filament
+
+Drag the sculpture to turn it. Change the surface without replacing the beads.
+
+```html
+<main class="stage">
+  <div class="bigbang" o-camera o-pitch="37" o-yaw="-18" o-perspective="820" aria-label="Copper and porcelain bead sculpture">
+    <div class="gravity-spot depth">
+      <div class="orbit-8" id="wire" o-layout="torus" o-path-ratio=".37" o-transition="600ms">
+        <i class="satellite orbit-lit" o-repeat="320"></i>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <button o-bind="wire:o-layout" value="torus">Torus</button>
+    <button o-bind="wire:o-layout" value="sphere">Sphere</button>
+    <button o-bind="wire:o-layout" value="helix">Helix</button>
+  </div>
+</main>
+```
+
+```css
+body { background: var(--ground); color: var(--ink); overflow: auto; }
+.stage {
+  height: 100vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+.stage > .bigbang { width: min(100%, 100vh - 108px); }
+.controls { justify-content: center; color: inherit; gap: 8px 18px; }
+.controls input { width: min(32vw, 150px); accent-color: var(--key); }
+.controls button { color: inherit; border-color: currentColor; background: transparent; }
+.controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+:focus-visible { outline-color: var(--key); }
+:root { --ground: #10161f; --ink: #f2ebdf; --key: #83c9ed; }
+#wire { --o-turns: 3.5; --o-rise: 15cqi; }
+#wire .satellite {
+  --o-material: hsl(calc(12 + 29 * var(--o-fraction)) 85% 63%);
+  --o-size-ratio: calc(.54 + .57 * var(--o-fraction));
+  --o-light-x: -.55;
+  --o-light-y: -.8;
+}
+#wire .satellite:nth-child(3n) { --o-material: #fff5e1; }
+#wire .satellite:nth-child(7n) { --o-material: #6cb1d0; }
+#wire[o-layout="helix"] .satellite { --o-size-ratio: .66; }
+```
+
+## How it works
+
+The camera belongs to the outer `.bigbang`. Its `.depth` container projects the beads in three dimensions. Each `orbit-lit` satellite keeps its face toward the camera. Try the arrow keys, then Home to reset.
+
+[Orbit 3 examples](https://zumerlab.com/orbit/examples/index.html#orbit-3) · [Declarative layouts](https://zumerlab.com/orbit/craft/declarative.html)
+
+---
+
+Source: https://zumerlab.com/orbit/examples/orbit-3/escapement.html
+
+# Escapement
+
+Run two hands and a rotor from one time source. Slow the mechanism down or pause it.
+
+```html
+<main class="stage">
+  <div class="bigbang" role="img" aria-label="Mechanical dial with two hands and a counter-rotating rotor">
+    <div class="gravity-spot">
+      <div class="orbit-11 minutes"><i class="vector" o-repeat="120"></i></div>
+      <div class="orbit-9 numbers">
+        <span class="satellite"><b class="capsule">0</b></span>
+        <span class="satellite"><b class="capsule">15</b></span>
+        <span class="satellite"><b class="capsule">30</b></span>
+        <span class="satellite"><b class="capsule">45</b></span>
+      </div>
+      <div class="orbit-6 rotor" o-sync="drive" o-ratio="-1.5">
+        <i class="vector" o-repeat="40"></i>
+      </div>
+      <div class="orbit-3 slow" o-sync="drive" o-ratio="1/5" o-phase="232deg"><i class="vector"></i></div>
+      <div class="orbit-4 fast" id="drive" o-period="12s" o-speed="1" o-phase="48deg"><i class="vector"></i></div>
+      <div class="orbit-0"><i class="satellite at-center pin"></i></div>
+    </div>
+  </div>
+  <div class="controls">
+    <button o-bind="drive:o-speed" value=".25">Quarter speed</button>
+    <button o-bind="drive:o-speed" value="1">Normal</button>
+    <label><input type="checkbox" o-bind="drive:o-paused"> Pause</label>
+  </div>
+</main>
+```
+
+```css
+body { background: var(--ground); color: var(--ink); overflow: auto; }
+.stage {
+  height: 100vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+.stage > .bigbang { width: min(100%, 100vh - 108px); }
+.controls { justify-content: center; color: inherit; gap: 8px 18px; }
+.controls input { width: min(32vw, 150px); accent-color: var(--key); }
+.controls button { color: inherit; border-color: currentColor; background: transparent; }
+.controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+:focus-visible { outline-color: var(--key); }
+:root { --ground: #d7d3c7; --ink: #202321; --key: #b4291c; }
+.stage > .bigbang {
+  background: #f6f3e7;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px #323630, inset 0 0 0 7px #ada692, 0 8px 12px #211b101f;
+}
+.minutes .vector { --o-size-ratio: .42; height: 1px; background: #635e51; }
+.minutes .vector:nth-child(5n + 1) { --o-size-ratio: 1.3; height: 2px; background: var(--ink); }
+.numbers { --o-size-ratio: 2.5; color: var(--ink); }
+.numbers b { font-size: 54cqi; font-weight: 480; }
+.rotor {
+  background: repeating-radial-gradient(#bc8944 0 1px, #dcae67 1px 3px);
+  border: .6cqi solid #604d30;
+  border-radius: 50%;
+}
+.rotor .vector { --o-size-ratio: 1.35; height: 1.3cqi; background: #ac7b39; }
+.rotor::after { content: ''; position: absolute; inset: 13%; border-radius: 50%; background: repeating-conic-gradient(#876231 0deg 9deg, #393732 9deg 60deg); }
+.slow .vector { --o-size-ratio: 9; height: 2.3cqi; background: var(--ink); }
+.fast .vector { --o-size-ratio: 13; height: .7cqi; background: #db3524; }
+.pin { --o-size-ratio: 1.6; border-radius: 50%; background: #db3524; border: 1.4cqi solid #262923; }
+.controls input { width: auto; }
+```
+
+## How it works
+
+The red hand turns once in 12 seconds. The black hand follows at one fifth of that speed. The brass rotor turns in the opposite direction. All three respond to the same `o-speed` and `o-paused` controls. Reduced motion pauses the mechanism.
+
+[Orbit 3 examples](https://zumerlab.com/orbit/examples/index.html#orbit-3) · [Declarative layouts](https://zumerlab.com/orbit/craft/declarative.html)
+
+---
+
+Source: https://zumerlab.com/orbit/examples/orbit-3/circuit.html
+
+# Circuit
+
+Choose a course and move the timing marker along it.
+
+```html
+<main class="stage">
+  <div class="bigbang" role="img" aria-label="Lap progress along a closed course">
+    <div class="gravity-spot">
+      <div class="orbit-11" id="route" o-layout="path" o-transition="480ms"
+        o-path="M10 50 Q0 44 8 34 L26 12 Q32 6 43 10 L92 24 Q103 27 95 38 L83 51 Q79 56 73 51 L62 39 Q56 33 50 40 L32 64 Q26 71 20 63 Z">
+        <i class="satellite" o-repeat="140"></i>
+      </div>
+    </div>
+    <header>Split time <output for="lap"></output></header>
+    <footer>Lap distance <b></b></footer>
+  </div>
+  <div class="controls">
+    <label>Course
+      <select o-bind="route:o-path">
+        <option value="M10 50 Q0 44 8 34 L26 12 Q32 6 43 10 L92 24 Q103 27 95 38 L83 51 Q79 56 73 51 L62 39 Q56 33 50 40 L32 64 Q26 71 20 63 Z">Hills</option>
+        <option value="M10 28 Q10 5 33 5 H68 Q91 5 91 28 V35 Q91 58 68 58 H33 Q10 58 10 35 Z">Oval</option>
+      </select>
+    </label>
+    <label>Lap <input id="lap" type="range" value="62"></label>
+  </div>
+</main>
+```
+
+```css
+body { background: var(--ground); color: var(--ink); overflow: auto; }
+.stage {
+  height: 100vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+.stage > .bigbang { width: min(100%, 100vh - 108px); }
+.controls { justify-content: center; color: inherit; gap: 8px 18px; }
+.controls input { width: min(32vw, 150px); accent-color: var(--key); }
+.controls button { color: inherit; border-color: currentColor; background: transparent; }
+.controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+:focus-visible { outline-color: var(--key); }
+:root { --ground: #14222e; --ink: #f1f6fa; --key: #c5f35b; }
+.bigbang { position: relative; }
+header, footer {
+  position: absolute;
+  inset-inline: 2%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font: 450 4cqi var(--font);
+  color: #b0bfcf;
+  border-block-end: 1px solid #40505d;
+}
+header { top: 1%; }
+footer { bottom: 1%; }
+output, b { font: 520 6cqi var(--mono); color: var(--ink); }
+#route .satellite { --o-size-ratio: .53; background: #60747f; border-radius: 50%; }
+#route .past { background: var(--key); }
+#route .current { --o-size-ratio: 1.5; z-index: 2; background: #f85538; border: .8cqi solid white; }
+select { font: inherit; padding: 6px; color: inherit; background: var(--ground); }
+```
+
+```js
+const lap = document.querySelector('#lap');
+Orbit.repeat(document);
+const points = [...document.querySelectorAll('#route .satellite')];
+function update() {
+  const position = Math.round(lap.valueAsNumber * points.length / 100);
+  points.forEach((point, i) => {
+    point.classList.toggle('past', i < position);
+    point.classList.toggle('current', i === position % points.length);
+  });
+  document.querySelector('output').value = (lap.valueAsNumber * .86).toFixed(2) + ' s';
+  document.querySelector('b').textContent = lap.value + '%';
+}
+lap.addEventListener('input', update);
+update();
+```
+
+## How it works
+
+The course is an SVG path in `o-path`. Orbit places 140 satellites at equal distances along it. The range control changes the highlighted distance, so the timing display also works on a new course.
+
+[Orbit 3 examples](https://zumerlab.com/orbit/examples/index.html#orbit-3) · [Declarative layouts](https://zumerlab.com/orbit/craft/declarative.html)
+
+---
+
+Source: https://zumerlab.com/orbit/examples/orbit-3/chords.html
+
+# Chord wheel
+
+Pick a root note and compare the intervals in major and minor triads. Switch to a grid to keep the same notes in chromatic order.
+
+```html
+<main class="stage">
+  <div class="instrument">
+    <div id="notes" o-layout="orbit" role="group" aria-label="Root note">
+      <button>C</button><button>C♯</button><button>D</button><button>D♯</button>
+      <button>E</button><button>F</button><button>F♯</button><button>G</button>
+      <button>G♯</button><button>A</button><button>A♯</button><button>B</button>
+    </div>
+    <output aria-live="polite"></output>
+  </div>
+  <div class="controls">
+    <label><select aria-label="Chord quality"><option>Major</option><option>Minor</option></select></label>
+    <button o-bind="notes:o-layout" value="orbit">Wheel</button>
+    <button o-bind="notes:o-layout" value="grid">Grid</button>
+  </div>
+</main>
+```
+
+```css
+body { background: var(--ground); color: var(--ink); overflow: auto; }
+.stage {
+  height: 100vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+.stage > .bigbang { width: min(100%, 100vh - 108px); }
+.controls { justify-content: center; color: inherit; gap: 8px 18px; }
+.controls input { width: min(32vw, 150px); accent-color: var(--key); }
+.controls button { color: inherit; border-color: currentColor; background: transparent; }
+.controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+:focus-visible { outline-color: var(--key); }
+:root { --ground: #efded1; --ink: #302627; --key: #b53122; }
+.instrument { width: min(96%, 100vh - 120px); position: relative; container-type: inline-size; }
+#notes { width: 100%; aspect-ratio: 1; gap: 4px; grid-template-columns: repeat(4, 1fr); justify-items: center; align-items: center; }
+#notes[data-orbit-flow] { border-radius: 50%; background: radial-gradient(circle, #f7eae0 0 42%, transparent 42.5% 60%, #a8918144 60% 61%, transparent 61%); }
+#notes button { padding: 0; width: 16cqi; height: 16cqi; border-radius: 50%; font: 540 5cqi var(--font); border: 1px solid #b89f8e; color: var(--ink); background: #f7eae0; }
+#notes .tone { background: #362a2d; color: #fff5ec; }
+#notes [aria-pressed="true"] { background: #b53122; color: white; }
+output { font: 550 5cqi var(--font); display: block; text-align: center; }
+[data-orbit-flow] + output { position: absolute; inset: 42% 18%; display: grid; place-items: center; }
+select { font: inherit; padding: 7px; color: inherit; background: var(--ground); border: 1px solid currentColor; }
+```
+
+```js
+const keys = [...document.querySelectorAll('#notes button')];
+const quality = document.querySelector('select');
+let root = 0;
+function draw() {
+  const tones = [0, quality.selectedIndex ? 3 : 4, 7].map(n => (root + n) % 12);
+  keys.forEach((key, i) => {
+    key.setAttribute('aria-pressed', i === root);
+    key.classList.toggle('tone', tones.includes(i));
+  });
+  document.querySelector('output').value = tones.map(i => keys[i].textContent).join('  ·  ');
+}
+keys.forEach((key, i) => key.addEventListener('click', () => { root = i; draw(); }));
+quality.addEventListener('change', draw);
+draw();
+```
+
+## How it works
+
+The twelve notes are ordinary buttons. The outer control changes `o-layout` on their parent. The chord calculation stays independent of the layout, so the selected notes survive every switch.
+
+[Orbit 3 examples](https://zumerlab.com/orbit/examples/index.html#orbit-3) · [Declarative layouts](https://zumerlab.com/orbit/craft/declarative.html)
+
+---
+
+Source: https://zumerlab.com/orbit/examples/orbit-3/archipelago.html
+
+# Archipelago
+
+Adjust gravity and repulsion to redraw the shipping routes between two islands.
+
+```html
+<main class="stage">
+  <div class="bigbang" role="img" aria-label="Network of island ports">
+    <span o-link="north a"></span><span o-link="north b"></span>
+    <span o-link="north c"></span><span o-link="south d"></span>
+    <span o-link="south e"></span><span o-link="south f"></span>
+    <span o-link="a d"></span><span o-link="c f"></span>
+    <div class="gravity-spot">
+      <div class="orbit-11 edge"><i class="vector" o-repeat="96"></i></div>
+      <div class="orbit-10" id="sea" o-layout="force" o-gravity=".6" o-repel="6">
+        <div class="satellite hub" id="north" o-pin="-.38 -.29" o-mass="5"><span class="capsule">N</span></div>
+        <div class="satellite hub" id="south" o-pin=".38 .29" o-mass="5"><span class="capsule">S</span></div>
+        <i class="satellite" id="a" o-attract="north"></i>
+        <i class="satellite" id="b" o-attract="north"></i>
+        <i class="satellite" id="c" o-attract="north"></i>
+        <i class="satellite" id="d" o-attract="south"></i>
+        <i class="satellite" id="e" o-attract="south"></i>
+        <i class="satellite" id="f" o-attract="south"></i>
+        <i class="satellite islet" o-repeat="34"></i>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <label>Repulsion <input type="range" min=".3" max="8" step=".1" value="6" o-bind="sea:o-repel"></label>
+    <label>Gravity <input type="range" min=".3" max="5" step=".1" value=".6" o-bind="sea:o-gravity"></label>
+  </div>
+</main>
+```
+
+```css
+body { background: var(--ground); color: var(--ink); overflow: auto; }
+.stage {
+  height: 100vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+.stage > .bigbang { width: min(100%, 100vh - 108px); }
+.controls { justify-content: center; color: inherit; gap: 8px 18px; }
+.controls input { width: min(32vw, 150px); accent-color: var(--key); }
+.controls button { color: inherit; border-color: currentColor; background: transparent; }
+.controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+:focus-visible { outline-color: var(--key); }
+:root { --ground: #102c37; --ink: #fcf6da; --key: #fba26c; }
+.edge { border: 1px solid #a9eae557; border-radius: 50%; }
+.edge .vector { height: 1px; --o-size-ratio: .25; background: #80a9af; }
+.edge .vector:nth-child(8n + 1) { --o-size-ratio: .8; background: #f9f3dc; }
+[o-link] { background: #c2dbdd; height: 1.5px; }
+#sea .satellite { --o-size-ratio: 1.1; border-radius: 50%; background: #72dbc0; box-shadow: 0 0 0 .7cqi var(--ground); }
+#sea .islet { --o-size-ratio: .42; background: #668d96; box-shadow: none; }
+#sea .hub { --o-size-ratio: 3; color: #142f35; font: 700 5cqi var(--font); }
+#sea #south, #sea [o-attract="south"] { background: var(--key); }
+```
+
+## How it works
+
+Two fixed islands anchor the map. Each colored port uses `o-attract` to stay near its home island. The lines use `o-link` to track the ports while the layout settles.
+
+[Orbit 3 examples](https://zumerlab.com/orbit/examples/index.html#orbit-3) · [Declarative layouts](https://zumerlab.com/orbit/craft/declarative.html)
+
+---
+
+Source: https://zumerlab.com/orbit/examples/molecular-models.html
+
+# Molecules in 3D
+
+Turn a molecule with the mouse or arrow keys. Hide the hydrogen atoms to compare the carbon skeletons, or switch on labels to identify each element.
+
+```html
+<main>
+  <header>
+    <div><h2>Caffeine</h2><output></output></div>
+    <span class="key" aria-label="Element colors"></span>
+  </header>
+  <div class="bigbang" id="model" aria-label="Rotatable molecular model">
+    <div class="gravity-spot depth"></div>
+  </div>
+  <div class="controls">
+    <select aria-label="Molecule"></select>
+    <label><input type="checkbox" id="hydrogen" checked> Hydrogen</label>
+    <label><input type="checkbox" id="labels"> Labels</label>
+    <button id="reset">Reset view</button>
+  </div>
+</main>
+```
+
+```css
+body { background: #101824; color: #edf4fb; overflow: auto; }
+main { display: grid; height: 100vh; grid-template: auto minmax(180px, 1fr) auto / minmax(0, 1fr); }
+header, .controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding: 14px 20px; }
+h2 { font: 520 21px/1.2 var(--font); margin: 0 0 4px; }
+output { font: 15px var(--font); color: #bdcbd9; }
+.key { display: flex; gap: 12px; font-size: 13px; }
+.key span { display: flex; align-items: center; gap: 5px; }
+.key span::before { content: ""; border-radius: 50%; width: 10px; height: 10px; background: var(--o-material, #49dcc6); }
+[data-element="C"] { --o-material: #8598ad; }
+[data-element="H"] { --o-material: #f6f7f0; }
+[data-element="N"] { --o-material: #428bff; }
+[data-element="O"] { --o-material: #ff5040; }
+#model { height: 100%; width: 100%; aspect-ratio: auto; overflow: clip; touch-action: none; }
+#model:focus-visible { outline-offset: -3px; }
+/* Compose the camera with each object so WebKit keeps the atoms and
+   cylinder ends together even when it flattens nested 3D layers. */
+#model .depth {
+  transform: none;
+  --view: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
+    rotateX(var(--o-pitch)) rotateY(var(--o-yaw));
+}
+#model .satellite {
+  transform: var(--view) var(--o-lift) var(--o-transform) var(--o-face) var(--o-transform-custom);
+  pointer-events: none; --o-light-x: -.35; --o-light-y: -.45;
+}
+#model .capsule { color: white; font: 600 clamp(10px, 42cqi, 18px) var(--font); text-shadow: 0 1px 3px #000; }
+#model:not(.labeled) .capsule { display: none; }
+#model [data-element="H"] .capsule { color: #132235; text-shadow: 0 0 3px white; }
+.rod, .rod i { position: absolute; left: 0; top: 0; transform-origin: left center; }
+.rod { height: 0; transform-style: preserve-3d; pointer-events: none; }
+.rod i { width: 100%; height: calc(1.04 * var(--radius)); background: var(--tone); backface-visibility: hidden; }
+.controls { justify-content: center; border-top: 1px solid #2b3646; color: #d7e4f0; }
+select, button { border: 1px solid #4a5a6e; color: inherit; background: #182332; border-radius: 0; font: inherit; padding: 7px 9px; }
+input { accent-color: #8ac6ff; }
+@media (max-width: 410px) {
+  header, .controls { padding: 10px; gap: 8px 12px; }
+  .key { gap: 7px; }
+  h2 { font-size: 17px; }
+}
+```
+
+```js
+// PubChem 3D conformers. Atom rows are [element, x, y, z] in angstroms.
+// Each bond is [first atom index, second atom index, bond order].
+const models = {
+  Caffeine: {
+    cid: 2519,
+    atoms: [
+      ["O", 0.47, 2.5688, 0.0006],
+      ["O", -3.1271, -0.4436, -0.0003],
+      ["N", -0.9686, -1.3125, 0],
+      ["N", 2.2182, 0.1412, -0.0003],
+      ["N", -1.3477, 1.0797, -0.0001],
+      ["N", 1.4119, -1.9372, 0.0002],
+      ["C", 0.8579, 0.2592, -0.0008],
+      ["C", 0.3897, -1.0264, -0.0004],
+      ["C", 0.0307, 1.422, -0.0006],
+      ["C", -1.9061, -0.2495, -0.0004],
+      ["C", 2.5032, -1.1998, 0.0003],
+      ["C", -1.4276, -2.696, 0.0008],
+      ["C", 3.1926, 1.2061, 0.0003],
+      ["C", -2.2969, 2.1881, 0.0007],
+      ["H", 3.5163, -1.5787, 0.0008],
+      ["H", -1.0451, -3.1973, -0.8937],
+      ["H", -2.5186, -2.7596, 0.0011],
+      ["H", -1.0447, -3.1963, 0.8957],
+      ["H", 4.1992, 0.7801, 0.0002],
+      ["H", 3.0468, 1.8092, -0.8992],
+      ["H", 3.0466, 1.8083, 0.9004],
+      ["H", -1.8087, 3.1651, -0.0003],
+      ["H", -2.9322, 2.1027, 0.8881],
+      ["H", -2.9346, 2.1021, -0.8849]
+    ],
+    bonds: [
+      [0, 8, 2], [1, 9, 2], [2, 7, 1], [2, 9, 1], [2, 11, 1],
+      [3, 6, 1], [3, 10, 1], [3, 12, 1], [4, 8, 1], [4, 9, 1],
+      [4, 13, 1], [5, 7, 1], [5, 10, 2], [6, 7, 2], [6, 8, 1],
+      [10, 14, 1], [11, 15, 1], [11, 16, 1], [11, 17, 1], [12, 18, 1],
+      [12, 19, 1], [12, 20, 1], [13, 21, 1], [13, 22, 1], [13, 23, 1]
+    ]
+  },
+  Theobromine: {
+    cid: 5429,
+    atoms: [
+      ["O", 1.0169, 2.5593, 0.0007],
+      ["O", -3.2233, 0.7239, 0.0003],
+      ["N", 2.0485, -0.2897, -0.0002],
+      ["N", -1.4263, -0.7738, -0.0001],
+      ["N", -1.0941, 1.6022, -0.0002],
+      ["N", 0.6813, -2.0534, 0.0002],
+      ["C", 0.7793, 0.211, 0],
+      ["C", -0.0389, -0.8897, 0.0003],
+      ["C", 0.3079, 1.5577, -0.0005],
+      ["C", -2.0066, 0.5172, -0.0004],
+      ["C", 1.9378, -1.657, 0],
+      ["C", -2.2674, -1.9623, 0],
+      ["C", 3.2847, 0.4546, -0.0001],
+      ["H", 2.8008, -2.3089, 0.0001],
+      ["H", -1.51, 2.5297, 0.0001],
+      ["H", -2.0485, -2.5526, 0.895],
+      ["H", -2.0476, -2.5534, -0.8943],
+      ["H", -3.3287, -1.7011, -0.0007],
+      ["H", 3.3153, 1.0747, -0.8993],
+      ["H", 3.3154, 1.0741, 0.8995],
+      ["H", 4.1291, -0.2394, -0.0004]
+    ],
+    bonds: [
+      [0, 8, 2], [1, 9, 2], [2, 6, 1], [2, 10, 1], [2, 12, 1],
+      [3, 7, 1], [3, 9, 1], [3, 11, 1], [4, 8, 1], [4, 9, 1],
+      [4, 14, 1], [5, 7, 1], [5, 10, 2], [6, 7, 2], [6, 8, 1],
+      [10, 13, 1], [11, 15, 1], [11, 16, 1], [11, 17, 1], [12, 18, 1],
+      [12, 19, 1], [12, 20, 1]
+    ]
+  },
+  Theophylline: {
+    cid: 2153,
+    atoms: [
+      ["O", -0.4586, 2.7181, 0.0003],
+      ["O", -2.4695, -1.5249, -0.0002],
+      ["N", -0.1456, -1.409, 0.0001],
+      ["N", -1.4928, 0.6039, -0.0001],
+      ["N", 2.1381, 1.247, -0.0001],
+      ["N", 2.2775, -0.978, 0.0003],
+      ["C", 0.9676, -0.5796, -0.0003],
+      ["C", 0.8536, 0.7838, -0.0007],
+      ["C", -0.385, 1.4926, -0.0005],
+      ["C", -1.4424, -0.837, -0.0004],
+      ["C", 0.0267, -2.8565, 0.0002],
+      ["C", -2.8288, 1.1905, 0.0009],
+      ["C", 2.9591, 0.1491, 0.0005],
+      ["H", 2.4315, 2.215, 0.0001],
+      ["H", 0.5848, -3.1483, -0.8947],
+      ["H", -0.9352, -3.3753, 0.0006],
+      ["H", 0.5853, -3.1481, 0.895],
+      ["H", -2.8044, 2.2826, 0.0009],
+      ["H", -3.3655, 0.841, 0.8886],
+      ["H", -3.3668, 0.841, -0.8862],
+      ["H", 4.0359, 0.2409, 0.001]
+    ],
+    bonds: [
+      [0, 8, 2], [1, 9, 2], [2, 6, 1], [2, 9, 1], [2, 10, 1],
+      [3, 8, 1], [3, 9, 1], [3, 11, 1], [4, 7, 1], [4, 12, 1],
+      [4, 13, 1], [5, 6, 1], [5, 12, 2], [6, 7, 2], [7, 8, 1],
+      [10, 14, 1], [10, 15, 1], [10, 16, 1], [11, 17, 1], [11, 18, 1],
+      [11, 19, 1], [12, 20, 1]
+    ]
+  },
+  Methane: {
+    cid: 297,
+    atoms: [
+      ["C", 0, 0, 0],
+      ["H", 0.5541, 0.7996, 0.4965],
+      ["H", 0.6833, -0.8134, -0.2536],
+      ["H", -0.7782, -0.3735, 0.6692],
+      ["H", -0.4593, 0.3874, -0.9121]
+    ],
+    bonds: [
+      [0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1]
+    ]
+  },
+  Benzene: {
+    cid: 241,
+    atoms: [
+      ["C", -1.2131, -0.6884, 0],
+      ["C", -1.2028, 0.7064, 0.0001],
+      ["C", -0.0103, -1.3948, 0],
+      ["C", 0.0104, 1.3948, -0.0001],
+      ["C", 1.2028, -0.7063, 0],
+      ["C", 1.2131, 0.6884, 0],
+      ["H", -2.1577, -1.2244, 0],
+      ["H", -2.1393, 1.2564, 0.0001],
+      ["H", -0.0184, -2.4809, -0.0001],
+      ["H", 0.0184, 2.4808, 0],
+      ["H", 2.1394, -1.2563, 0.0001],
+      ["H", 2.1577, 1.2245, 0]
+    ],
+    bonds: [
+      [0, 1, 2], [0, 2, 1], [0, 6, 1], [1, 3, 1], [1, 7, 1],
+      [2, 4, 2], [2, 8, 1], [3, 5, 2], [3, 9, 1], [4, 5, 1],
+      [4, 10, 1], [5, 11, 1]
+    ]
+  },
+  Water: {
+    cid: 962,
+    // Rotated into the XY plane so the opening view shows both O–H bonds.
+    atoms: [
+      ["O", 0, 0, 0],
+      ["H", -0.76347, -0.59670, 0],
+      ["H", 0.76347, -0.59670, 0]
+    ],
+    bonds: [
+      [0, 1, 1], [0, 2, 1]
+    ]
+  }
+};
+
+const scene = document.querySelector('#model');
+const world = scene.querySelector('.depth');
+const camera = Orbit.camera(scene, { pitch: -20, yaw: 11, perspective: 1200 });
+const picker = document.querySelector('select');
+const hydrogen = document.querySelector('#hydrogen');
+const labels = document.querySelector('#labels');
+for (const name of Object.keys(models)) picker.add(new Option(name, name));
+
+function node(tag, name, parent) {
+  const el = document.createElement(tag);
+  el.className = name;
+  parent.append(el);
+  return el;
+}
+
+// The same scale applies to all three axes. Each atom faces the Orbit camera.
+function atom(parent, [x, y, z], element, scale) {
+  const ring = node('div', 'orbit-12', parent);
+  const ball = node('div', 'satellite orbit-lit', ring);
+  const diameter = scale * (element === 'H' ? .58 : .96);
+  ring.style.setProperty('--o-from', Math.atan2(x, -y) + 'rad');
+  ball.style.setProperty('--o-alignment', 'calc(var(--o-radius) - ' + Math.hypot(x, y) + 'px)');
+  ball.style.setProperty('--o-z', z);
+  // A billboard has no volume. Draw its face in front of the bond ends.
+  ball.style.setProperty('--o-transform-custom', 'translateZ(' + diameter * .49 + 'px)');
+  ball.style.width = ball.style.height = diameter + 'px';
+  ball.dataset.element = element;
+  node('span', 'capsule', ball).textContent = element;
+}
+
+// A cylinder shares the camera's 3D context with the atoms. Its axis runs
+// from one center to the other. Parallel cylinders represent double bonds.
+function bond(parent, a, b, order, scale, fromH, toH) {
+  const [x, y, z] = b.map((v, i) => v - a[i]);
+  const azimuth = Math.atan2(y, x);
+  const elevation = Math.atan2(z, Math.hypot(x, y));
+  const radius = scale * (order === 1 ? .105 : .067);
+  for (let i = 0; i < order; i++) {
+    const offset = (i - (order - 1) / 2) * .23 * scale;
+    const rod = node('div', 'rod', parent);
+    const inset = (fromH ? .24 : .42) * scale;
+    const end = (toH ? .24 : .42) * scale;
+    rod.style.width = Math.hypot(x, y, z) - inset - end + 'px';
+    rod.style.setProperty('--radius', radius + 'px');
+    rod.style.transform = `var(--view) translate3d(${a[0]}px, ${a[1]}px, ${a[2]}px)
+      rotateZ(${azimuth}rad) rotateY(${-elevation}rad) translate(${inset}px, ${offset}px)`;
+    for (let j = 0; j < 8; j++) {
+      const face = node('i', '', rod);
+      const angle = j * Math.PI / 4;
+      face.style.transform = `translateY(-50%) rotateX(${angle}rad) translateZ(${radius}px)`;
+      face.style.setProperty('--tone', `hsl(211 19% ${61 + 18 * Math.sin(angle)}%)`);
+    }
+  }
+}
+
+function draw() {
+  const { atoms, bonds } = models[picker.value];
+  const center = [1, 2, 3].map(k => {
+    const axis = atoms.map(row => row[k]);
+    return (Math.max(...axis) + Math.min(...axis)) / 2;
+  });
+  const coords = atoms.map(([, x, y, z]) => [x - center[0], center[1] - y, z - center[2]]);
+  const reach = Math.max(...coords.map(p => Math.hypot(...p))) + .6;
+  const scale = .49 * Math.min(scene.clientWidth, scene.clientHeight) / reach;
+  const positions = coords.map(p => p.map(n => n * scale));
+  const visible = i => hydrogen.checked || atoms[i][0] !== 'H';
+  const fragment = document.createDocumentFragment();
+  for (const [a, b, order] of bonds) {
+    if (visible(a) && visible(b)) bond(fragment, positions[a], positions[b], order, scale,
+      atoms[a][0] === 'H', atoms[b][0] === 'H');
+  }
+  atoms.forEach(([element], i) => {
+    if (visible(i)) atom(fragment, positions[i], element, scale);
+  });
+  world.replaceChildren(fragment);
+}
+
+function choose() {
+  const { atoms } = models[picker.value];
+  const key = document.querySelector('.key');
+  key.replaceChildren();
+  let formula = '';
+  const counts = new Map();
+  for (const [symbol] of atoms) counts.set(symbol, (counts.get(symbol) || 0) + 1);
+  const symbols = [...counts.keys()].sort();
+  // Hill notation puts carbon and hydrogen first in carbon compounds.
+  if (counts.has('C')) {
+    const priority = el => el === 'C' ? 0 : el === 'H' ? 1 : 2;
+    symbols.sort((a, b) => priority(a) - priority(b));
+  }
+  for (const symbol of symbols) {
+    const count = counts.get(symbol);
+    const label = node('span', '', key);
+    label.dataset.element = label.textContent = symbol;
+    formula += symbol + (count > 1 ? String(count).replace(/\d/g, n => '₀₁₂₃₄₅₆₇₈₉'[n]) : '');
+  }
+  document.querySelector('h2').textContent = picker.value;
+  document.querySelector('output').value = formula;
+  scene.setAttribute('aria-label', picker.value + ', ' + formula + '. Rotate with the arrow keys.');
+  hydrogen.checked = true;
+  camera.reset();
+  draw();
+}
+picker.onchange = choose;
+hydrogen.onchange = draw;
+labels.onchange = () => scene.classList.toggle('labeled', labels.checked);
+document.querySelector('#reset').onclick = camera.reset;
+choose();
+let frame;
+const resize = new ResizeObserver(() => {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(draw);
+});
+resize.observe(scene);
+window.addEventListener('pagehide', event => {
+  if (!event.persisted) {
+    resize.disconnect();
+    cancelAnimationFrame(frame);
+    camera.destroy();
+  }
+});
+```
+
+## Using another structure
+
+In the JS tab, add a record to `models`. Each atom has an element symbol and three coordinates in angstroms. A bond names two atoms by their position in the list, starting at zero, followed by the bond order. The menu and formula come from that record.
+
+The diagram uses illustrative atom sizes. Hiding hydrogen changes the view only. The formula still counts every atom. Press Home to reset the camera or use + and − to zoom.
+
+The coordinates and bond tables come from PubChem’s computed 3D conformers for [caffeine](https://pubchem.ncbi.nlm.nih.gov/compound/2519), [theobromine](https://pubchem.ncbi.nlm.nih.gov/compound/5429), [theophylline](https://pubchem.ncbi.nlm.nih.gov/compound/2153), [methane](https://pubchem.ncbi.nlm.nih.gov/compound/297), [benzene](https://pubchem.ncbi.nlm.nih.gov/compound/241), [water](https://pubchem.ncbi.nlm.nih.gov/compound/962). The example includes the data locally.
+
+[Caffeine in two dimensions](https://zumerlab.com/orbit/examples/chemical_structures.html) · [Camera controls](https://zumerlab.com/orbit/craft/declarative.html#camera)
+
+[Molecule examples](https://zumerlab.com/orbit/examples/index.html#molecules)
+
+---
+
+Source: https://zumerlab.com/orbit/examples/chemical_structures.html
+
+# Caffeine and its relatives
+
+Compare caffeine, theobromine and theophylline. The two rings stay together. Look for the nitrogen that carries a hydrogen in place of a methyl group.
+
+```html
+<main>
+  <header>
+    <h2>Caffeine</h2>
+    <output>C₈H₁₀N₄O₂</output>
+  </header>
+  <div class="bigbang" id="structure" role="img" aria-label="Caffeine"></div>
+  <div class="controls">
+    <select aria-label="Compound">
+      <option>Caffeine</option>
+      <option>Theobromine</option>
+      <option>Theophylline</option>
+    </select>
+    <label><input type="checkbox"> Atom IDs</label>
+  </div>
+</main>
+```
+
+```css
+body { background: #f5f1e7; color: #20313b; overflow: auto; }
+main { height: 100vh; display: grid; grid-template: auto minmax(190px, 1fr) auto / 1fr; }
+header, .controls { display: flex; justify-content: space-between; align-items: center; padding: 14px 5%; gap: 8px; }
+h2 { margin: 0; font-size: clamp(17px, 4vw, 22px); font-weight: 550; }
+output { font-size: 17px; }
+.controls { border-top: 1px solid #c2c4ba; color: #263940; }
+select { font: inherit; background: transparent; color: inherit; padding: 6px; border: 1px solid #747f7d; }
+input { accent-color: #176582; }
+:focus-visible { outline-color: #176582; }
+#structure { position: relative; height: 100%; aspect-ratio: auto; }
+.core { left: -8cqmin; }
+[o-link] { background: #273d48; }
+[o-link].double { height: 7px; border-block: 2px solid #273d48; background: transparent; }
+.satellite { overflow: visible; }
+.atom {
+  position: absolute; white-space: nowrap; background: #f5f1e7;
+  padding: .12em .2em; font: 600 clamp(13px, 3.3vw, 18px)/1.1 var(--font);
+}
+.atom:empty { display: none; }
+[data-element="O"] { color: #ab361f; }
+[data-element="N"] { color: #115b98; }
+```
+
+```js
+const drawing = document.querySelector('#structure');
+const compound = document.querySelector('select');
+const ids = document.querySelector('input');
+
+function element(parent, className) {
+  const el = document.createElement('div');
+  el.className = className;
+  parent.append(el);
+  return el;
+}
+
+// One Orbit lane sets the bond length everywhere.
+function lane(center) {
+  const spot = element(drawing, 'gravity-spot');
+  if (center) spot.setAttribute('o-center', center);
+  else spot.classList.add('core');
+  return element(spot, 'orbit-5');
+}
+function atom(ring, id, angle, text = id[0] === 'C' ? '' : id[0]) {
+  const point = element(ring, 'satellite');
+  point.id = id;
+  if (angle !== undefined) point.classList.add('angle-' + angle);
+  const label = element(point, 'atom');
+  label.dataset.element = id[0];
+  label.textContent = ids.checked && /^[CN]\d$/.test(id) ? id : text;
+}
+function bond(a, b, order = 1) {
+  const line = element(drawing, order === 2 ? 'double' : '');
+  line.setAttribute('o-link', a + ' ' + b);
+  drawing.prepend(line);
+}
+function branch(from, to, angle, order = 1, label) {
+  atom(lane(from), to, angle, label);
+  bond(from, to, order);
+}
+
+function render() {
+  drawing.replaceChildren();
+  const ring = lane();
+  const core = ['C6', 'C5', 'C4', 'N3', 'C2', 'N1'];
+  core.forEach((id, i) => {
+    atom(ring, id);
+    bond(id, core[(i + 1) % 6], id === 'C5' ? 2 : 1);
+  });
+
+  // The pentagon reuses C5 and C4, including their double bond.
+  branch('C5', 'N7', 72);
+  branch('N7', 'C8', 144);
+  branch('C4', 'N9', 108);
+  bond('C8', 'N9', 2);
+
+  branch('C6', 'O6', 0, 2);
+  branch('C2', 'O2', 240, 2);
+  const name = compound.value;
+  branch('N1', 'group1', 300, 1, name === 'Theobromine' ? 'H' : 'H₃C');
+  branch('N3', 'group3', 180, 1, 'CH₃');
+  branch('N7', 'group7', 18, 1, name === 'Theophylline' ? 'H' : 'CH₃');
+  document.querySelector('h2').textContent = name;
+  document.querySelector('output').value = name === 'Caffeine' ? 'C₈H₁₀N₄O₂' : 'C₇H₈N₄O₂';
+  drawing.setAttribute('aria-label', name + ' structural formula');
+}
+compound.onchange = ids.onchange = render;
+render();
+```
+
+## Sharing atoms between rings
+
+Turn on Atom IDs to find C5 and C4. Both rings share these two carbon atoms. The second ring only needs three more vertices. Each call to `branch` centers a new system on an existing atom with `o-center` and connects the two IDs with `o-link`.
+
+```
+branch('C5', 'N7', 72);
+branch('N7', 'C8', 144);
+branch('C4', 'N9', 108);
+bond('C8', 'N9', 2);
+```
+
+The last argument to `bond` sets the bond order. Change `orbit-5` to `orbit-4` in `lane` to shorten every bond together. The helper functions live in this example’s JS tab.
+
+The methyl positions follow the ChEBI entries for [caffeine](https://www.ebi.ac.uk/chebi/CHEBI:27732), [theobromine](https://www.ebi.ac.uk/chebi/CHEBI:28946) and [theophylline](https://www.ebi.ac.uk/chebi/CHEBI:28177). You can also [turn the molecules in 3D](https://zumerlab.com/orbit/examples/molecular-models.html).
+
+## Drawing caffeine with sides and vectors
+
+The original drawing places a six-membered and a five-membered ring side by side. Each ring of bonds is a polygon of `.side` elements, each atom a satellite.
+
+```html
+<div class="stage">
+  <div class="bigbang molecule" role="img" aria-label="Structure of caffeine">
+    <!-- A reach of 150cqmin draws everything half again as large. -->
+    <div class="gravity-spot" style="--o-force: 150cqmin">
+      <!-- The six-membered ring: a system as wide as the universe, two lanes left of center. -->
+      <div class="orbit-2" style="--o-size-ratio: 24">
+        <div class="satellite angle-270">
+          <div class="gravity-spot">
+            <div class="orbit-3 bonds"><div class="side" o-repeat="6"></div></div>
+            <!-- Two carbonyl double bonds and two methyl groups. -->
+            <div class="orbit-3" style="--o-size-ratio: 2.6">
+              <div class="vector outer-orbit angle-0"></div>
+              <div class="vector outer-orbit angle-180"></div>
+              <div class="vector outer-orbit angle-240"></div>
+              <div class="vector outer-orbit angle-300"></div>
+            </div>
+            <div class="orbit-3" style="--o-size-ratio: .5">
+              <div class="satellite angle-180 atom n"><div class="capsule">N</div></div>
+              <div class="satellite angle-300 atom n"><div class="capsule">N</div></div>
+            </div>
+            <!-- Groups on the outside, spread over half the circle, counterclockwise. -->
+            <div class="orbit-6 range-180 ccw fit-range" style="--o-size-ratio: .5">
+              <div class="satellite inner-orbit atom o"><div class="capsule">O</div></div>
+              <div class="satellite atom"><div class="capsule">H<sub>3</sub>C</div></div>
+              <div class="satellite atom o"><div class="capsule">O</div></div>
+              <div class="satellite atom"><div class="capsule">CH<sub>3</sub></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- The five-membered ring, its center placed so the two rings share a bond. -->
+      <div class="orbit-3 shrink-35" style="--o-size-ratio: 24">
+        <div class="satellite angle-90">
+          <div class="gravity-spot">
+            <div class="orbit-3 shrink-25 from-36 bonds"><div class="side" o-repeat="5"></div></div>
+            <div class="orbit-3 shrink-75 from-36 double"></div>
+            <div class="orbit-3 shrink-25" style="--o-size-ratio: 2.4"><div class="vector outer-orbit angle-18"></div></div>
+            <div class="orbit-3 shrink-25" style="--o-size-ratio: .6">
+              <div class="satellite angle-18 atom n"><div class="capsule">N</div></div>
+              <div class="satellite angle-165 atom n"><div class="capsule">N</div></div>
+            </div>
+            <div class="orbit-6 shrink-5" style="--o-size-ratio: .6">
+              <div class="satellite angle-18 atom"><div class="capsule">CH<sub>3</sub></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="readout"><strong>C<sub>8</sub>H<sub>10</sub>N<sub>4</sub>O<sub>2</sub></strong><span>Caffeine</span></p>
+</div>
+```
+
+```css
+body { --bg: #f5f1e7; --text: #183242; --blue: #135b9c; --coral: #b23224; --muted: #465566; }
+.molecule .side, .molecule .vector { background: #33434a; }
+body { background: var(--bg); }
+.stage { gap: 4px; }
+.stage > .bigbang { width: min(100%, 100vh - 90px); }
+.molecule { color: #33434a; }
+.vector, .side { height: 2px; }
+.molecule .vector:is(.angle-0, .angle-240) {
+  height: 6px; border-block: 2px solid currentColor; background: transparent;
+}
+/* An atom hides the bonds behind its letter with the page color. */
+.atom { background: var(--bg); font-size: 15px; font-weight: 600; color: var(--text); }
+.atom .capsule { width: max-content; padding: 2px; background: var(--bg); }
+.atom sub { font-size: .7em; }
+.n { color: var(--blue); }
+.o { color: var(--coral); }
+.readout { margin: 0; }
+.readout strong { font-size: 20px; letter-spacing: 0; }
+```
+
+```js
+// Six sides make the hexagon. The pentagon is drawn twice: once whole, once with
+// every other side left out, slightly inside, for the double bonds.
+document.querySelector('.molecule .double').innerHTML =
+  ['hidden', '', 'hidden', '', 'hidden'].map((c) => `<div class="side" ${c}></div>`).join('');
+```
+
+## How it's built
+
+- Sides connect neighboring places on a ring, so six [`.side`](https://zumerlab.com/orbit/reference/side.html) elements make a hexagon and five a pentagon. The double bonds of the pentagon are a second, smaller pentagon with every other side hidden.
+- Each ring of atoms is its own `.gravity-spot` inside a satellite as wide as the universe, so both use lanes of the same size. See [gravity spot](https://zumerlab.com/orbit/reference/gravity-spot.html).
+- The hexagon's satellite sits two lanes left of the center, the pentagon's on `orbit-3 shrink-35` to the right: the distance at which the two rings share a bond. `--o-force: 150cqmin` makes the reach larger than the universe, so the molecule fills the frame.
+- Atoms are satellites at fixed angles. Their background is the page color, which hides the bonds behind each letter.
+- The bonds to the outside are [vectors](https://zumerlab.com/orbit/reference/vector.html) at `angle-N`; methyls and oxygens ride on `orbit-6`, spread over half the circle with `range-180 ccw fit-range`.
+
+Benzene, pyridine or furan use the same parts with a different number of sides.
+
+## Related
+
+[Molecule examples](https://zumerlab.com/orbit/examples/index.html#molecules)
+
+- [Geometric square mandala](https://zumerlab.com/orbit/examples/mandalas/geometric-square-mandala.html): systems inside satellites
+- [Hexagonal flower](https://zumerlab.com/orbit/examples/mandalas/index.html#starters): a hexagon of sides
+- [Sides](https://zumerlab.com/orbit/reference/side.html)
+
+---
+
+Source: https://zumerlab.com/orbit/examples/benzene-isomers.html
+
+# Benzene ring isomers
+
+Move the second OH group around a benzene ring. Three buttons change the attachment point using only Orbit attributes and CSS.
+
+```html
+<main>
+  <header aria-live="polite">
+    <strong class="ortho">Catechol</strong>
+    <strong class="meta">Resorcinol</strong>
+    <strong class="para">Hydroquinone</strong>
+    <span>C₆H₆O₂</span>
+  </header>
+  <div class="bigbang" role="img" aria-label="Benzene ring with two hydroxyl groups">
+    <i o-link="c1 c2"></i><i o-link="c2 c3"></i>
+    <i o-link="c3 c4"></i><i o-link="c4 c5"></i>
+    <i o-link="c5 c6"></i><i o-link="c6 c1"></i>
+    <i o-link="c1 first"></i><i o-link="joint second"></i>
+
+    <div class="gravity-spot">
+      <div class="orbit-3 aromatic"></div>
+      <div class="orbit-5">
+        <i class="satellite" id="c1"></i>
+        <i class="satellite" id="c2"></i>
+        <i class="satellite" id="c3"></i>
+        <i class="satellite" id="c4"></i>
+        <i class="satellite" id="c5"></i>
+        <i class="satellite" id="c6"></i>
+      </div>
+      <div class="orbit-10">
+        <div class="satellite" id="first"><b>OH</b></div>
+      </div>
+    </div>
+
+    <!-- Both endpoints move when the selected carbon changes. -->
+    <div class="gravity-spot" id="arm" o-center="c2">
+      <div class="orbit-0"><i class="satellite at-center" id="joint"></i></div>
+      <div class="orbit-5">
+        <div class="satellite" id="second"><b>OH</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="controls" role="group" aria-label="Positions of the two OH groups">
+    <button o-bind="arm:o-center" value="c2">1,2 ortho</button>
+    <button o-bind="arm:o-center" value="c3">1,3 meta</button>
+    <button o-bind="arm:o-center" value="c4">1,4 para</button>
+  </div>
+</main>
+```
+
+```css
+body { --paper: #122e32; --ink: #e0f4df; background: var(--paper); color: var(--ink); overflow: auto; }
+main { height: 100vh; display: grid; grid-template: auto minmax(180px, 1fr) auto / minmax(0, 1fr); }
+header { display: flex; justify-content: space-between; align-items: center; padding: 14px 5%; }
+strong { display: none; font-size: clamp(17px, 4vw, 22px); font-weight: 500; }
+.bigbang { height: 100%; aspect-ratio: auto; position: relative; }
+.aromatic { border-radius: 50%; border: 2px solid var(--ink); }
+[o-link] { height: 2px; background: var(--ink); }
+.satellite b { color: #ffb488; font-size: clamp(14px, 4vw, 20px); padding: .2em; background: var(--paper); }
+#arm[o-center="c2"] { --o-from: 60deg; }
+#arm[o-center="c3"] { --o-from: 120deg; }
+#arm[o-center="c4"] { --o-from: 180deg; }
+main:has([o-center="c2"]) .ortho,
+main:has([o-center="c3"]) .meta,
+main:has([o-center="c4"]) .para { display: block; }
+.controls { gap: 6px; justify-content: center; padding: 14px 6px; border-top: 1px solid #396064; }
+button { color: var(--ink); border: 1px solid #729796; padding: 9px; background: transparent; }
+button[aria-pressed="true"] { color: var(--paper); background: var(--ink); }
+```
+
+## Changing the attachment point
+
+The six satellites are the vertices of a benzene ring. The circle represents the delocalized electrons. One OH group stays on carbon 1. Each button sets `o-center` on the second group’s gravity spot to a different carbon ID. CSS sets the outward angle and `o-link` follows both endpoints.
+
+Compare the three [dihydroxybenzene structures](https://en.wikipedia.org/wiki/Dihydroxybenzenes). The positions change, but each molecule has six carbons, six hydrogens and two oxygens.
+
+[Caffeine and its relatives](https://zumerlab.com/orbit/examples/chemical_structures.html) · [Molecules in 3D](https://zumerlab.com/orbit/examples/molecular-models.html)
+
+[Molecule examples](https://zumerlab.com/orbit/examples/index.html#molecules)
+
+---
+
 Source: https://zumerlab.com/orbit/demos/00-universe.html
 
-[← All examples](https://zumerlab.com/orbit/examples/index.html#demos)
+[All examples](https://zumerlab.com/orbit/examples/index.html#demos)
 
 # The universe sets the size.
 
@@ -9942,19 +11100,11 @@ Sits on its ring. It is also a universe: a `.gravity-spot` inside it reaches the
 
 Source: https://zumerlab.com/orbit/demos/playground.html
 
-Orbit Playground
-
-# Move the pieces. Test the geometry.
-
-Compose with Orbit's primitives: rings, satellites, arcs and progress. Each universe fills its box and orbit-12 touches the edge; the controls change the HTML and CSS live.
-
-01
+# Orbit Playground
 
 ## Satellite distribution
 
-8 SATELLITES
-
-bigbang → gravity-spot → orbit → satellite
+8 satellites
 
 Satellites 8
 
@@ -9964,35 +11114,27 @@ Start angle 0°
 
 Universe width 320 px
 
-Rotate DOM order
+Move last satellite to the start
 Inspect layout
-Go up to 80 to pass the old 60-item CSS limit. Change the width: the rings follow the universe.
-
-Show the HTML
+Set the range to 180° to place the satellites on a semicircle.
 
 ```
 
 ```
-
-02
 
 ## Stacked arcs
 
-65% TOTAL
+65% total
 
 Arc A · green 40%
 
-A to zeroSwap segments
+Set A to 0%Swap segments
 
-The orange arc is 25%. Change the green one and watch the next segment move, even at zero.
-
-Show the HTML
+The orange arc takes up 25% of the ring. Its start angle depends on the order of the arcs.
 
 ```
 
 ```
-
-03
 
 ## Progress and shapes
 
@@ -10002,21 +11144,19 @@ Value 63%
 
 EndingRoundedStraightArrowCircle ACircle BSlashZigzag
 
-Try 0 and 100, and change the ending. The track keeps its 270° range.
-
-Show the HTML
+The track spans 270°. At 50%, the bar covers 135°.
 
 ```
 
 ```
 
-More: [The universe model](https://zumerlab.com/orbit/demos/00-universe.html)[Constellation](https://zumerlab.com/orbit/demos/07-satellites.html)[Nested systems](https://zumerlab.com/orbit/demos/08-nested-orbits.html)[Donut](https://zumerlab.com/orbit/demos/02-donut-multilayer.html)
+[The universe model](https://zumerlab.com/orbit/demos/00-universe.html)[Team map](https://zumerlab.com/orbit/demos/07-satellites.html)[Nested systems](https://zumerlab.com/orbit/demos/08-nested-orbits.html)[Donut](https://zumerlab.com/orbit/demos/02-donut-multilayer.html)
 
 ---
 
 Source: https://zumerlab.com/orbit/demos/01-minimal-gauge.html
 
-[← All examples](https://zumerlab.com/orbit/examples/index.html#demos) 01 / 11
+[All examples](https://zumerlab.com/orbit/examples/index.html#demos) 01 / 11
 
 0% of today's goals
 
@@ -10039,7 +11179,7 @@ Stand
 
 Source: https://zumerlab.com/orbit/demos/02-donut-multilayer.html
 
-[← All examples](https://zumerlab.com/orbit/examples/index.html#demos) 02 / 11
+[All examples](https://zumerlab.com/orbit/examples/index.html#demos) 02 / 11
 
 $0 spent in May
 
@@ -10057,7 +11197,7 @@ Each category is an `<o-arc value>`. Values are shares of 100, and arcs stack in
 
 Source: https://zumerlab.com/orbit/demos/03-radial-menu.html
 
-[← All examples](https://zumerlab.com/orbit/examples/index.html#demos) 03 / 11
+[All examples](https://zumerlab.com/orbit/examples/index.html#demos) 03 / 11
 
 Menu pick one
 
@@ -10078,7 +11218,7 @@ Hover, click, or use Tab and Enter.
 
 Source: https://zumerlab.com/orbit/demos/04-arrow-gauge.html
 
-[← All examples](https://zumerlab.com/orbit/examples/index.html#demos) 04 / 11
+[All examples](https://zumerlab.com/orbit/examples/index.html#demos) 04 / 11
 
 0 km/h
 
@@ -10100,7 +11240,7 @@ Floor itBrake
 
 Source: https://zumerlab.com/orbit/demos/05-knob.html
 
-[← All examples](https://zumerlab.com/orbit/examples/index.html#demos) 05 / 11
+[All examples](https://zumerlab.com/orbit/examples/index.html#demos) 05 / 11
 
 0 volume
 
@@ -10118,7 +11258,7 @@ Drag around the knob, scroll over it, or focus it and use the arrow keys.
 
 Source: https://zumerlab.com/orbit/demos/06-semicircle.html
 
-[← All examples](https://zumerlab.com/orbit/examples/index.html#demos) 06 / 11
+[All examples](https://zumerlab.com/orbit/examples/index.html#demos) 06 / 11
 
 0
 
@@ -10145,7 +11285,7 @@ Plug in
 
 Source: https://zumerlab.com/orbit/demos/07-satellites.html
 
-[← All examples](https://zumerlab.com/orbit/examples/index.html#demos) 07 / 11
+[All examples](https://zumerlab.com/orbit/examples/index.html#demos) 07 / 11
 
 You center
 
@@ -10164,7 +11304,7 @@ People you work with, by how often you work together. Hover a face to see who it
 
 Source: https://zumerlab.com/orbit/demos/08-nested-orbits.html
 
-[← All examples](https://zumerlab.com/orbit/examples/index.html#demos) 08 / 11
+[All examples](https://zumerlab.com/orbit/examples/index.html#demos) 08 / 11
 
 # Nested systems
 
@@ -10182,7 +11322,7 @@ Speed 1×
 
 Source: https://zumerlab.com/orbit/demos/09-compass.html
 
-[← All examples](https://zumerlab.com/orbit/examples/index.html#demos) 09 / 11
+[All examples](https://zumerlab.com/orbit/examples/index.html#demos) 09 / 11
 
 000° N
 
@@ -10203,7 +11343,7 @@ Heading 0°
 
 Source: https://zumerlab.com/orbit/demos/10-radar.html
 
-[← All examples](https://zumerlab.com/orbit/examples/index.html#demos) 10 / 11
+[All examples](https://zumerlab.com/orbit/examples/index.html#demos) 10 / 11
 
 10 nm
 
@@ -10225,7 +11365,7 @@ A beam sweeps the scope every four seconds; each contact flashes as the beam pas
 
 Source: https://zumerlab.com/orbit/demos/11-depth-layers.html
 
-[← All examples](https://zumerlab.com/orbit/examples/index.html#demos) 11 / 11
+[All examples](https://zumerlab.com/orbit/examples/index.html#demos) 11 / 11
 
 CPU
 
@@ -10251,23 +11391,6 @@ Next layer
 - **Composite layers:** each layer is a nested `.gravity-spot` holding a ring, a label and a face. It has the same reach as its parent, so no `--o-force` is needed.
 - `outer-perspective` lets an ancestor own the perspective, here so the whole object can tilt. Set `--o-perspective` to the same value.
 - Layers do not block the pointer outside their satellites.
-
----
-
-Source: https://zumerlab.com/orbit/demos/gallery/
-
-[← All examples](https://zumerlab.com/orbit/examples/index.html#demos)
-
-Local time
-
-# World clocks and dashboards
-
-24 h
-12 h
-
-Open a clock to change its city or a dashboard to compare sample data. Choose **Edit source** to try the code and copy a standalone page.
-
-Enable JavaScript to run the examples.
 
 ---
 
@@ -10301,15 +11424,17 @@ A rating on a half circle: five named zones, a needle, and the zone you are in l
 ```
 
 ```css
+body { background: #141e27; --muted: #c2d0da; }
+.rating .hub { box-shadow: 0 0 0 3px #151e29, 0 0 0 4px #8091a0; }
 .stage { gap: 14px; align-content: center; }
 .stage > .rating { width: min(100%, 520px, 200vh - 340px); aspect-ratio: 2 / 1; }
 
-.zones o-arc { --o-stroke: none; --o-fill: var(--c); opacity: .3; transition: opacity .3s; }
+.zones o-arc { --o-stroke: none; --o-fill: var(--c); opacity: .42; transition: opacity .3s; }
 .zones o-arc.on { opacity: 1; }
 .names o-arc { --o-fill: transparent; --o-stroke: none; --o-color: var(--muted); font-size: 13px; }
 .names o-arc.on { --o-color: var(--text); }
 
-.needle-ring { rotate: var(--needle, -90deg); transition: rotate .5s cubic-bezier(.3, 1.4, .5, 1); }
+.needle-ring { rotate: var(--needle, -90deg); transition: rotate .5s ease-out; }
 .needle { height: 4px; border-radius: 2px; background: var(--text); }
 .hub { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--panel); border: 2px solid var(--text); }
 .readout strong { color: var(--c); }
@@ -10390,12 +11515,14 @@ A stepped speedometer: fifteen bands on a 240° arc light up with the speed, eac
 ```
 
 ```css
+body { background: #101a22; --accent: #6de6c7; --faint: #94a6b6; }
+.speedo .readout strong { font-weight: 420; font-variant-numeric: tabular-nums; }
 .stage { gap: 4px; align-content: center; }
 .stage > .speedo { width: min(100%, (100vh - 80px) / .78); aspect-ratio: 1 / .78; }
 /* Reach = the width; the center sits half a width from the top. */
 .speedo > .gravity-spot { --o-force: 100cqw; margin-top: 50cqw; }
 
-.bands o-arc { --o-stroke: none; --o-fill: #1d2630; transition: --o-fill .15s; }
+.bands o-arc { --o-stroke: none; --o-fill: #293644; transition: --o-fill .15s; }
 .bands o-arc.on { --o-fill: var(--accent); }
 .bands o-arc.on:nth-child(n + 10) { --o-fill: var(--amber); }
 .bands o-arc.on:nth-child(n + 13) { --o-fill: var(--coral); }
@@ -10474,8 +11601,8 @@ A 90° instrument for a corner of a dashboard: E to F, a red reserve and a needl
        aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
     <div class="gravity-spot" style="--o-range: 90deg; --o-from: 315deg">
       <div class="orbit-12" style="--o-size-ratio: .35"><o-arc class="reserve" value="12.5"></o-arc></div>
-      <div class="orbit-11 fit-range minor" id="minor" style="--o-size-ratio: .5"></div>
-      <div class="orbit-11 fit-range major" id="major" style="--o-size-ratio: 1"></div>
+      <div class="orbit-11 fit-range minor" id="minor" style="--o-size-ratio: .5"><div class="vector" o-repeat="17"></div></div>
+      <div class="orbit-11 fit-range major" id="major" style="--o-size-ratio: 1"><div class="vector" o-repeat="5"></div></div>
       <div class="orbit-9 fit-range">
         <div class="satellite"><div class="capsule mark">E</div></div>
         <div class="satellite"><div class="capsule mark">½</div></div>
@@ -10502,6 +11629,10 @@ A 90° instrument for a corner of a dashboard: E to F, a red reserve and a needl
 ```
 
 ```css
+body { background: #efe9d9; --muted: #3c443f; --faint: #64665b; --text: #1e2824; --coral: #c43219; }
+.controls button { color: #fff9e7; background: #2c3d36; }
+.controls button:hover { background: #46594e; }
+:focus-visible { outline-color: #a22c16; }
 .stage { gap: 10px; align-content: center; }
 .stage > .fuel { width: min(100%, 420px, (100vh - 90px) * 4 / 3); aspect-ratio: 4 / 3; }
 /* Reach: 138% of the width, so the 90° dial spans the box. The margin lifts the center off the edge. */
@@ -10516,15 +11647,12 @@ A 90° instrument for a corner of a dashboard: E to F, a red reserve and a needl
 @keyframes blink { 50% { opacity: .35; } }
 .readout strong { font-size: clamp(18px, 7cqw, 30px); }
 
-.needle-ring { rotate: var(--needle, -45deg); transition: rotate .4s cubic-bezier(.3, 1.3, .5, 1); }
+.needle-ring { rotate: var(--needle, -45deg); transition: rotate .4s ease-out; }
 .needle { height: 4px; border-radius: 2px; background: linear-gradient(90deg, transparent 0 8%, var(--coral) 8%); }
-.hub { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--panel); border: 2px solid var(--coral); }
+.hub { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--panel); border: 3px solid #c1baa6; box-shadow: 0 0 0 2px var(--text); }
 ```
 
 ```js
-document.getElementById('minor').innerHTML = '<div class="vector"></div>'.repeat(17);
-document.getElementById('major').innerHTML = '<div class="vector"></div>'.repeat(5);
-
 const tank = 48, perLitre = 14; // litres, km per litre
 const gauge = document.querySelector('.fuel');
 let level = 0, timer;
@@ -10604,6 +11732,8 @@ The everyday progress ring: one `<o-progress>` draws both the fill and the track
 ```
 
 ```css
+body { background: #221d34; --violet: #c3acff; --muted: #c4bcd6; }
+.upload .readout { gap: 8px; }
 .stage { gap: 12px; align-content: center; }
 .stage > .upload { width: min(100%, 100vh - 80px); }
 
@@ -10722,10 +11852,11 @@ Progress counted in steps, for onboarding, quizzes or streaks: ten arcs split th
 ```
 
 ```css
+body { background: #152538; --blue: #91cbff; --muted: #b2c6d9; }
 .stage { gap: 12px; align-content: center; }
 .stage > .steps { width: min(100%, 100vh - 80px); }
 
-.steps o-arc { --o-stroke: none; --o-fill: #1d2630; }
+.steps o-arc { --o-stroke: none; --o-fill: #32475c; }
 .steps o-arc.done { --o-fill: var(--blue); }
 /* The step in progress breathes. */
 .steps o-arc.now { --o-fill: color-mix(in srgb, var(--blue) 45%, #1d2630); animation: breathe 1.4s ease-in-out infinite alternate; }
@@ -10800,11 +11931,12 @@ A circular slider: a progress ring and a handle on the same lane, so the handle 
 ```
 
 ```css
+body { background: #271f19; --amber: #ffc65d; --muted: #d9c6ae; }
 .stage { gap: 8px; align-content: center; }
 .stage > .dimmer { width: min(100%, 100vh - 70px); touch-action: none; cursor: grab; }
 .controls { margin: 0; }
 
-.dimmer o-progress { --o-stroke: none; --o-fill: var(--amber); --o-back-fill: #1d2630; }
+.dimmer o-progress { --o-stroke: none; --o-fill: var(--amber); --o-back-fill: #4d3d2f; }
 .handle-ring { rotate: var(--turn, 0deg); }
 .handle {
   width: 100%; aspect-ratio: 1; border-radius: 50%;
@@ -10886,6 +12018,8 @@ Three metrics around one center, each ring labeled in the open quarter where it 
 ```
 
 ```css
+body { background: #0e2226; --violet: #cea4ff; --amber: #ffc881; }
+.server .readout { font-variant-numeric: tabular-nums; }
 .stage > .server { width: min(100%, 100vh - 56px); }
 .cpu { --c: var(--accent); }
 .memory { --c: var(--violet); }
@@ -10941,7 +12075,7 @@ A gain knob whose arc grows from the center position, to the left for cuts and t
   <div class="bigbang knob" tabindex="0" role="slider" aria-label="Gain"
        aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0">
     <div class="gravity-spot">
-      <div class="orbit-11 range-270 from-225 fit-range ticks" id="ticks" style="--o-size-ratio: .7"></div>
+      <div class="orbit-11 range-270 from-225 fit-range ticks" id="ticks" style="--o-size-ratio: .7"><div class="vector" o-repeat="25"></div></div>
       <div class="orbit-10 range-270 from-225 track" style="--o-size-ratio: .8"><o-arc></o-arc></div>
       <!-- The arc fills its ring; the script moves the ring's start and range. -->
       <div class="orbit-10 gain" style="--o-size-ratio: .8"><o-arc shape="rounded"></o-arc></div>
@@ -10963,6 +12097,8 @@ A gain knob whose arc grows from the center position, to the left for cuts and t
 ```
 
 ```css
+body { background: #191f25; --accent: #80c6ff; --faint: #65788b; }
+.knob .body { border: 3px solid #11191f; }
 .stage > .knob { width: min(100%, 100vh - 40px); touch-action: none; cursor: grab; }
 .knob:active { cursor: grabbing; }
 
@@ -10988,7 +12124,6 @@ A gain knob whose arc grows from the center position, to the left for cuts and t
 ```
 
 ```js
-document.getElementById('ticks').innerHTML = '<div class="vector"></div>'.repeat(25);
 const knob = document.querySelector('.knob'), gain = knob.querySelector('.gain');
 let value = 0;
 const set = v => {
@@ -11052,7 +12187,7 @@ A knob with discrete steps: eleven LEDs, one per position, lit up to the current
        aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
     <div class="gravity-spot">
       <!-- One LED per step: satellites on the knob's 290° sweep. -->
-      <div class="orbit-11 range-290 from-215 fit-range leds" id="leds" style="--o-size-ratio: 1.3"></div>
+      <div class="orbit-11 range-290 from-215 fit-range leds" id="leds" style="--o-size-ratio: 1.3"><div class="satellite" o-repeat="11"><div class="capsule"></div></div></div>
       <div class="orbit-0" style="--o-size-ratio: 16">
         <div class="satellite at-center">
           <div class="capsule skirt"></div>
@@ -11072,6 +12207,8 @@ A knob with discrete steps: eleven LEDs, one per position, lit up to the current
 ```
 
 ```css
+body { background: #192822; --accent: #95ebaa; }
+.knob .leds .on .capsule { box-shadow: 0 0 4px var(--led); }
 .stage > .knob { width: min(100%, 100vh - 40px); touch-action: none; cursor: grab; }
 .knob:active { cursor: grabbing; }
 
@@ -11091,7 +12228,7 @@ A knob with discrete steps: eleven LEDs, one per position, lit up to the current
 
 ```js
 const leds = document.getElementById('leds');
-leds.innerHTML = '<div class="satellite"><div class="capsule"></div></div>'.repeat(11);
+Orbit.repeat(document);
 const knob = document.querySelector('.knob');
 let step = 0;
 const set = s => {
@@ -11173,6 +12310,7 @@ A two-level menu: each wedge opens its options on an outer ring that covers only
 ```
 
 ```css
+body { background: #241c2b; --accent: #edacdf; --panel: #35283f; --line: #4f3a59; }
 .stage > .menu { width: min(100%, 100vh - 32px); }
 
 .menu o-arc {
@@ -11282,6 +12420,8 @@ Arcs with a `value` follow each other around the ring, so a donut chart is just 
 ```
 
 ```css
+body { background: #121f2c; --accent: #75ddd3; --blue: #78b2fa; --violet: #ccb9ff; --amber: #ebbd75; --coral: #f79076; }
+.legend li { border-bottom: 1px solid #344252; padding-bottom: 4px; }
 .chart { display: flex; align-items: center; justify-content: center; gap: 6%; }
 .chart > .donut { width: min(56%, 100vh - 40px); flex: none; }
 
@@ -11376,6 +12516,8 @@ A pie is a donut with the hole closed: each slice is an arc that reaches all the
 ```
 
 ```css
+body { background: #251f2a; --blue: #adb4ff; --accent: #f08b74; --lime: #bbd698; --amber: #f7c87e; --violet: #da91ba; }
+.legend li { font-variant-numeric: tabular-nums; }
 .chart { display: flex; align-items: center; justify-content: center; gap: 7%; }
 .chart > .pie { width: min(54%, 100vh - 72px); flex: none; }
 
@@ -11466,6 +12608,7 @@ Nested data, one ring per level: if both rings count out of the same total, each
 ```
 
 ```css
+body { background: #122327; --accent: #6be2be; --blue: #84bafa; --amber: #ffbd86; }
 .stage > .sunburst { width: min(100%, 100vh - 32px); }
 
 .level o-arc {
@@ -11569,10 +12712,11 @@ A clock is a ring of ticks, a ring of numbers and three hands that share a cente
 ```
 
 ```css
-.face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #1a222c, #0e1318 72%); box-shadow: inset 0 0 0 1px #26313d; }
+body { background: #bdc9c5; --text: #202321; --amber: #dc4024; --muted: #383e3a; --faint: #595f59; }
+.face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: #faf6e9; box-shadow: inset 0 0 0 5px #333b3a, inset 0 0 0 7px #a8a494, 0 10px 14px #29332c29; }
 .ticks .vector { background: var(--faint); }
 .ticks .vector.major { height: 3px; background: var(--text); }
-.numbers .capsule { font-size: 55cqmin; font-variant-numeric: tabular-nums; color: var(--muted); }
+.numbers .capsule { font: 560 68cqmin var(--font); font-variant-numeric: tabular-nums; color: var(--muted); }
 .hand { rotate: var(--turn, 0deg); }
 .hand .vector { height: clamp(2px, 1.4cqmin, 6px); border-radius: 3px; background: var(--text); }
 .second .vector { height: 2px; background: var(--amber); }
@@ -11693,12 +12837,19 @@ Each sub-dial is a whole clock inside a satellite, with its own center, ticks an
 ```
 
 ```css
+body { background: #19222a; --coral: #ff733f; }
+.watch .face { border: 3px solid #a5b0af; }
+.watch .subdials .face { border: 2px solid #e0d8be; }
+.watch .subdials .numbers .capsule { color: #232e36; }
+.watch .subdials .ticks .vector { background: #535653; }
+.watch .subdials .ticks .vector.major { background: #1b2a32; }
+.elapsed { font-family: var(--mono); }
 .stage { gap: 12px; }
 .stage > .bigbang { width: min(100%, 100vh - 84px); }
-.face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #1a222c, #0e1318 72%); box-shadow: inset 0 0 0 1px #26313d; }
+.face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(#102333 0 1px, #192f41 1px 3px); box-shadow: inset 0 0 0 5px #061423, inset 0 0 0 7px #c4c1ab; }
 .ticks .vector { background: var(--faint); }
 .ticks .vector.major { height: 3px; background: var(--text); }
-.subdials .face { background: #0b0f14; box-shadow: inset 0 0 0 1px var(--line); }
+.subdials .face { background: #efe8d6; box-shadow: inset 0 0 0 1px var(--line); }
 .subdials .ticks .vector { background: var(--muted); }
 .subdials .numbers .capsule { font: max(9px, 70cqmin) var(--font); color: var(--muted); }
 .subdials .ticks .vector.major { height: 2px; background: var(--text); }
@@ -11816,13 +12967,14 @@ On a classic Roman dial each numeral stands along the radius, base toward the ce
 ```
 
 ```css
+body { background: #122d2b; --amber: #e6c28a; --text: #fff5dc; }
 .stage { gap: 12px; }
 .stage > .bigbang { width: min(100%, 100vh - 84px); }
-.face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #1d2026, #101216 72%); box-shadow: inset 0 0 0 1px #2c2a26; }
+.face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(#10221e 0deg 3deg, #132824 3deg 6deg); box-shadow: inset 0 0 0 1px #2c2a26; }
 .rule { border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent); }
 .ticks .vector { background: color-mix(in srgb, var(--amber) 45%, transparent); }
 .ticks .vector:nth-child(5n + 1) { height: 3px; background: var(--amber); }
-.numerals .capsule { font-size: 46cqmin; font-weight: 600; color: var(--text); transition: rotate .5s; }
+.numerals .capsule { font-size: 56cqmin; font-weight: 600; color: var(--text); transition: rotate .5s; }
 .hand { rotate: var(--turn, 0deg); }
 .hand .vector { height: clamp(3px, 1.6cqmin, 7px); border-radius: 4px; background: var(--amber); }
 .pin { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--amber); }
@@ -11917,7 +13069,7 @@ Text written along the bezel: the digital time at the top, the date at the botto
       <div class="orbit-11 from-50 range-80 band battery"><o-progress shape="rounded"></o-progress></div>
       <div class="orbit-10 from-270 text value steps"><o-arc range="auto" text-anchor="middle"></o-arc></div>
       <div class="orbit-10 from-90 text value battery"><o-arc range="auto" text-anchor="middle"></o-arc></div>
-      <div class="orbit-9 marks" style="--o-size-ratio: .8"></div>
+      <div class="orbit-9 marks" style="--o-size-ratio: .8"><div class="vector inner-orbit" o-repeat="12"></div></div>
       <div class="orbit-3 hand hour" style="--o-size-ratio: 6"><div class="vector"></div></div>
       <div class="orbit-5 hand minute" style="--o-size-ratio: 9.4"><div class="vector"></div></div>
       <div class="orbit-4 hand second" style="--o-size-ratio: 11"><div class="vector"></div></div>
@@ -11928,7 +13080,8 @@ Text written along the bezel: the digital time at the top, the date at the botto
 ```
 
 ```css
-.face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: #000; box-shadow: inset 0 0 0 2px #1d242d; }
+body { background: #202229; }
+.face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: #000; box-shadow: inset 0 0 0 3px #3a4249, inset 0 0 0 7px #0d1014, 0 0 0 2px #757c85; }
 .text o-arc { --o-fill: none; }
 .time, .date { font-weight: 600; font-variant-numeric: tabular-nums; }
 .time { color: var(--text); }
@@ -11947,7 +13100,6 @@ Text written along the bezel: the digital time at the top, the date at the botto
 
 ```js
 const $ = (s) => document.querySelector(s);
-$('.marks').innerHTML = '<div class="vector inner-orbit"></div>'.repeat(12);
 
 // Complications. Changing value, or the text of an arc, redraws it.
 const steps = 6840, battery = 72;
@@ -12022,6 +13174,8 @@ A timer you set by turning a wheel. The numbers, the ticks and the time sector a
 ```
 
 ```css
+body { background: #152124; --accent: #ffae61; }
+.wheel .ticks .vector:nth-child(5n + 1) { height: 2px; background: #f3e5d8; }
 .stage { gap: 12px; }
 .stage > .bigbang { width: min(100%, 100vh - 84px); }
 .timer { touch-action: none; cursor: grab; user-select: none; }
@@ -12141,15 +13295,19 @@ A year on one dial: seasons, months and the days of the month on three rings. St
     </div>
   </div>
   <div class="controls">
-    <button type="button" data-step="-1" aria-label="Previous day">‹</button>
+    <button type="button" data-step="-1" aria-label="Previous day">Previous</button>
     <button type="button" data-step="0">Today</button>
-    <button type="button" data-step="1" aria-label="Next day">›</button>
+    <button type="button" data-step="1" aria-label="Next day">Next</button>
   </div>
 </div>
 ```
 
 ```css
+body { background: #1d2929; --muted: #c0ccc2; --accent: #b5e49e; }
+.stage .days .capsule { font-weight: 500; }
 .stage { gap: 12px; }
+.controls { justify-content: center; gap: 6px; }
+.controls button { padding-inline: 9px; }
 .stage > .bigbang { width: min(100%, 100vh - 84px); }
 .face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #1a222c, #0e1318 72%); box-shadow: inset 0 0 0 1px #26313d; }
 .days .capsule { width: 70%; aspect-ratio: 1; border-radius: 50%; place-content: center; font-size: 55cqmin; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -12241,6 +13399,7 @@ A Chronodex is a radial day planner from paper journaling: each hour is a wedge,
 ```
 
 ```css
+body { background: #202634; --accent: #f5b282; --muted: #c4c5cf; }
 .stage { gap: 4px; }
 .stage > .bigbang { width: min(100%, 100vh - 64px); }
 .controls { margin: 0; }
@@ -12324,9 +13483,10 @@ One pattern of nested squares, copied and turned. The copies sit on one ring, an
 ```
 
 ```css
+body { background: #192139; --violet: #b5c1ff; --amber: #ffd79c; --accent: #80e5c8; }
 .stage { gap: 12px; }
 .stage > .bigbang { width: min(100%, 100vh - 84px); }
-.square { border: 1px solid color-mix(in srgb, var(--c) 75%, transparent); background: color-mix(in srgb, var(--c) 4%, transparent); }
+.square { border: 1px solid color-mix(in srgb, var(--c) 75%, transparent); background: color-mix(in srgb, var(--c) 7%, transparent); }
 .outer { --c: var(--violet); }
 .inner { --c: var(--accent); }
 .diamond { --c: var(--amber); }
@@ -12409,9 +13569,10 @@ Symmetry for free: put copies of a satellite on a ring and Orbit spaces them eve
 ```
 
 ```css
+body { background: #341b2d; --panel: #421f33; --accent: #ffae82; --violet: #ed9abb; --amber: #ffe297; }
 .stage { gap: 12px; }
 .stage > .bigbang { width: min(100%, 100vh - 84px); }
-.circle { border: 1px solid var(--c, var(--accent)); background: var(--panel); }
+.circle { border: 2px solid var(--c, var(--accent)); background: var(--panel); }
 .stacks .circle:nth-child(even) { --c: var(--violet); }
 .triangles .side { background: var(--amber); }
 .dot { background: var(--amber); }
@@ -12482,11 +13643,11 @@ Six circles around a hexagon. The hexagon is six `.side` elements on the outer r
   <div class="bigbang" role="img" aria-label="Hexagon surrounded by six circles">
     <div class="gravity-spot">
       <!-- Six circles, 60° apart, each as wide as the distance to the center. -->
-      <div class="orbit-5 petals" style="--o-size-ratio: 10"></div>
+      <div class="orbit-5 petals" style="--o-size-ratio: 10"><div class="satellite" o-repeat="6"></div></div>
       <!-- The hexagon: a system in a satellite, with six sides on its orbit-12. -->
       <div class="orbit-0" style="--o-size-ratio: 10">
         <div class="satellite at-center">
-          <div class="gravity-spot"><div class="orbit-12 hexagon"></div></div>
+          <div class="gravity-spot"><div class="orbit-12 hexagon"><div class="side" o-repeat="6"></div></div></div>
         </div>
       </div>
     </div>
@@ -12495,13 +13656,9 @@ Six circles around a hexagon. The hexagon is six `.side` elements on the outer r
 ```
 
 ```css
-.petals .satellite { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+body { background: #ebdfbf; --accent: #155546; --amber: #a33721; }
+.petals .satellite { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .hexagon .side { height: 2px; background: var(--amber); }
-```
-
-```js
-document.querySelector('.petals').innerHTML = '<div class="satellite"></div>'.repeat(6);
-document.querySelector('.hexagon').innerHTML = '<div class="side"></div>'.repeat(6);
 ```
 
 - Circles on `orbit-5` with `--o-size-ratio: 10` pass through the center and touch their neighbors' centers: the flower of life.
@@ -12565,7 +13722,7 @@ A dashboard screen made of nested systems: a clock and two pods, each a satellit
       <div class="orbit-0" style="--o-size-ratio: 19">
         <div class="satellite at-center face">
           <div class="gravity-spot">
-            <div class="orbit-11 seconds" id="seconds" style="--o-size-ratio: .8"></div>
+            <div class="orbit-11 seconds" id="seconds" style="--o-size-ratio: .8"><div class="vector" o-repeat="60"></div></div>
             <div class="orbit-0" style="--o-size-ratio: 18">
               <div class="satellite at-center">
                 <div class="capsule readout clock"><span id="date">Sun 11 Apr</span><strong id="time">6:59</strong><span>12° outside</span></div>
@@ -12604,6 +13761,7 @@ A dashboard screen made of nested systems: a clock and two pods, each a satellit
 ```
 
 ```css
+body { background: #182028; --faint: #44586a; --accent: #7ce3cd; }
 .stage > .dash { width: min(100%, (100vh - 32px) * 2); aspect-ratio: 2 / 1; }
 
 .face, .pod { border-radius: 50%; background: radial-gradient(circle at 50% 35%, #18202a, var(--panel) 70%); box-shadow: inset 0 0 0 1px var(--line), 0 20px 50px -24px #000; }
@@ -12624,7 +13782,7 @@ A dashboard screen made of nested systems: a clock and two pods, each a satellit
 ```js
 // Sixty ticks; the ones up to the current second light up.
 const seconds = document.getElementById('seconds');
-seconds.innerHTML = '<div class="vector"></div>'.repeat(60);
+Orbit.repeat(document);
 const tick = () => {
   const now = new Date();
   [...seconds.children].forEach((v, i) => v.classList.toggle('past', i <= now.getSeconds()));
@@ -12693,6 +13851,7 @@ A home, a car or a server has channels that compete for attention: climate, ligh
 ```
 
 ```css
+body { background: #1c2028; --muted: #bdc5da; }
 .stage { gap: 4px; align-content: center; }
 .stage > .home { width: min(100%, 100vh - 70px); }
 
@@ -12789,7 +13948,7 @@ A HUD made of loose pieces: partial arcs and rows of dashes, each ring at its ow
     <!-- depth: each ring is a layer; --o-z sets its distance, negative is farther. -->
     <div class="gravity-spot depth outer-perspective">
       <div class="orbit-12 rim" style="--o-z: 40"></div>
-      <div class="orbit-11 from-120 range-240 dashes spin-slow" style="--o-z: -20; --o-size-ratio: .5" data-count="48"></div>
+      <div class="orbit-11 from-120 range-240 dashes spin-slow" style="--o-z: -20; --o-size-ratio: .5"><div class="vector" o-repeat="48"></div></div>
       <div class="orbit-10" style="--o-z: 10; --o-size-ratio: .4">
         <o-arc value="22" class="from-215 coral"></o-arc>
       </div>
@@ -12799,7 +13958,7 @@ A HUD made of loose pieces: partial arcs and rows of dashes, each ring at its ow
       <div class="orbit-8 from-30 spin-back" style="--o-z: -110; --o-size-ratio: .6">
         <o-arc class="teal faint"></o-arc><o-arc class="none"></o-arc><o-arc class="teal faint"></o-arc><o-arc class="none"></o-arc>
       </div>
-      <div class="orbit-7 from-180 range-100 dashes" style="--o-z: -80; --o-size-ratio: .7" data-count="16"></div>
+      <div class="orbit-7 from-180 range-100 dashes" style="--o-z: -80; --o-size-ratio: .7"><div class="vector" o-repeat="16"></div></div>
       <div class="orbit-6" style="--o-z: -150; --o-size-ratio: .35">
         <o-progress class="shields" value="87" shape="rounded"></o-progress>
       </div>
@@ -12813,6 +13972,7 @@ A HUD made of loose pieces: partial arcs and rows of dashes, each ring at its ow
 ```
 
 ```css
+body { background: #081e27; --accent: #65eed8; }
 /* The perspective lives on the stage; --o-perspective on the system matches it. */
 .tilt { perspective: 700px; gap: 10px; }
 .tilt > .bigbang { width: min(100%, 100vh - 80px); }
@@ -12835,11 +13995,6 @@ A HUD made of loose pieces: partial arcs and rows of dashes, each ring at its ow
 ```
 
 ```js
-// The dashes: data-count vectors per ring.
-document.querySelectorAll('[data-count]').forEach((ring) => {
-  ring.innerHTML = '<div class="vector"></div>'.repeat(Number(ring.dataset.count));
-});
-
 // Tilt toward the pointer, up to 25°. Without a pointer, sway slowly.
 const stage = document.querySelector('.tilt'), hud = document.querySelector('.hud');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12894,12 +14049,12 @@ A star chart where every planet is a system of its own, with its own rings and m
   <div class="bigbang map" role="img" aria-label="Star chart with two planets and their moons">
     <div class="gravity-spot">
       <div class="orbit-12 line"></div>
-      <div class="orbit-12 ticks" style="--o-size-ratio: .35"></div>
+      <div class="orbit-12 ticks" style="--o-size-ratio: .35"><div class="vector inner-orbit" o-repeat="72"></div></div>
       <div class="orbit-9 line dashed"></div>
       <div class="orbit-6 line dashed"></div>
       <div class="orbit-3 line"></div>
       <!-- Meridians: twelve long vectors from the center. -->
-      <div class="orbit-6 meridians" style="--o-size-ratio: 12"></div>
+      <div class="orbit-6 meridians" style="--o-size-ratio: 12"><div class="vector" o-repeat="12"></div></div>
 
       <!-- A planet: a satellite with a system inside. Its ring turns, and the planet with it. -->
       <div class="orbit-9 turn" style="--time: 90s">
@@ -12938,6 +14093,7 @@ A star chart where every planet is a system of its own, with its own rings and m
 ```
 
 ```css
+body { background: #121929; --line: #455579; --faint: #7484a8; --muted: #c7d4e7; --amber: #ffcb75; }
 .stage { gap: 10px; }
 .stage > .bigbang { width: min(100%, 100vh - 80px); }
 .line { border-color: var(--line); }
@@ -12956,9 +14112,6 @@ A star chart where every planet is a system of its own, with its own rings and m
 ```
 
 ```js
-document.querySelector('.ticks').innerHTML = '<div class="vector inner-orbit"></div>'.repeat(72);
-document.querySelector('.meridians').innerHTML = '<div class="vector"></div>'.repeat(12);
-
 // Moving content that runs for long should have a way to stop it.
 const pause = document.querySelector('.pause');
 pause.addEventListener('click', () => {
@@ -12982,108 +14135,6 @@ Inspired by a design found on [Pinterest](https://pin.it/dP9PlNjFc).
 - [Sci-fi interface](https://zumerlab.com/orbit/examples/scifi.html)
 - [Nested systems demo](https://zumerlab.com/orbit/demos/08-nested-orbits.html)
 - [Gravity spot](https://zumerlab.com/orbit/reference/gravity-spot.html): a satellite is a universe too
-
----
-
-Source: https://zumerlab.com/orbit/examples/chemical_structures.html
-
-# Chemical structure
-
-Caffeine, drawn as two systems side by side: a six-membered ring and a five-membered one that share a bond. Each ring of bonds is a polygon of `.side` elements, each atom a satellite.
-
-```html
-<div class="stage">
-  <div class="bigbang molecule" role="img" aria-label="Structure of caffeine">
-    <!-- A reach of 150cqmin draws everything half again as large. -->
-    <div class="gravity-spot" style="--o-force: 150cqmin">
-      <!-- The six-membered ring: a system as wide as the universe, two lanes left of center. -->
-      <div class="orbit-2" style="--o-size-ratio: 24">
-        <div class="satellite angle-270">
-          <div class="gravity-spot">
-            <div class="orbit-3 bonds"></div>
-            <!-- Bonds to the outside, and the second line of the double bond at the top. -->
-            <div class="orbit-3" style="--o-size-ratio: 2.6">
-              <div class="vector outer-orbit angle-0"></div>
-              <div class="vector outer-orbit angle-180"></div>
-              <div class="vector outer-orbit angle-240"></div>
-              <div class="vector outer-orbit angle-300"></div>
-            </div>
-            <div class="orbit-3" style="--o-size-ratio: .5">
-              <div class="satellite angle-180 atom n"><div class="capsule">N</div></div>
-              <div class="satellite angle-300 atom n"><div class="capsule">N</div></div>
-            </div>
-            <!-- Groups on the outside, spread over half the circle, counterclockwise. -->
-            <div class="orbit-6 range-180 ccw fit-range" style="--o-size-ratio: .5">
-              <div class="satellite inner-orbit atom o"><div class="capsule">O</div></div>
-              <div class="satellite atom"><div class="capsule">H<sub>3</sub>C</div></div>
-              <div class="satellite atom o"><div class="capsule">O</div></div>
-              <div class="satellite atom"><div class="capsule">CH<sub>3</sub></div></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <!-- The five-membered ring, its center placed so the two rings share a bond. -->
-      <div class="orbit-3 shrink-35" style="--o-size-ratio: 24">
-        <div class="satellite angle-90">
-          <div class="gravity-spot">
-            <div class="orbit-3 shrink-25 from-36 bonds"></div>
-            <div class="orbit-3 shrink-75 from-36 double"></div>
-            <div class="orbit-3 shrink-25" style="--o-size-ratio: 2.4"><div class="vector outer-orbit angle-18"></div></div>
-            <div class="orbit-3 shrink-25" style="--o-size-ratio: .6">
-              <div class="satellite angle-18 atom n"><div class="capsule">N</div></div>
-              <div class="satellite angle-165 atom n"><div class="capsule">N</div></div>
-            </div>
-            <div class="orbit-6 shrink-5" style="--o-size-ratio: .6">
-              <div class="satellite angle-18 atom"><div class="capsule">CH<sub>3</sub></div></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <p class="readout"><strong>C<sub>8</sub>H<sub>10</sub>N<sub>4</sub>O<sub>2</sub></strong><span>Caffeine</span></p>
-</div>
-```
-
-```css
-body { background: var(--bg); }
-.stage { gap: 4px; }
-.stage > .bigbang { width: min(100%, 100vh - 90px); }
-.molecule { color: #c3ccd6; }
-.vector, .side { height: 2px; }
-/* An atom hides the bonds behind its letter with the page color. */
-.atom { background: var(--bg); font-size: 15px; font-weight: 600; color: var(--text); }
-.atom sub { font-size: .7em; }
-.n { color: var(--blue); }
-.o { color: var(--coral); }
-.readout { margin: 0; }
-.readout strong { font-size: 20px; letter-spacing: 0; }
-```
-
-```js
-// Six sides make the hexagon. The pentagon is drawn twice: once whole, once with
-// every other side left out, slightly inside, for the double bonds.
-document.querySelector('.molecule .bonds').innerHTML = '<div class="side"></div>'.repeat(6);
-document.querySelectorAll('.molecule .bonds')[1].innerHTML = '<div class="side"></div>'.repeat(5);
-document.querySelector('.molecule .double').innerHTML =
-  ['hidden', '', 'hidden', '', 'hidden'].map((c) => `<div class="side" ${c}></div>`).join('');
-```
-
-## How it's built
-
-- Sides connect neighboring places on a ring, so six [`.side`](https://zumerlab.com/orbit/reference/side.html) elements make a hexagon and five a pentagon. The double bonds of the pentagon are a second, smaller pentagon with every other side hidden.
-- Each ring of atoms is its own `.gravity-spot` inside a satellite as wide as the universe, so both use lanes of the same size. See [gravity spot](https://zumerlab.com/orbit/reference/gravity-spot.html).
-- The hexagon's satellite sits two lanes left of the center, the pentagon's on `orbit-3 shrink-35` to the right: the distance at which the two rings share a bond. `--o-force: 150cqmin` makes the reach larger than the universe, so the molecule fills the frame.
-- Atoms are satellites at fixed angles. Their background is the page color, which hides the bonds behind each letter.
-- Single bonds to the outside are [vectors](https://zumerlab.com/orbit/reference/vector.html) at `angle-N`; methyls and oxygens ride on `orbit-6`, spread over half the circle with `range-180 ccw fit-range`.
-
-Benzene, pyridine or furan use the same parts with a different number of sides.
-
-## Related
-
-- [Geometric square mandala](https://zumerlab.com/orbit/examples/mandalas/geometric-square-mandala.html): systems inside satellites
-- [Hexagonal flower](https://zumerlab.com/orbit/examples/mandalas/index.html#starters): a hexagon of sides
-- [Sides](https://zumerlab.com/orbit/reference/side.html)
 
 ---
 

@@ -34,7 +34,7 @@
       <div class="orbit-11 from-50 range-80 band battery"><o-progress shape="rounded"></o-progress></div>
       <div class="orbit-10 from-270 text value steps"><o-arc range="auto" text-anchor="middle"></o-arc></div>
       <div class="orbit-10 from-90 text value battery"><o-arc range="auto" text-anchor="middle"></o-arc></div>
-      <div class="orbit-9 marks" style="--o-size-ratio: .8"></div>
+      <div class="orbit-9 marks" style="--o-size-ratio: .8"><div class="vector inner-orbit" o-repeat="12"></div></div>
       <div class="orbit-3 hand hour" style="--o-size-ratio: 6"><div class="vector"></div></div>
       <div class="orbit-5 hand minute" style="--o-size-ratio: 9.4"><div class="vector"></div></div>
       <div class="orbit-4 hand second" style="--o-size-ratio: 11"><div class="vector"></div></div>
@@ -44,7 +44,8 @@
 </div>
   </script>
   <script type="text/plain" data-css>
-.face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: #000; box-shadow: inset 0 0 0 2px #1d242d; }
+body { background: #202229; }
+.face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: #000; box-shadow: inset 0 0 0 3px #3a4249, inset 0 0 0 7px #0d1014, 0 0 0 2px #757c85; }
 .text o-arc { --o-fill: none; }
 .time, .date { font-weight: 600; font-variant-numeric: tabular-nums; }
 .time { color: var(--text); }
@@ -62,7 +63,6 @@
   </script>
   <script type="text/plain" data-js>
 const $ = (s) => document.querySelector(s);
-$('.marks').innerHTML = '<div class="vector inner-orbit"></div>'.repeat(12);
 
 // Complications. Changing value, or the text of an arc, redraws it.
 const steps = 6840, battery = 72;

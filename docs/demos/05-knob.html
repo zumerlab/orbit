@@ -35,11 +35,11 @@
 </head>
 <body>
 <main class="demo-page">
-  <header class="demo-head"><a class="back" href="../examples/index.html#demos">← All examples</a><span class="num">05 / 11</span></header>
+  <header class="demo-head"><a class="back" href="../examples/index.html#demos">All examples</a><span class="num">05 / 11</span></header>
   <section class="stage">
     <div class="bigbang knob" tabindex="0" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="gravity-spot">
-        <div class="orbit-11 range-270 from-225 fit-range ticks" id="ticks" style="--o-size-ratio: .8"></div>
+        <div class="orbit-11 range-270 from-225 fit-range ticks" id="ticks" style="--o-size-ratio: .8"><div class="vector" o-repeat="21"></div></div>
         <div class="orbit-10 range-270 from-225" style="--o-size-ratio: .9"><o-progress shape="rounded" value="0"></o-progress></div>
         <!-- The knob body is a satellite 15 lanes wide, and a universe of its own. -->
         <div class="orbit-0" style="--o-size-ratio: 15">
@@ -66,7 +66,7 @@
   </aside>
 </main>
 <script>
-  document.getElementById('ticks').innerHTML = '<div class="vector"></div>'.repeat(21);
+  Orbit.repeat(document);
   const knob = document.querySelector('.knob'), ticks = [...document.querySelectorAll('#ticks .vector')];
   let value = 0;
   const set = v => {

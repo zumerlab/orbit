@@ -33,7 +33,7 @@
     --muted: #5d6b79;
     --faint: #a3afbb;
     /* On a light page, text in the accent needs to be darker. */
-    --accent-ink: color-mix(in oklab, var(--accent), black 38%);
+    --accent-ink: color-mix(in oklab, var(--accent), black 47%);
     --code-bg: #0f1318;
   }
 }
@@ -53,6 +53,8 @@ code, pre, kbd { font-family: var(--mono); }
 :not(pre) > code { overflow-wrap: break-word; font-size: .88em; color: var(--accent-ink); background: color-mix(in srgb, var(--panel-2) 70%, transparent); padding: .08em .3em; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 img, svg { max-width: 100%; }
+details:is(.guide, .source) > summary { list-style: none; }
+details:is(.guide, .source) > summary::-webkit-details-marker { display: none; }
 
 /* ─── Frame ─────────────────────────────────────────────── */
 
@@ -185,15 +187,23 @@ td:first-child code, td:first-child { white-space: nowrap; }
 
 /* ─── Cards and grids ───────────────────────────────────── */
 
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin: 0 0 32px; padding: 0; list-style: none; }
-.page .cards { padding: 0; }
+.page .cards { margin: 0 0 32px; padding: 0; list-style: none; }
 .cards li { margin: 0; }
-.card { display: block; height: 100%; border: 1px solid var(--line); background: var(--panel); color: inherit; text-decoration: none; overflow: hidden; }
-.card:hover, .card:focus-visible { border-color: var(--accent); outline: none; }
-.card .thumb { display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; background: #0c0f13; object-fit: cover; pointer-events: none; }
-.card .thumb.dark { background: #0c0f13; }
-.card strong { display: block; padding: 12px 14px 0; color: var(--text); font-weight: 600; }
-.card span { display: block; padding: 2px 14px 14px; color: var(--muted); font-size: 14px; }
+.card { display: grid; grid-template-columns: minmax(10rem, 28%) 1fr; gap: 16px; padding-block: 14px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+.card strong { color: var(--text); font-weight: 550; text-underline-offset: 3px; }
+.card span { color: var(--muted); font-size: 15px; }
+.card:is(:hover, :focus-visible) strong { color: var(--accent-ink); text-decoration: underline; }
+@media (max-width: 600px) {
+  .card { grid-template-columns: 1fr; gap: 2px; }
+}
+
+/* An illustrated index uses the drawings themselves as the links. */
+.cards:has(.thumb) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 26px 20px; }
+.cards:has(.thumb) .card { display: block; height: 100%; padding: 0; border: 0; }
+.card .thumb { display: block; width: 100%; aspect-ratio: 16 / 10; margin-bottom: 10px; object-fit: cover; background: #0c0f13; }
+.cards:has(.thumb) .card span { display: block; font-size: 14px; }
+.example-index { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
+.example-index a { padding-block: 5px; }
 
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 15px; }
 .pager a { text-decoration: none; }

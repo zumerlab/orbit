@@ -48,7 +48,7 @@
     "test:package": "node test/package.mjs",
     "test:browser": "node test/browser.mjs",
     "test:shadow": "node test/shadow.mjs",
-    "test:demos": "node test/gallery.mjs && node test/inspector.mjs && node test/benchmark.mjs && node test/spatial-inspector.mjs && node test/observatory.mjs && node test/layouts.mjs && node test/declarative.mjs",
+    "test:demos": "node test/gallery.mjs && node test/catalog.mjs && node test/inspector.mjs && node test/benchmark.mjs && node test/spatial-inspector.mjs && node test/observatory.mjs && node test/layouts.mjs && node test/declarative.mjs",
     "build": "npm pack",
     "prepack": "npm run compile",
     "bump:dry": "npx @zumerbox/bump -d",

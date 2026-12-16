@@ -44,12 +44,19 @@
 </div>
   </script>
   <script type="text/plain" data-css>
+body { background: #19222a; --coral: #ff733f; }
+.watch .face { border: 3px solid #a5b0af; }
+.watch .subdials .face { border: 2px solid #e0d8be; }
+.watch .subdials .numbers .capsule { color: #232e36; }
+.watch .subdials .ticks .vector { background: #535653; }
+.watch .subdials .ticks .vector.major { background: #1b2a32; }
+.elapsed { font-family: var(--mono); }
 .stage { gap: 12px; }
 .stage > .bigbang { width: min(100%, 100vh - 84px); }
-.face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #1a222c, #0e1318 72%); box-shadow: inset 0 0 0 1px #26313d; }
+.face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(#102333 0 1px, #192f41 1px 3px); box-shadow: inset 0 0 0 5px #061423, inset 0 0 0 7px #c4c1ab; }
 .ticks .vector { background: var(--faint); }
 .ticks .vector.major { height: 3px; background: var(--text); }
-.subdials .face { background: #0b0f14; box-shadow: inset 0 0 0 1px var(--line); }
+.subdials .face { background: #efe8d6; box-shadow: inset 0 0 0 1px var(--line); }
 .subdials .ticks .vector { background: var(--muted); }
 .subdials .numbers .capsule { font: max(9px, 70cqmin) var(--font); color: var(--muted); }
 .subdials .ticks .vector.major { height: 2px; background: var(--text); }

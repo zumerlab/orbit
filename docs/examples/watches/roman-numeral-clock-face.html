@@ -43,13 +43,14 @@
 </div>
   </script>
   <script type="text/plain" data-css>
+body { background: #122d2b; --amber: #e6c28a; --text: #fff5dc; }
 .stage { gap: 12px; }
 .stage > .bigbang { width: min(100%, 100vh - 84px); }
-.face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #1d2026, #101216 72%); box-shadow: inset 0 0 0 1px #2c2a26; }
+.face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(#10221e 0deg 3deg, #132824 3deg 6deg); box-shadow: inset 0 0 0 1px #2c2a26; }
 .rule { border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent); }
 .ticks .vector { background: color-mix(in srgb, var(--amber) 45%, transparent); }
 .ticks .vector:nth-child(5n + 1) { height: 3px; background: var(--amber); }
-.numerals .capsule { font-size: 46cqmin; font-weight: 600; color: var(--text); transition: rotate .5s; }
+.numerals .capsule { font-size: 56cqmin; font-weight: 600; color: var(--text); transition: rotate .5s; }
 .hand { rotate: var(--turn, 0deg); }
 .hand .vector { height: clamp(3px, 1.6cqmin, 7px); border-radius: 4px; background: var(--amber); }
 .pin { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--amber); }

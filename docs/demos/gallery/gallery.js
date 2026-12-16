@@ -5,7 +5,7 @@ function drawingTemplate(model, period) {
   return template;
 }
 
-(() => {
+(async () => {
   'use strict';
   const $ = (s, base = document) => base.querySelector(s);
   const all = (s, base = document) => Array.from(base.querySelectorAll(s));
@@ -22,11 +22,6 @@ function drawingTemplate(model, period) {
     pin: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
     close: 'M5 5l14 14M5 19 19 5',
     expand: 'M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6',
-    left: 'M15 6l-6 6 6 6',
-    right: 'M9 6l6 6-6 6',
-    down: 'M6 9l6 6 6-6',
-    up: 'M12 21V3m-8 8 8-8 8 8',
-    out: 'M4 20 19 5M6 5h13v13',
     info: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.5',
   };
   const icon = (key) =>
@@ -52,6 +47,23 @@ function drawingTemplate(model, period) {
       localStorage.setItem('orbit-gallery-1', JSON.stringify(saved));
     } catch {}
   };
+  const isIndex = !!catalog.directory;
+  const pieces = [...(window.pieces || [])];
+  // Clocks and dashboards keep their original numeric keys. Page names stay
+  // stable even when the examples index is reordered.
+  if (isIndex || saved.favorites.some(key => typeof key === 'string')) {
+    try {
+      pieces.push(...await catalog.entries());
+    } catch (error) {
+      console.warn('Could not read the examples index', error);
+      if (isIndex) return;
+    }
+  }
+  if (isIndex) {
+    catalog.directory.hidden = true;
+    $('.options').hidden = false;
+  }
+
   const cityMap = new Map(pieces.filter((p) => p.zone).map((p) => [p.city, p.zone]));
   Object.entries({
     Berlin: 'Europe/Berlin',
@@ -90,6 +102,7 @@ function drawingTemplate(model, period) {
   const cities = ['Local time', ...[...cityMap.keys()].sort((a, b) => a.localeCompare(b, 'en'))];
   const cityOf = (id) => (cities.includes(saved.cities[id]) ? saved.cities[id] : pieces[id].city);
   function sync(now = new Date()) {
+    if (isIndex) return;
     const short = saved.format === '12';
     const hour = now.getHours();
     const suffix = short ? (hour < 12 ? ' AM' : ' PM') : '';
@@ -110,12 +123,13 @@ function drawingTemplate(model, period) {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) sync();
   });
-  $('#up').onclick = (e) => {
+  if ($('#up')) $('#up').onclick = (e) => {
     e.preventDefault();
     scrollTo(0, 0);
     $('.back').focus();
   };
-  const marked = (id) => saved.favorites.includes(id);
+  const keyOf = id => pieces[id].url ? pieces[id].slug : id;
+  const marked = id => saved.favorites.includes(keyOf(id));
   const favLabel = (id) =>
     marked(id) ? 'Remove ' + pieces[id].name + ' from favorites' : 'Add ' + pieces[id].name + ' to favorites';
   function favorite(id) {
@@ -128,7 +142,7 @@ function drawingTemplate(model, period) {
   const readout =
     '<time class="readout"><span data-clock="main"></span><span class="secs" data-clock="secs"></span><sup data-clock="suffix"></sup></time>';
   function choice(title, opts, current, kind) {
-    return `<label class="choice"><select aria-label="${title}" data-select="${kind}">${opts.map((v, i) => `<option value="${i}" ${current === i ? 'selected' : ''}>${v}</option>`).join('')}</select>${icon('down')}</label>`;
+    return `<label class="choice"><select aria-label="${title}" data-select="${kind}">${opts.map((v, i) => `<option value="${i}" ${current === i ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`;
   }
   for (const [id, piece] of pieces.entries()) {
     if (piece.periods && (!Number.isInteger(saved.periods[id]) || !piece.periods[saved.periods[id]]))
@@ -141,6 +155,7 @@ function drawingTemplate(model, period) {
   function mount(container) {
     const id = Number(container.dataset.id);
     const model = pieces[id];
+    if (model.url) return catalog.observe($('.sample', container), model);
     const root = $(model.zone ? '.object' : '.panel', container);
     const period = saved.periods[id] || 0;
     const { content } = drawingTemplate(model, period);
@@ -156,8 +171,12 @@ function drawingTemplate(model, period) {
       isClock = !!piece.zone;
     const kind = isClock ? 'clock' : 'dash';
     const expand = `<button class="open" aria-label="Open ${piece.name}" aria-haspopup="dialog"></button>`;
+    if (piece.url) return `<article class="tile example-tile" data-id="${id}" style="--surface:${piece.bg}">
+      ${expand}<div class="sample" inert aria-hidden="true"></div>
+      <div class="legend"><div><h2>${esc(piece.name)}</h2><span>${esc(piece.feature)}</span></div>${favorite(id)}</div>
+    </article>`;
     const content = isClock
-      ? `<span class="number">${two(id + 1)}</span>${favorite(id)}
+      ? `${favorite(id)}
       ${object}
       <div class="caption"><div><h2>${piece.name}</h2><span class="location">${icon('pin')}<span data-clock="city"></span></span></div>${readout}</div>`
       : `<div class="dash-head"><h2>${piece.name}</h2><div class="card-tools">
@@ -187,39 +206,46 @@ function drawingTemplate(model, period) {
     const selected = pieces.findIndex((p) => p.slug === next);
     const period = pieces[selected]?.periods?.findIndex((label) => sampleSlug(label) === sample);
     if (period >= 0) saved.periods[selected] = period;
-    tab = Object.hasOwn(tabs, next) ? next : pieces[selected]?.periods ? 'dashboards' : 'clocks';
-    all('.gallery-tabs a').forEach((link) => {
+    const groupName = pieces[selected]?.category || next;
+    const category = pieces.some(p => p.category === groupName) ? groupName : 'all';
+    tab = isIndex ? category : Object.hasOwn(tabs, next) ? next :
+      pieces[selected]?.url ? 'favorites' : pieces[selected]?.periods ? 'dashboards' : 'clocks';
+    all(isIndex ? '.example-index a' : '.gallery-tabs a').forEach((link) => {
       if (link.hash === '#' + tab) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
-    $('h1').innerHTML = tabs[tab];
+    $('h1').textContent = isIndex ? 'Examples' : tabs[tab];
     document.title = $('h1').textContent + ' — Orbit';
-    shown = pieces
-      .map((_, i) => i)
-      .filter((i) => (tab === 'favorites' ? marked(i) : tab === 'clocks' ? i < 10 : i >= 10));
-    const clocks = shown.filter((id) => id < 10),
-      panels = shown.filter((id) => id >= 10);
+    const matches = p => isIndex ? tab === 'all' || p.category === tab :
+      tab === 'clocks' ? !!p.zone : !!p.periods;
+    const ids = pieces.map((_, i) => i).filter(i => tab === 'favorites' ? marked(i) : matches(pieces[i]));
+    const clocks = ids.filter(i => pieces[i].zone);
+    const panels = ids.filter(i => pieces[i].periods);
+    const pages = ids.filter(i => pieces[i].url);
+    shown = [...clocks, ...panels, ...pages];
     document.body.dataset.tab = tab;
-    $('.instructions').hidden = tab === 'favorites' && !shown.length;
-    $('#format').hidden = !clocks.length;
-    $('#layout').hidden = !shown.length;
-    $('.options .sample-note')?.remove();
-    if (panels.length && !clocks.length)
-      $('.options').insertAdjacentHTML(
-        'afterbegin',
-        '<span class="sample-note">' + icon('info') + 'Sample data</span>'
-      );
-    const group = (ids, name) =>
-      ids.length
-        ? `<section aria-label="${name === 'clock' ? 'Clocks' : 'Dashboards'}" class="collection ${name}-set">${ids.map(tile).join('')}</section>`
-        : '';
-    gallery.innerHTML =
-      group(clocks, 'clock') +
-        (clocks.length && panels.length
-          ? '<h2 class="separator">Dashboards <small class="sample-note">Sample data</small></h2>'
-          : '') +
-        group(panels, 'dash') ||
-      `<div class="empty">${icon('heart')}<h2>No favorites yet</h2><p>Select the heart on a <a href="#clocks">clock</a> or <a href="#dashboards">dashboard</a> to save it here.</p></div>`;
+    if (!isIndex) {
+      $('.instructions').hidden = tab === 'favorites';
+      $('#format').hidden = !clocks.length;
+      $('#layout').hidden = !shown.length;
+      $('.options .sample-note')?.remove();
+      if (panels.length && !clocks.length && !pages.length)
+        $('.options').insertAdjacentHTML(
+          'afterbegin',
+          '<span class="sample-note">' + icon('info') + 'Sample data</span>'
+        );
+    }
+    const group = (items, kind, label) => items.length
+      ? `<section aria-label="${label}" class="collection ${kind}-set">${items.map(tile).join('')}</section>`
+      : '';
+    catalog.clear();
+    gallery.innerHTML = group(clocks, 'clock', 'Clocks') +
+      (clocks.length && panels.length
+        ? '<h2 class="separator">Dashboards <small class="sample-note">Sample data</small></h2>' : '') +
+      group(panels, 'dash', 'Dashboards') +
+      (pages.length && (clocks.length || panels.length) ? '<h2 class="separator">Examples</h2>' : '') +
+      group(pages, 'example', 'Examples') ||
+      `<div class="empty">${icon('heart')}<h2>No favorites yet</h2><p>Select the heart on a <a href="#clocks">clock</a>, <a href="#dashboards">dashboard</a> or <a href="${at('examples/index.html')}">example</a> to save it here.</p></div>`;
     all('.tile', gallery).forEach(mount);
     applyLayout();
     count();
@@ -227,7 +253,7 @@ function drawingTemplate(model, period) {
     if (selected !== -1) {
       detailSet = [...shown];
       showDetail(selected);
-      if (section === 'source') $('details.source', detail).open = true;
+      if (section === 'source' && !pieces[selected].url) $('details.source', detail).open = true;
     }
   }
   function showDetail(id, trigger) {
@@ -237,25 +263,35 @@ function drawingTemplate(model, period) {
     history.replaceState(null, '', '#' + piece.slug);
     document.title = piece.name + ' · Orbit';
     detail.dataset.id = id;
-    detail.dataset.kind = isClock ? 'clock' : 'dash';
+    detail.dataset.kind = piece.url ? 'example' : isClock ? 'clock' : 'dash';
     detail.style.setProperty('--surface', piece.bg);
-    detail.innerHTML = `<div class="details-top"><h2 id="detailName">${piece.name}</h2>
-      <div class="card-tools">${isClock ? '' : period(id)}${favorite(id)}
+    detail.innerHTML = `<div class="details-top"><h2 id="detailName">${esc(piece.name)}</h2>
+      <div class="card-tools">${piece.periods ? period(id) : ''}${favorite(id)}
         <button class="square dismiss" aria-label="Close" title="Close" autofocus>${icon('close')}</button>
       </div></div>
-      ${isClock ? object + '<div class="detail-read">' + choice('City for ' + piece.name, cities, cities.indexOf(cityOf(id)), 'city') + readout + '</div>' : panel}
-      <p class="detail-copy">${piece.description}${isClock ? '' : ' Sample data.'}</p>
-      <details class="source"><summary>Edit source</summary></details>
+      ${piece.url ? '<div class="live"></div>' : isClock ? object + '<div class="detail-read">' + choice('City for ' + piece.name, cities, cities.indexOf(cityOf(id)), 'city') + readout + '</div>' : panel}
+      <p class="detail-copy">${esc(piece.description)}${piece.periods ? ' Sample data.' : ''}</p>
+      ${piece.url ? '' : '<details class="source"><summary>Edit source</summary></details>'}
       ${
         detailSet.length > 1
           ? `<div class="detail-nav">
-        <button data-step="-1">${icon('left')}Previous</button>
+        <button data-step="-1">Previous</button>
         <output>${two(pos + 1)} / ${two(detailSet.length)}</output>
-        <button data-step="1">Next${icon('right')}</button>
+        <button data-step="1">Next</button>
       </div>`
           : ''
       }`;
-    mount(detail);
+    if (piece.url) catalog.open($('.live', detail), piece);
+    else {
+      mount(detail);
+      attachEditor(id, piece, isClock);
+    }
+    if (!detail.open) detail.showModal();
+    detail.scrollTop = 0;
+    if (!isIndex) sync();
+    if (trigger) $(trigger, detail)?.focus();
+  }
+  function attachEditor(id, piece, isClock) {
     const source = $('details.source', detail);
     function sourceLink() {
       const sample = isClock ? '' : '/' + sampleSlug(piece.periods[saved.periods[id]]);
@@ -267,6 +303,7 @@ function drawingTemplate(model, period) {
     source.addEventListener('toggle', () => {
       if (!detail.open || !source.isConnected) return;
       sourceLink();
+      $('summary', source).textContent = source.open ? 'Close editor' : 'Edit source';
       if (source.open) openSource();
     });
     // Keep the copied page in sync with the city or sample, preserving local edits.
@@ -288,10 +325,6 @@ function drawingTemplate(model, period) {
         $('.reset', source).onclick = reset;
       }
     });
-    if (!detail.open) detail.showModal();
-    detail.scrollTop = 0;
-    sync();
-    if (trigger) $(trigger, detail)?.focus();
   }
   function step(dir) {
     const n = detailSet.length;
@@ -310,7 +343,7 @@ function drawingTemplate(model, period) {
     if (!btn) return;
     const id = +btn.closest('[data-id]')?.dataset.id;
     if (btn.matches('.love')) {
-      saved.favorites = marked(id) ? saved.favorites.filter((i) => i !== id) : [...saved.favorites, id];
+      saved.favorites = marked(id) ? saved.favorites.filter(key => key !== keyOf(id)) : [...saved.favorites, keyOf(id)];
       save();
       count();
       all(`[data-id="${id}"] .love`).forEach((button) => {
@@ -351,7 +384,7 @@ function drawingTemplate(model, period) {
       detail.close();
   });
   detail.addEventListener('keydown', (e) => {
-    if (e.target.closest('select,.source')) return;
+    if (e.target.closest('select,.source,.live')) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       step(e.key === 'ArrowLeft' ? -1 : 1);
@@ -374,5 +407,5 @@ function drawingTemplate(model, period) {
     scrollTo(0, 0);
   });
   render();
-  tick();
+  if (!isIndex) tick();
 })();

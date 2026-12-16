@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Analytics, cookie consent and events for zumerlab.com -->
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escapement · Orbit</title>
+  <link rel="canonical" href="https://zumerlab.com/orbit/examples/orbit-3/escapement.html">
+  <meta name="description" content="Run two hands and a rotor from one time source. Slow the mechanism down or pause it.">
+  <link rel="icon" href="../../brand/favicon.svg">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/accent.js"></script>
+</head>
+<body>
+<header data-site-head></header>
+<div class="site">
+  <nav class="site-nav" data-site-nav></nav>
+  <main class="page">
+    <article class="prose">
+<h1>Escapement</h1>
+<p class="lede">Run two hands and a rotor from one time source. Slow the mechanism down or pause it.</p>
+<figure class="example" data-height="480" data-title="Escapement">
+  <script type="text/plain" data-html>
+<main class="stage">
+  <div class="bigbang" role="img" aria-label="Mechanical dial with two hands and a counter-rotating rotor">
+    <div class="gravity-spot">
+      <div class="orbit-11 minutes"><i class="vector" o-repeat="120"></i></div>
+      <div class="orbit-9 numbers">
+        <span class="satellite"><b class="capsule">0</b></span>
+        <span class="satellite"><b class="capsule">15</b></span>
+        <span class="satellite"><b class="capsule">30</b></span>
+        <span class="satellite"><b class="capsule">45</b></span>
+      </div>
+      <div class="orbit-6 rotor" o-sync="drive" o-ratio="-1.5">
+        <i class="vector" o-repeat="40"></i>
+      </div>
+      <div class="orbit-3 slow" o-sync="drive" o-ratio="1/5" o-phase="232deg"><i class="vector"></i></div>
+      <div class="orbit-4 fast" id="drive" o-period="12s" o-speed="1" o-phase="48deg"><i class="vector"></i></div>
+      <div class="orbit-0"><i class="satellite at-center pin"></i></div>
+    </div>
+  </div>
+  <div class="controls">
+    <button o-bind="drive:o-speed" value=".25">Quarter speed</button>
+    <button o-bind="drive:o-speed" value="1">Normal</button>
+    <label><input type="checkbox" o-bind="drive:o-paused"> Pause</label>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+body { background: var(--ground); color: var(--ink); overflow: auto; }
+.stage {
+  height: 100vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+.stage > .bigbang { width: min(100%, 100vh - 108px); }
+.controls { justify-content: center; color: inherit; gap: 8px 18px; }
+.controls input { width: min(32vw, 150px); accent-color: var(--key); }
+.controls button { color: inherit; border-color: currentColor; background: transparent; }
+.controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+:focus-visible { outline-color: var(--key); }
+:root { --ground: #d7d3c7; --ink: #202321; --key: #b4291c; }
+.stage > .bigbang {
+  background: #f6f3e7;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px #323630, inset 0 0 0 7px #ada692, 0 8px 12px #211b101f;
+}
+.minutes .vector { --o-size-ratio: .42; height: 1px; background: #635e51; }
+.minutes .vector:nth-child(5n + 1) { --o-size-ratio: 1.3; height: 2px; background: var(--ink); }
+.numbers { --o-size-ratio: 2.5; color: var(--ink); }
+.numbers b { font-size: 54cqi; font-weight: 480; }
+.rotor {
+  background: repeating-radial-gradient(#bc8944 0 1px, #dcae67 1px 3px);
+  border: .6cqi solid #604d30;
+  border-radius: 50%;
+}
+.rotor .vector { --o-size-ratio: 1.35; height: 1.3cqi; background: #ac7b39; }
+.rotor::after { content: ''; position: absolute; inset: 13%; border-radius: 50%; background: repeating-conic-gradient(#876231 0deg 9deg, #393732 9deg 60deg); }
+.slow .vector { --o-size-ratio: 9; height: 2.3cqi; background: var(--ink); }
+.fast .vector { --o-size-ratio: 13; height: .7cqi; background: #db3524; }
+.pin { --o-size-ratio: 1.6; border-radius: 50%; background: #db3524; border: 1.4cqi solid #262923; }
+.controls input { width: auto; }
+  </script>
+</figure>
+<h2>How it works</h2>
+<p>The red hand turns once in 12 seconds. The black hand follows at one fifth of that speed. The brass rotor turns in the opposite direction. All three respond to the same <code>o-speed</code> and <code>o-paused</code> controls. Reduced motion pauses the mechanism.</p>
+<p><a href="../index.html#orbit-3">Orbit 3 examples</a> · <a href="../../craft/declarative.html">Declarative layouts</a></p>
+    </article>
+    <nav data-pager></nav>
+  </main>
+</div>
+<script src="../../assets/site.js" data-root="../../"></script>
+</body>
+</html>

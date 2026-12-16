@@ -26,12 +26,12 @@
   <div class="bigbang map" role="img" aria-label="Star chart with two planets and their moons">
     <div class="gravity-spot">
       <div class="orbit-12 line"></div>
-      <div class="orbit-12 ticks" style="--o-size-ratio: .35"></div>
+      <div class="orbit-12 ticks" style="--o-size-ratio: .35"><div class="vector inner-orbit" o-repeat="72"></div></div>
       <div class="orbit-9 line dashed"></div>
       <div class="orbit-6 line dashed"></div>
       <div class="orbit-3 line"></div>
       <!-- Meridians: twelve long vectors from the center. -->
-      <div class="orbit-6 meridians" style="--o-size-ratio: 12"></div>
+      <div class="orbit-6 meridians" style="--o-size-ratio: 12"><div class="vector" o-repeat="12"></div></div>
 
       <!-- A planet: a satellite with a system inside. Its ring turns, and the planet with it. -->
       <div class="orbit-9 turn" style="--time: 90s">
@@ -69,6 +69,7 @@
 </div>
   </script>
   <script type="text/plain" data-css>
+body { background: #121929; --line: #455579; --faint: #7484a8; --muted: #c7d4e7; --amber: #ffcb75; }
 .stage { gap: 10px; }
 .stage > .bigbang { width: min(100%, 100vh - 80px); }
 .line { border-color: var(--line); }
@@ -86,8 +87,6 @@
 @keyframes spin { to { rotate: 360deg; } }
   </script>
   <script type="text/plain" data-js>
-document.querySelector('.ticks').innerHTML = '<div class="vector inner-orbit"></div>'.repeat(72);
-document.querySelector('.meridians').innerHTML = '<div class="vector"></div>'.repeat(12);
 
 // Moving content that runs for long should have a way to stop it.
 const pause = document.querySelector('.pause');

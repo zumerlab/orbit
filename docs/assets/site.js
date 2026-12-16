@@ -364,7 +364,7 @@ ${js ? `<script>\n${js}\n<\/script>` : ''}
 </html>`;
 }
 
-function example(fig, n) {
+function exampleState(fig) {
   // Code lives in <script type="text/plain" data-html|data-css|data-js>, or in a
   // <template> for HTML. Plain-text scripts keep characters like ">" as written.
   const part = (name) => {
@@ -372,10 +372,13 @@ function example(fig, n) {
     if (!t) return '';
     return dedent(t.tagName === 'TEMPLATE' && name === 'html' ? t.innerHTML : (t.content ? t.content.textContent : t.textContent));
   };
-  const state = {
+  return {
     html: part('html'), css: part('css'), js: part('js'),
     dev: fig.hasAttribute('data-dev'), kit: fig.hasAttribute('data-kit'), light: fig.hasAttribute('data-light'), body: fig.dataset.body || '',
   };
+}
+
+function example(fig, n, state = exampleState(fig)) {
   const frame = document.createElement('iframe');
   frame.className = 'preview';
   frame.title = fig.dataset.title || `Example ${n + 1}`;
@@ -466,6 +469,6 @@ function example(fig, n) {
 header();
 nav();
 pager();
-document.querySelectorAll('figure.example').forEach(example);
+document.querySelectorAll('figure.example').forEach((fig, index) => example(fig, index));
 highlightBlocks();
 fillStars();

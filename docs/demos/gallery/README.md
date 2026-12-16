@@ -1,4 +1,10 @@
-# World clocks and radial dashboards
+# Orbit examples, world clocks and radial dashboards
+
+The [examples index](../../examples/index.html) and this gallery share the layout switch, favorites and detail navigation. The original clock and dashboard IDs remain numeric. The other examples use stable URL slugs. The index keeps its links in HTML so the pages are still reachable without the gallery script.
+
+To add a drawing, link its page from the appropriate list in `#directory` in the index. Use a unique file name and a short `data-feature` description. [catalog.js](../../examples/catalog.js) reads the page's editable figures, including variants. Standalone demos provide a main element, inline styles and a final script. The HTML editor, preview and page copy all read the same source. Only nearby previews stay mounted.
+
+The [Orbit 3 collection](../../examples/index.html#orbit-3) includes layouts for seeds, a bead sculpture, a mechanical dial, a race circuit, a chord wheel and a force diagram.
 
 These examples use the Orbit build served by the documentation site. Choose a clock and change its city, or choose a dashboard and switch between its sample datasets. The clocks use the browser's current time and IANA time zones. All dashboard data lives in the demo files.
 
@@ -61,4 +67,4 @@ Use **Edit HTML** to open a demo in the live editor. The **Template** column lin
 
 In CSS files, put styles specific to one demo between `/* demo: slug */` and `/* demo: end */`. Keep shared rules outside those blocks.
 
-The gallery uses local copies of [Inter](fonts/Inter-LICENSE) and [IBM Plex Mono](fonts/Mono-LICENSE) under the SIL Open Font License. Copied pages use system fonts.
+The gallery uses [Roboto and Roboto Mono](../../assets/fonts.css). Copied pages load the same fonts from the Orbit site.

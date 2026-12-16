@@ -1,8 +1,8 @@
 main { max-width: 1200px; margin: auto; padding: 24px clamp(18px, 5vw, 48px) 60px; }
 main nav, .intro, .status { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 main nav { border-bottom: 1px solid var(--line); padding-bottom: 18px; font-size: 14px; }
-main nav a { text-decoration: none; color: var(--muted); }
-main nav a:hover { color: var(--accent-ink); }
+main nav a { color: var(--accent-ink); }
+main nav a:hover { color: var(--text); }
 .intro { margin: 32px 0 24px; flex-wrap: wrap; align-items: end; }
 h1 { margin: 0 0 8px; font-size: clamp(32px, 4vw, 44px); letter-spacing: -.04em; line-height: 1.1; }
 h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; font-weight: 600; }

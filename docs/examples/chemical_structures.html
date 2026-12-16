@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chemical structure · Orbit</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/examples/chemical_structures.html">
-  <meta name="description" content="The structure of caffeine drawn in HTML and CSS with Orbit: rings of sides for the bonds, satellites for the atoms, two systems sharing a bond.">
+  <meta name="description" content="Draw caffeine, theophylline and theobromine with linked atoms. Compare this method with a diagram built from Orbit sides and vectors.">
   <link rel="icon" href="../brand/favicon.svg">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/accent.js"></script>
@@ -18,9 +18,126 @@
   <nav class="site-nav" data-site-nav></nav>
   <main class="page">
     <article class="prose">
-<h1>Chemical structure</h1>
-<p class="lede">Caffeine, drawn as two systems side by side: a six-membered ring and a five-membered one that share a bond. Each ring of bonds is a polygon of <code>.side</code> elements, each atom a satellite.</p>
-<figure class="example" data-height="420">
+<h1>Caffeine and its relatives</h1>
+<p class="lede">Compare caffeine, theobromine and theophylline. The two rings stay together. Look for the nitrogen that carries a hydrogen in place of a methyl group.</p>
+<figure class="example" data-height="470" data-title="Xanthines">
+  <script type="text/plain" data-html>
+<main>
+  <header>
+    <h2>Caffeine</h2>
+    <output>C₈H₁₀N₄O₂</output>
+  </header>
+  <div class="bigbang" id="structure" role="img" aria-label="Caffeine"></div>
+  <div class="controls">
+    <select aria-label="Compound">
+      <option>Caffeine</option>
+      <option>Theobromine</option>
+      <option>Theophylline</option>
+    </select>
+    <label><input type="checkbox"> Atom IDs</label>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+body { background: #f5f1e7; color: #20313b; overflow: auto; }
+main { height: 100vh; display: grid; grid-template: auto minmax(190px, 1fr) auto / 1fr; }
+header, .controls { display: flex; justify-content: space-between; align-items: center; padding: 14px 5%; gap: 8px; }
+h2 { margin: 0; font-size: clamp(17px, 4vw, 22px); font-weight: 550; }
+output { font-size: 17px; }
+.controls { border-top: 1px solid #c2c4ba; color: #263940; }
+select { font: inherit; background: transparent; color: inherit; padding: 6px; border: 1px solid #747f7d; }
+input { accent-color: #176582; }
+:focus-visible { outline-color: #176582; }
+#structure { position: relative; height: 100%; aspect-ratio: auto; }
+.core { left: -8cqmin; }
+[o-link] { background: #273d48; }
+[o-link].double { height: 7px; border-block: 2px solid #273d48; background: transparent; }
+.satellite { overflow: visible; }
+.atom {
+  position: absolute; white-space: nowrap; background: #f5f1e7;
+  padding: .12em .2em; font: 600 clamp(13px, 3.3vw, 18px)/1.1 var(--font);
+}
+.atom:empty { display: none; }
+[data-element="O"] { color: #ab361f; }
+[data-element="N"] { color: #115b98; }
+  </script>
+  <script type="text/plain" data-js>
+const drawing = document.querySelector('#structure');
+const compound = document.querySelector('select');
+const ids = document.querySelector('input');
+
+function element(parent, className) {
+  const el = document.createElement('div');
+  el.className = className;
+  parent.append(el);
+  return el;
+}
+
+// One Orbit lane sets the bond length everywhere.
+function lane(center) {
+  const spot = element(drawing, 'gravity-spot');
+  if (center) spot.setAttribute('o-center', center);
+  else spot.classList.add('core');
+  return element(spot, 'orbit-5');
+}
+function atom(ring, id, angle, text = id[0] === 'C' ? '' : id[0]) {
+  const point = element(ring, 'satellite');
+  point.id = id;
+  if (angle !== undefined) point.classList.add('angle-' + angle);
+  const label = element(point, 'atom');
+  label.dataset.element = id[0];
+  label.textContent = ids.checked && /^[CN]\d$/.test(id) ? id : text;
+}
+function bond(a, b, order = 1) {
+  const line = element(drawing, order === 2 ? 'double' : '');
+  line.setAttribute('o-link', a + ' ' + b);
+  drawing.prepend(line);
+}
+function branch(from, to, angle, order = 1, label) {
+  atom(lane(from), to, angle, label);
+  bond(from, to, order);
+}
+
+function render() {
+  drawing.replaceChildren();
+  const ring = lane();
+  const core = ['C6', 'C5', 'C4', 'N3', 'C2', 'N1'];
+  core.forEach((id, i) => {
+    atom(ring, id);
+    bond(id, core[(i + 1) % 6], id === 'C5' ? 2 : 1);
+  });
+
+  // The pentagon reuses C5 and C4, including their double bond.
+  branch('C5', 'N7', 72);
+  branch('N7', 'C8', 144);
+  branch('C4', 'N9', 108);
+  bond('C8', 'N9', 2);
+
+  branch('C6', 'O6', 0, 2);
+  branch('C2', 'O2', 240, 2);
+  const name = compound.value;
+  branch('N1', 'group1', 300, 1, name === 'Theobromine' ? 'H' : 'H₃C');
+  branch('N3', 'group3', 180, 1, 'CH₃');
+  branch('N7', 'group7', 18, 1, name === 'Theophylline' ? 'H' : 'CH₃');
+  document.querySelector('h2').textContent = name;
+  document.querySelector('output').value = name === 'Caffeine' ? 'C₈H₁₀N₄O₂' : 'C₇H₈N₄O₂';
+  drawing.setAttribute('aria-label', name + ' structural formula');
+}
+compound.onchange = ids.onchange = render;
+render();
+  </script>
+</figure>
+<h2>Sharing atoms between rings</h2>
+<p>Turn on Atom IDs to find C5 and C4. Both rings share these two carbon atoms. The second ring only needs three more vertices. Each call to <code>branch</code> centers a new system on an existing atom with <code>o-center</code> and connects the two IDs with <code>o-link</code>.</p>
+<pre><code>branch('C5', 'N7', 72);
+branch('N7', 'C8', 144);
+branch('C4', 'N9', 108);
+bond('C8', 'N9', 2);</code></pre>
+<p>The last argument to <code>bond</code> sets the bond order. Change <code>orbit-5</code> to <code>orbit-4</code> in <code>lane</code> to shorten every bond together. The helper functions live in this example’s JS tab.</p>
+<p>The methyl positions follow the ChEBI entries for <a href="https://www.ebi.ac.uk/chebi/CHEBI:27732">caffeine</a>, <a href="https://www.ebi.ac.uk/chebi/CHEBI:28946">theobromine</a> and <a href="https://www.ebi.ac.uk/chebi/CHEBI:28177">theophylline</a>. You can also <a href="molecular-models.html">turn the molecules in 3D</a>.</p>
+<h2>Drawing caffeine with sides and vectors</h2>
+<p class="lede">The original drawing places a six-membered and a five-membered ring side by side. Each ring of bonds is a polygon of <code>.side</code> elements, each atom a satellite.</p>
+<figure class="example" data-height="420" data-title="Sides and vectors">
   <script type="text/plain" data-html>
 <div class="stage">
   <div class="bigbang molecule" role="img" aria-label="Structure of caffeine">
@@ -30,8 +147,8 @@
       <div class="orbit-2" style="--o-size-ratio: 24">
         <div class="satellite angle-270">
           <div class="gravity-spot">
-            <div class="orbit-3 bonds"></div>
-            <!-- Bonds to the outside, and the second line of the double bond at the top. -->
+            <div class="orbit-3 bonds"><div class="side" o-repeat="6"></div></div>
+            <!-- Two carbonyl double bonds and two methyl groups. -->
             <div class="orbit-3" style="--o-size-ratio: 2.6">
               <div class="vector outer-orbit angle-0"></div>
               <div class="vector outer-orbit angle-180"></div>
@@ -56,7 +173,7 @@
       <div class="orbit-3 shrink-35" style="--o-size-ratio: 24">
         <div class="satellite angle-90">
           <div class="gravity-spot">
-            <div class="orbit-3 shrink-25 from-36 bonds"></div>
+            <div class="orbit-3 shrink-25 from-36 bonds"><div class="side" o-repeat="5"></div></div>
             <div class="orbit-3 shrink-75 from-36 double"></div>
             <div class="orbit-3 shrink-25" style="--o-size-ratio: 2.4"><div class="vector outer-orbit angle-18"></div></div>
             <div class="orbit-3 shrink-25" style="--o-size-ratio: .6">
@@ -75,13 +192,19 @@
 </div>
   </script>
   <script type="text/plain" data-css>
+body { --bg: #f5f1e7; --text: #183242; --blue: #135b9c; --coral: #b23224; --muted: #465566; }
+.molecule .side, .molecule .vector { background: #33434a; }
 body { background: var(--bg); }
 .stage { gap: 4px; }
 .stage > .bigbang { width: min(100%, 100vh - 90px); }
-.molecule { color: #c3ccd6; }
+.molecule { color: #33434a; }
 .vector, .side { height: 2px; }
+.molecule .vector:is(.angle-0, .angle-240) {
+  height: 6px; border-block: 2px solid currentColor; background: transparent;
+}
 /* An atom hides the bonds behind its letter with the page color. */
 .atom { background: var(--bg); font-size: 15px; font-weight: 600; color: var(--text); }
+.atom .capsule { width: max-content; padding: 2px; background: var(--bg); }
 .atom sub { font-size: .7em; }
 .n { color: var(--blue); }
 .o { color: var(--coral); }
@@ -91,8 +214,6 @@ body { background: var(--bg); }
   <script type="text/plain" data-js>
 // Six sides make the hexagon. The pentagon is drawn twice: once whole, once with
 // every other side left out, slightly inside, for the double bonds.
-document.querySelector('.molecule .bonds').innerHTML = '<div class="side"></div>'.repeat(6);
-document.querySelectorAll('.molecule .bonds')[1].innerHTML = '<div class="side"></div>'.repeat(5);
 document.querySelector('.molecule .double').innerHTML =
   ['hidden', '', 'hidden', '', 'hidden'].map((c) => `<div class="side" ${c}></div>`).join('');
   </script>
@@ -103,10 +224,11 @@ document.querySelector('.molecule .double').innerHTML =
 <li>Each ring of atoms is its own <code>.gravity-spot</code> inside a satellite as wide as the universe, so both use lanes of the same size. See <a href="../reference/gravity-spot.html">gravity spot</a>.</li>
 <li>The hexagon's satellite sits two lanes left of the center, the pentagon's on <code>orbit-3 shrink-35</code> to the right: the distance at which the two rings share a bond. <code>--o-force: 150cqmin</code> makes the reach larger than the universe, so the molecule fills the frame.</li>
 <li>Atoms are satellites at fixed angles. Their background is the page color, which hides the bonds behind each letter.</li>
-<li>Single bonds to the outside are <a href="../reference/vector.html">vectors</a> at <code>angle-N</code>; methyls and oxygens ride on <code>orbit-6</code>, spread over half the circle with <code>range-180 ccw fit-range</code>.</li>
+<li>The bonds to the outside are <a href="../reference/vector.html">vectors</a> at <code>angle-N</code>; methyls and oxygens ride on <code>orbit-6</code>, spread over half the circle with <code>range-180 ccw fit-range</code>.</li>
 </ul>
 <p>Benzene, pyridine or furan use the same parts with a different number of sides.</p>
 <h2>Related</h2>
+<p><a href="index.html#molecules">Molecule examples</a></p>
 <ul>
 <li><a href="mandalas/geometric-square-mandala.html">Geometric square mandala</a>: systems inside satellites</li>
 <li><a href="mandalas/index.html#starters">Hexagonal flower</a>: a hexagon of sides</li>

@@ -28,8 +28,8 @@
        aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
     <div class="gravity-spot" style="--o-range: 90deg; --o-from: 315deg">
       <div class="orbit-12" style="--o-size-ratio: .35"><o-arc class="reserve" value="12.5"></o-arc></div>
-      <div class="orbit-11 fit-range minor" id="minor" style="--o-size-ratio: .5"></div>
-      <div class="orbit-11 fit-range major" id="major" style="--o-size-ratio: 1"></div>
+      <div class="orbit-11 fit-range minor" id="minor" style="--o-size-ratio: .5"><div class="vector" o-repeat="17"></div></div>
+      <div class="orbit-11 fit-range major" id="major" style="--o-size-ratio: 1"><div class="vector" o-repeat="5"></div></div>
       <div class="orbit-9 fit-range">
         <div class="satellite"><div class="capsule mark">E</div></div>
         <div class="satellite"><div class="capsule mark">½</div></div>
@@ -55,6 +55,10 @@
 </main>
   </script>
   <script type="text/plain" data-css>
+body { background: #efe9d9; --muted: #3c443f; --faint: #64665b; --text: #1e2824; --coral: #c43219; }
+.controls button { color: #fff9e7; background: #2c3d36; }
+.controls button:hover { background: #46594e; }
+:focus-visible { outline-color: #a22c16; }
 .stage { gap: 10px; align-content: center; }
 .stage > .fuel { width: min(100%, 420px, (100vh - 90px) * 4 / 3); aspect-ratio: 4 / 3; }
 /* Reach: 138% of the width, so the 90° dial spans the box. The margin lifts the center off the edge. */
@@ -69,13 +73,11 @@
 @keyframes blink { 50% { opacity: .35; } }
 .readout strong { font-size: clamp(18px, 7cqw, 30px); }
 
-.needle-ring { rotate: var(--needle, -45deg); transition: rotate .4s cubic-bezier(.3, 1.3, .5, 1); }
+.needle-ring { rotate: var(--needle, -45deg); transition: rotate .4s ease-out; }
 .needle { height: 4px; border-radius: 2px; background: linear-gradient(90deg, transparent 0 8%, var(--coral) 8%); }
-.hub { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--panel); border: 2px solid var(--coral); }
+.hub { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--panel); border: 3px solid #c1baa6; box-shadow: 0 0 0 2px var(--text); }
   </script>
   <script type="text/plain" data-js>
-document.getElementById('minor').innerHTML = '<div class="vector"></div>'.repeat(17);
-document.getElementById('major').innerHTML = '<div class="vector"></div>'.repeat(5);
 
 const tank = 48, perLitre = 14; // litres, km per litre
 const gauge = document.querySelector('.fuel');

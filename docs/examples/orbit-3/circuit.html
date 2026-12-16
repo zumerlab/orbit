@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Analytics, cookie consent and events for zumerlab.com -->
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Circuit · Orbit</title>
+  <link rel="canonical" href="https://zumerlab.com/orbit/examples/orbit-3/circuit.html">
+  <meta name="description" content="Choose a course and move the timing marker along it.">
+  <link rel="icon" href="../../brand/favicon.svg">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/accent.js"></script>
+</head>
+<body>
+<header data-site-head></header>
+<div class="site">
+  <nav class="site-nav" data-site-nav></nav>
+  <main class="page">
+    <article class="prose">
+<h1>Circuit</h1>
+<p class="lede">Choose a course and move the timing marker along it.</p>
+<figure class="example" data-height="480" data-title="Circuit">
+  <script type="text/plain" data-html>
+<main class="stage">
+  <div class="bigbang" role="img" aria-label="Lap progress along a closed course">
+    <div class="gravity-spot">
+      <div class="orbit-11" id="route" o-layout="path" o-transition="480ms"
+        o-path="M10 50 Q0 44 8 34 L26 12 Q32 6 43 10 L92 24 Q103 27 95 38 L83 51 Q79 56 73 51 L62 39 Q56 33 50 40 L32 64 Q26 71 20 63 Z">
+        <i class="satellite" o-repeat="140"></i>
+      </div>
+    </div>
+    <header>Split time <output for="lap"></output></header>
+    <footer>Lap distance <b></b></footer>
+  </div>
+  <div class="controls">
+    <label>Course
+      <select o-bind="route:o-path">
+        <option value="M10 50 Q0 44 8 34 L26 12 Q32 6 43 10 L92 24 Q103 27 95 38 L83 51 Q79 56 73 51 L62 39 Q56 33 50 40 L32 64 Q26 71 20 63 Z">Hills</option>
+        <option value="M10 28 Q10 5 33 5 H68 Q91 5 91 28 V35 Q91 58 68 58 H33 Q10 58 10 35 Z">Oval</option>
+      </select>
+    </label>
+    <label>Lap <input id="lap" type="range" value="62"></label>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+body { background: var(--ground); color: var(--ink); overflow: auto; }
+.stage {
+  height: 100vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+.stage > .bigbang { width: min(100%, 100vh - 108px); }
+.controls { justify-content: center; color: inherit; gap: 8px 18px; }
+.controls input { width: min(32vw, 150px); accent-color: var(--key); }
+.controls button { color: inherit; border-color: currentColor; background: transparent; }
+.controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+:focus-visible { outline-color: var(--key); }
+:root { --ground: #14222e; --ink: #f1f6fa; --key: #c5f35b; }
+.bigbang { position: relative; }
+header, footer {
+  position: absolute;
+  inset-inline: 2%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font: 450 4cqi var(--font);
+  color: #b0bfcf;
+  border-block-end: 1px solid #40505d;
+}
+header { top: 1%; }
+footer { bottom: 1%; }
+output, b { font: 520 6cqi var(--mono); color: var(--ink); }
+#route .satellite { --o-size-ratio: .53; background: #60747f; border-radius: 50%; }
+#route .past { background: var(--key); }
+#route .current { --o-size-ratio: 1.5; z-index: 2; background: #f85538; border: .8cqi solid white; }
+select { font: inherit; padding: 6px; color: inherit; background: var(--ground); }
+  </script>
+  <script type="text/plain" data-js>
+const lap = document.querySelector('#lap');
+Orbit.repeat(document);
+const points = [...document.querySelectorAll('#route .satellite')];
+function update() {
+  const position = Math.round(lap.valueAsNumber * points.length / 100);
+  points.forEach((point, i) => {
+    point.classList.toggle('past', i < position);
+    point.classList.toggle('current', i === position % points.length);
+  });
+  document.querySelector('output').value = (lap.valueAsNumber * .86).toFixed(2) + ' s';
+  document.querySelector('b').textContent = lap.value + '%';
+}
+lap.addEventListener('input', update);
+update();
+  </script>
+</figure>
+<h2>How it works</h2>
+<p>The course is an SVG path in <code>o-path</code>. Orbit places 140 satellites at equal distances along it. The range control changes the highlighted distance, so the timing display also works on a new course.</p>
+<p><a href="../index.html#orbit-3">Orbit 3 examples</a> · <a href="../../craft/declarative.html">Declarative layouts</a></p>
+    </article>
+    <nav data-pager></nav>
+  </main>
+</div>
+<script src="../../assets/site.js" data-root="../../"></script>
+</body>
+</html>

@@ -3,8 +3,8 @@
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
 .inspector > nav { border-bottom: 1px solid var(--line); padding-bottom: 18px; font-size: 14px; }
-.inspector > nav a { text-decoration: none; color: var(--muted); }
-.inspector > nav a:hover { color: var(--accent-ink); }
+.inspector > nav a { color: var(--accent-ink); }
+.inspector > nav a:hover { color: var(--text); }
 h1 { margin: 32px 0 8px; font-size: clamp(32px, 4vw, 44px); letter-spacing: -.04em; line-height: 1.1; }
 h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; font-weight: 600; }
 p { color: var(--soft); font-size: 15px; margin: 8px 0; }
@@ -28,9 +28,6 @@ p { color: var(--soft); font-size: 15px; margin: 8px 0; }
 .tools input { width: 16px; height: 16px; }
 .board {
   display: grid; place-items: center; min-width: 0; padding: 25px;
-  background-image: radial-gradient(circle, #57677b38 .9px, transparent 1px),
-    radial-gradient(circle, #1c26368a, transparent 69%);
-  background-size: 20px 20px, 100% 100%; background-position: center;
 }
 #drawing { position: relative; width: min(100%, 422px); aspect-ratio: 1; cursor: crosshair; user-select: none; }
 #scene, #hub { position: absolute; inset: 0; container-type: inline-size; }
@@ -80,8 +77,8 @@ p { color: var(--soft); font-size: 15px; margin: 8px 0; }
 #pin { display: flex; align-items: center; gap: 7px; height: 34px; font-size: 13px; }
 #pin svg { width: 16px; height: 16px; }
 #pin[aria-pressed="true"] { color: var(--accent-ink); border-color: currentColor; }
-.navigation { display: grid; grid-template-columns: 42px 1fr 42px; gap: 6px; margin-top: 16px; }
-.navigation button { font-size: 17px; }
+.navigation { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; margin-top: 16px; }
+.navigation button { padding-inline: 8px; font-size: 13px; }
 #mark { width: 100%; min-width: 0; }
 .geometry { display: grid; grid-template-columns: 1fr 1fr; margin: 22px 0; }
 .geometry dt { color: var(--muted); font-size: 13px; }

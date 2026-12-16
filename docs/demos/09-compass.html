@@ -36,15 +36,15 @@
 </head>
 <body>
 <main class="demo-page">
-  <header class="demo-head"><a class="back" href="../examples/index.html#demos">← All examples</a><span class="num">09 / 11</span></header>
+  <header class="demo-head"><a class="back" href="../examples/index.html#demos">All examples</a><span class="num">09 / 11</span></header>
   <section class="stage">
     <div class="bigbang compass" tabindex="0" role="slider" aria-label="Heading" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
       <div class="gravity-spot">
         <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="capsule face"></div></div></div>
         <!-- The card: a system nested in the main one, turned as a whole. -->
         <div class="gravity-spot card">
-          <div class="orbit-11 minor" id="minor" style="--o-size-ratio: .55"></div>
-          <div class="orbit-11 major" id="major" style="--o-size-ratio: 1.1"></div>
+          <div class="orbit-11 minor" id="minor" style="--o-size-ratio: .55"><div class="vector" o-repeat="72"></div></div>
+          <div class="orbit-11 major" id="major" style="--o-size-ratio: 1.1"><div class="vector" o-repeat="12"></div></div>
           <div class="orbit-9" id="labels"></div>
           <div class="orbit-4 rose" style="--o-size-ratio: 6">
             <div class="vector"></div><div class="vector"></div><div class="vector"></div><div class="vector"></div>
@@ -72,8 +72,6 @@
   </aside>
 </main>
 <script>
-  document.getElementById('minor').innerHTML = '<div class="vector"></div>'.repeat(72);
-  document.getElementById('major').innerHTML = '<div class="vector"></div>'.repeat(12);
   const names = { 0: ['N', 'cardinal north'], 90: ['E', 'cardinal'], 180: ['S', 'cardinal'], 270: ['W', 'cardinal'], 45: ['NE', 'inter'], 135: ['SE', 'inter'], 225: ['SW', 'inter'], 315: ['NW', 'inter'] };
   document.getElementById('labels').innerHTML = Array.from({ length: 24 }, (_, i) => {
     const deg = i * 15, [text, kind] = names[deg] || (deg % 30 === 0 ? [deg, 'deg'] : ['', 'deg']);

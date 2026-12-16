@@ -44,12 +44,14 @@
 </main>
   </script>
   <script type="text/plain" data-css>
+body { background: #101a22; --accent: #6de6c7; --faint: #94a6b6; }
+.speedo .readout strong { font-weight: 420; font-variant-numeric: tabular-nums; }
 .stage { gap: 4px; align-content: center; }
 .stage > .speedo { width: min(100%, (100vh - 80px) / .78); aspect-ratio: 1 / .78; }
 /* Reach = the width; the center sits half a width from the top. */
 .speedo > .gravity-spot { --o-force: 100cqw; margin-top: 50cqw; }
 
-.bands o-arc { --o-stroke: none; --o-fill: #1d2630; transition: --o-fill .15s; }
+.bands o-arc { --o-stroke: none; --o-fill: #293644; transition: --o-fill .15s; }
 .bands o-arc.on { --o-fill: var(--accent); }
 .bands o-arc.on:nth-child(n + 10) { --o-fill: var(--amber); }
 .bands o-arc.on:nth-child(n + 13) { --o-fill: var(--coral); }

@@ -9,7 +9,7 @@
 .wrap button,.wrap a,dialog button { -webkit-tap-highlight-color:transparent;touch-action:manipulation }
 .wrap h1,.wrap h2,dialog h2 {margin:0}
 .mast-inner {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid var(--line)}
-.back {font-size:14px}
+.wrap .back,footer.wrap a {font-size:14px;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
 .instructions {font-size:15px;color:var(--soft);margin:0 0 24px}
 .local {justify-self:end}
 .tile,dialog {font:15px/1.4 var(--font)}
@@ -23,7 +23,6 @@
 .local,.toolbar,.options,.segment,footer.wrap,footer.wrap a,.caption,.readout,.location,.detail-nav,.details-top,.card-tools {display:flex;align-items:center}
 
 .local {gap:9px;font-size:13px;color:var(--dim);font-weight:470;white-space:nowrap}
-.local::before {content:"";width:6px;height:6px;border-radius:50%;background:#66d49b;box-shadow:0 0 8px #3af99c42}
 .local time {color:var(--text);font:14px var(--font);letter-spacing:-.03em}
 .square {position:relative;display:grid;place-items:center;color:var(--dim);width:36px;height:36px;border-radius:50%;transition:background .18s,color .18s}
 .square:hover {background:var(--hover);color:var(--text)}
@@ -31,8 +30,8 @@
 .toolbar {justify-content:space-between;gap:12px;margin:26px 0 9px}
 h1 {font-size:clamp(31px,2.7vw,42px);font-weight:575;line-height:1.16;letter-spacing:-.05em}
 .options {gap:14px}
-.segment {background:var(--seg);border-radius:11px;padding:4px;gap:2px}
-.wrap .segment button {height:32px;min-width:38px;display:grid;place-items:center;color:var(--dim);font-weight:560;font-size:13px;border-radius:8px;transition:color .18s,background .18s}
+.segment {background:var(--seg);padding:4px;gap:2px}
+.wrap .segment button {height:32px;min-width:38px;display:grid;place-items:center;color:var(--dim);font-weight:560;font-size:13px;transition:color .18s,background .18s}
 .segment button:hover {color:var(--text)}
 .segment button[aria-pressed=true] {background:var(--sel);color:var(--text);box-shadow:0 1px 3px #0002}
 #format button {min-width:48px}
@@ -41,10 +40,9 @@ h1 {font-size:clamp(31px,2.7vw,42px);font-weight:575;line-height:1.16;letter-spa
 .collection+.collection {margin-top:var(--gap)}
 .dash-set {grid-template-columns:repeat(2,minmax(0,1fr))}
 .tile,dialog {--dim:#aaacb4;--text:#fafafb;--hover:#ffffff12;color:var(--text);color-scheme:dark}
-.tile {border-radius:10px;position:relative;background:var(--surface);isolation:isolate;box-shadow:inset 0 0 0 1px #ffffff0e;transition:box-shadow .2s}
+.tile {position:relative;background:var(--surface);isolation:isolate;box-shadow:inset 0 0 0 1px #ffffff0e;transition:box-shadow .2s}
 .tile:has(.open:hover) {box-shadow:inset 0 0 0 1px #ffffff35}
 .tile .open {position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:2;cursor:zoom-in}
-.number {position:absolute;left:23px;top:21px;color:#93949e;font:13px var(--font);letter-spacing:.04em}
 .clock-tile>.love {position:absolute;top:11px;right:13px}
 .love {z-index:3;color:#b2b3bb}
 .love .ui {width:20px;height:20px}
@@ -62,9 +60,8 @@ h1 {font-size:clamp(31px,2.7vw,42px);font-weight:575;line-height:1.16;letter-spa
 .dash-head {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4% 3.6% 1.8% 5%}
 .card-tools {gap:3px;position:relative;z-index:3}
 .card-tools .square {width:34px;height:34px}
-.choice {position:relative;display:inline-flex;align-items:center;margin-right:8px;background:#ffffff0a;border:1px solid #ffffff19;border-radius:9px;color:#e4e4e6}
-.choice select {font-size:13px;padding:8px 28px 8px 12px;appearance:none;border-radius:8px;line-height:1.2;width:100%;font-weight:510}
-.choice .ui {width:15px;height:15px;pointer-events:none;position:absolute;right:8px}
+.choice {position:relative;display:inline-flex;align-items:center;margin-right:8px;background:#ffffff0a;border:1px solid #ffffff19;color:#e4e4e6}
+.choice select {font-size:13px;padding:7px 6px 7px 10px;color-scheme:dark;line-height:1.2;width:100%;font-weight:510}
 .choice:hover {background:#ffffff16}
 .choice option {color:#eee;background:#26272b}
 .panel {width:100%;aspect-ratio:2;container-type:inline-size;pointer-events:none;line-height:normal;color:#fff}
@@ -77,10 +74,8 @@ h1 {font-size:clamp(31px,2.7vw,42px);font-weight:575;line-height:1.16;letter-spa
 footer.wrap {border-top:1px solid var(--line);padding:24px 0 40px;margin-top:55px;justify-content:space-between;color:var(--dim);font-size:13px}
 footer.wrap a {display:inline-flex;gap:4px}
 footer a:hover {color:var(--text)}
-footer .ui {width:14px;height:14px}
 .list .collection {grid-template-columns:1fr}
-.list .clock-tile {display:flex;align-items:center;gap:4%;padding:18px 3% 18px 7%}
-.list .clock-tile .number {top:50%;transform:translateY(-50%);left:2.65%}
+.list .clock-tile {display:flex;align-items:center;gap:4%;padding:18px 3%}
 .list .clock-tile .object {width:clamp(95px,12%,140px);margin:0}
 .list .caption {flex:1;padding:0 8% 0 0}
 .list .clock-tile .love {top:50%;transform:translateY(-50%);right:2%}
@@ -109,7 +104,6 @@ dialog .panel {margin-top:12px}
 @media (max-width:1100px) {
   :root{--space:3.4vw}
   .local span {display:none}
-  .number {left:18px;top:17px}
   .clock-tile>.love {top:7px;right:7px}
   .caption {padding-inline:6%}
   .readout {font-size:19px}
@@ -120,7 +114,6 @@ dialog .panel {margin-top:12px}
   .gallery-tabs a {font-size:13px;gap:6px;height:70px}
 
   .toolbar {margin:22px 0 10px}
-  .list .clock-tile {padding-left:9%}
 }
 @media (max-width:750px) {
   :root {--space:5vw}
@@ -154,7 +147,6 @@ dialog .panel {margin-top:12px}
   .list .caption .readout {font-size:17px}
   .list .clock-tile {padding:15px 8% 15px 4%;gap:6%}
   .list .clock-tile .object {width:32%}
-  .list .number {display:none}
   .list .clock-tile .love {right:3%}
   .sample-note {font-size:11px}
   .dash-head {padding:15px 3% 8px 5%}
@@ -163,8 +155,7 @@ dialog .panel {margin-top:12px}
   .card-tools .square {width:30px;height:32px}
   .card-tools .ui {width:18px;height:18px}
   .choice {margin-right:3px}
-  .choice select,.detail-read .choice select {font-size:12px;padding:8px 22px 8px 8px}
-  .choice .ui {right:5px;width:14px;height:14px}
+  .choice select,.detail-read .choice select {font-size:12px;padding:7px 4px 7px 6px}
   .detail-read .readout {font-size:21px}
   .detail-copy {font-size:13px}
   .detail-nav {padding:9px 5%}

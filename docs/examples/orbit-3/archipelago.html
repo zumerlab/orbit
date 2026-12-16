@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Analytics, cookie consent and events for zumerlab.com -->
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Archipelago · Orbit</title>
+  <link rel="canonical" href="https://zumerlab.com/orbit/examples/orbit-3/archipelago.html">
+  <meta name="description" content="Adjust gravity and repulsion to redraw the shipping routes between two islands.">
+  <link rel="icon" href="../../brand/favicon.svg">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/accent.js"></script>
+</head>
+<body>
+<header data-site-head></header>
+<div class="site">
+  <nav class="site-nav" data-site-nav></nav>
+  <main class="page">
+    <article class="prose">
+<h1>Archipelago</h1>
+<p class="lede">Adjust gravity and repulsion to redraw the shipping routes between two islands.</p>
+<figure class="example" data-height="480" data-title="Archipelago">
+  <script type="text/plain" data-html>
+<main class="stage">
+  <div class="bigbang" role="img" aria-label="Network of island ports">
+    <span o-link="north a"></span><span o-link="north b"></span>
+    <span o-link="north c"></span><span o-link="south d"></span>
+    <span o-link="south e"></span><span o-link="south f"></span>
+    <span o-link="a d"></span><span o-link="c f"></span>
+    <div class="gravity-spot">
+      <div class="orbit-11 edge"><i class="vector" o-repeat="96"></i></div>
+      <div class="orbit-10" id="sea" o-layout="force" o-gravity=".6" o-repel="6">
+        <div class="satellite hub" id="north" o-pin="-.38 -.29" o-mass="5"><span class="capsule">N</span></div>
+        <div class="satellite hub" id="south" o-pin=".38 .29" o-mass="5"><span class="capsule">S</span></div>
+        <i class="satellite" id="a" o-attract="north"></i>
+        <i class="satellite" id="b" o-attract="north"></i>
+        <i class="satellite" id="c" o-attract="north"></i>
+        <i class="satellite" id="d" o-attract="south"></i>
+        <i class="satellite" id="e" o-attract="south"></i>
+        <i class="satellite" id="f" o-attract="south"></i>
+        <i class="satellite islet" o-repeat="34"></i>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <label>Repulsion <input type="range" min=".3" max="8" step=".1" value="6" o-bind="sea:o-repel"></label>
+    <label>Gravity <input type="range" min=".3" max="5" step=".1" value=".6" o-bind="sea:o-gravity"></label>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+body { background: var(--ground); color: var(--ink); overflow: auto; }
+.stage {
+  height: 100vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+.stage > .bigbang { width: min(100%, 100vh - 108px); }
+.controls { justify-content: center; color: inherit; gap: 8px 18px; }
+.controls input { width: min(32vw, 150px); accent-color: var(--key); }
+.controls button { color: inherit; border-color: currentColor; background: transparent; }
+.controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+:focus-visible { outline-color: var(--key); }
+:root { --ground: #102c37; --ink: #fcf6da; --key: #fba26c; }
+.edge { border: 1px solid #a9eae557; border-radius: 50%; }
+.edge .vector { height: 1px; --o-size-ratio: .25; background: #80a9af; }
+.edge .vector:nth-child(8n + 1) { --o-size-ratio: .8; background: #f9f3dc; }
+[o-link] { background: #c2dbdd; height: 1.5px; }
+#sea .satellite { --o-size-ratio: 1.1; border-radius: 50%; background: #72dbc0; box-shadow: 0 0 0 .7cqi var(--ground); }
+#sea .islet { --o-size-ratio: .42; background: #668d96; box-shadow: none; }
+#sea .hub { --o-size-ratio: 3; color: #142f35; font: 700 5cqi var(--font); }
+#sea #south, #sea [o-attract="south"] { background: var(--key); }
+  </script>
+</figure>
+<h2>How it works</h2>
+<p>Two fixed islands anchor the map. Each colored port uses <code>o-attract</code> to stay near its home island. The lines use <code>o-link</code> to track the ports while the layout settles.</p>
+<p><a href="../index.html#orbit-3">Orbit 3 examples</a> · <a href="../../craft/declarative.html">Declarative layouts</a></p>
+    </article>
+    <nav data-pager></nav>
+  </main>
+</div>
+<script src="../../assets/site.js" data-root="../../"></script>
+</body>
+</html>

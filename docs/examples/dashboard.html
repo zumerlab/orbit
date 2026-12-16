@@ -30,7 +30,7 @@
       <div class="orbit-0" style="--o-size-ratio: 19">
         <div class="satellite at-center face">
           <div class="gravity-spot">
-            <div class="orbit-11 seconds" id="seconds" style="--o-size-ratio: .8"></div>
+            <div class="orbit-11 seconds" id="seconds" style="--o-size-ratio: .8"><div class="vector" o-repeat="60"></div></div>
             <div class="orbit-0" style="--o-size-ratio: 18">
               <div class="satellite at-center">
                 <div class="capsule readout clock"><span id="date">Sun 11 Apr</span><strong id="time">6:59</strong><span>12° outside</span></div>
@@ -68,6 +68,7 @@
 </main>
   </script>
   <script type="text/plain" data-css>
+body { background: #182028; --faint: #44586a; --accent: #7ce3cd; }
 .stage > .dash { width: min(100%, (100vh - 32px) * 2); aspect-ratio: 2 / 1; }
 
 .face, .pod { border-radius: 50%; background: radial-gradient(circle at 50% 35%, #18202a, var(--panel) 70%); box-shadow: inset 0 0 0 1px var(--line), 0 20px 50px -24px #000; }
@@ -87,7 +88,7 @@
   <script type="text/plain" data-js>
 // Sixty ticks; the ones up to the current second light up.
 const seconds = document.getElementById('seconds');
-seconds.innerHTML = '<div class="vector"></div>'.repeat(60);
+Orbit.repeat(document);
 const tick = () => {
   const now = new Date();
   [...seconds.children].forEach((v, i) => v.classList.toggle('past', i <= now.getSeconds()));

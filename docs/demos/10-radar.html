@@ -22,8 +22,8 @@
     .radar .cross .vector { background: color-mix(in oklab, var(--g) 22%, #07100d); }
     .radar .minor .vector { background: color-mix(in oklab, var(--g) 32%, #07100d); }
     .radar .major .vector { background: color-mix(in oklab, var(--g) 60%, #07100d); }
-    .radar .bearing { font: 10px var(--font); color: color-mix(in oklab, var(--g) 60%, #07100d); }
-    .radar .distance { font: 10px var(--font); color: color-mix(in oklab, var(--g) 45%, #07100d); white-space: nowrap; translate: 18px -6px; }
+    .radar .bearing { font: 12px var(--font); color: color-mix(in oklab, var(--g) 85%, white); }
+    .radar .distance { font: 12px var(--font); color: color-mix(in oklab, var(--g) 85%, white); white-space: nowrap; translate: 18px -6px; }
     /* The beam: a ring painted with a conic gradient, turning forever. */
     .radar .beam { border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 290deg, color-mix(in srgb, var(--g) 10%, transparent) 320deg, color-mix(in srgb, var(--g) 40%, transparent) 359deg, var(--g) 360deg); animation: sweep var(--period) linear infinite; }
     @keyframes sweep { to { rotate: 360deg; } }
@@ -40,7 +40,7 @@
 </head>
 <body>
 <main class="demo-page">
-  <header class="demo-head"><a class="back" href="../examples/index.html#demos">← All examples</a><span class="num">10 / 11</span></header>
+  <header class="demo-head"><a class="back" href="../examples/index.html#demos">All examples</a><span class="num">10 / 11</span></header>
   <section class="stage">
     <div class="bigbang radar" role="img" aria-label="Radar with five contacts">
       <div class="gravity-spot">
@@ -48,8 +48,8 @@
         <div class="orbit-4 range"></div><div class="orbit-8 range"></div>
         <!-- Crosshair: four vectors centered on lane 6, twelve lanes long. -->
         <div class="orbit-6 cross" style="--o-size-ratio: 12"><div class="vector"></div><div class="vector"></div><div class="vector"></div><div class="vector"></div></div>
-        <div class="orbit-11 minor" id="minor" style="--o-size-ratio: .4"></div>
-        <div class="orbit-11 major" id="major" style="--o-size-ratio: .9"></div>
+        <div class="orbit-11 minor" id="minor" style="--o-size-ratio: .4"><div class="vector" o-repeat="72"></div></div>
+        <div class="orbit-11 major" id="major" style="--o-size-ratio: .9"><div class="vector" o-repeat="12"></div></div>
         <div class="orbit-10" id="bearings"></div>
         <div class="orbit-4"><div class="satellite angle-45"><div class="capsule distance">10 nm</div></div></div>
         <div class="orbit-8"><div class="satellite angle-45"><div class="capsule distance">20 nm</div></div></div>
@@ -72,8 +72,6 @@
   </aside>
 </main>
 <script>
-  document.getElementById('minor').innerHTML = '<div class="vector"></div>'.repeat(72);
-  document.getElementById('major').innerHTML = '<div class="vector"></div>'.repeat(12);
   document.getElementById('bearings').innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="satellite"><div class="capsule bearing">${String(i * 30).padStart(3, '0')}</div></div>`).join('');
   // bearing (degrees), lane (distance), kind
   const contacts = [[38, 6, 'friendly', 'TANKER'], [112, 9, 'friendly', 'FERRY'], [167, 4, 'hostile', 'UNKNOWN'], [245, 10, 'friendly', 'TRAWLER'], [310, 7, 'friendly', 'PATROL']];

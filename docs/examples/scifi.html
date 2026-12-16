@@ -27,7 +27,7 @@
     <!-- depth: each ring is a layer; --o-z sets its distance, negative is farther. -->
     <div class="gravity-spot depth outer-perspective">
       <div class="orbit-12 rim" style="--o-z: 40"></div>
-      <div class="orbit-11 from-120 range-240 dashes spin-slow" style="--o-z: -20; --o-size-ratio: .5" data-count="48"></div>
+      <div class="orbit-11 from-120 range-240 dashes spin-slow" style="--o-z: -20; --o-size-ratio: .5"><div class="vector" o-repeat="48"></div></div>
       <div class="orbit-10" style="--o-z: 10; --o-size-ratio: .4">
         <o-arc value="22" class="from-215 coral"></o-arc>
       </div>
@@ -37,7 +37,7 @@
       <div class="orbit-8 from-30 spin-back" style="--o-z: -110; --o-size-ratio: .6">
         <o-arc class="teal faint"></o-arc><o-arc class="none"></o-arc><o-arc class="teal faint"></o-arc><o-arc class="none"></o-arc>
       </div>
-      <div class="orbit-7 from-180 range-100 dashes" style="--o-z: -80; --o-size-ratio: .7" data-count="16"></div>
+      <div class="orbit-7 from-180 range-100 dashes" style="--o-z: -80; --o-size-ratio: .7"><div class="vector" o-repeat="16"></div></div>
       <div class="orbit-6" style="--o-z: -150; --o-size-ratio: .35">
         <o-progress class="shields" value="87" shape="rounded"></o-progress>
       </div>
@@ -50,6 +50,7 @@
 </div>
   </script>
   <script type="text/plain" data-css>
+body { background: #081e27; --accent: #65eed8; }
 /* The perspective lives on the stage; --o-perspective on the system matches it. */
 .tilt { perspective: 700px; gap: 10px; }
 .tilt > .bigbang { width: min(100%, 100vh - 80px); }
@@ -71,10 +72,6 @@
 @keyframes spin { to { rotate: 360deg; } }
   </script>
   <script type="text/plain" data-js>
-// The dashes: data-count vectors per ring.
-document.querySelectorAll('[data-count]').forEach((ring) => {
-  ring.innerHTML = '<div class="vector"></div>'.repeat(Number(ring.dataset.count));
-});
 
 // Tilt toward the pointer, up to 25°. Without a pointer, sway slowly.
 const stage = document.querySelector('.tilt'), hud = document.querySelector('.hud');

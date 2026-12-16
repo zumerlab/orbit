@@ -20,14 +20,14 @@
     * { box-sizing: border-box; }
     body { margin: 0; background: #101519; color: #e4ecef; font: 15px/1.55 var(--font); }
     main { max-width: 1120px; margin: auto; padding: 28px 24px 64px; }
-    a { color: var(--accent); }
+    a { color: var(--accent); text-underline-offset: 3px; }
     h1 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.04em; line-height: 1.15; margin: 18px 0 8px; }
     .lede { color: #a4b6bd; max-width: 680px; margin: 0 0 28px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; border: 1px solid var(--line); background: #151c21; }
-    .stage { min-height: 520px; display: grid; place-items: center; padding: 28px; background: #10171c radial-gradient(#26323a 1px, transparent 1px) 0 0 / 22px 22px; overflow: hidden; }
+    .stage { min-height: min(520px, 110vw); display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 28px; background: #10171c; overflow: hidden; }
     /* The frame is the parent of the universe. Drag its corner to resize it. */
     .frame { width: 360px; height: 360px; min-width: 120px; min-height: 120px; max-width: 100%; resize: both; overflow: hidden; outline: 1px dashed #4c626c; position: relative; }
-    .frame::after { content: 'parent · drag the corner'; position: absolute; left: 6px; top: 4px; font: 11px var(--font); color: #6f8791; pointer-events: none; }
+    .frame::after { content: 'parent · drag the corner'; position: absolute; left: 6px; top: 4px; font: 11px var(--font); color: #9aaeb6; pointer-events: none; }
     .universe { outline: 1px solid rgba(138, 219, 199, .5); }
     .universe .lane { border: 1px solid #2c3c45; }
     .universe .lane.edge { border-color: var(--accent); }
@@ -48,12 +48,12 @@
     .concept h2 { margin: 0 0 6px; font-size: 16px; }
     .concept code, p code { color: var(--accent); }
     .concept p { margin: 0; color: #a4b6bd; font-size: 14px; }
-    @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } .controls { border-left: 0; border-top: 1px solid var(--line); } }
+    @media (max-width: 800px) { .layout { grid-template-columns: minmax(0, 1fr); } .controls { border-left: 0; border-top: 1px solid var(--line); } }
   </style>
 </head>
 <body>
 <main>
-  <a href="../examples/index.html#demos">← All examples</a>
+  <a href="../examples/index.html#demos">All examples</a>
   <h1>The universe sets the size.</h1>
   <p class="lede">A <code>.bigbang</code> is the space. Its <code>.gravity-spot</code> reaches the shorter side, so <code>orbit-12</code> touches the edge and every other ring is a fraction of it. Resize the parent: the system follows without JavaScript.</p>
 

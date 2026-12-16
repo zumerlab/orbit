@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Analytics, cookie consent and events for zumerlab.com -->
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chord wheel · Orbit</title>
+  <link rel="canonical" href="https://zumerlab.com/orbit/examples/orbit-3/chords.html">
+  <meta name="description" content="Pick a root note and compare the intervals in major and minor triads. Switch to a grid to keep the same notes in chromatic order.">
+  <link rel="icon" href="../../brand/favicon.svg">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/accent.js"></script>
+</head>
+<body>
+<header data-site-head></header>
+<div class="site">
+  <nav class="site-nav" data-site-nav></nav>
+  <main class="page">
+    <article class="prose">
+<h1>Chord wheel</h1>
+<p class="lede">Pick a root note and compare the intervals in major and minor triads. Switch to a grid to keep the same notes in chromatic order.</p>
+<figure class="example" data-height="480" data-title="Chord wheel">
+  <script type="text/plain" data-html>
+<main class="stage">
+  <div class="instrument">
+    <div id="notes" o-layout="orbit" role="group" aria-label="Root note">
+      <button>C</button><button>C♯</button><button>D</button><button>D♯</button>
+      <button>E</button><button>F</button><button>F♯</button><button>G</button>
+      <button>G♯</button><button>A</button><button>A♯</button><button>B</button>
+    </div>
+    <output aria-live="polite"></output>
+  </div>
+  <div class="controls">
+    <label><select aria-label="Chord quality"><option>Major</option><option>Minor</option></select></label>
+    <button o-bind="notes:o-layout" value="orbit">Wheel</button>
+    <button o-bind="notes:o-layout" value="grid">Grid</button>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+body { background: var(--ground); color: var(--ink); overflow: auto; }
+.stage {
+  height: 100vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+.stage > .bigbang { width: min(100%, 100vh - 108px); }
+.controls { justify-content: center; color: inherit; gap: 8px 18px; }
+.controls input { width: min(32vw, 150px); accent-color: var(--key); }
+.controls button { color: inherit; border-color: currentColor; background: transparent; }
+.controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+:focus-visible { outline-color: var(--key); }
+:root { --ground: #efded1; --ink: #302627; --key: #b53122; }
+.instrument { width: min(96%, 100vh - 120px); position: relative; container-type: inline-size; }
+#notes { width: 100%; aspect-ratio: 1; gap: 4px; grid-template-columns: repeat(4, 1fr); justify-items: center; align-items: center; }
+#notes[data-orbit-flow] { border-radius: 50%; background: radial-gradient(circle, #f7eae0 0 42%, transparent 42.5% 60%, #a8918144 60% 61%, transparent 61%); }
+#notes button { padding: 0; width: 16cqi; height: 16cqi; border-radius: 50%; font: 540 5cqi var(--font); border: 1px solid #b89f8e; color: var(--ink); background: #f7eae0; }
+#notes .tone { background: #362a2d; color: #fff5ec; }
+#notes [aria-pressed="true"] { background: #b53122; color: white; }
+output { font: 550 5cqi var(--font); display: block; text-align: center; }
+[data-orbit-flow] + output { position: absolute; inset: 42% 18%; display: grid; place-items: center; }
+select { font: inherit; padding: 7px; color: inherit; background: var(--ground); border: 1px solid currentColor; }
+  </script>
+  <script type="text/plain" data-js>
+const keys = [...document.querySelectorAll('#notes button')];
+const quality = document.querySelector('select');
+let root = 0;
+function draw() {
+  const tones = [0, quality.selectedIndex ? 3 : 4, 7].map(n => (root + n) % 12);
+  keys.forEach((key, i) => {
+    key.setAttribute('aria-pressed', i === root);
+    key.classList.toggle('tone', tones.includes(i));
+  });
+  document.querySelector('output').value = tones.map(i => keys[i].textContent).join('  ·  ');
+}
+keys.forEach((key, i) => key.addEventListener('click', () => { root = i; draw(); }));
+quality.addEventListener('change', draw);
+draw();
+  </script>
+</figure>
+<h2>How it works</h2>
+<p>The twelve notes are ordinary buttons. The outer control changes <code>o-layout</code> on their parent. The chord calculation stays independent of the layout, so the selected notes survive every switch.</p>
+<p><a href="../index.html#orbit-3">Orbit 3 examples</a> · <a href="../../craft/declarative.html">Declarative layouts</a></p>
+    </article>
+    <nav data-pager></nav>
+  </main>
+</div>
+<script src="../../assets/site.js" data-root="../../"></script>
+</body>
+</html>

@@ -105,8 +105,18 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 
 ## Examples
 
+- [World clocks and dashboards](https://zumerlab.com/orbit/demos/gallery/): Ten working clocks and ten radial dashboards. Pick a city or a dataset, then edit the HTML, CSS and JavaScript or copy a standalone page.
+- [Heliotrope](https://zumerlab.com/orbit/examples/orbit-3/heliotrope.html): Change the seed count or unwind the disk into a spiral.
+- [Filament](https://zumerlab.com/orbit/examples/orbit-3/filament.html): Drag the sculpture to turn it. Change the surface without replacing the beads.
+- [Escapement](https://zumerlab.com/orbit/examples/orbit-3/escapement.html): Run two hands and a rotor from one time source. Slow the mechanism down or pause it.
+- [Circuit](https://zumerlab.com/orbit/examples/orbit-3/circuit.html): Choose a course and move the timing marker along it.
+- [Chord wheel](https://zumerlab.com/orbit/examples/orbit-3/chords.html): Pick a root note and compare the intervals in major and minor triads. Switch to a grid to keep the same notes in chromatic order.
+- [Archipelago](https://zumerlab.com/orbit/examples/orbit-3/archipelago.html): Adjust gravity and repulsion to redraw the shipping routes between two islands.
+- [Molecules in 3D](https://zumerlab.com/orbit/examples/molecular-models.html): Turn a molecule with the mouse or arrow keys. Hide the hydrogen atoms to compare the carbon skeletons, or switch on labels to identify each element.
+- [Chemical structure](https://zumerlab.com/orbit/examples/chemical_structures.html): Draw caffeine, theophylline and theobromine with linked atoms. Compare this method with a diagram built from Orbit sides and vectors.
+- [Benzene ring isomers](https://zumerlab.com/orbit/examples/benzene-isomers.html): Move the second OH group around a benzene ring. Three buttons change the attachment point using only Orbit attributes and CSS.
 - [00 — The universe model | Orbit](https://zumerlab.com/orbit/demos/00-universe.html)
-- [Orbit — playground](https://zumerlab.com/orbit/demos/playground.html)
+- [Playground](https://zumerlab.com/orbit/demos/playground.html)
 - [01 — Progress rings | Orbit](https://zumerlab.com/orbit/demos/01-minimal-gauge.html)
 - [02 — Donut chart | Orbit](https://zumerlab.com/orbit/demos/02-donut-multilayer.html)
 - [03 — Radial menu | Orbit](https://zumerlab.com/orbit/demos/03-radial-menu.html)
@@ -118,7 +128,6 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 - [09 — Compass | Orbit](https://zumerlab.com/orbit/demos/09-compass.html)
 - [10 — Radar | Orbit](https://zumerlab.com/orbit/demos/10-radar.html)
 - [11 — Depth layers | Orbit](https://zumerlab.com/orbit/demos/11-depth-layers.html)
-- [World clocks and dashboards](https://zumerlab.com/orbit/demos/gallery/): Ten working clocks and ten radial dashboards. Pick a city or a dataset, then edit the HTML, CSS and JavaScript or copy a standalone page.
 - [180° gauge](https://zumerlab.com/orbit/examples/gauges/180-degree-gauge.html): A half-circle rating gauge: five named zones, a needle and a readout, on a 2:1 universe with its center on the bottom edge.
 - [240° gauge](https://zumerlab.com/orbit/examples/gauges/240-degree-gauge.html): A stepped speedometer on a 240° arc: fifteen bands that light up with the speed, and curved numbers over them.
 - [Fuel gauge](https://zumerlab.com/orbit/examples/gauges/fuel-gauge.html): A 90° fuel gauge with E and F, ticks, a red reserve and a needle, in a universe cut to the size of the dial.
@@ -146,7 +155,6 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 - [Layered status rings](https://zumerlab.com/orbit/examples/layered-status-rings.html): Three channels of a home stacked in depth on one radial object; an alert brings its channel to the front.
 - [Sci-fi interface](https://zumerlab.com/orbit/examples/scifi.html): A sci-fi HUD in HTML and CSS: partial arcs and dashes on rings at different depths, turning at their own speed and tilting with the pointer. Built with Orbit.
 - [Abstract orbital map](https://zumerlab.com/orbit/examples/abstract_map.html): A decorative star chart in HTML and CSS: planets that are systems inside satellites, each ring turning at its own speed with a plain CSS animation. Built with Orbit.
-- [Chemical structure](https://zumerlab.com/orbit/examples/chemical_structures.html): The structure of caffeine drawn in HTML and CSS with Orbit: rings of sides for the bonds, satellites for the atoms, two systems sharing a bond.
 - [Gauges](https://zumerlab.com/orbit/examples/gauges/): Gauges built with Orbit: a 180° rating gauge, a 240° stepped speedometer and a 90° fuel gauge.
 - [Progress rings](https://zumerlab.com/orbit/examples/progress/): Circular progress bars built with Orbit: solid, dashed, with a handle, and stacked.
 - [Knobs and menus](https://zumerlab.com/orbit/examples/knobs/): Rotary knobs and a radial pie menu built with Orbit.

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Analytics, cookie consent and events for zumerlab.com -->
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benzene ring isomers · Orbit</title>
+  <link rel="canonical" href="https://zumerlab.com/orbit/examples/benzene-isomers.html">
+  <meta name="description" content="Move the second OH group around a benzene ring. Three buttons change the attachment point using only Orbit attributes and CSS.">
+  <link rel="icon" href="../brand/favicon.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/accent.js"></script>
+</head>
+<body>
+<header data-site-head></header>
+<div class="site">
+  <nav class="site-nav" data-site-nav></nav>
+  <main class="page">
+    <article class="prose">
+<h1>Benzene ring isomers</h1>
+<p class="lede">Move the second OH group around a benzene ring. Three buttons change the attachment point using only Orbit attributes and CSS.</p>
+<figure class="example" data-height="444" data-title="Dihydroxybenzene isomers">
+  <script type="text/plain" data-html>
+<main>
+  <header aria-live="polite">
+    <strong class="ortho">Catechol</strong>
+    <strong class="meta">Resorcinol</strong>
+    <strong class="para">Hydroquinone</strong>
+    <span>C₆H₆O₂</span>
+  </header>
+  <div class="bigbang" role="img" aria-label="Benzene ring with two hydroxyl groups">
+    <i o-link="c1 c2"></i><i o-link="c2 c3"></i>
+    <i o-link="c3 c4"></i><i o-link="c4 c5"></i>
+    <i o-link="c5 c6"></i><i o-link="c6 c1"></i>
+    <i o-link="c1 first"></i><i o-link="joint second"></i>
+
+    <div class="gravity-spot">
+      <div class="orbit-3 aromatic"></div>
+      <div class="orbit-5">
+        <i class="satellite" id="c1"></i>
+        <i class="satellite" id="c2"></i>
+        <i class="satellite" id="c3"></i>
+        <i class="satellite" id="c4"></i>
+        <i class="satellite" id="c5"></i>
+        <i class="satellite" id="c6"></i>
+      </div>
+      <div class="orbit-10">
+        <div class="satellite" id="first"><b>OH</b></div>
+      </div>
+    </div>
+
+    <!-- Both endpoints move when the selected carbon changes. -->
+    <div class="gravity-spot" id="arm" o-center="c2">
+      <div class="orbit-0"><i class="satellite at-center" id="joint"></i></div>
+      <div class="orbit-5">
+        <div class="satellite" id="second"><b>OH</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="controls" role="group" aria-label="Positions of the two OH groups">
+    <button o-bind="arm:o-center" value="c2">1,2 ortho</button>
+    <button o-bind="arm:o-center" value="c3">1,3 meta</button>
+    <button o-bind="arm:o-center" value="c4">1,4 para</button>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+body { --paper: #122e32; --ink: #e0f4df; background: var(--paper); color: var(--ink); overflow: auto; }
+main { height: 100vh; display: grid; grid-template: auto minmax(180px, 1fr) auto / minmax(0, 1fr); }
+header { display: flex; justify-content: space-between; align-items: center; padding: 14px 5%; }
+strong { display: none; font-size: clamp(17px, 4vw, 22px); font-weight: 500; }
+.bigbang { height: 100%; aspect-ratio: auto; position: relative; }
+.aromatic { border-radius: 50%; border: 2px solid var(--ink); }
+[o-link] { height: 2px; background: var(--ink); }
+.satellite b { color: #ffb488; font-size: clamp(14px, 4vw, 20px); padding: .2em; background: var(--paper); }
+#arm[o-center="c2"] { --o-from: 60deg; }
+#arm[o-center="c3"] { --o-from: 120deg; }
+#arm[o-center="c4"] { --o-from: 180deg; }
+main:has([o-center="c2"]) .ortho,
+main:has([o-center="c3"]) .meta,
+main:has([o-center="c4"]) .para { display: block; }
+.controls { gap: 6px; justify-content: center; padding: 14px 6px; border-top: 1px solid #396064; }
+button { color: var(--ink); border: 1px solid #729796; padding: 9px; background: transparent; }
+button[aria-pressed="true"] { color: var(--paper); background: var(--ink); }
+  </script>
+</figure>
+<h2>Changing the attachment point</h2>
+<p>The six satellites are the vertices of a benzene ring. The circle represents the delocalized electrons. One OH group stays on carbon 1. Each button sets <code>o-center</code> on the second group’s gravity spot to a different carbon ID. CSS sets the outward angle and <code>o-link</code> follows both endpoints.</p>
+<p>Compare the three <a href="https://en.wikipedia.org/wiki/Dihydroxybenzenes">dihydroxybenzene structures</a>. The positions change, but each molecule has six carbons, six hydrogens and two oxygens.</p>
+<p><a href="chemical_structures.html">Caffeine and its relatives</a> · <a href="molecular-models.html">Molecules in 3D</a></p>
+<p><a href="index.html#molecules">Molecule examples</a></p>
+    </article>
+    <nav data-pager></nav>
+  </main>
+</div>
+<script src="../assets/site.js" data-root="../"></script>
+</body>
+</html>

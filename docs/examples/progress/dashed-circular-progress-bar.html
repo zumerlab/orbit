@@ -42,10 +42,11 @@
 </main>
   </script>
   <script type="text/plain" data-css>
+body { background: #152538; --blue: #91cbff; --muted: #b2c6d9; }
 .stage { gap: 12px; align-content: center; }
 .stage > .steps { width: min(100%, 100vh - 80px); }
 
-.steps o-arc { --o-stroke: none; --o-fill: #1d2630; }
+.steps o-arc { --o-stroke: none; --o-fill: #32475c; }
 .steps o-arc.done { --o-fill: var(--blue); }
 /* The step in progress breathes. */
 .steps o-arc.now { --o-fill: color-mix(in srgb, var(--blue) 45%, #1d2630); animation: breathe 1.4s ease-in-out infinite alternate; }

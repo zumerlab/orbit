@@ -46,9 +46,10 @@
 </div>
   </script>
   <script type="text/plain" data-css>
+body { background: #341b2d; --panel: #421f33; --accent: #ffae82; --violet: #ed9abb; --amber: #ffe297; }
 .stage { gap: 12px; }
 .stage > .bigbang { width: min(100%, 100vh - 84px); }
-.circle { border: 1px solid var(--c, var(--accent)); background: var(--panel); }
+.circle { border: 2px solid var(--c, var(--accent)); background: var(--panel); }
 .stacks .circle:nth-child(even) { --c: var(--violet); }
 .triangles .side { background: var(--amber); }
 .dot { background: var(--amber); }

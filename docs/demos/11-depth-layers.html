@@ -17,19 +17,20 @@
   <script src="../orbit/orbit.js"></script>
   <style>
     /* The perspective lives on the stage, so the whole object can tilt with the pointer. */
-    .tilt { perspective: 1000px; display: grid; place-items: center; width: min(100%, 360px); }
+    /* Reserve space for the rear rings as they grow beyond the front one. */
+    .tilt { perspective: 1000px; display: grid; place-items: center; width: min(68%, 360px); margin-block: min(17%, 90px); }
     .tilt > .bigbang { width: 100%; rotate: x var(--rx, 0deg); transform: rotateY(var(--ry, 0deg)); transition: rotate .2s, transform .2s; }
     .stack { --o-perspective: 1000; --o-depth-grow: .24; --o-back-opacity: .3; }
     .stack .layer o-progress { --o-stroke: none; --o-fill: var(--c); --o-back-fill: color-mix(in srgb, var(--c) 14%, #0c0f13); }
     .stack .face { width: 100%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 10%, #10151b); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent); cursor: pointer; }
     .stack .readout strong { color: var(--c); font-size: 34px; }
     .stack .tag { font: 600 12px var(--font); color: var(--c); white-space: nowrap; }
-    .stack .layer:not(.layer-front) .face { cursor: pointer; }
+    .stack .layer:not(.layer-front) :is(.tag, .readout strong) { visibility: hidden; }
   </style>
 </head>
 <body>
 <main class="demo-page">
-  <header class="demo-head"><a class="back" href="../examples/index.html#demos">← All examples</a><span class="num">11 / 11</span></header>
+  <header class="demo-head"><a class="back" href="../examples/index.html#demos">All examples</a><span class="num">11 / 11</span></header>
   <section class="stage">
     <div class="tilt" id="tilt">
       <div class="bigbang">
