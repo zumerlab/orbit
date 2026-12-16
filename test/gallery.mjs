@@ -94,6 +94,13 @@ try {
   assert.match(await code.inputValue(), /updateClock\(drawing, "UTC"/);
   const edited = (await code.inputValue()) + '\n// Edited';
   await code.fill(edited);
+  await code.press('Escape');
+  assert.ok(await detail.isVisible(), 'Escape closes the editor before the surrounding dialog');
+  const js = source.locator('.bar [data-tab="js"]');
+  assert.equal(await js.getAttribute('aria-expanded'), 'false');
+  assert.ok(await js.evaluate(button => document.activeElement === button));
+  await js.press('Enter');
+  assert.equal(await code.inputValue(), edited, 'reopening keeps the edited source');
   await city.selectOption({ label: 'London' });
   assert.equal(await code.inputValue(), edited, 'changing cities preserves edited code');
   await source.locator('.reset').click();
