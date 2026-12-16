@@ -596,8 +596,28 @@
       dy: extraY / 2 + Math.min(0, top)
     };
   }
-  function layout(ring, { items: members, box, direct }, view) {
+  function revealFocus(ring) {
+    const active = ring.getRootNode().activeElement;
+    if (!active || active === ring || !ring.contains(active)) return;
+    const bounds = ring.getBoundingClientRect();
+    let item = active;
+    while (item.parentElement !== ring) item = item.parentElement;
+    const rect = (item.offsetWidth <= ring.clientWidth && item.offsetHeight <= ring.clientHeight ? item : active).getBoundingClientRect();
+    if (!bounds.width || !bounds.height || !rect.width || !rect.height) return;
+    function shift(start, length, scale, border, extent) {
+      const near = start * scale - border;
+      const far = near + length * scale - extent;
+      if (near < 0 && far < 0) return Math.floor(Math.max(near, far));
+      if (near > 0 && far > 0) return Math.ceil(Math.min(near, far));
+      return 0;
+    }
+    const left = shift(rect.left - bounds.left, rect.width, ring.offsetWidth / bounds.width, ring.clientLeft, ring.clientWidth);
+    const top = shift(rect.top - bounds.top, rect.height, ring.offsetHeight / bounds.height, ring.clientTop, ring.clientHeight);
+    if (left || top) ring.scrollBy({ left, top, behavior: "instant" });
+  }
+  function layout(ring, entry, view) {
     var _a, _b, _c;
+    const { items: members, box, direct } = entry;
     const input = (_a = ring.getAttribute("o-fit-gap")) == null ? void 0 : _a.trim();
     const explicit = input && Number.isFinite(+input) && +input >= 0;
     write(ring, "gap", explicit ? +input + "px" : null);
@@ -607,7 +627,10 @@
     const boxWidth = (_b = box == null ? void 0 : box.clientWidth) != null ? _b : view.innerWidth;
     const boxHeight = (_c = box == null ? void 0 : box.clientHeight) != null ? _c : view.innerHeight;
     let invalid2 = direct && style.position === "static";
-    if (direct && members.size && !ring.hasAttribute("data-orbit-flow")) {
+    const wasRadial = direct && ring.hasAttribute("data-orbit-flow");
+    const scrollLeft = direct && !wasRadial ? ring.scrollLeft : 0;
+    const scrollTop = direct && !wasRadial ? ring.scrollTop : 0;
+    if (direct && members.size && !wasRadial) {
       ring.setAttribute("data-orbit-flow", "");
       invalid2 || (invalid2 = ring.clientWidth < boxWidth || ring.clientHeight < boxHeight);
     }
@@ -665,6 +688,12 @@
       if (options.center) place(options.center.element, overflow ? null : options.center, origin(options.center));
     } else flow(ring, overflow);
     items.forEach((item, i) => place(item.element, overflow ? null : placed[i], origin(item)));
+    if (direct && overflow) {
+      if (scrollLeft || scrollTop) ring.scrollTo({ left: scrollLeft, top: scrollTop, behavior: "instant" });
+      if (wasRadial || entry.width !== boxWidth || entry.height !== boxHeight) revealFocus(ring);
+    }
+    entry.width = boxWidth;
+    entry.height = boxHeight;
   }
   function watch(fit, ring, target) {
     if (!target) return;
@@ -732,7 +761,7 @@
       release2(fit, ring, { box, items });
       watch(fit, ring, box);
       for (const item of items) watch(fit, ring, item);
-      fit.members.set(ring, { box, items, direct });
+      fit.members.set(ring, { ...fit.members.get(ring), box, items, direct });
     }
     for (const ring of active) layout(ring, fit.members.get(ring), state.view);
     if (!fit.members.size) disposeFit(state);
