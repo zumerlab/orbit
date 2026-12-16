@@ -1805,7 +1805,7 @@
   function hasStylesheet(node) {
     return node.nodeType === 1 && (node.matches('style, link[rel~="stylesheet"]') || !!node.querySelector('style, link[rel~="stylesheet"]'));
   }
-  var READ_INLINE = /^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective)$)|font|letter-spacing|word-spacing)/;
+  var READ_INLINE = /^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective)$)|font|letter-spacing|word-spacing|direction$|writing-mode$)/;
   function readDeclarations(text) {
     const declarations = /* @__PURE__ */ new Map();
     for (const part of String(text || "").split(";")) {
@@ -1826,7 +1826,7 @@
   function attributeMatters(record, target) {
     var _a, _b;
     const name = record.attributeName;
-    if (name === "class" || name === "id" || name.startsWith("o-") || name === "data-depth") return true;
+    if (name === "class" || name === "id" || name === "dir" || name.startsWith("o-") || name === "data-depth") return true;
     if (name === "style") {
       const after = target.getAttribute("style");
       if (target.matches('[o-layout="orbit"], [o-layout="orbit"] > *') && record.oldValue !== after) return true;
