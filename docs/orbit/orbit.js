@@ -521,36 +521,47 @@
     if (value == null) element.style.removeProperty(name);
     else setLayoutProperty(element, name, value);
   }
-  function place(item, point) {
+  function place(item, point, origin) {
     write(item, "angle", point && point.angle + "deg");
     write(item, "radius", point && point.radius + "px");
+    if (origin || !point) {
+      write(item, "cx", origin == null ? void 0 : origin.x);
+      write(item, "cy", origin == null ? void 0 : origin.y);
+    }
   }
   function flow(ring, enabled) {
     for (const [key, value] of Object.entries(FLOW)) write(ring, key, enabled ? value : null);
   }
-  function packRow(items, placed, radius, { from, direction, range, gap }) {
+  function packRow(items, placed, radius, { from, direction, range, gap, gapY, direct, center: center2 }) {
     const start = placed.length;
     const step = Math.max(0.5, 1 / (Math.max(radius, 1) * RAD));
-    function trial(limit2, scale) {
+    function trial(limit2, scale, even = false) {
       placed.length = start;
       let arc = 0;
       for (let i = start; i < limit2; i++) {
         const { w, h } = items[i];
-        if (i > start) arc += (items[i - 1].w + w + gap) * scale;
-        const end = range === 360 && i > start ? range - (w + items[start].w + gap) * scale : range;
+        if (even) arc = (i - start) * scale;
+        else if (i > start) arc += (items[i - 1].w + w + gap) * scale;
+        const end = !even && range === 360 && i > start ? range - (w + items[start].w + gap) * scale : range;
         while (arc <= end + 1e-6) {
           const angle = from + direction * arc;
           const x = radius * Math.sin(angle * RAD);
           const y = -radius * Math.cos(angle * RAD);
-          if (!placed.some((p) => Math.abs(p.x - x) < w + p.w + gap && Math.abs(p.y - y) < h + p.h + gap)) {
+          const overlaps2 = (p) => Math.abs(p.x - x) < w + p.w + gap && Math.abs(p.y - y) < h + p.h + gapY;
+          if (!(center2 && overlaps2(center2)) && !placed.some(overlaps2)) {
             placed.push({ angle, radius, x, y, w, h });
             break;
           }
+          if (even) return placed.length;
           arc += step;
         }
         if (placed.length <= i) break;
       }
       return placed.length;
+    }
+    if (direct) {
+      const steps = items.length - start - (range < 360 ? 1 : 0);
+      if (trial(items.length, range / Math.max(1, steps), true) === items.length) return;
     }
     const limit = trial(items.length, 0);
     if (limit <= start + 1) return;
@@ -565,47 +576,76 @@
     }
     trial(limit, lo);
   }
-  function layout(ring, { items: members, box }, view) {
+  function gapSize(value, extent) {
+    const size = parseFloat(value) || 0;
+    return value.endsWith("%") ? size * extent / 100 : size;
+  }
+  function layout(ring, { items: members, box, direct }, view) {
     var _a, _b, _c;
     const input = (_a = ring.getAttribute("o-fit-gap")) == null ? void 0 : _a.trim();
     const explicit = input && Number.isFinite(+input) && +input >= 0;
     write(ring, "gap", explicit ? +input + "px" : null);
     const style = view.getComputedStyle(ring);
+    const left = direct ? parseFloat(style.paddingLeft) : 0;
+    const top = direct ? parseFloat(style.paddingTop) : 0;
+    const boxWidth = (_b = box == null ? void 0 : box.clientWidth) != null ? _b : view.innerWidth;
+    const boxHeight = (_c = box == null ? void 0 : box.clientHeight) != null ? _c : view.innerHeight;
+    const width = boxWidth - left - (direct ? parseFloat(style.paddingRight) : 0);
+    const height = boxHeight - top - (direct ? parseFloat(style.paddingBottom) : 0);
     const options = {
+      direct,
       from: cssNumber(ring, style.getPropertyValue("--o-from"), 0, "angle"),
       direction: cssNumber(ring, style.getPropertyValue("--o-direction"), 1) < 0 ? -1 : 1,
       range: Math.max(0, Math.min(360, cssNumber(ring, style.getPropertyValue("--o-range"), 360, "angle"))),
-      gap: parseFloat(style.columnGap) || 0
+      gap: gapSize(style.columnGap, width),
+      gapY: gapSize(direct ? style.rowGap : style.columnGap, height)
     };
-    const width = (_b = box == null ? void 0 : box.clientWidth) != null ? _b : view.innerWidth;
-    const height = (_c = box == null ? void 0 : box.clientHeight) != null ? _c : view.innerHeight;
     const items = [];
     let radius = Math.floor(Math.min(ring.offsetWidth, ring.offsetHeight) / 2);
-    let area = 0, rowHeight = 0;
+    let area = 0, rowHeight = 0, invalid2 = false;
     for (const element of members) {
-      const w = element.offsetWidth, h = element.offsetHeight;
+      const rect = element.offsetWidth == null ? element.getBoundingClientRect() : null;
+      const w = rect ? rect.width : element.offsetWidth, h = rect ? rect.height : element.offsetHeight;
       if (!w || !h) {
         place(element, null);
         continue;
       }
-      items.push({ element, w: (w + 1) / 2, h: (h + 1) / 2 });
+      const item = { element, w: (w + 1) / 2, h: (h + 1) / 2 };
+      if (direct && element.classList.contains("at-center")) {
+        if (options.center || w > width || h > height) invalid2 = true;
+        if (options.center) place(options.center.element, null);
+        options.center = { ...item, x: 0, y: 0, radius: 0, angle: 0 };
+        continue;
+      }
+      items.push(item);
       radius = Math.min(radius, (width - w) / 2 - 1, (height - h) / 2 - 1);
       rowHeight = Math.max(rowHeight, h + 1);
       area += w * h;
     }
     const placed = [];
-    if (area <= width * height && items.length) {
+    if (!invalid2 && area <= width * height && items.length) {
       while (radius >= 0 && placed.length < items.length) {
         const start = placed.length;
         packRow(items, placed, radius, options);
         if (radius === 0) break;
-        const inset = placed.length > start ? rowHeight + options.gap : Math.max(4, rowHeight / 4);
+        const inset = placed.length > start ? rowHeight + options.gapY : Math.max(4, rowHeight / 4);
         radius = Math.max(0, radius - inset);
       }
     }
-    const overflow = placed.length !== items.length;
-    flow(ring, overflow);
-    items.forEach(({ element }, i) => place(element, overflow ? null : placed[i]));
+    let overflow = invalid2 || placed.length !== items.length;
+    let origin;
+    if (direct) {
+      if (!overflow && (items.length || options.center) && !ring.hasAttribute("data-orbit-flow")) {
+        ring.setAttribute("data-orbit-flow", "");
+        overflow = ring.clientWidth < boxWidth || ring.clientHeight < boxHeight;
+      }
+      if (!overflow && (items.length || options.center)) {
+        origin = { x: left + width / 2 + "px", y: top + height / 2 + "px" };
+      }
+      ring.toggleAttribute("data-orbit-flow", !!origin);
+      if (options.center) place(options.center.element, overflow ? null : options.center, origin);
+    } else flow(ring, overflow);
+    items.forEach(({ element }, i) => place(element, overflow ? null : placed[i], origin));
   }
   function watch(fit, ring, target) {
     if (!target) return;
@@ -635,7 +675,8 @@
     }
     if (!next) {
       fit.members.delete(ring);
-      flow(ring, false);
+      if (old.direct) ring.removeAttribute("data-orbit-flow");
+      else flow(ring, false);
       write(ring, "gap", null);
     }
   }
@@ -645,9 +686,9 @@
     for (const ring of state.fit.members.keys()) release2(state.fit, ring);
     state.fit = null;
   }
-  function updateFit(state, rings) {
+  function updateFit(state, rings, flows) {
     var _a;
-    const active = rings.filter((ring) => ring.matches(FIT));
+    const active = rings.filter((ring) => ring.matches(FIT)).concat(flows);
     if (!state.fit && !active.length) return;
     (_a = state.fit) != null ? _a : state.fit = {
       members: /* @__PURE__ */ new Map(),
@@ -662,16 +703,17 @@
       })
     };
     const fit = state.fit;
-    for (const ring of fit.members.keys()) {
-      if (!state.rings.has(ring) || !ring.matches(FIT)) release2(fit, ring);
+    for (const [ring, { direct }] of fit.members) {
+      if (direct ? !state.flows.has(ring) : !state.rings.has(ring) || !ring.matches(FIT)) release2(fit, ring);
     }
     for (const ring of active) {
-      const box = composedClosest(ring.parentElement, ".bigbang, .satellite");
-      const items = new Set([...ring.children].filter((item) => item.matches(ITEM)));
+      const direct = state.flows.has(ring);
+      const box = direct ? ring : composedClosest(ring.parentElement, ".bigbang, .satellite");
+      const items = new Set([...ring.children].filter((item) => direct ? !item.matches("script, style, template, [data-orbit-measure]") : item.matches(ITEM)));
       release2(fit, ring, { box, items });
       watch(fit, ring, box);
       for (const item of items) watch(fit, ring, item);
-      fit.members.set(ring, { box, items });
+      fit.members.set(ring, { box, items, direct });
     }
     for (const ring of active) layout(ring, fit.members.get(ring), state.view);
     if (!fit.members.size) disposeFit(state);
@@ -1546,7 +1588,7 @@
   var PROBE = Symbol.for("zumer.orbit.layout.probe.v1");
   var VISUALS = "o-arc, o-progress";
   var OBSERVE = { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true };
-  var STRUCTURE = ".gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress, [o-repeat], [data-orbit-copy], [o-bind], [o-link], [o-center], [o-aim], [o-camera]";
+  var STRUCTURE = '.gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress, [o-repeat], [data-orbit-copy], [o-bind], [o-link], [o-center], [o-aim], [o-camera], [o-layout="orbit"]';
   var KINDS = ".satellite, .vector, .side, o-arc, o-progress";
   function describe2(element) {
     const classes = [...element.classList].slice(0, 3).map((name) => "." + name).join("");
@@ -1718,6 +1760,7 @@
     disposeCameras(state);
     disposeLinks(state);
     state.rings.clear();
+    state.flows.clear();
     state.visuals.clear();
     state.dirty.clear();
     state.registry.states.delete(state);
@@ -1763,14 +1806,22 @@
     return false;
   }
   function attributeMatters(record, target) {
-    var _a;
+    var _a, _b;
     const name = record.attributeName;
     if (name === "class" || name === "id" || name.startsWith("o-") || name === "data-depth") return true;
-    if (name === "style") return inlineStyleChanged(record.oldValue, target.getAttribute("style"));
-    return !!((_a = target.matches) == null ? void 0 : _a.call(target, VISUALS));
+    if (name === "style") {
+      const after = target.getAttribute("style");
+      if (target.matches('[o-layout="orbit"], [o-layout="orbit"] > *') && record.oldValue !== after) return true;
+      return inlineStyleChanged(record.oldValue, after);
+    }
+    if (name === "hidden") return (_a = target.parentElement) == null ? void 0 : _a.matches('[o-layout="orbit"]');
+    return !!((_b = target.matches) == null ? void 0 : _b.call(target, VISUALS));
   }
   function needsDiscovery(record, state) {
     var _a, _b;
+    if (record.attributeName === "o-layout") {
+      return record.oldValue === "orbit" || record.target.getAttribute("o-layout") === "orbit";
+    }
     if (record.type === "childList") {
       if ((_b = (_a = record.nextSibling) == null ? void 0 : _a.hasAttribute) == null ? void 0 : _b.call(_a, "data-orbit-copy")) return true;
       return [...record.addedNodes, ...record.removedNodes].some(hasLayoutStructure);
@@ -1791,6 +1842,7 @@
       view,
       registry,
       rings: /* @__PURE__ */ new Set(),
+      flows: /* @__PURE__ */ new Set(),
       visuals: /* @__PURE__ */ new Set(),
       dirty: /* @__PURE__ */ new Set(),
       scan: true,
@@ -1816,11 +1868,12 @@
     state.queue = queue;
     state.flush = () => flush(state);
     state.invalidate = (target = scope, includeDescendants = true) => {
-      var _a, _b;
+      var _a, _b, _c;
       if (includeDescendants && (target === scope || target === doc.documentElement || target === doc.head)) state.all = true;
       else {
         for (const ring of state.rings) if (ring === target || ring.contains(target) || includeDescendants && ((_a = target.contains) == null ? void 0 : _a.call(target, ring))) state.dirty.add(ring);
-        for (const visual of state.visuals) if (visual === target || visual.contains(target) || includeDescendants && ((_b = target.contains) == null ? void 0 : _b.call(target, visual))) state.dirty.add(visual);
+        for (const flow2 of state.flows) if (flow2 === target || flow2.contains(target) || includeDescendants && ((_b = target.contains) == null ? void 0 : _b.call(target, flow2))) state.dirty.add(flow2);
+        for (const visual of state.visuals) if (visual === target || visual.contains(target) || includeDescendants && ((_c = target.contains) == null ? void 0 : _c.call(target, visual))) state.dirty.add(visual);
       }
       if (state.all || state.dirty.size || state.scan) queue();
     };
@@ -1911,6 +1964,8 @@
       for (const name of ["--o-layout-number", "--o-layout-angle"]) old.style.removeProperty(name);
     }
     state.rings = nextRings;
+    state.flows = new Set(state.scope.querySelectorAll('[o-layout="orbit"]:not(.gravity-spot > *)'));
+    for (const container of state.flows) state.dirty.add(container);
     const nextVisuals = new Set(state.scope.querySelectorAll(VISUALS));
     for (const old of state.visuals) if (!nextVisuals.has(old)) state.resize.unobserve(old);
     for (const visual of nextVisuals) if (!state.visuals.has(visual)) {
@@ -1932,19 +1987,21 @@
     try {
       const scan = state.scan;
       if (scan) discover(state);
-      const dirty = state.all ? /* @__PURE__ */ new Set([...state.rings, ...state.visuals]) : state.dirty;
+      const dirty = state.all ? /* @__PURE__ */ new Set([...state.rings, ...state.flows, ...state.visuals]) : state.dirty;
       const visuals = /* @__PURE__ */ new Set();
       const rings = [];
+      const flows = [];
       for (const target of dirty) {
         if (!target.isConnected) continue;
         if (state.rings.has(target)) {
           layoutRing(target);
           rings.push(target);
           for (const visual of target.querySelectorAll(VISUALS)) visuals.add(visual);
-        } else if (state.visuals.has(target)) visuals.add(target);
+        } else if (state.flows.has(target)) flows.push(target);
+        else if (state.visuals.has(target)) visuals.add(target);
       }
       updatePaths(state, rings);
-      updateFit(state, rings);
+      updateFit(state, rings, flows);
       updateForces(state, rings);
       updateTime(state, rings);
       if (scan || ((_a = state.cameras) == null ? void 0 : _a.size)) updateCameras(state, scan);

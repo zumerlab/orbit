@@ -20,7 +20,7 @@ const VISUALS = 'o-arc, o-progress';
 const OBSERVE = { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true };
 
 const STRUCTURE = '.gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress, [o-repeat], [data-orbit-copy], ' +
-  '[o-bind], [o-link], [o-center], [o-aim], [o-camera]';
+  '[o-bind], [o-link], [o-center], [o-aim], [o-camera], [o-layout="orbit"]';
 const KINDS = '.satellite, .vector, .side, o-arc, o-progress';
 
 function describe(element) {
@@ -223,6 +223,7 @@ function dispose(state) {
   disposeCameras(state);
   disposeLinks(state);
   state.rings.clear();
+  state.flows.clear();
   state.visuals.clear();
   state.dirty.clear();
   state.registry.states.delete(state);
@@ -288,11 +289,19 @@ function inlineStyleChanged(before, after) {
 function attributeMatters(record, target) {
   const name = record.attributeName;
   if (name === 'class' || name === 'id' || name.startsWith('o-') || name === 'data-depth') return true;
-  if (name === 'style') return inlineStyleChanged(record.oldValue, target.getAttribute('style'));
+  if (name === 'style') {
+    const after = target.getAttribute('style');
+    if (target.matches('[o-layout="orbit"], [o-layout="orbit"] > *') && record.oldValue !== after) return true;
+    return inlineStyleChanged(record.oldValue, after);
+  }
+  if (name === 'hidden') return target.parentElement?.matches('[o-layout="orbit"]');
   return !!target.matches?.(VISUALS);
 }
 
 function needsDiscovery(record, state) {
+  if (record.attributeName === 'o-layout') {
+    return record.oldValue === 'orbit' || record.target.getAttribute('o-layout') === 'orbit';
+  }
   if (record.type === 'childList') {
     if (record.nextSibling?.hasAttribute?.('data-orbit-copy')) return true;
     return [...record.addedNodes, ...record.removedNodes].some(hasLayoutStructure);
@@ -311,7 +320,7 @@ function createState(scope) {
   const registry = registryFor(doc);
   // Components adopted into another document bring the properties along.
   registerProperties(view);
-  const state = { scope, doc, view, registry, rings: new Set(), visuals: new Set(), dirty: new Set(),
+  const state = { scope, doc, view, registry, rings: new Set(), flows: new Set(), visuals: new Set(), dirty: new Set(),
     scan: true, all: true, frame: 0, disposed: false, listeners: [], waiters: [] };
   const listen = (target, event, listener, options) => {
     target?.addEventListener(event, listener, options);
@@ -333,6 +342,7 @@ function createState(scope) {
     if (includeDescendants && (target === scope || target === doc.documentElement || target === doc.head)) state.all = true;
     else {
       for (const ring of state.rings) if (ring === target || ring.contains(target) || (includeDescendants && target.contains?.(ring))) state.dirty.add(ring);
+      for (const flow of state.flows) if (flow === target || flow.contains(target) || (includeDescendants && target.contains?.(flow))) state.dirty.add(flow);
       for (const visual of state.visuals) if (visual === target || visual.contains(target) || (includeDescendants && target.contains?.(visual))) state.dirty.add(visual);
     }
     if (state.all || state.dirty.size || state.scan) queue();
@@ -431,6 +441,10 @@ function discover(state) {
     for (const name of ['--o-layout-number', '--o-layout-angle']) old.style.removeProperty(name);
   }
   state.rings = nextRings;
+  // A semantic container owns its direct children. It has no lane number,
+  // gravity spot or required child classes.
+  state.flows = new Set(state.scope.querySelectorAll('[o-layout="orbit"]:not(.gravity-spot > *)'));
+  for (const container of state.flows) state.dirty.add(container);
   const nextVisuals = new Set(state.scope.querySelectorAll(VISUALS));
   for (const old of state.visuals) if (!nextVisuals.has(old)) state.resize.unobserve(old);
   for (const visual of nextVisuals) if (!state.visuals.has(visual)) {
@@ -450,19 +464,21 @@ function flush(state) {
   try {
     const scan = state.scan;
     if (scan) discover(state);
-    const dirty = state.all ? new Set([...state.rings, ...state.visuals]) : state.dirty;
+    const dirty = state.all ? new Set([...state.rings, ...state.flows, ...state.visuals]) : state.dirty;
     const visuals = new Set();
     const rings = [];
+    const flows = [];
     for (const target of dirty) {
       if (!target.isConnected) continue;
       if (state.rings.has(target)) {
         layoutRing(target);
         rings.push(target);
         for (const visual of target.querySelectorAll(VISUALS)) visuals.add(visual);
-      } else if (state.visuals.has(target)) visuals.add(target);
+      } else if (state.flows.has(target)) flows.push(target);
+      else if (state.visuals.has(target)) visuals.add(target);
     }
     updatePaths(state, rings);
-    updateFit(state, rings);
+    updateFit(state, rings, flows);
     updateForces(state, rings);
     updateTime(state, rings);
     // Keep idle redraws local. A plain ring should never have to scan the

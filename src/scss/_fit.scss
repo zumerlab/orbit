@@ -1,3 +1,44 @@
+// One container, ordinary children. Keep the fallback usable before the
+// runtime loads and when the available area is too small for a wheel.
+:where([o-layout="flex"]:not(.gravity-spot > *)) { display: flex; }
+:where([o-layout="grid"]:not(.gravity-spot > *)) { display: grid; }
+
+:where([o-layout="orbit"]:not(.gravity-spot > *)) {
+  --o-layout-fit-gap: initial;
+  --o-from: 0deg;
+  --o-range: 360deg;
+  --o-direction: 1;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: safe center;
+  justify-content: safe center;
+  box-sizing: border-box;
+  // Keep a definite width even when this is a flex item and its children
+  // stop contributing to intrinsic size after placement.
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  gap: var(--o-layout-fit-gap, var(--o-fit-gap, 8px));
+  overflow: auto;
+  > * { flex: none; margin: 0; }
+  > [hidden] { display: none; }
+}
+
+// Leave transform available to the author. Place the original boxes, so
+// keyboard focus and form state survive a switch to or from native flow.
+:where([o-layout="orbit"][data-orbit-flow]) {
+  overflow: visible;
+  > * {
+    position: absolute;
+    inset: 0 auto auto 0;
+    translate:
+      calc(var(--o-layout-fit-cx) - 50% + var(--o-layout-fit-radius) * sin(var(--o-layout-fit-angle)))
+      calc(var(--o-layout-fit-cy) - 50% - var(--o-layout-fit-radius) * cos(var(--o-layout-fit-angle)));
+  }
+}
+
 /* Fit measures the same border boxes the user sees, including native controls.
    If no radial placement fits, the ring becomes a scrollable flex container. */
 :is(:where([data-orbit-ring]:not([o-layout])).auto-fit, :where([data-orbit-ring])[o-layout="fit"]) {
