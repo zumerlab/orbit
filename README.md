@@ -374,7 +374,7 @@ For many points on one plane, reuse `Orbit.plane(dial, z)` until the view scroll
 
 `Orbit.resize(target)` only matters for systems with a fixed px `--o-force`: it scales them with the target's width, taking 500px as 1×, and returns a function that stops it.
 
-For shadow DOM, include the stylesheet inside each shadow root. Arcs and progress register their shadow root on their own; for a shadow tree with only CSS elements, call `Orbit.refresh(shadowRoot)` once. The custom properties Orbit registers with `@property` do not register from a stylesheet inside a shadow root, so the runtime registers them itself; without the runtime, load `@zumer/orbit/properties` (`dist/orbit-properties.css`) in the page.
+For shadow DOM, include the stylesheet inside each shadow root. Arcs and progress elements register their shadow root automatically. In a shadow tree without either element, call `Orbit.refresh(shadowRoot)` after each mount, for example in `connectedCallback()`. Disconnecting the host releases its observers and camera controls. The custom properties Orbit registers with `@property` do not register from a stylesheet inside a shadow root, so the runtime registers them itself; without the runtime, load `@zumer/orbit/properties` (`dist/orbit-properties.css`) in the page.
 
 The runtime redraws for added, removed and reordered elements, changes to `class`, `o-repeat`, `o-weight`, inline `--o-*` and font properties, the attributes of `<o-arc>` and `<o-progress>`, and containers that change size. Moving the pointer or focus over a ring leaves the drawing alone. Hover styles are plain CSS.
 
