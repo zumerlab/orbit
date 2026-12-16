@@ -7,6 +7,7 @@ Less common classes and properties, by element. Everything here is Orbit 2.x. Th
 - [Bigbang](#bigbang)
 - [Gravity spot](#gravity-spot)
 - [Rings](#rings)
+- [Declarative layouts](#declarative-layouts)
 - [Spatial layouts](#spatial-layouts)
 - [Camera and coordinates](#camera-and-coordinates)
 - [Satellites](#satellites)
@@ -60,6 +61,81 @@ Set these on the `.gravity-spot` for the whole system, or on a ring or element f
 | `--o-index`, `--o-count`, `--o-fraction` | Runtime outputs per kind on a ring, including manually authored marks. Zero-based index, group size and index divided by (count − 1). A single mark has fraction 0. Placed arcs form their own group. |
 | `.shrink-5` … `.shrink-100` (steps of 5) | Moves the ring toward the previous lane by that percentage of a lane. The elements keep their size. |
 | `.gooey-fx`, `.gooey-fx-medium`, `.gooey-fx-max` | Blends touching elements into a blob with an SVG filter. Not supported in Safari. |
+
+## Declarative layouts
+
+See the [editable examples](https://zumerlab.com/orbit/craft/declarative.html). Keep the usual `.bigbang > .gravity-spot > .orbit-N` structure. Choose one `o-layout` per ring. Time, camera and links operate independently of that choice.
+
+### Layouts and bindings
+
+- Set `o-layout="ring"` for angular spacing, `list` for one column or `grid` for a matrix. Set `o-columns="3"` to override the grid's default of `ceil(sqrt(count))`. Use `sphere` or `helix` under `.gravity-spot.depth` for 3D. Change the attribute to reposition the same satellites.
+- Add `o-transition="400ms"` to animate satellite transforms. The bare attribute uses 500 ms. Reduced motion skips the transition.
+- Bind a button, select or input with `o-bind="pads:o-layout"`. The target must have `id="pads"` in the same document or shadow root. A button sends its value on click and reflects selection with `aria-pressed`. A checkbox toggles attribute presence. Other inputs send their value on input or change. Only `o-*` attributes other than `o-bind` are writable.
+
+### Fit
+
+Use `o-layout="fit"` or `.auto-fit` for unequal widths. Orbit measures upright satellite boxes, wraps them inward and switches to a scrollable group if they cannot fit. The gap defaults to 8px. A numeric `o-fit-gap` in CSS pixels overrides `--o-fit-gap`. Leave space for shadows, focus outlines and other rings. The fit calculation excludes `.at-center` and `.at-value`.
+
+```html
+<!-- Inside a gravity spot -->
+<div class="orbit-10" o-layout="fit" o-fit-gap="12">
+  <button class="satellite" type="button">Save draft</button>
+  <button class="satellite" type="button">Publish</button>
+</div>
+```
+
+### Forces
+
+Use `o-layout="force"` on a ring for up to 128 satellites. Set `o-gravity` and `o-repel` from 0 to 20 on the ring. Set `o-mass` from 0.1 to 20 on a satellite. All three default to 1. A satellite with `o-attract="hub"` connects to its sibling with `id="hub"` by a spring. Use `o-pin="-.5 0"` to fix the hub half a radius left of center. Positive X goes right and positive Y goes down. Bare `o-pin` fixes the initial position. Reduced motion applies the final positions immediately. Larger groups fall back to the ring.
+
+### Time
+
+A driving ring makes one turn per `o-period` at `o-speed="1"`. Durations accept `ms`, `s`, `m` and `h`, with bare numbers in seconds. A signed speed scales the rate. `o-acceleration=".5"` adds 0.5 to that multiplier per active second. A follower uses the driver's full angle times its signed `o-ratio` plus its own `o-phase`. Use `o-direction="ccw"` to reverse motion. The default is `cw`.
+
+```html
+<label><input type="checkbox" o-bind="seconds:o-paused"> Pause</label>
+<div class="bigbang" style="width: min(100%, 280px)">
+  <div class="gravity-spot">
+    <div class="orbit-5" id="seconds" o-period="60s" style="--o-size-ratio: 10">
+      <i class="vector"></i>
+    </div>
+    <div class="orbit-4" o-sync="seconds" o-ratio="1/60" o-phase="90deg" style="--o-size-ratio: 8">
+      <i class="vector"></i>
+    </div>
+  </div>
+</div>
+```
+
+The example tracks elapsed time from layout. `o-paused` stops a driver and its followers. A paused follower catches up on resume. Hidden pages and reduced motion pause the clock. The CSS `rotate` property turns the entire ring. Use `rotate: calc(-1 * var(--o-time-angle))` inside a capsule to keep a label upright.
+
+### Focus
+
+Add `o-camera` to the bigbang for automatic camera controls. Use either this attribute or `Orbit.camera()` on a given box. Numeric `o-yaw`, `o-pitch`, `o-zoom` and `o-perspective` override CSS defaults. A button with `o-focus="2.5"` inside a satellite centers it at 2.5×. Bare `o-focus` doubles the current zoom. Style the active satellite with `[data-orbit-focused]`.
+
+Place `o-min-zoom="2"` on detail shown at 2× and above, and `o-max-zoom="2"` on its summary below 2×. Keep the satellite visible. Put buttons with `o-back` and `o-reset` inside the camera, beside the gravity spot. Escape goes back and Home on the camera resets.
+
+### Paths
+
+Path layouts place direct satellites in DOM order. Arcs, progress bands, vectors and sides stay on the ring. Keep `.at-center` and `.at-value` for independent placement. Use `--o-from` to rotate and `.ccw` to mirror. The path determines spacing and ignores `o-weight` and `--o-range`.
+
+| Ring's `o-layout` | Parameters |
+| --- | --- |
+| `spiral`, `logarithmic` | `o-turns` from 0 to 100, default 2. `o-path-ratio` sets the starting fraction of the radius, default 0 or 0.08 respectively. |
+| `fibonacci` | A disk with equal-area bands and golden-angle spacing. |
+| `superellipse` | `o-exponent="1"` gives a diamond, 2 a circle and 4 a rounded square. |
+| `torus` | Tube radius as a fraction of the ring radius, `o-path-ratio="0.28"` by default. Use `.depth` for Z. |
+| `bezier` | Four XY pairs for start, two handles and end, e.g. `o-bezier="0 80 25 -120 75 200 100 0"`. |
+| `path` | SVG path data, e.g. `o-path="M0 0 H100 V60 Z"`. Close with `Z` to avoid repeating the first point. |
+
+Orbit fits the longer dimension of an SVG or Bézier curve to the ring diameter and samples equal distances along it. Invalid curves fall back to the ring.
+
+### Links
+
+Use unique IDs in one document or shadow root. Targets can live in different universes. Keep dependencies acyclic.
+
+- `o-center="relay"` on a gravity spot moves its origin to the rendered center of `#relay`.
+- `o-aim="relay"` on a satellite or vector sets its bearing toward the target, preserving its radius on a circle or ellipse.
+- Place `<span o-link="relay receiver" aria-hidden="true"></span>` before the universes in a shared positioned wrapper. Style the line with `height` and `background`. Call `Orbit.refresh()` after unrelated page changes that shift the endpoints without resizing them.
 
 ## Spatial layouts
 

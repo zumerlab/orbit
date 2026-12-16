@@ -1619,7 +1619,7 @@ o-progress {
   transform: var(--o-lift) var(--o-transform);
 }
 
-:where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)):where(.sphere) > .satellite:where(:not(.at-center, .at-value)) {
+:where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)):where(.sphere:not([o-layout]), [o-layout=sphere]) > .satellite:where(:not(.at-center, .at-value)) {
   --o-normal-z: calc(1 - (2 * var(--o-index, 0) + 1) / var(--o-count, 1));
   --o-latitude-radius: sqrt(max(0, 1 - var(--o-normal-z) * var(--o-normal-z)));
   --o-surface-radius: calc(var(--o-radius) - var(--o-alignment, var(--o-aligment, 0px)));
@@ -1631,7 +1631,7 @@ o-progress {
   );
 }
 
-:where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)):where(.helix) > .satellite:where(:not(.at-center, .at-value)) {
+:where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)):where(.helix:not([o-layout]), [o-layout=helix]) > .satellite:where(:not(.at-center, .at-value)) {
   --o-normal-z: calc(2 * var(--o-fraction, 0) - min(1, var(--o-count, 1) - 1));
   --o-surface-z: calc(var(--o-normal-z) * .5 * var(--o-turns, 2) * var(--o-rise, var(--o-radius) * .75));
   --o-angle-composite: (360deg * var(--o-turns, 2) * var(--o-fraction, 0) + var(--o-offset, 270deg)) * var(--o-direction, 1);
@@ -1660,6 +1660,134 @@ o-progress {
   --o-glint-y: calc(50% + (var(--o-ly) - .3 * var(--o-ny)) * 26%);
   background: radial-gradient(circle at var(--o-glint-x) var(--o-glint-y), rgba(255, 255, 255, 0.6), transparent 23%), radial-gradient(circle at var(--o-glint-x) var(--o-glint-y), var(--o-diffuse) 24%, #060b17 95%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1333333333), calc(-2px * var(--o-lx)) calc(-2px * var(--o-ly)) 5px rgba(0, 0, 0, 0.2666666667);
+}
+
+:where(.gravity-spot > [o-layout=grid], .gravity-spot > [o-layout=list]) > .satellite {
+  --o-transform: translate(
+    calc(var(--o-radius) * var(--o-layout-x, 0)),
+    calc(var(--o-radius) * var(--o-layout-y, 0))
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.gravity-spot > [o-transition]) > .satellite {
+    transition: transform var(--o-layout-duration, 500ms) cubic-bezier(0.22, 0.72, 0.21, 1);
+  }
+}
+:where([data-orbit-ring][o-layout])[data-orbit-path] > .satellite:where(:not(.at-center, .at-value)) {
+  --o-path-size: calc(var(--o-radius) - var(--o-alignment, var(--o-aligment, 0px)));
+  --o-angle-composite: (var(--o-path-angle) + var(--o-offset, 270deg)) * var(--o-direction, 1);
+  --o-surface-z: calc(var(--o-path-size) * var(--o-path-z));
+  --o-normal-z: var(--o-path-z);
+  --o-latitude-radius: min(1, var(--o-path-radius));
+  --o-transform: translate(
+    calc(var(--o-path-size) * var(--o-path-radius) / var(--o-ellipse-x) * var(--o-dir-x)),
+    calc(var(--o-path-size) * var(--o-path-radius) / var(--o-ellipse-y) * var(--o-dir-y))
+  );
+}
+
+/* Fit measures the same border boxes the user sees, including native controls.
+   If no radial placement fits, the ring becomes a scrollable flex container. */
+:is(:where([data-orbit-ring]:not([o-layout])).auto-fit, :where([data-orbit-ring])[o-layout=fit]) {
+  --o-layout-fit-position: absolute;
+  gap: var(--o-layout-fit-gap, var(--o-fit-gap, 8px));
+  flex-wrap: wrap;
+  align-content: safe center;
+  justify-content: safe center;
+  overflow: var(--o-layout-fit-overflow, visible);
+  border-radius: var(--o-layout-fit-corner, 50%);
+  pointer-events: var(--o-layout-fit-events, none);
+}
+:is(:where([data-orbit-ring]:not([o-layout])).auto-fit, :where([data-orbit-ring])[o-layout=fit]) > :where(.satellite:not(.at-center, .at-value)) {
+  position: var(--o-layout-fit-position);
+  container-type: normal;
+  flex: none;
+  width: max-content;
+  height: max-content;
+  white-space: nowrap;
+  --o-angle-composite: calc(var(--o-layout-fit-angle, 0deg) - 90deg - var(--o-from));
+  --o-transform: translate(
+    calc(var(--o-layout-fit-radius, 0px) * var(--o-dir-x)),
+    calc(var(--o-layout-fit-radius, 0px) * var(--o-dir-y))
+  );
+}
+:is(:where([data-orbit-ring]:not([o-layout])).auto-fit, :where([data-orbit-ring])[o-layout=fit]) > :where(.satellite:not(.at-center, .at-value)) > :where(.capsule) {
+  position: relative;
+  width: max-content;
+}
+:is(:where([data-orbit-ring]:not([o-layout])).auto-fit, :where([data-orbit-ring])[o-layout=fit]) > :where(.satellite:not(.at-center, .at-value))[hidden] {
+  display: none;
+}
+
+[o-layout=force] > .satellite {
+  --o-layout-force-x: initial;
+  --o-layout-force-y: initial;
+  --o-force-x: var(--o-layout-force-x, cos(var(--o-from) + var(--o-angle-composite)));
+  --o-force-y: var(--o-layout-force-y, sin(var(--o-from) + var(--o-angle-composite)));
+  --o-force-distance: max(.000001, hypot(var(--o-force-x), var(--o-force-y)));
+  --o-dir-x: calc(var(--o-force-x) / var(--o-force-distance));
+  --o-dir-y: calc(var(--o-force-y) / var(--o-force-distance));
+  --o-force-radius: calc(var(--o-radius) / max(var(--o-ellipse-x), var(--o-ellipse-y)));
+  --o-transform: translate(
+    calc(var(--o-force-x) * var(--o-force-radius)),
+    calc(var(--o-force-y) * var(--o-force-radius))
+  );
+}
+
+:where([data-orbit-ring]:is([o-period], [o-sync])) {
+  --o-time-angle: var(--o-layout-time, 0deg);
+  rotate: var(--o-time-angle);
+}
+
+:where(.bigbang[o-camera]) {
+  --o-layout-focus-x: 0px;
+  --o-layout-focus-y: 0px;
+}
+
+.bigbang[o-camera] > .gravity-spot {
+  translate: var(--o-layout-focus-x) var(--o-layout-focus-y);
+}
+
+.bigbang[o-camera].orbit-camera > .gravity-spot:not(.depth) {
+  transform: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom)) rotateX(var(--o-pitch)) rotateY(var(--o-yaw));
+}
+
+[data-orbit-zoom-hidden] {
+  display: none !important;
+}
+
+:where(.bigbang[o-camera] :is([o-focus], [o-back], [o-reset])) {
+  cursor: pointer;
+}
+
+:where(.bigbang:has(> .gravity-spot[o-center])) {
+  position: relative;
+}
+
+.gravity-spot[o-center] {
+  --o-layout-center-x: 0px;
+  --o-layout-center-y: 0px;
+  translate: var(--o-layout-center-x) var(--o-layout-center-y);
+}
+
+.bigbang[o-camera] > .gravity-spot[o-center] {
+  translate: calc(var(--o-layout-focus-x) + var(--o-layout-center-x)) calc(var(--o-layout-focus-y) + var(--o-layout-center-y));
+}
+
+:is(.satellite, .vector)[o-aim][data-orbit-aimed] {
+  --o-angle-composite: calc(var(--o-layout-aim) - var(--o-from));
+}
+
+:where([o-link]) {
+  position: absolute;
+  pointer-events: none;
+  left: var(--o-layout-link-x, 0px);
+  top: var(--o-layout-link-y, 0px);
+  width: var(--o-layout-link-width, 0px);
+  height: 2px;
+  background: currentColor;
+  transform-origin: left center;
+  transform: translateY(-50%) rotate(var(--o-layout-link-angle, 0deg));
 }
 
 /* radial elements alignment utilities */
@@ -9968,20 +10096,20 @@ Can be used in parent elements or in each orbiter class
     display: none;
   }
 }
-.dev-orbit.bigbang:has(> :not(.gravity-spot, [data-orbit-measure])),
-.dev-orbit .bigbang:has(> :not(.gravity-spot, [data-orbit-measure])), .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [data-orbit-measure])),
-.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [data-orbit-measure])) {
+.dev-orbit.bigbang:has(> :not(.gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])),
+.dev-orbit .bigbang:has(> :not(.gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])), .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])),
+.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])) {
   border: 2px dotted red !important;
   border-radius: 50%;
 }
-.dev-orbit.bigbang:has(> :not(.gravity-spot, [data-orbit-measure])) > *,
-.dev-orbit .bigbang:has(> :not(.gravity-spot, [data-orbit-measure])) > *, .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [data-orbit-measure])) > *,
-.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [data-orbit-measure])) > * {
+.dev-orbit.bigbang:has(> :not(.gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])) > *,
+.dev-orbit .bigbang:has(> :not(.gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])) > *, .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])) > *,
+.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])) > * {
   filter: grayscale(1) opacity(0.2);
 }
-.dev-orbit.bigbang:has(> :not(.gravity-spot, [data-orbit-measure]))::after,
-.dev-orbit .bigbang:has(> :not(.gravity-spot, [data-orbit-measure]))::after, .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [data-orbit-measure]))::after,
-.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [data-orbit-measure]))::after {
+.dev-orbit.bigbang:has(> :not(.gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure]))::after,
+.dev-orbit .bigbang:has(> :not(.gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure]))::after, .dev-orbit.gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure]))::after,
+.dev-orbit .gravity-spot:has(> :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure]))::after {
   content: "⚠️";
   font-size: 130%;
   animation: orbit-support-pulse 1.5s infinite;

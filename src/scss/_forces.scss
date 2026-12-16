@@ -1,0 +1,16 @@
+// The solver works in units of the inscribed radius. Leave depth, facing and
+// the author's extra transform to the ordinary satellite rules.
+[o-layout="force"] > .satellite {
+  --o-layout-force-x: initial;
+  --o-layout-force-y: initial;
+  --o-force-x: var(--o-layout-force-x, cos(var(--o-from) + var(--o-angle-composite)));
+  --o-force-y: var(--o-layout-force-y, sin(var(--o-from) + var(--o-angle-composite)));
+  --o-force-distance: max(.000001, hypot(var(--o-force-x), var(--o-force-y)));
+  --o-dir-x: calc(var(--o-force-x) / var(--o-force-distance));
+  --o-dir-y: calc(var(--o-force-y) / var(--o-force-distance));
+  --o-force-radius: calc(var(--o-radius) / max(var(--o-ellipse-x), var(--o-ellipse-y)));
+  --o-transform: translate(
+    calc(var(--o-force-x) * var(--o-force-radius)),
+    calc(var(--o-force-y) * var(--o-force-radius))
+  );
+}

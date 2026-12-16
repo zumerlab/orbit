@@ -1,0 +1,33 @@
+// A containing block lets us map client coordinates into a transformed universe.
+:where(.bigbang:has(> .gravity-spot[o-center])) { position: relative; }
+
+// The offset belongs to the spot, leaving each ring's transform independent.
+.gravity-spot[o-center] {
+  --o-layout-center-x: 0px;
+  --o-layout-center-y: 0px;
+  translate: var(--o-layout-center-x) var(--o-layout-center-y);
+}
+
+// Preserve camera panning as the origin, including when a target disappears.
+.bigbang[o-camera] > .gravity-spot[o-center] {
+  translate: calc(var(--o-layout-focus-x) + var(--o-layout-center-x))
+    calc(var(--o-layout-focus-y) + var(--o-layout-center-y));
+}
+
+// Restore normal slots, angle classes and at-value when the target disappears.
+:is(.satellite, .vector)[o-aim][data-orbit-aimed] {
+  --o-angle-composite: calc(var(--o-layout-aim) - var(--o-from));
+}
+
+// An authored element owns the line. Paint it with a color, gradient or border.
+:where([o-link]) {
+  position: absolute;
+  pointer-events: none;
+  left: var(--o-layout-link-x, 0px);
+  top: var(--o-layout-link-y, 0px);
+  width: var(--o-layout-link-width, 0px);
+  height: 2px;
+  background: currentColor;
+  transform-origin: left center;
+  transform: translateY(-50%) rotate(var(--o-layout-link-angle, 0deg));
+}

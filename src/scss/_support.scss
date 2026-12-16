@@ -39,10 +39,10 @@
 // Structural diagnostics are opt-in. Missing :has() support disables these
 // warnings and the static CSS fallback, not the JavaScript layout manager.
 .dev-orbit {
-  &.bigbang:has(> :not(.gravity-spot, [data-orbit-measure])),
-  .bigbang:has(> :not(.gravity-spot, [data-orbit-measure])),
-  &.gravity-spot:has(> :not(#{$orbit-selector}, .gravity-spot, [data-orbit-measure])),
-  .gravity-spot:has(> :not(#{$orbit-selector}, .gravity-spot, [data-orbit-measure])) {
+  &.bigbang:has(> :not(.gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])),
+  .bigbang:has(> :not(.gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])),
+  &.gravity-spot:has(> :not(#{$orbit-selector}, .gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])),
+  .gravity-spot:has(> :not(#{$orbit-selector}, .gravity-spot, [o-reset], [o-back], [o-link], [data-orbit-measure])) {
     border: 2px dotted red !important;
     border-radius: 50%;
 

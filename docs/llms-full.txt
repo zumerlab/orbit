@@ -641,6 +641,8 @@ for (const input of document.querySelectorAll('input')) {
 
 **Radius and angle.** Rose faces Mint across the center. Change `--o-from` to `30deg` to rotate all six choices.
 
+Try [one set of switches in five layouts](https://zumerlab.com/orbit/craft/declarative.html#layouts). Change from a list to a grid, ring, sphere or helix and watch the selected items move.
+
 ## When does the center matter?
 
 Rose sits at 350° on the hue circle. Its neighbor Gold sits at 50°, just 60° away across zero. Mint sits at 170°, directly opposite Rose. On the wheel you can see both relationships without reading a number.
@@ -4040,6 +4042,758 @@ Each `<o-progress>` fires a bubbling `o-rendered` event after it redraws. To wai
 
 ---
 
+Source: https://zumerlab.com/orbit/craft/declarative.html
+
+# Declarative layouts
+
+Keep the elements. Change the rules that place them.
+
+Every example on this page uses HTML, CSS and the Orbit runtime. Open the HTML tab to find the layout, the controls and the relationships between elements. Try changing an attribute and use **Copy page** to take your version with you.
+
+## Change a layout and keep its state
+
+Choose a few switches and change the layout. A switch keeps its value, event listeners and place in the tab order because Orbit moves the original element. Edit the HTML to change the starting layout or give the transition a different duration.
+
+```html
+<main class="stage">
+  <nav aria-label="Choose a layout">
+    <button o-bind="pads:o-layout" value="list">List</button>
+    <button o-bind="pads:o-layout" value="grid">Grid</button>
+    <button o-bind="pads:o-layout" value="ring">Ring</button>
+    <button o-bind="pads:o-layout" value="sphere">Sphere</button>
+  </nav>
+  <div class="bigbang" o-camera aria-label="Nine switches">
+    <div class="gravity-spot depth">
+      <div class="orbit-11" id="pads" o-layout="ring" o-columns="3" o-transition="640ms">
+        <input type="checkbox" class="satellite orbit-billboard" aria-label="A" checked>
+        <input type="checkbox" class="satellite orbit-billboard" aria-label="B">
+        <input type="checkbox" class="satellite orbit-billboard" aria-label="C">
+        <input type="checkbox" class="satellite orbit-billboard" aria-label="D" checked>
+        <input type="checkbox" class="satellite orbit-billboard" aria-label="E">
+        <input type="checkbox" class="satellite orbit-billboard" aria-label="F">
+        <input type="checkbox" class="satellite orbit-billboard" aria-label="G" checked>
+        <input type="checkbox" class="satellite orbit-billboard" aria-label="H">
+        <input type="checkbox" class="satellite orbit-billboard" aria-label="I">
+      </div>
+    </div>
+  </div>
+  <button class="reset" o-bind="pads:o-layout" value="helix">Try a helix</button>
+</main>
+```
+
+```css
+.stage {
+  height: 100vh;
+  grid-template-rows: auto 1fr auto;
+  padding: 10px;
+  background:
+    radial-gradient(ellipse, #1d354c70, transparent 72%),
+    radial-gradient(#293446 0.7px, transparent 1px) 50% 50% / 18px 18px,
+    #0a0f18;
+}
+nav {
+  display: flex;
+  width: min(100%, 370px);
+  border-radius: 14px;
+  background: #080b14;
+  border: 1px solid #26334b;
+  padding: 3px;
+}
+button {
+  flex: 1;
+  min-height: 42px;
+  color: #acbcd0;
+  border-radius: 11px;
+  border: 0;
+  padding: 0 8px;
+  background: transparent;
+}
+button[aria-pressed="true"] { background: #b0f6db; color: #0b2933; }
+.stage > .bigbang { width: min(97%, 100vh - 134px); }
+.satellite {
+  appearance: none;
+  margin: 0;
+  cursor: pointer;
+  width: clamp(24px, 9cqmin, 38px);
+  height: clamp(24px, 9cqmin, 38px);
+  --ink: hsl(calc(158 + 184 * var(--o-fraction)) 92% 74%);
+  background: #101925;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+}
+.satellite::before { content: attr(aria-label); font: 600 14px var(--mono); }
+.satellite:checked {
+  color: #101925;
+  background: var(--ink);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--ink) 38%, transparent);
+}
+#pads[o-layout="helix"] { --o-tilt-x: 50deg; --o-rise: 40cqmin; --o-turns: 1.6; }
+.reset { border: 1px solid #334259; padding-inline: 18px; }
+```
+
+Switch a few letters on. Change the layout and drag the empty space to rotate it. The same checkboxes remain selected.
+
+### One ring, several arrangements
+
+Set `o-layout` on the ring. A `list` is one column. A `grid` defaults to the square root of the number of satellites rounded up. Set `o-columns="3"` to pick the column count. Each mark sits in the center of its cell. The final row is centered. These two presets use equal cells within the ring’s diameter.
+
+Use `ring` for angular spacing or put `sphere` or `helix` inside a `.depth` system. `o-layout` takes precedence over the corresponding shape class. Add `o-transition="640ms"` to animate the satellite transforms. The default duration for an empty attribute is 500ms. The transition respects reduced motion. For continuous simulations, leave the transition off so the marks follow the solver at each step.
+
+### Connect native controls
+
+```html
+<button type="button" o-bind="sky:o-layout" value="sphere">Sphere</button>
+<button type="button" o-bind="sky:o-layout" value="ring">Ring</button>
+<div class="bigbang" o-camera>
+  <div class="gravity-spot depth">
+    <div class="orbit-9" id="sky" o-layout="ring" o-transition="600ms">
+      <div class="satellite orbit-lit" o-repeat="48"></div>
+    </div>
+  </div>
+</div>
+```
+
+Use `o-bind="target-id:o-attribute"` on a button, input or select. Supply an ID in the same document or shadow root. The target holds the current value. A button writes its `value` on click and shows its selection with `aria-pressed`. Inside a form use `type="button"`. A checked radio, select or slider writes its value as it changes. Use a checkbox to toggle a boolean attribute such as `o-paused`. Each binding addresses one Orbit attribute. No script expressions are evaluated.
+
+## Fit labels to a ring
+
+For menus, tags or filters with different widths, add `.auto-fit` or `o-layout="fit"` to the ring. Give each direct child the `satellite` class. A native control such as `<button class="satellite">Save draft</button>` can contain plain text.
+
+```html
+<div class="bigbang">
+  <div class="gravity-spot">
+    <div class="orbit-2" aria-hidden="true">
+      <div class="satellite" o-repeat="12"></div>
+    </div>
+    <!-- Change a color name. Orbit measures the new label and makes space. -->
+    <div class="orbit-9 auto-fit" id="palette" o-fit-gap="8" role="group" aria-label="Palette">
+      <label class="satellite" style="--ink:#ff887c"><input type="checkbox" checked>Coral</label>
+      <label class="satellite" style="--ink:#ff99c4"><input type="checkbox">Peony</label>
+      <label class="satellite" style="--ink:#ec94fc"><input type="checkbox">Orchid</label>
+      <label class="satellite" style="--ink:#ad98ff"><input type="checkbox" checked>Iris</label>
+      <label class="satellite" style="--ink:#8baffe"><input type="checkbox">Denim</label>
+      <label class="satellite" style="--ink:#64d3ff"><input type="checkbox">Sky</label>
+      <label class="satellite" style="--ink:#5be0df"><input type="checkbox" checked>Lagoon</label>
+      <label class="satellite" style="--ink:#6ae8b4"><input type="checkbox">Mint</label>
+      <label class="satellite" style="--ink:#b1e976"><input type="checkbox">Pear</label>
+      <label class="satellite" style="--ink:#f2da69"><input type="checkbox" checked>Citron</label>
+      <label class="satellite" style="--ink:#ffb865"><input type="checkbox">Honey</label>
+      <label class="satellite" style="--ink:#ffa080"><input type="checkbox">Apricot</label>
+    </div>
+  </div>
+</div>
+<div class="controls">
+  <label>Minimum gap <input type="range" min="2" max="24" value="8" o-bind="palette:o-fit-gap"></label>
+</div>
+```
+
+```css
+body { display: grid; place-items: center; grid-template-rows: 1fr 52px; height: 100vh; }
+.bigbang {
+  width: min(96%, 100vh - 64px);
+  background: radial-gradient(circle, #4fd1c519, transparent 59%);
+}
+.orbit-2 {
+  background: #17232c;
+  filter: blur(9px);
+  box-shadow: 0 0 0 1px #fff2, 0 0 0 6cqmin #ffffff04, 0 0 0 12cqmin #ffffff03;
+}
+.orbit-2 .satellite {
+  background: hsl(calc(360 - var(--o-index) * 30) 85% 72%);
+  --o-size-ratio: .88;
+}
+#palette { border: 1px dashed #ffffff20; }
+label.satellite {
+  gap: .5em;
+  padding: .55em .8em .55em .6em;
+  font-size: clamp(10px, 3.5cqmin, 14px);
+  font-weight: 550;
+  line-height: 1.1;
+  color: var(--text);
+  background: #151c25;
+  border: 1px solid #323d48;
+  border-radius: 99px;
+  cursor: pointer;
+}
+label.satellite:has(:checked) {
+  background: color-mix(in srgb, var(--ink) 15%, #0c0f13);
+  border-color: color-mix(in srgb, var(--ink) 60%, transparent);
+  color: var(--ink);
+}
+label.satellite:is(:hover, :focus-within) { border-color: var(--ink); }
+input[type="checkbox"] {
+  appearance: none;
+  margin: 0;
+  font: inherit;
+  width: .9em;
+  height: .9em;
+  border-radius: 50%;
+  background: var(--ink);
+}
+input[type="checkbox"]:checked { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px #12161c; }
+```
+
+Pick colors with the checkboxes. Increase the gap or narrow the preview to move swatches onto inner rows.
+
+Orbit measures the boxes, gives wider labels more angle and wraps inward when the outer circle fills. It keeps the original elements in DOM and tab order. Editing a label, loading a font or resizing a control triggers a new fit. If space runs out, the ring becomes a scrollable group of controls until there is room again.
+
+Set `o-fit-gap="12"` for a minimum gap in CSS pixels, or use `--o-fit-gap: .75rem`. The attribute takes priority. The default is 8px. Use `--o-from`, `--o-range` and `.ccw` to change the start, sweep and direction.
+
+Fit needs the Orbit runtime. It checks upright border boxes within one circular ring. Keep room for shadows and focus outlines, and avoid combining it with tilted or rotated content. Other rings, `.at-center` and `.at-value` do not reserve space.
+
+## Let satellites find their positions
+
+Set `o-layout="force"` on a ring to turn its interior into a circular field. Gravity pulls the satellites toward the center, repulsion pushes them apart, and each satellite can attract another. In the example, the colored particles follow their stars. The white particles respond only to gravity, repulsion and collisions.
+
+```html
+<main class="stage">
+  <div class="bigbang" role="img" aria-label="Two pinned stars attracting separate groups of particles">
+    <div class="gravity-spot">
+      <!-- Ordinary Orbit rings form the scale behind the simulation. -->
+      <div class="orbit-4 guide"></div>
+      <div class="orbit-8 guide"></div>
+      <div class="orbit-12 guide">
+        <div class="vector" o-repeat="96"></div>
+      </div>
+      <div class="orbit-12 labels">
+        <div class="satellite"><div class="capsule">0°</div></div>
+        <div class="satellite"><div class="capsule">90°</div></div>
+        <div class="satellite"><div class="capsule">180°</div></div>
+        <div class="satellite"><div class="capsule">270°</div></div>
+      </div>
+      <div class="orbit-11" id="field" o-layout="force" o-repel="1.6" o-gravity="1">
+        <div class="satellite star aqua" id="alpha" o-mass="6" o-pin="-.38 -.19">
+          <div class="capsule">A</div>
+        </div>
+        <div class="satellite star amber" id="beta" o-mass="4" o-pin=".38 .19">
+          <div class="capsule">B</div>
+        </div>
+        <!-- Each group follows its own star. The white dots can move freely. -->
+        <div class="satellite aqua" o-attract="alpha" o-repeat="16"></div>
+        <div class="satellite amber" o-attract="beta" o-repeat="12"></div>
+        <div class="satellite dust" o-repeat="18"></div>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <label>Repulsion <input type="range" min=".2" max="8" step=".1" value="1.6" o-bind="field:o-repel"></label>
+    <label>Gravity <input type="range" min="0" max="5" step=".1" value="1" o-bind="field:o-gravity"></label>
+  </div>
+</main>
+```
+
+```css
+.stage {
+  align-content: center;
+  gap: 26px;
+  background:
+    radial-gradient(#90b0d732 .6px, transparent .9px) center / 16px 16px,
+    radial-gradient(circle at 35% 35%, #1e565a35, transparent 40%),
+    radial-gradient(circle at 65% 60%, #7a3c212b, transparent 40%),
+    #080e17;
+}
+.stage > .bigbang { width: min(100% - 12px, 100vh - 122px); }
+.guide {
+  outline: 1px dashed #8391aa36;
+  background: radial-gradient(circle, transparent 50%, #60769908);
+}
+.orbit-12.guide {
+  outline: 1px solid #8391aa4d;
+  box-shadow: inset 0 0 12cqw #2d466037;
+}
+.labels .capsule {
+  background: #0c141e;
+  color: #98afca;
+  width: 31px;
+  padding: 3px 0;
+  font: 550 10px var(--mono);
+}
+.vector {
+  --o-size-ratio: .32;
+  background: #586579;
+}
+.vector:nth-child(8n + 1) {
+  --o-size-ratio: .68;
+  background: #adbed0;
+}
+.aqua { --tone: #45f0d7; }
+.amber { --tone: #ff9b4c; }
+.satellite:is(.aqua, .amber, .dust) {
+  --o-size-ratio: .89;
+  background:
+    radial-gradient(circle at 31% 21%, #ffffffe0, transparent 28%),
+    radial-gradient(circle at 40% 38%, var(--tone) 18%, #0c1424 96%);
+  box-shadow: inset 0 0 0 .18cqw var(--tone), 0 0 3cqw color-mix(in srgb, var(--tone) 28%, transparent);
+}
+.satellite:nth-child(3n) { --o-size-ratio: .57; }
+.satellite:nth-child(5n) { --o-size-ratio: 1.16; }
+.satellite.dust { --tone: #d8e4ff; --o-size-ratio: .34; }
+.satellite.star {
+  --o-size-ratio: 3.2;
+  color: var(--tone);
+  box-shadow: 0 0 4cqw currentColor, inset 0 0 0 .25cqw #ffffff75;
+}
+.star::before, .star::after {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: .45;
+}
+.star::after { inset: -34%; opacity: .2; }
+.star .capsule { color: #09181c; font: 750 39cqw system-ui; }
+.controls { justify-content: center; color: #bdc9da; }
+.controls label { min-width: 179px; justify-content: space-between; }
+input[type="range"] { width: 104px; accent-color: #67e4d7; }
+.controls label + label input { accent-color: #ffad62; }
+```
+
+Raise repulsion to spread the particles. Increase gravity to draw them toward the center. A and B stay pinned.
+
+| Element | Attribute | Effect |
+| Ring | `o-gravity="1"` | Pull toward the center, from 0 to 20. Default 1. |
+| Ring | `o-repel="1"` | Repulsion between pairs, from 0 to 20. Default 1. At zero, the satellites still try to avoid overlap. |
+| Satellite | `o-mass="6"` | Heavier satellites move less under a push and pull their followers more strongly. Range 0.1 to 20. Default 1. |
+| Satellite | `o-attract="alpha"` | Connect this satellite to a sibling with `id="alpha"` by a spring. Both ends can move. A missing target leaves it free. |
+| Satellite | `o-pin="-.5 0"` | Fix a point half a radius left of center. Coordinates are in ring radii, positive right and down. Use `o-pin="0 0"` for the center, or an empty `o-pin` to fix the starting position. |
+
+Each field starts from a deterministic spiral and settles in at most 144 steps. The solver uses the satellite boxes for collisions, so size them to fit their labels. Pinned or crowded discs can overlap. Reduced motion applies the final positions immediately. Each field supports up to 128 satellites. Larger groups use radial positions.
+
+## Synchronize moving rings
+
+Give the driving ring an `id` and an `o-period`. A second ring can then follow its angle with `o-sync`. Both rings use the same clock, even if their centers are in different universes.
+
+```html
+<main class="stage">
+  <div class="bigbang" role="img" aria-label="Three moving markers on a common clock">
+    <div class="gravity-spot">
+      <div class="orbit-11 scale">
+        <i class="vector" o-repeat="60"></i>
+      </div>
+      <!-- One turn every 12 seconds at normal speed. -->
+      <div class="orbit-10 track" id="drive" o-period="12s" o-phase="36deg" o-speed="1">
+        <o-arc start="82" value="18" shape="rounded"></o-arc>
+        <div class="satellite"></div>
+      </div>
+      <!-- Half speed, offset by 210 degrees. -->
+      <div class="orbit-7 track" o-sync="drive" o-ratio="1/2" o-phase="210deg">
+        <o-arc start="82" value="18" shape="rounded"></o-arc>
+        <div class="satellite"></div>
+      </div>
+      <!-- Two turns in the opposite direction. -->
+      <div class="orbit-4 track" o-sync="drive" o-ratio="-2" o-phase="200deg">
+        <o-arc start="0" value="18" shape="rounded"></o-arc>
+        <div class="satellite"></div>
+      </div>
+    </div>
+  </div>
+  <div class="controls" role="group" aria-label="Playback speed">
+    <button o-bind="drive:o-speed" value="-1">−1×</button>
+    <button o-bind="drive:o-speed" value="0">Pause</button>
+    <button o-bind="drive:o-speed" value="0.5">½×</button>
+    <button o-bind="drive:o-speed" value="1">1×</button>
+    <button o-bind="drive:o-speed" value="2">2×</button>
+  </div>
+</main>
+```
+
+```css
+.stage {
+  overflow: clip;
+  align-content: center;
+  gap: 14px;
+  background: radial-gradient(circle at 50% 42%, #1a2638, #0c1018 68%);
+}
+.stage > .bigbang { width: min(100%, 100vh - 86px); }
+.scale { outline: 1px solid #7089a32e; }
+.vector {
+  --o-size-ratio: .28;
+  --o-alignment: -1.6cqw;
+  background: #72849d;
+}
+.vector:nth-child(5n+1) { --o-size-ratio: .68; background: #d6e3fa; }
+.track {
+  --o-size-ratio: .58;
+  color: var(--amber);
+  box-shadow: 0 0 0 1.2cqw #839dc81c, inset 0 0 0 1.2cqw #839dc81c;
+}
+.orbit-7 { color: var(--teal); }
+.orbit-4 { color: var(--violet); }
+o-arc { --o-fill: currentColor; --o-stroke: none; }
+.satellite {
+  --o-size-ratio: 1.4;
+  background: radial-gradient(circle, #fff 24%, currentColor 29% 57%, #0c1018 61%);
+  box-shadow: 0 0 4cqw color-mix(in srgb, currentColor 65%, transparent);
+}
+/* Counter-rotate the readout so it stays upright as the lane turns. */
+#drive::after {
+  content: attr(o-speed) "×";
+  rotate: calc(-1 * var(--o-time-angle));
+  color: var(--text);
+  font: 600 8cqw var(--mono);
+  letter-spacing: -.06em;
+}
+.controls { gap: 4px; }
+.controls button { padding: 7px clamp(6px, 2vw, 14px); border-radius: 6px; }
+button[aria-pressed="true"] { color: #101721; background: var(--amber); }
+@media (prefers-reduced-motion: reduce) {
+  .controls { display: none; }
+  .stage::after { content: "Motion paused by system settings"; color: var(--muted); font-size: 12px; }
+}
+```
+
+Choose −1× to reverse all three rings. For each amber turn, teal makes half a turn and violet makes two turns in the opposite direction.
+
+| Ring attribute | Effect |
+| `o-period="60s"` | One full turn in 60 seconds at normal speed. Use a positive duration in `ms`, `s`, `m` or `h`. A bare number means seconds. |
+| `o-phase="30deg"` | Add a fixed angle. The default is zero. Use degrees, radians, turns or gradians. A bare number means degrees. |
+| `o-direction="ccw"` | Turn counterclockwise. The default is `cw`. This controls the motion of the whole ring. The `.ccw` class controls the order of the items on it. |
+| `o-speed="2"` | Multiply the driving rate. The default is 1. Negative speeds reverse the direction. Changing speed or period keeps the current angle. |
+| `o-acceleration=".5"` | Add 0.5 to the speed multiplier every second of active time. The default is zero. Starting at 1, the ring reaches 2× after two seconds. Changing `o-speed` sets a new starting speed. |
+| `o-paused` | Freeze movement and acceleration. Remove the attribute or set it to `false` or `0` to resume. Pausing a driver also stops its followers. An individually paused follower rejoins the driver’s current position on resume. |
+| `o-sync="drive"` | Follow the timed ring with `id="drive"` in the same document or shadow root. A leading `#` is optional. A follower can drive other rings. Its own period, speed and acceleration are ignored. |
+| `o-ratio="1/12"` | Make one turn for every twelve turns of the driver. Use a signed number or a fraction with a nonzero denominator. The default is 1. |
+
+For a clockwise follower, `angle = driver angle × ratio + phase`. A counterclockwise follower negates the product before adding the phase. Orbit keeps track of complete turns, so a minute hand driving an hour hand at `1/12` can cross twelve without a jump.
+
+The clock starts when Orbit lays out the ring. It measures elapsed time, independent of the local time of day. Hidden documents and the system preference for reduced motion pause the clock. To show a still view, set a phase on each driver. A missing driver, a circular chain or an invalid period leaves the ring at its phase and produces a console warning.
+
+Orbit turns the ring and all its contents with the CSS `rotate` property. To keep a label upright, use `rotate: calc(-1 * var(--o-time-angle))` on the label inside a capsule. Remove both `o-period` and `o-sync` to release the ring. The frame loop stops when no drivers are moving.
+
+## Reveal detail as you zoom
+
+Add `o-camera` to a `.bigbang` to enable drag, arrow keys and zoom without writing JavaScript. Put a button with `o-focus="2.8"` inside a satellite. Selecting it centers that satellite and sets the camera to 2.8×. A nested `.gravity-spot` can then show a second level of detail.
+
+```html
+<div class="bigbang" o-camera o-perspective="1500" aria-label="Explore the Mira system">
+  <div class="gravity-spot depth">
+    <div class="orbit-10" o-max-zoom="2">
+      <i class="vector" o-repeat="72"></i>
+    </div>
+    <div class="orbit-0" o-max-zoom="2">
+      <div class="satellite sun"><span class="capsule">Mira</span></div>
+    </div>
+
+    <!-- Each world contains an independent system of moons. -->
+    <div class="orbit-7 worlds">
+      <div class="satellite world blue">
+        <div class="capsule">
+          <button o-focus="2.8" o-max-zoom="2">Iona</button>
+          <strong o-min-zoom="2">Iona</strong>
+        </div>
+        <div class="gravity-spot" o-min-zoom="2">
+          <div class="orbit-8 moons">
+            <div class="satellite"><span class="capsule">Bay</span></div>
+            <div class="satellite"><span class="capsule">Floe</span></div>
+            <div class="satellite"><span class="capsule">Mist</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="satellite world pink">
+        <div class="capsule">
+          <button o-focus="2.8" o-max-zoom="2">Sola</button>
+          <strong o-min-zoom="2">Sola</strong>
+        </div>
+        <div class="gravity-spot" o-min-zoom="2">
+          <div class="orbit-8 moons">
+            <div class="satellite"><span class="capsule">Ash</span></div>
+            <div class="satellite"><span class="capsule">Pyre</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="satellite world green">
+        <div class="capsule">
+          <button o-focus="2.8" o-max-zoom="2">Vale</button>
+          <strong o-min-zoom="2">Vale</strong>
+        </div>
+        <div class="gravity-spot" o-min-zoom="2">
+          <div class="orbit-8 moons">
+            <div class="satellite"><span class="capsule">Pine</span></div>
+            <div class="satellite"><span class="capsule">Fern</span></div>
+            <div class="satellite"><span class="capsule">Elm</span></div>
+            <div class="satellite"><span class="capsule">Reed</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button o-reset>↺ Reset view</button>
+</div>
+```
+
+```css
+.bigbang {
+  height: 100vh;
+  overflow: clip;
+  background: radial-gradient(ellipse, #18324a65, #04081495),
+    radial-gradient(#b6ceff48 .7px, transparent 1px) 2px 5px / 23px 29px,
+    radial-gradient(#b6ceff35 .8px, transparent 1px) 8px 1px / 41px 37px;
+}
+.bigbang:focus-visible { outline-offset: -3px; }
+.worlds { --o-size-ratio: 7; }
+.worlds, .moons { outline: 1px solid #95c4ff44; }
+.vector { width: 4px; background: #96bded44; }
+.vector:nth-child(6n+1) { width: 9px; background: #b8d9ff88; }
+
+.blue { --tone: #65cfff; }
+.pink { --tone: #ff917a; }
+.green { --tone: #75f3c0; }
+.sun { --tone: #ffd679; width: 13vmin; height: 13vmin; }
+.world::before, .sun, .moons > .satellite {
+  background: radial-gradient(circle at 33% 22%, white, var(--tone) 23%, #172633 80%);
+  box-shadow: inset 0 0 2px var(--tone), 0 0 24px color-mix(in srgb, var(--tone) 35%, transparent);
+}
+.world::before {
+  content: "";
+  position: absolute;
+  width: 42%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.sun {
+  background: radial-gradient(circle at 40% 35%, #fffde8, #ffe295 48%, #ed721b);
+  box-shadow: 0 0 25px #ffb03588, 0 0 65px #fa863d66;
+}
+.sun .capsule { color: #672c09; font: 700 clamp(10px, 3.2vmin, 13px) var(--mono); }
+.world button {
+  width: 82%;
+  padding: 58% 0 0;
+  background: none;
+  border: none;
+  font-weight: 600;
+  text-shadow: 0 1px 4px #020714;
+}
+.world button:hover, .world button:focus-visible { color: var(--tone); }
+.world strong { font: 600 5px var(--mono); color: var(--tone); padding-top: 39%; }
+.world[data-orbit-focused]::before { width: 27%; }
+.pink::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  width: 61%;
+  height: 14%;
+  border: 2px solid #ffd6cbaa;
+  border-top-color: transparent;
+  border-radius: 50%;
+  rotate: -20deg;
+}
+.pink[data-orbit-focused]::after { width: 44%; height: 9%; border-width: 1px; }
+.worlds:has(> [data-orbit-focused]) { outline: none; }
+.worlds:has(> [data-orbit-focused]) > :not([data-orbit-focused]) { visibility: hidden; }
+.moons { --o-size-ratio: 1.25; --o-from: 36deg; outline-width: .4px; }
+.moons .capsule { top: 125%; font: 500 5px var(--mono); }
+[o-reset] { position: absolute; bottom: 13px; border-radius: 22px; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-orbit-focused] .moons { animation: appear .3s ease-out; }
+  @keyframes appear { from { opacity: 0; scale: .65; } }
+}
+```
+
+Select a planet to see its moons. Press Escape to return. Try changing Iona’s `o-focus` from `2.8` to `2.2`.
+
+`o-min-zoom="2"` shows an element at 2× and above. `o-max-zoom="2"` shows it below 2×. The thresholds apply to every matching element in the camera. Style the selected satellite with `[data-orbit-focused]` to distinguish it from its neighbors. Keep the satellite itself visible so the camera can measure its center.
+
+Use a bare `o-focus` to double the current zoom. Place `<button o-back>Back</button>` or `<button o-reset>Reset</button>` inside the camera, beside the drawing. Escape goes back one step. Home on the camera restores the starting view.
+
+Numeric attributes override the initial CSS values. `o-zoom` accepts 0.1 to 10, `o-pitch` accepts −89 to 89 degrees, `o-yaw` accepts degrees and `o-perspective` accepts 1 to 100,000 CSS pixels. Use either `o-camera` or `Orbit.camera()` on a given element.
+
+## Follow a curve
+
+Set `o-layout` on the ring. Each bead is an ordinary `.satellite`. Its color follows its position in the DOM, so you can track a bead from the center of the disk to the tip of the heart. Choose **SVG heart** and edit the `o-path` attribute to try your own outline.
+
+```html
+<main class="stage">
+  <div class="bigbang orbit-camera" o-camera aria-label="Rotating set of colored beads">
+    <div class="gravity-spot depth">
+      <div class="orbit-11 scale">
+        <div class="vector" o-repeat="120"></div>
+      </div>
+      <!-- All ten shapes use the same satellites. Edit the SVG data for a new path. -->
+      <div class="orbit-9" id="lane" o-layout="fibonacci" o-transition="540ms"
+           o-turns="2.5" o-exponent="4" o-bezier="0 80 25 -120 75 200 100 0"
+           o-path="M50 90 C40 78 4 58 4 32 A24 24 0 0 1 50 22 A24 24 0 0 1 96 32 C96 58 60 78 50 90 Z">
+        <div class="satellite orbit-lit" id="bead" o-repeat="144"></div>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <label>Shape
+      <select o-bind="lane:o-layout">
+        <option value="fibonacci">Fibonacci</option>
+        <option value="spiral">Spiral</option>
+        <option value="logarithmic">Logarithmic</option>
+        <option value="superellipse">Superellipse</option>
+        <option value="bezier">Bézier</option>
+        <option value="path">SVG heart</option>
+        <option value="torus">Torus</option>
+        <option value="sphere">Sphere</option>
+        <option value="helix">Helix</option>
+        <option value="ring">Ring</option>
+      </select>
+    </label>
+    <label>Beads
+      <input type="range" min="12" max="216" step="1" value="144" o-bind="bead:o-repeat">
+    </label>
+  </div>
+</main>
+```
+
+```css
+body {
+  background: radial-gradient(closest-side at 50% 42%, #39214566, transparent),
+              radial-gradient(ellipse at top, #1a2339, #090d16 82%);
+}
+.stage { height: 100vh; grid-template-rows: 1fr auto; gap: 8px; padding: 10px; }
+.stage > .bigbang { width: min(100%, 100vh - 80px); }
+.scale { border: 1px solid #7ebafb22; }
+.scale .vector { --o-size-ratio: .18; height: 1px; background: #9abaf455; }
+.scale .vector:nth-child(5n + 1) { --o-size-ratio: .42; background: #9abaf4ad; }
+#lane .satellite {
+  --o-material: hsl(calc(46 - var(--o-fraction) * 198) 98% 69%);
+  --o-size-ratio: clamp(.33, 104 / var(--o-count), 1.45);
+}
+#lane:is([o-layout="fibonacci"], [o-layout="torus"], [o-layout="sphere"]) .satellite {
+  --o-size-ratio: calc(.86 + .66 * var(--o-fraction));
+}
+#lane[o-layout="logarithmic"] .satellite { --o-size-ratio: calc(.16 + 1.15 * var(--o-fraction)); }
+#lane[o-layout="spiral"] .satellite { --o-size-ratio: calc(.3 + 1.05 * var(--o-fraction)); }
+#lane[o-layout="torus"] { --o-tilt-x: 46deg; --o-tilt-z: -16deg; }
+#lane[o-layout="helix"] { --o-tilt-x: 65deg; --o-tilt-z: -27deg; }
+.controls { justify-content: center; gap: 14px; }
+.controls label { display: grid; gap: 1px; }
+.controls input { width: min(34vw, 150px); min-height: 32px; margin: 0; }
+.controls select {
+  font: inherit;
+  color: var(--text);
+  background: #182237;
+  border: 1px solid #3a4864;
+  padding: 5px;
+  min-height: 32px;
+  border-radius: 6px;
+}
+```
+
+Change the shape or the bead count. Drag to turn the scene, or use the arrow keys. Home resets the view.
+
+| `o-layout` | How Orbit places each satellite |
+| `spiral` | Radius grows linearly. Set `o-turns` from 0 to 100 (default 2) and `o-path-ratio` from 0 to 1 for the starting radius (default 0). |
+| `logarithmic` | Radius grows by a constant factor per turn. The same `o-turns` applies. Here `o-path-ratio` starts at 0.08 by default and accepts 0.001 to 1. |
+| `fibonacci` | Each point advances by the golden angle, about 137.5°, and occupies a band of equal area on a disk. |
+| `superellipse` | Equal angles trace a diamond at `o-exponent="1"`, a circle at 2 and a rounded square at 4 (default). The range is 0.5 to 16. |
+| `bezier` | `o-bezier="0 80 25 -120 75 200 100 0"` gives four x,y pairs in order. They define the start, two handles and the end of a cubic Bézier curve. Omit the attribute for this default curve. |
+| `path` | `o-path="M0 0 H100 V60 Z"` takes SVG path data. Use a final `Z` to close the outline without repeating the first point. |
+| `torus` | The points wrap around a tube. Its radius is `o-path-ratio` times the ring radius (0 to 0.5, default 0.28). Add `.depth` to the gravity spot for the third dimension. |
+
+Orbit centers the bounds of a Bézier or SVG path and fits the longer side to the ring diameter. The browser measures the curve so the points sit at equal distances along it. Open curves include both endpoints. One point sits halfway along an open curve. Invalid or empty curves fall back to the ordinary ring.
+
+These layouts position direct satellites in DOM order. The `.at-center` and `.at-value` helpers keep their own positions. Vectors, sides, arcs and progress stay on the original ring. Use `--o-from` to rotate the result or `.ccw` to mirror it. The shape supplies its own spacing and ignores `o-weight` and `--o-range`. Use `o-layout="ring"` to return to angular spacing.
+
+## Connect systems
+
+Give a target an `id` and refer to it from another system. The relay below carries a little moon. The amber receiver turns to face the relay even though the two planets live in separate `.bigbang` elements. Pause the relay and move the phase slider to try a specific bearing.
+
+```html
+<div class="network" role="img" aria-label="A relay orbiting a blue planet. An amber receiver tracks it across the two systems.">
+  <span o-link="relay receiver"></span>
+
+  <div class="bigbang">
+    <div class="gravity-spot">
+      <div class="orbit-11">
+        <i class="vector" o-repeat="60"></i>
+      </div>
+      <div class="orbit-5 path">
+        <div class="satellite at-center planet"></div>
+      </div>
+      <div class="orbit-8 path" id="track" o-period="20s" o-phase="42" o-speed="1">
+        <div class="satellite" id="relay"></div>
+      </div>
+    </div>
+
+    <!-- A second system follows the moving relay. -->
+    <div class="gravity-spot" o-center="relay">
+      <div class="orbit-2 path" o-sync="track" o-ratio="-4">
+        <div class="satellite moon"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bigbang">
+    <div class="gravity-spot">
+      <div class="orbit-11">
+        <i class="vector" o-repeat="60"></i>
+      </div>
+      <div class="orbit-5 path"></div>
+      <div class="orbit-8 path">
+        <div class="satellite at-center planet"></div>
+        <div class="satellite" id="receiver" o-aim="relay"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="controls">
+  <label>Relay speed
+    <select o-bind="track:o-speed">
+      <option value="0">Paused</option>
+      <option value="1" selected>1×</option>
+      <option value="3">3×</option>
+      <option value="-1">Reverse</option>
+    </select>
+  </label>
+  <label>Phase <input type="range" o-bind="track:o-phase" min="0" max="360" value="42"></label>
+</div>
+```
+
+```css
+body {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  padding: 12px 0 20px;
+}
+.network {
+  position: relative;
+  width: min(100%, 590px);
+  display: flex;
+  justify-content: space-between;
+}
+.bigbang { width: 45%; color: var(--teal); }
+.bigbang:last-child { color: var(--amber); }
+.path { box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent); }
+.vector { background: currentColor; opacity: .35; --o-size-ratio: .45; }
+.vector:nth-child(5n + 1) { --o-size-ratio: 1.1; opacity: .85; }
+.satellite {
+  background: white;
+  box-shadow: 0 0 0 2px currentColor, 0 0 14px 3px currentColor;
+}
+.planet {
+  --o-size-ratio: 7;
+  background:
+    radial-gradient(circle at 28% 24%, #ffffffe0, transparent 32%),
+    radial-gradient(circle at 28% 30%, currentColor 8%, transparent 76%),
+    #07101a;
+  box-shadow: inset 0 0 6px currentColor, 0 0 32px color-mix(in srgb, currentColor 40%, transparent);
+}
+.moon { --o-size-ratio: .6; background: currentColor; box-shadow: none; }
+[o-link] {
+  background: linear-gradient(90deg, var(--teal), white, var(--amber));
+  box-shadow: 0 0 8px #fff8;
+}
+.controls { justify-content: center; }
+select { font: inherit; color: var(--text); padding: 6px; background: var(--panel); border: 1px solid var(--faint); }
+input { width: min(22vw, 126px); }
+```
+
+Pause the relay and drag Phase. The small moon travels with the relay while the amber receiver tracks it from the other system.
+
+- `o-center="relay"` on a `.gravity-spot` moves the entire system to the rendered center of the target. Point it at another spot to share an origin or at a moving satellite to follow it. Orbit uses the CSS `translate` property on the spot.
+- `o-aim="relay"` on a `.satellite` or `.vector` overrides the angle on a circular or elliptical ring. The mark keeps its radius and its place in the count. The bearing is measured in the ring’s plane.
+- `o-link="relay receiver"` on an empty element draws a straight line between two rendered centers. Put the element in a positioned wrapper around both systems. Style the line with `background`, `height` and `box-shadow`. Place it before the systems to paint it underneath.
+
+Use unique IDs, with or without a leading `#`, in the same document or shadow root. Keep references one-way. Missing targets or circular references leave the spot or mark in its original position and the line at zero width. Orbit updates the geometry on motion, scroll and resize. If another part of your page shifts a target without resizing it, call `Orbit.refresh()`.
+
+---
+
 Source: https://zumerlab.com/orbit/craft/depth.html
 
 # Depth and 3D layouts
@@ -4115,6 +4869,8 @@ document.querySelector('#next').addEventListener('click', () => {
 ```
 
 ## Build a scene
+
+For built-in controls, set `o-camera` on the universe. See [zoom and focus](https://zumerlab.com/orbit/craft/declarative.html#focus) for a complete HTML example with automatic centering, detail levels and a reset button.
 
 Put `.orbit-camera` on the `.bigbang` and `.depth` on its direct child. The camera moves every ring together. Drag the example to see how the points fill a [sphere](https://zumerlab.com/orbit/demos/spatial.html#sphere). Replace `sphere` with `helix` in the HTML to wind them around the z axis.
 
@@ -8428,6 +9184,8 @@ Source: https://zumerlab.com/orbit/examples/
 # Examples
 
 What you can build with Orbit. The first ones are full pages with live controls; start with the universe model, it shows how size works. The rest are smaller pieces with the code open under them: edit it, or copy the whole page.
+
+Try [seven declarative layouts](https://zumerlab.com/orbit/craft/declarative.html) with editable HTML and CSS. Fit a menu, shape a field of particles, zoom into a world or connect two moving systems.
 
 Inspect the geometry of a [dial](https://zumerlab.com/orbit/demos/inspector.html) or a [3D layout](https://zumerlab.com/orbit/demos/spatial.html), rotate the [observatory](https://zumerlab.com/orbit/demos/observatory.html), or [measure layout time](https://zumerlab.com/orbit/demos/benchmark.html) with up to 2,000 marks. For ready-made components, see [Orbit Kit](https://zumerlab.com/orbit/kit/index.html).
 

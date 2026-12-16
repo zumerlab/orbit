@@ -57,7 +57,24 @@ try {
     const manifest = (await import('@zumer/orbit/custom-elements.json', { with: { type: 'json' } })).default;
     assert.deepEqual(manifest.modules[0].declarations.map(d => d.tagName), ['o-arc', 'o-progress']);
     const editor = (await import('@zumer/orbit/vscode.html-custom-data.json', { with: { type: 'json' } })).default;
-    for (const name of ['o-repeat', 'o-weight', 'data-depth']) assert.ok(editor.globalAttributes.some(a => a.name === name));
+    const attributes = new Map(editor.globalAttributes.map(attr => [attr.name, attr]));
+    assert.equal(attributes.size, editor.globalAttributes.length, 'duplicate editor attribute');
+    for (const name of [
+      'o-repeat', 'o-weight', 'data-depth', 'o-layout', 'o-columns', 'o-transition', 'o-fit-gap', 'o-bind',
+      'o-turns', 'o-path-ratio', 'o-exponent', 'o-bezier', 'o-path',
+      'o-gravity', 'o-repel', 'o-mass', 'o-attract', 'o-pin', 'o-center', 'o-aim', 'o-link',
+      'o-period', 'o-phase', 'o-direction', 'o-speed', 'o-acceleration', 'o-paused', 'o-sync', 'o-ratio',
+      'o-camera', 'o-yaw', 'o-pitch', 'o-zoom', 'o-perspective', 'o-focus', 'o-back', 'o-reset', 'o-min-zoom', 'o-max-zoom',
+    ]) assert.ok(attributes.get(name)?.description, 'Missing editor description for ' + name);
+    const options = name => attributes.get(name).values.map(value => value.name).sort();
+    assert.deepEqual(options('o-direction'), ['ccw', 'cw']);
+    assert.deepEqual(options('o-layout'), [
+      'bezier', 'fibonacci', 'fit', 'force', 'grid', 'helix', 'list', 'logarithmic',
+      'path', 'ring', 'sphere', 'spiral', 'superellipse', 'torus',
+    ]);
+    for (const name of ['o-paused', 'o-camera', 'o-back', 'o-reset']) {
+      assert.equal(attributes.get(name).valueSet, 'v', name + ' should support bare HTML syntax');
+    }
     assert.equal(typeof globalThis.window, 'undefined');
     assert.equal(typeof globalThis.customElements, 'undefined');
   `], { cwd: scratch, stdio: 'pipe' })
