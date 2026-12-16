@@ -83,7 +83,8 @@ try {
   const source = detail.locator('details.source');
   await source.locator('summary').click();
   const code = source.locator('.example textarea');
-  await source.locator('[data-tab="html"][aria-selected="true"]').waitFor();
+  await source.locator('[data-tab="html"][aria-expanded="true"]').waitFor();
+  assert.equal(await source.locator('[data-tab="html"]').getAttribute('aria-controls'), await source.locator('.example .code').getAttribute('id'));
   assert.match(await code.inputValue(), /class="orbit-10 ax-tick"/);
   await source.frameLocator('.example iframe').locator('.bigbang').first().waitFor();
 
@@ -101,7 +102,7 @@ try {
   // Open a specific dashboard sample directly in the editor.
   await page.goto(gallery + '#spectrum/source/bass');
   await detail.getByRole('heading', { name: 'Spectrum' }).waitFor();
-  await source.locator('[data-tab="html"][aria-selected="true"]').waitFor();
+  await source.locator('[data-tab="html"][aria-expanded="true"]').waitFor();
   const markup = await code.inputValue();
   assert.match(markup, /<option selected>Bass<\/option>/);
   assert.match(markup, /class="orbit-6 na-harmonics"/);
