@@ -102,7 +102,7 @@ export function cssNumber(element, value, fallback = 0, type = 'number') {
     doc.documentElement.appendChild(probe);
     Object.defineProperty(doc, PROBE, { value: probe, configurable: true });
   }
-  const property = type === 'angle' ? 'rotate' : 'scale';
+  const property = type === 'angle' ? 'rotate' : type === 'length' ? 'width' : 'scale';
   probe.style.removeProperty(property);
   probe.style.setProperty(property, raw, 'important');
   if (!probe.style.getPropertyValue(property)) return fallback;
