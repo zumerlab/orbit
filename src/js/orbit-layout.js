@@ -208,6 +208,18 @@ function settle(state) {
   for (const resolve of state.waiters.splice(0)) resolve();
 }
 
+// Moving a subtree between roots can let the new owner draw first.
+export function layoutOwner(element) {
+  return element.getRootNode()[STATE];
+}
+
+function releaseRing(state, ring) {
+  const owner = layoutOwner(ring);
+  if (owner !== state && owner?.rings.has(ring)) return;
+  ring.removeAttribute('data-orbit-ring');
+  for (const name of ['--o-layout-number', '--o-layout-angle']) ring.style.removeProperty(name);
+}
+
 function dispose(state) {
   if (state.disposed) return;
   state.disposed = true;
@@ -223,6 +235,7 @@ function dispose(state) {
   disposeTime(state);
   disposeCameras(state);
   disposeLinks(state);
+  for (const ring of state.rings) releaseRing(state, ring);
   state.rings.clear();
   state.flows.clear();
   state.visuals.clear();
@@ -439,8 +452,7 @@ function discover(state) {
   }
   for (const old of state.rings) if (!nextRings.has(old)) {
     state.resize.unobserve(old);
-    old.removeAttribute('data-orbit-ring');
-    for (const name of ['--o-layout-number', '--o-layout-angle']) old.style.removeProperty(name);
+    releaseRing(state, old);
   }
   state.rings = nextRings;
   // A semantic container owns its direct children. It has no lane number,
