@@ -102,7 +102,33 @@ function marginBox(style, width, height) {
   };
 }
 
-function layout(ring, { items: members, box, direct }, view) {
+// A focused control can move outside the scrollport when a wheel wraps or
+// a row breaks. Scroll only this container, leaving the page and focus alone.
+function revealFocus(ring) {
+  const active = ring.getRootNode().activeElement;
+  if (!active || active === ring || !ring.contains(active)) return;
+  const bounds = ring.getBoundingClientRect();
+  // Keep the whole label in view when it fits. For an oversized item,
+  // reveal the focused control itself.
+  let item = active;
+  while (item.parentElement !== ring) item = item.parentElement;
+  const rect = (item.offsetWidth <= ring.clientWidth && item.offsetHeight <= ring.clientHeight
+    ? item : active).getBoundingClientRect();
+  if (!bounds.width || !bounds.height || !rect.width || !rect.height) return;
+  function shift(start, length, scale, border, extent) {
+    const near = start * scale - border;
+    const far = near + length * scale - extent;
+    if (near < 0 && far < 0) return Math.floor(Math.max(near, far));
+    if (near > 0 && far > 0) return Math.ceil(Math.min(near, far));
+    return 0;
+  }
+  const left = shift(rect.left - bounds.left, rect.width, ring.offsetWidth / bounds.width, ring.clientLeft, ring.clientWidth);
+  const top = shift(rect.top - bounds.top, rect.height, ring.offsetHeight / bounds.height, ring.clientTop, ring.clientHeight);
+  if (left || top) ring.scrollBy({ left, top, behavior: 'instant' });
+}
+
+function layout(ring, entry, view) {
+  const { items: members, box, direct } = entry;
   const input = ring.getAttribute('o-fit-gap')?.trim();
   const explicit = input && Number.isFinite(+input) && +input >= 0;
   write(ring, 'gap', explicit ? +input + 'px' : null);
@@ -117,7 +143,11 @@ function layout(ring, { items: members, box, direct }, view) {
   // containing block before packing. Measuring flex boxes here can alternate
   // between fallback and radial placement on every ResizeObserver callback.
   let invalid = direct && style.position === 'static';
-  if (direct && members.size && !ring.hasAttribute('data-orbit-flow')) {
+  const wasRadial = direct && ring.hasAttribute('data-orbit-flow');
+  // Temporarily removing the controls from flow can reset both scroll axes.
+  const scrollLeft = direct && !wasRadial ? ring.scrollLeft : 0;
+  const scrollTop = direct && !wasRadial ? ring.scrollTop : 0;
+  if (direct && members.size && !wasRadial) {
     ring.setAttribute('data-orbit-flow', '');
     // Intrinsically sized containers can collapse when children leave flow.
     invalid ||= ring.clientWidth < boxWidth || ring.clientHeight < boxHeight;
@@ -179,6 +209,13 @@ function layout(ring, { items: members, box, direct }, view) {
     if (options.center) place(options.center.element, overflow ? null : options.center, origin(options.center));
   } else flow(ring, overflow);
   items.forEach((item, i) => place(item.element, overflow ? null : placed[i], origin(item)));
+  if (direct && overflow) {
+    if (scrollLeft || scrollTop) ring.scrollTo({ left: scrollLeft, top: scrollTop, behavior: 'instant' });
+    // A refresh at the same size should respect deliberate scrolling.
+    if (wasRadial || entry.width !== boxWidth || entry.height !== boxHeight) revealFocus(ring);
+  }
+  entry.width = boxWidth;
+  entry.height = boxHeight;
 }
 
 // One observer per scope. A rectangular universe can narrow without its
@@ -253,7 +290,7 @@ export function updateFit(state, rings, flows) {
     release(fit, ring, { box, items });
     watch(fit, ring, box);
     for (const item of items) watch(fit, ring, item);
-    fit.members.set(ring, { box, items, direct });
+    fit.members.set(ring, { ...fit.members.get(ring), box, items, direct });
   }
   for (const ring of active) layout(ring, fit.members.get(ring), state.view);
   if (!fit.members.size) disposeFit(state);
