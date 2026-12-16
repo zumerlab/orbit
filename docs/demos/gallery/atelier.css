@@ -1,0 +1,115 @@
+.ax { color:#18191b; font-variant-numeric:tabular-nums }
+.ax .gravity-spot { font-size:1cqw }
+.ax .vector { --o-alignment:0px; background:currentColor }
+.ax .satellite { pointer-events:none }
+.ax-rim {
+  background:conic-gradient(from 16deg,#55575b,#e5e6e6 13%,#66676a 24%,#35373b 32%,#929497 41%,#e4e5e5 47%,#505255 60%,#aaa 70%,#fff 84%,#7f8285 94%,#55575b);
+  box-shadow:inset 0 .18em .35em #ffffffa6, inset 0 -.35em .4em #0008,0 .35em .3em .1em #000a,0 1.2em 1em -.3em #0006,0 4em 6em -2em #000a;
+}
+.ax-frame {
+  background:linear-gradient(145deg,#fff9,transparent 25% 78%,#0006),
+    repeating-conic-gradient(#ddd2 0 .2deg,#0001 .3deg .5deg,transparent .6deg .85deg),
+    conic-gradient(from -30deg,#b8b9ba,#f2f3f1 11%,#898b8d 24%,#d4d4d2 36%,#787a7b 48%,#e7e7e5 57%,#a9abac 67%,#767879 75%,#ededeb 88%,#b8b9ba);
+  box-shadow:0 0 .22em #111b,inset 0 0 .35em .06em #fff7
+}
+.ax-lip {background:linear-gradient(145deg,#18191b,#646568 40%,#f3f4f3 80%,#bbb);box-shadow:0 0 .3em #fff8}
+.ax-dial { background:radial-gradient(circle at 35% 25%,#fffef9,#eeeae1); box-shadow:inset .35em 1.1em 2em #251a1140,inset 0 0 .5em #0009 }
+.ax-glass { background:linear-gradient(148deg,#fff1,transparent 46%,#fff0 65%,#fff1);box-shadow:inset 0 .3em .8em #0003 }
+.ax-tick .vector {width:2.8em; height:.43em}
+.ax-major .vector {width:5.2em;height:1.5em}
+.ax-numbers .capsule {font-size:7.2em;font-weight:610;letter-spacing:-.055em;line-height:1;font-variant-numeric:normal}
+.ax-type .capsule {font-size:2.93em; letter-spacing:.22em;text-indent:.22em;white-space:nowrap}
+.ax-small .capsule {font-size:1.88em;font-weight:610;letter-spacing:.27em;text-indent:.27em}
+.ax-window .capsule{font-size:3.9em;font-weight:640;width:1.55em;height:1.4em;background:#fffdf6;box-shadow:inset .05em .1em .13em #0006,0 0 0 .04em #666;border-radius:.08em}
+.ax-hh,.ax-mm,.ax-ss {filter:drop-shadow(.1cqw .6cqw .35cqw #0005)}
+.ax-hh {rotate:var(--hours)}
+.ax-mm {rotate:var(--minutes)}
+.ax-ss,.ax-sub-seconds {rotate:var(--seconds)}
+.ax-hh .vector {width:31em; height:3.6em;--o-alignment:1em;background:#141415}
+.ax-mm .vector {width:43em; height:2.6em;--o-alignment:-2.2em;background:#141415}
+.ax-ss .vector {width:52em; height:.87em;--o-alignment:2.2em;background:#ef321b}
+.ax-screw .satellite {width:5.9em;height:5.9em;background:radial-gradient(circle,#191919 17%,#f53e22 22% 54%,#d5260b 61%,#111 64%);box-shadow:0 .2em .4em #0007}
+/* demo: meridiano */
+.ax-meridian .ax-ss .vector:after {content:'';position:absolute;right:3.8em;width:6em;height:6em;border-radius:50%;background:inherit}
+/* demo: end */
+/* demo: selene */
+.ax-selene {color:#f8dfa9}
+.ax-selene .ax-rim,.ax-selene .ax-lip {background:conic-gradient(from 20deg,#6c4524,#ffe2a2,#9f6c3c,#fff4b5,#704222,#efc27c,#784e23,#ffdd93,#fff3d5,#6c4524)}
+.ax-selene .ax-frame {background:conic-gradient(#11182a,#33486a,#111525,#101827,#41597e,#101626,#283b56,#11182a);box-shadow:inset 0 0 .42em .15em #010617}
+.ax-selene .ax-dial {background:radial-gradient(ellipse at 72% 25%,#3466ac55,transparent 61%),radial-gradient(circle at 47% 63%,#203d74,#102551 62%,#061127 87%);box-shadow:inset .2em .8em 2em #01081b}
+.ax-border,.ax-line {box-shadow:inset 0 0 0 .15em #f9d79099}
+.ax-selene .ax-tick .vector {height:.27em;width:1.5em;background:#ffe3a9bf}
+.ax-selene .ax-major .vector{width:3.55em;height:.94em;background:linear-gradient(#cca15f,#fff6c7 45%,#c19151 60%);clip-path:polygon(0 50%,100% 0,100% 100%)}
+.ax-numerals .capsule {font:2.15em Georgia,serif;text-shadow:0 .1em .3em #030513}
+.ax-numerals .satellite:nth-child(3n+1) .capsule {font-size:6.65em;color:#ffe6b3}
+.ax-sky .satellite{width:var(--star);height:var(--star);background:#eff7ff;box-shadow:0 0 1em #9ec0ff,0 0 .35em #a9c9ff}
+.ax-ecliptic,.ax-ecliptic-b{box-shadow:0 0 0 .14em #f7d5967a; translate:-8% 7%}
+.ax-ecliptic-b{translate:6% -5%;box-shadow:0 0 0 .11em #f7d59670}
+.ax-sparkle{position:absolute;background:#ffecb6;clip-path:polygon(50% 0,58% 39%,96% 50%,58% 59%,50% 100%,42% 59%,4% 50%,42% 39%);width:3em;height:4.4em}
+.ax-twinkle2 .ax-sparkle{font-size:.53em}
+.ax-moon {position:absolute;width:19em;height:19em;border-radius:50%;background:radial-gradient(circle at 28% 30%,#fff8cd,#f0c778 54%,#b37e3e);box-shadow:inset .3em .6em 1em #fff5c4,0 0 3em #ffc96f6e}
+.ax-moon {mask:radial-gradient(circle at 72% 36%,transparent 43%,#000 43.8%)}
+.ax-luna .capsule {filter:drop-shadow(0 0 1.55em #ffd77566)}
+.ax-moon i {position:absolute;top:44%;left:12%;width:2.3em;height:2.3em;background:#b779324d;box-shadow:inset .35em .3em .35em #965b2255,0 .2em .2em #fff8;border-radius:50%}
+.ax-moon i:nth-child(2){top:66%;left:27%;width:1.5em;height:1.5em}
+.ax-moon i:nth-child(3){top:87%;left:52%;width:1em;height:1em}
+.ax-register>.satellite{width:23em;height:23em;box-shadow:0 0 0 .2em #e7c58b,inset 0 0 1.8em #020a20;background:#13274c}
+.ax-sub-ticks .vector {width:4em;height:1em}
+.ax-sub-figures .capsule {font-size:9em}
+.ax-sub-seconds .vector {width:52em;height:2.2em;--o-alignment:2em}
+.ax-sub-pin .satellite {width:8em;height:8em;background:currentColor}
+.ax-selene :is(.ax-hh,.ax-mm) .vector {background:linear-gradient(#f7cc7e,#fff1b6 48%,#b68340 52%,#f4cd84);clip-path:polygon(0 50%,14% 0,100% 50%,14% 100%)}
+.ax-selene .ax-mm .vector {height:3.2em}
+.ax-selene .ax-hh .vector {height:4.9em}
+.ax-selene .ax-screw .satellite {background:radial-gradient(circle,#263351 24%,#070f26 27%,#ffe3a5 34%,#bf8e49 60%,#ffefb9 68%);width:5em;height:5em}
+
+/* demo: end */
+/* demo: vector */
+.ax-flight {color:#f0ead8}
+.ax-flight .ax-rim {background:conic-gradient(#474848,#151617,#999,#343537,#151515,#3c3c3c,#bbb,#3f4142,#151617,#474848)}
+.ax-flight .ax-frame {background:linear-gradient(160deg,#55575a,#0e0f10 60%,#414245)}
+.ax-flight .ax-grooves .vector{width:2.5em;height:.52em;background:#000a;box-shadow:0 .28em .16em #fffb}
+.ax-flight .ax-bevel {background:linear-gradient(153deg,#414447,#191a1d 50%,#303337);box-shadow:0 0 .45em .18em #000b, inset 0 .2em .25em #fffa, inset 0 -.2em .2em #111}
+.ax-scale .capsule {font-size:3.06em;font-weight:660;letter-spacing:.01em;color:#dddeda}
+.ax-scale .capsule i {position:absolute;clip-path:polygon(0 0,100% 0,50% 100%);width:1.32em;height:1.14em;background:#ff7028}
+.ax-flight .ax-scale-dots .vector {width:1.42em;height:.38em;background:#bbb}
+.ax-flight .ax-lip {background:linear-gradient(140deg,#090909,#777 55%,#4d4d4f);box-shadow:0 0 .45em .2em #000c}
+.ax-flight .ax-dial {background:radial-gradient(circle at 26% 30%,#27292a,#111214 80%);box-shadow:inset .3em 1em 2em #000,inset 0 0 .4em #000}
+.ax-core {box-shadow:0 0 0 .16em #ffffff26,inset 0 0 1.8em #0009;background:repeating-radial-gradient(#3334 0 .16em,#0001 .28em .48em)}
+.ax-flight .ax-tick .vector {width:2.32em;height:.43em;background:#dadad7}
+.ax-flight .ax-major .vector {width:6.3em;height:2.15em;background:#f2ead3;box-shadow:0 0 0 .25em #61605c,0 .35em .4em .25em #000a;border-radius:.22em}
+.ax-flight .ax-major .vector:nth-child(1) {background:linear-gradient(#f2ead3 0 40%,#222 40% 60%,#f2ead3 60%);height:4em}
+.ax-flight .ax-numbers .capsule {font-size:8.65em;font-weight:740;letter-spacing:-.045em;text-shadow:0 .045em .07em #000}
+.ax-flight .ax-window .capsule {font-size:3.18em;line-height:1;gap:.26em;background:transparent;box-shadow:none}
+.ax-flight .ax-window span {background:#ece7d7;color:#151515;padding:.15em .18em;box-shadow:inset .08em .08em .18em #0007}
+.ax-flight .ax-type .capsule {font-weight:700;font-size:2.55em;letter-spacing:.27em;flex-direction:column;gap:.5em}
+.ax-flight .ax-type i {height:1.05em;width:3.4em;background:#ff7028;clip-path:polygon(0 0,100% 0,84% 34%,54% 34%,54% 52%,75% 52%,50% 100%,25% 52%,46% 52%,46% 34%,16% 34%)}
+.ax-flight .ax-small .capsule {font-size:1.85em;color:#ff7528}
+.ax-flight :is(.ax-hh,.ax-mm) .vector {height:3.45em;background:linear-gradient(#fff,#929392 20% 50%,#49494b 50% 80%,#808181);clip-path:polygon(0 10%,88% 0,100% 50%,88% 100%,0 90%);width:42em;--o-alignment:-.2em}
+.ax-flight .ax-hh .vector {width:30em;height:4.6em;--o-alignment:1.7em}
+.ax-flight :is(.ax-hh,.ax-mm) .vector:after {content:'';position:absolute;inset:18% 11% 18% 30%;background:#fff6d8}
+.ax-flight .ax-ss .vector {background:#ff6418;height:.72em;width:50em;--o-alignment:3em}
+.ax-flight .ax-ss .vector:before {content:'';position:absolute;left:0;width:6em;height:2.4em;background:inherit}
+.ax-flight .ax-ss .vector:after {content:'';position:absolute;right:1em;width:6em;height:3em;background:inherit;clip-path:polygon(0 0,100% 50%,0 100%)}
+.ax-flight .ax-screw .satellite {background:radial-gradient(#181919 24%,#ff7533 27% 44%,#121213 48% 60%,#a9a9a8 64%);width:5em;height:5em}
+
+/* demo: end */
+/* demo: bauhaus */
+.ax-bau {color:#1f1a18}
+.ax-bau .ax-rim {background:linear-gradient(120deg,#8e2306,#f44006 20%,#ff8b60,#a6290a 70%,#591401)}
+.ax-bau .ax-frame {background:linear-gradient(145deg,#ffb198,#ff5723 30%,#ef3d08 70%,#ba3001);box-shadow:0 0 .45em #9b2409,inset .25em .25em .55em #fffa}
+.ax-bau .ax-lip {background:linear-gradient(145deg,#4f1000,#ff9772 80%);box-shadow:0 0 .36em #ffc3a3}
+.ax-bau .ax-dial {background:linear-gradient(145deg,#ff7137,#ff5117);box-shadow:inset 0 1.6em 2.8em #54100060,inset 0 0 .45em #b62d00}
+.ax-bau .ax-tick .vector {height:.48em;width:2.2em}
+.ax-bau .ax-tick .vector:nth-child(5n+1){visibility:hidden}
+.ax-bau .ax-points .satellite {background:currentColor;width:2em;height:2em}
+.ax-bau .ax-numbers .capsule {font-weight:480;font-size:11em;letter-spacing:-.1em;text-indent:-.1em}
+.ax-bau .ax-calendar .satellite {width:8.3em;height:8.3em;background:#ffe6c6;box-shadow:0 .18em .16em #ffbc79,inset 0 .62em .87em #4007}
+.ax-bau .ax-calendar .capsule {font-size:4.3em;font-weight:580;letter-spacing:-.05em}
+.ax-bau .ax-type .capsule {font-size:2.25em;font-weight:740}
+.ax-bau :is(.ax-hh,.ax-mm) .vector {border-radius:3em;width:40em;background:#201d1b}
+.ax-bau .ax-hh .vector {width:27em;height:5em}
+.ax-bau .ax-ss .vector {background:#fff1db;width:47em;--o-alignment:-1em}
+.ax-bau .ax-ss .vector:before {content:'';position:absolute;left:-7.7em;width:8em;height:8em;border-radius:50%;box-shadow:inset 0 0 0 1.45em #fff1db}
+.ax-bau .ax-screw .satellite {width:6em;height:6em;background:radial-gradient(#33302d 34%,#fff1db 37%)}
+/* demo: end */
