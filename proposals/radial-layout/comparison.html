@@ -53,18 +53,22 @@
     .stage button:nth-child(2) { background: #ae3a16; }
     .stage button:active { background: #114fc7; }
 
-    /* Count element siblings, starting A at the top. */
+    /* Keep the buttons in flow and share a single grid cell. */
+    #css {
+      display: grid;
+      place-items: center;
+      container-type: inline-size;
+    }
+    #css > button { grid-area: 1 / 1; }
     .native { display: none; }
-    @supports (order: sibling-index()) and (order: sibling-count()) and (top: calc(1px * sin(1turn) * cos(1turn))) {
+    @supports (width: 1cqi) and (order: sibling-index()) and (order: sibling-count()) and (top: calc(1px * sin(1turn) * cos(1turn))) {
       .native { display: block; }
       #unsupported { display: none; }
       #css > button {
-        position: absolute;
-        --radius: calc(50% - 1.375rem - 1px);
+        --radius: calc(50cqi - 1.375rem - 1px);
         --angle: calc(1turn * (sibling-index() - 1) / sibling-count());
-        left: calc(50% + var(--radius) * sin(var(--angle)));
-        top: calc(50% - var(--radius) * cos(var(--angle)));
-        translate: -50% -50%;
+        translate: calc(var(--radius) * sin(var(--angle)))
+                   calc(-1 * var(--radius) * cos(var(--angle)));
       }
     }
 
@@ -85,14 +89,14 @@
       <section aria-labelledby="css-title">
         <h2 id="css-title">CSS sibling functions</h2>
         <p id="unsupported">This browser lacks CSS sibling counting or trigonometry.
-          The CSS example needs <code>sibling-index()</code>, <code>sibling-count()</code>,
+          The CSS example needs container units, <code>sibling-index()</code>, <code>sibling-count()</code>,
           <code>sin()</code> and <code>cos()</code>.</p>
         <div class="native">
           <div class="stage" id="css">
-            <button>A</button>
-            <button>B</button>
-            <button>C</button>
-            <button>D</button>
+            <button type="button">A</button>
+            <button type="button">B</button>
+            <button type="button">C</button>
+            <button type="button">D</button>
           </div>
           <span class="four">4 equal gaps of 90°</span>
           <span class="three">180° from A to C, then 90° twice</span>
@@ -101,17 +105,17 @@
       <section aria-labelledby="orbit-title">
         <h2 id="orbit-title">Orbit runtime</h2>
         <div class="stage" id="orbit" o-layout="orbit">
-          <button>A</button>
-          <button>B</button>
-          <button>C</button>
-          <button>D</button>
+          <button type="button">A</button>
+          <button type="button">B</button>
+          <button type="button">C</button>
+          <button type="button">D</button>
         </div>
         <span class="four">4 equal gaps of 90°</span>
         <span class="three">3 equal gaps of 120°</span>
       </section>
     </div>
     <p>CSS sibling functions count elements, so B still takes a slot in this formula.
-      Orbit uses JavaScript to count the buttons that generate boxes.
+      Orbit uses JavaScript to measure the direct children and skip zero-size buttons in this example.
       Could a native radial layout distribute those boxes automatically?</p>
   </main>
 </body>
