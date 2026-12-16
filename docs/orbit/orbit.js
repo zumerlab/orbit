@@ -287,7 +287,7 @@
   var controls = "button[o-bind], select[o-bind], input[o-bind]";
   function bindControls(state, listen) {
     const send = (event) => {
-      var _a, _b;
+      var _a, _b, _c, _d;
       const control = (_b = (_a = event.target).closest) == null ? void 0 : _b.call(_a, controls);
       if (!control || control.matches(":disabled") || control.type === "file") return;
       if (event.type === "click" !== (control.localName === "button")) return;
@@ -302,16 +302,23 @@
         if (control.checked) {
           if (target.getAttribute(name) !== "") target.setAttribute(name, "");
         } else target.removeAttribute(name);
-      } else if (target.getAttribute(name) !== control.value) target.setAttribute(name, control.value);
+      } else if (target.getAttribute(name) !== control.value) {
+        target.setAttribute(name, control.value);
+      } else if (control.value.trim()) {
+        (_d = (_c = state.cameras) == null ? void 0 : _c.get(target)) == null ? void 0 : _d.handle.set({ [name.slice(2)]: Number(control.value) });
+      }
     };
     for (const event of ["click", "input", "change"]) listen(state.scope, event, send);
   }
-  function syncControls(state, scan) {
+  function syncControls(state, scan, source) {
+    var _a, _b;
     if (scan) state.bindings = state.scope.querySelectorAll(controls);
-    for (const control of state.bindings) {
+    for (const control of state.bindings || []) {
       const ref = binding(state.scope, control);
-      if (!ref || control.type === "file") continue;
-      const value = ref.target.getAttribute(ref.name);
+      if (!ref || control.type === "file" || source && ref.target !== source) continue;
+      const camera2 = (_b = (_a = state.cameras) == null ? void 0 : _a.get(ref.target)) == null ? void 0 : _b.handle.state;
+      const key = ref.name.slice(2);
+      const value = camera2 && Object.hasOwn(camera2, key) ? String(camera2[key]) : ref.target.getAttribute(ref.name);
       if (control.localName === "button") {
         const pressed = String(value === control.value);
         if (control.getAttribute("aria-pressed") !== pressed) control.setAttribute("aria-pressed", pressed);
@@ -1124,6 +1131,9 @@
     };
   }
   function camera(bigbang, options = {}) {
+    return createCamera(bigbang, options).handle;
+  }
+  function createCamera(bigbang, options) {
     var _a, _b;
     const view = (_a = bigbang == null ? void 0 : bigbang.ownerDocument) == null ? void 0 : _a.defaultView;
     const box = view && bigbang.style ? bigbang : null;
@@ -1179,7 +1189,41 @@
       }
     };
     if (box) box[CAMERA] = handle;
-    return handle;
+    return { handle, start };
+  }
+  function updateCameras(state, scan) {
+    var _a, _b;
+    if (scan) {
+      const boxes = state.scope.querySelectorAll(".bigbang[o-camera]");
+      if (!boxes.length) return disposeCameras(state);
+      const cameras = (_a = state.cameras) != null ? _a : state.cameras = /* @__PURE__ */ new Map();
+      for (const [box, instance] of cameras) {
+        if (box.matches(".bigbang[o-camera]") && box.getRootNode() === state.scope) continue;
+        instance.handle.destroy();
+        cameras.delete(box);
+      }
+      for (const box of boxes) {
+        if (cameras.has(box)) continue;
+        const { handle, start } = createCamera(box, {
+          onChange: () => syncControls(state, false, box)
+        });
+        cameras.set(box, { handle, start, css: { ...start } });
+      }
+    }
+    for (const [box, { handle, start, css }] of state.cameras) {
+      const next = {};
+      for (const key of Object.keys(defaults)) {
+        const raw = (_b = box.getAttribute("o-" + key)) == null ? void 0 : _b.trim();
+        const value = raw && Number.isFinite(+raw) ? +raw : css[key];
+        if (value !== start[key]) next[key] = start[key] = value;
+      }
+      handle.set(next);
+    }
+  }
+  function disposeCameras(state) {
+    var _a;
+    for (const { handle } of ((_a = state.cameras) == null ? void 0 : _a.values()) || []) handle.destroy();
+    state.cameras = null;
   }
 
   // src/js/orbit-geometry.js
@@ -1279,9 +1323,9 @@
         };
       },
       pointer({ clientX, clientY }) {
-        const offset2 = { x: clientX - origin.x, y: clientY - origin.y };
-        const u = cross(offset2, down) / (a * area);
-        const v = cross(right, offset2) / (b * area);
+        const offset = { x: clientX - origin.x, y: clientY - origin.y };
+        const u = cross(offset, down) / (a * area);
+        const v = cross(right, offset) / (b * area);
         const w = 1 - (1 - b) * u - (1 - a) * v;
         if (!(w > 0 && Number.isFinite(w))) return null;
         const x = half * (2 * scale * u / w - 1);
@@ -1295,186 +1339,6 @@
   }
   function lerpAngle(from, to, t) {
     return from + angleDelta(from, to) * t;
-  }
-
-  // src/js/orbit-focus.js
-  var scene = ".bigbang[o-camera]";
-  var actions = "[o-focus], [o-back], [o-reset]";
-  var thresholds = "[o-min-zoom], [o-max-zoom]";
-  var native = "button, a[href], input, select, textarea, summary";
-  var controls3 = native + ", label, [contenteditable], [tabindex], [role=button], [role=slider]";
-  var hidden = "data-orbit-zoom-hidden";
-  var focused = "data-orbit-focused";
-  var offset = "--o-layout-focus-";
-  function number2(element, name, fallback) {
-    var _a;
-    const raw = (_a = element.getAttribute("o-" + name)) == null ? void 0 : _a.trim();
-    return raw && Number.isFinite(Number(raw)) ? Number(raw) : fallback;
-  }
-  function center(box, target) {
-    const frame = plane(box);
-    if (!frame) return;
-    const locate = () => {
-      const screen = project(target, { x: 0, y: 0 });
-      return screen && frame.pointer(screen);
-    };
-    const before = locate();
-    if (!before || before.radius < 0.05) return;
-    const x = parseFloat(box.style.getPropertyValue(offset + "x")) || 0;
-    const y = parseFloat(box.style.getPropertyValue(offset + "y")) || 0;
-    const move = (ratio) => {
-      box.style.setProperty(offset + "x", x - before.x * ratio + "px");
-      box.style.setProperty(offset + "y", y - before.y * ratio + "px");
-    };
-    move(1);
-    const after = locate();
-    if (!after || after.radius < 0.05) return;
-    const distance = Math.hypot(before.x - after.x, before.y - after.y);
-    if (distance > 1e-3) move(before.radius / distance);
-  }
-  function actionFor(event, box) {
-    var _a, _b, _c;
-    for (const node of event.composedPath()) {
-      if (node === box || ((_a = node.matches) == null ? void 0 : _a.call(node, scene))) break;
-      if ((_b = node.matches) == null ? void 0 : _b.call(node, actions)) return node;
-      if ((_c = node.matches) == null ? void 0 : _c.call(node, controls3)) break;
-    }
-  }
-  function attach(box, view) {
-    const events = new view.AbortController();
-    const { signal } = events;
-    const history = [];
-    const added = /* @__PURE__ */ new Map();
-    const ranges = /* @__PURE__ */ new Map();
-    const controller = camera(box, { onChange: render });
-    const defaults2 = controller.state;
-    const home = {};
-    let active;
-    function render({ zoom } = controller.state) {
-      var _a;
-      for (const [node, [min, max]] of ranges) {
-        node.toggleAttribute(hidden, zoom < min || zoom >= max);
-      }
-      const target = (_a = history.at(-1)) == null ? void 0 : _a.target;
-      if (active !== target) {
-        active == null ? void 0 : active.removeAttribute(focused);
-        active = target;
-        active == null ? void 0 : active.setAttribute(focused, "");
-        if (!active) {
-          box.style.removeProperty(offset + "x");
-          box.style.removeProperty(offset + "y");
-        }
-      }
-      if (active) center(box, active);
-    }
-    function navigate(next, trigger) {
-      const previous = controller.state;
-      controller.set(next);
-      if (Object.keys(next).every((key) => previous[key] === controller.state[key])) render();
-      const destination = (trigger == null ? void 0 : trigger.getClientRects().length) ? trigger : box;
-      destination.focus({ preventScroll: true });
-    }
-    function back(reset) {
-      const entry = reset ? history[0] : history.at(-1);
-      if (!reset && !entry) return;
-      history.length = reset ? 0 : history.length - 1;
-      navigate(reset ? home : entry.previous, entry == null ? void 0 : entry.trigger);
-    }
-    box.addEventListener("click", (event) => {
-      const trigger = actionFor(event, box);
-      if (!trigger || event.defaultPrevented || trigger.matches(":disabled, [aria-disabled=true]")) return;
-      event.preventDefault();
-      if (trigger.hasAttribute("o-reset")) return back(true);
-      if (trigger.hasAttribute("o-back")) return back(false);
-      const target = trigger.closest(".satellite");
-      if (!target || !box.contains(target) || target === active) return;
-      const previous = controller.state;
-      const zoom = number2(trigger, "focus", previous.zoom * 2);
-      history.push({ target, trigger, previous });
-      navigate({ zoom });
-    }, { signal });
-    box.addEventListener("keydown", (event) => {
-      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.target.closest(scene) !== box) return;
-      if (event.key === "Home" && event.target === box) {
-        event.preventDefault();
-        back(true);
-      } else if (event.key === "Escape" && history.length && !event.target.matches("input, textarea, select, [contenteditable]")) {
-        event.preventDefault();
-        back(false);
-      } else if (event.key === "Enter" || event.key === " ") {
-        const trigger = actionFor(event, box);
-        if (!trigger || trigger.matches(native)) return;
-        event.preventDefault();
-        if (!event.repeat) trigger.click();
-      }
-    }, { signal, capture: true });
-    function restore(node, names) {
-      for (const name of names) node.removeAttribute(name);
-      added.delete(node);
-    }
-    function sync() {
-      const belongs = (node) => node.closest(scene) === box;
-      for (const [node, names] of added) {
-        if (!belongs(node) || !node.matches(actions)) restore(node, names);
-      }
-      for (const node of ranges.keys()) {
-        if (!belongs(node) || !node.matches(thresholds)) {
-          node.removeAttribute(hidden);
-          ranges.delete(node);
-        }
-      }
-      for (const node of box.querySelectorAll(actions + ", " + thresholds)) {
-        if (!belongs(node)) continue;
-        if (node.matches(thresholds)) {
-          ranges.set(node, [number2(node, "min-zoom", -Infinity), number2(node, "max-zoom", Infinity)]);
-        }
-        if (!node.matches(actions) || node.matches(native) || added.has(node)) continue;
-        const names = [];
-        if (!node.hasAttribute("tabindex")) names.push("tabindex");
-        if (!node.hasAttribute("role")) names.push("role");
-        for (const name of names) node.setAttribute(name, name === "role" ? "button" : "0");
-        added.set(node, names);
-      }
-      const next = {};
-      for (const key of Object.keys(defaults2)) {
-        const value = number2(box, key, defaults2[key]);
-        if (value !== home[key]) next[key] = home[key] = value;
-      }
-      if (history.some(({ target, trigger }) => !belongs(target) || !target.contains(trigger) || !trigger.hasAttribute("o-focus"))) {
-        history.length = 0;
-        Object.assign(next, home);
-      }
-      controller.set(next);
-      render();
-    }
-    function destroy() {
-      events.abort();
-      active == null ? void 0 : active.removeAttribute(focused);
-      box.style.removeProperty(offset + "x");
-      box.style.removeProperty(offset + "y");
-      for (const node of ranges.keys()) node.removeAttribute(hidden);
-      for (const [node, names] of added) restore(node, names);
-      controller.destroy();
-    }
-    return { sync, destroy };
-  }
-  function updateFocus(state) {
-    var _a;
-    const cameras = (_a = state.focus) != null ? _a : state.focus = /* @__PURE__ */ new Map();
-    for (const [box, instance] of cameras) {
-      if (box.matches(scene) && box.getRootNode() === state.scope) continue;
-      instance.destroy();
-      cameras.delete(box);
-    }
-    for (const box of state.scope.querySelectorAll(scene)) {
-      if (!cameras.has(box)) cameras.set(box, attach(box, state.view));
-      cameras.get(box).sync();
-    }
-  }
-  function disposeFocus(state) {
-    if (!state.focus) return;
-    for (const instance of state.focus.values()) instance.destroy();
-    state.focus.clear();
   }
 
   // src/js/orbit-links.js
@@ -1528,7 +1392,7 @@
     for (const entry of entries.values()) visit(entry);
     return { entries, layers };
   }
-  function center2(element) {
+  function center(element) {
     if (!(element == null ? void 0 : element.getClientRects().length)) return null;
     const rect = element.getBoundingClientRect();
     return { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
@@ -1540,7 +1404,7 @@
     if (!mappings.has(container)) mappings.set(container, plane(container));
     const mapping2 = mappings.get(container);
     const local = (point) => point && (mapping2 == null ? void 0 : mapping2.pointer(point));
-    const start = center2(targets[0]);
+    const start = center(targets[0]);
     if (kind === "aim") {
       const point = local(start);
       if (!(point == null ? void 0 : point.radius)) return null;
@@ -1551,7 +1415,7 @@
       )];
     }
     if (kind === "center") {
-      const here = local(center2(node)), there = local(start);
+      const here = local(center(node)), there = local(start);
       if (!here || !there) return null;
       return ["x", "y"].map((axis) => {
         const old = parseFloat(node.style.getPropertyValue("--o-layout-center-" + axis)) || 0;
@@ -1559,7 +1423,7 @@
         return px(old + (Math.abs(delta) < 1e-3 ? 0 : delta));
       });
     }
-    const end = center2(targets[1]);
+    const end = center(targets[1]);
     if (!start || !end) return null;
     let x, y, dx, dy;
     if (!mapping2 && container === node.ownerDocument.body) {
@@ -1614,7 +1478,7 @@
     };
     links.resize = new view.ResizeObserver(queue);
     links.styles = new view.MutationObserver((records) => {
-      const authored = (text) => (text || "").replace(/--o-layout-(?!focus-)[\w-]+:[^;]+;?\s*/g, "").trim();
+      const authored = (text) => (text || "").replace(/--o-layout-[\w-]+:[^;]+;?\s*/g, "").trim();
       if (records.some(({ target, attributeName, oldValue }) => attributeName !== "style" || authored(oldValue) !== authored(target.getAttribute("style")))) queue();
     });
     links.motion = motion;
@@ -1667,7 +1531,7 @@
         links.styles.observe(element, {
           attributes: true,
           attributeOldValue: true,
-          attributeFilter: ["style", "hidden", "class", "data-orbit-zoom-hidden"]
+          attributeFilter: ["style", "hidden", "class"]
         });
         if (!element.hasAttribute("o-link")) links.resize.observe(element);
       }
@@ -1713,7 +1577,7 @@
         warnOnce(child, "ring-child", `${describe2(child)} is not placed by its ring. A ring holds only .satellite, .vector, .side, <o-arc> and <o-progress>; wrap content as <div class="satellite"><div class="capsule">\u2026</div></div>.`);
       } else if (child.classList.contains("satellite")) {
         for (const inner of child.children) {
-          if (!inner.matches(".capsule, .gravity-spot, .bigbang, [data-orbit-measure], [o-link], [o-bind], [o-focus]") && !ring.matches('.auto-fit, [o-layout="fit"]')) {
+          if (!inner.matches(".capsule, .gravity-spot, .bigbang, [data-orbit-measure], [o-link], [o-bind]") && !ring.matches('.auto-fit, [o-layout="fit"]')) {
             warnOnce(inner, "satellite-child", `${describe2(inner)} sits directly in a .satellite. Put content in a .capsule so it stays upright and centered.`);
           }
         }
@@ -1851,7 +1715,7 @@
     disposeFit(state);
     disposeForces(state);
     disposeTime(state);
-    disposeFocus(state);
+    disposeCameras(state);
     disposeLinks(state);
     state.rings.clear();
     state.visuals.clear();
@@ -1961,7 +1825,7 @@
       if (state.all || state.dirty.size || state.scan) queue();
     };
     state.observer = new view.MutationObserver((records) => {
-      var _a, _b, _c, _d, _e, _f;
+      var _a, _b, _c, _d;
       if (records.some((record) => record.type === "childList")) pruneDisconnected(registry);
       if (state.disposed) return;
       for (const record of records) {
@@ -1973,17 +1837,14 @@
         })) continue;
         if (record.type === "attributes" && !attributeMatters(record, target)) continue;
         if (record.attributeName === "id" || ((_b = record.attributeName) == null ? void 0 : _b.startsWith("o-"))) queue();
-        if (record.type === "childList") {
-          if (((_c = state.focus) == null ? void 0 : _c.size) && ((_d = target.closest) == null ? void 0 : _d.call(target, ".bigbang[o-camera]"))) queue();
-          if ((state.links || ((_e = state.bindings) == null ? void 0 : _e.length)) && [...record.addedNodes, ...record.removedNodes].some((node) => {
-            var _a2;
-            return node.id || ((_a2 = node.querySelector) == null ? void 0 : _a2.call(node, "[id]"));
-          })) queue();
-        }
+        if (record.type === "childList" && (state.links || ((_c = state.bindings) == null ? void 0 : _c.length)) && [...record.addedNodes, ...record.removedNodes].some((node) => {
+          var _a2;
+          return node.id || ((_a2 = node.querySelector) == null ? void 0 : _a2.call(node, "[id]"));
+        })) queue();
         const structural = needsDiscovery(record, state);
         if (structural) state.scan = true;
         const stylesheetChange = record.type === "childList" && [...record.addedNodes, ...record.removedNodes].some(hasStylesheet);
-        if (stylesheetChange || ((_f = target.closest) == null ? void 0 : _f.call(target, "head, style")) || target.localName === "link") {
+        if (stylesheetChange || ((_d = target.closest) == null ? void 0 : _d.call(target, "head, style")) || target.localName === "link") {
           state.all = true;
           invalidateDescendants(state);
         } else if (record.type === "attributes") invalidateDescendants(state, target);
@@ -2033,11 +1894,11 @@
     const nextRings = /* @__PURE__ */ new Set();
     const automaticCounts = /* @__PURE__ */ new Map();
     for (const ring of state.scope.querySelectorAll(".gravity-spot > *")) {
-      const number3 = orbitNumber(ring);
-      if (number3 === void 0) continue;
+      const number2 = orbitNumber(ring);
+      if (number2 === void 0) continue;
       let automatic = automaticCounts.get(ring.parentElement) || 0;
       if (ring.classList.contains("orbit")) automaticCounts.set(ring.parentElement, ++automatic);
-      const resolved = number3 === null ? automatic : number3;
+      const resolved = number2 === null ? automatic : number2;
       ring.setAttribute("data-orbit-ring", "");
       setLayoutProperty(ring, "--o-layout-number", resolved === 0 ? 1e-5 : resolved);
       nextRings.add(ring);
@@ -2086,7 +1947,7 @@
       updateFit(state, rings);
       updateForces(state, rings);
       updateTime(state, rings);
-      if (scan || ((_a = state.focus) == null ? void 0 : _a.size)) updateFocus(state);
+      if (scan || ((_a = state.cameras) == null ? void 0 : _a.size)) updateCameras(state, scan);
       if (scan || state.links) updateLinks(state);
       syncControls(state, scan);
       let debug = false;
@@ -2266,16 +2127,16 @@
       };
     }
     calculateCommonArcParameters(arcAngle, radius, arcHeightPercentage, orbitNumber2, shape, strokeWidth, arcHeight, gap = 0) {
-      const offset2 = Math.PI / 2;
+      const offset = Math.PI / 2;
       const fangle = Math.max(0, Math.min(360, arcAngle)) * Math.PI / 180;
       const bigRadius = radius + arcHeightPercentage;
       const smallRadius = Math.max(1e-3, radius - arcHeightPercentage);
       const bigGap = Math.min(fangle * 0.49, (gap + strokeWidth * 1.25) / orbitNumber2 / bigRadius);
       const smallGap = Math.min(fangle * 0.49, (gap + strokeWidth * 1.25) / orbitNumber2 / smallRadius);
-      const upperAngleStart = bigGap - offset2;
-      const upperAngleEnd = fangle - bigGap - offset2;
-      const innerAngleStart = smallGap - offset2;
-      const innerAngleEnd = fangle - smallGap - offset2;
+      const upperAngleStart = bigGap - offset;
+      const upperAngleEnd = fangle - bigGap - offset;
+      const innerAngleStart = smallGap - offset;
+      const innerAngleEnd = fangle - smallGap - offset;
       const upperArcStart = this.arcPoint(bigRadius, upperAngleStart);
       const upperArcEnd = this.arcPoint(bigRadius, upperAngleEnd);
       const innerArcStart = this.arcPoint(smallRadius, innerAngleStart);

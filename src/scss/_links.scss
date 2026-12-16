@@ -8,12 +8,6 @@
   translate: var(--o-layout-center-x) var(--o-layout-center-y);
 }
 
-// Preserve camera panning as the origin, including when a target disappears.
-.bigbang[o-camera] > .gravity-spot[o-center] {
-  translate: calc(var(--o-layout-focus-x) + var(--o-layout-center-x))
-    calc(var(--o-layout-focus-y) + var(--o-layout-center-y));
-}
-
 // Restore normal slots, angle classes and at-value when the target disappears.
 :is(.satellite, .vector)[o-aim][data-orbit-aimed] {
   --o-angle-composite: calc(var(--o-layout-aim) - var(--o-from));
