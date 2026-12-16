@@ -132,9 +132,14 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
       host.remove();
       await Orbit.ready();
       box.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
-      return [Math.round(ratio), box.getAttribute('tabindex'), box.style.getPropertyValue('--o-zoom'),
+      const detached = [Math.round(ratio), box.getAttribute('tabindex'), box.style.getPropertyValue('--o-zoom'),
         box.style.getPropertyValue('--o-yaw')];
-    }, css), [150, null, '1.2', '']);
+      // A tree without an Orbit custom element registers on each connection.
+      document.body.append(host);
+      Orbit.refresh(root);
+      box.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+      return [detached, box.tabIndex, box.style.getPropertyValue('--o-yaw')];
+    }, css), [[150, null, '1.2', ''], 0, '-5deg']);
     assert.deepEqual(errors, []);
     console.log(name + ': declarative projection, native navigation triggers, controls and cleanup passed');
   } finally { await browser.close(); }
