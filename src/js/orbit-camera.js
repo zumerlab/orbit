@@ -26,7 +26,7 @@ function bindControls(box, state, set, reset) {
   const provide = (name, value) => {
     if (box.hasAttribute(name)) return;
     box.setAttribute(name, value);
-    added.push(name);
+    added.push([name, value]);
   };
   provide('data-orbit-interactive', '');
   provide('tabindex', '0');
@@ -76,7 +76,7 @@ function bindControls(box, state, set, reset) {
   }, { signal });
 
   box.addEventListener('keydown', event => {
-    if (event.target !== box || event.defaultPrevented || event.isComposing ||
+    if (event.composedPath()[0] !== box || event.defaultPrevented || event.isComposing ||
         event.ctrlKey || event.altKey || event.metaKey) return;
     switch (event.key) {
       case 'ArrowLeft': set({ yaw: state.yaw - 5 }); break;
@@ -100,8 +100,12 @@ function bindControls(box, state, set, reset) {
   return () => {
     endDrag?.();
     controller.abort();
-    for (const name of added) box.removeAttribute(name);
-    box.style.setProperty('touch-action', touch, priority);
+    for (const [name, value] of added) {
+      if (box.getAttribute(name) === value) box.removeAttribute(name);
+    }
+    if (box.style.touchAction === 'pinch-zoom' && !box.style.getPropertyPriority('touch-action')) {
+      box.style.setProperty('touch-action', touch, priority);
+    }
   };
 }
 
@@ -119,6 +123,7 @@ function createCamera(bigbang, options) {
   const computed = box && view.getComputedStyle(box);
   const previous = [];
   const state = {};
+  const cssValue = key => state[key] + (key === 'yaw' || key === 'pitch' ? 'deg' : '');
   let destroyed = false;
 
   function set(partial) {
@@ -130,8 +135,7 @@ function createCamera(bigbang, options) {
       if (limits[key]) value = Math.min(limits[key][1], Math.max(limits[key][0], value));
       if (state[key] === value) continue;
       state[key] = value;
-      const unit = key === 'yaw' || key === 'pitch' ? 'deg' : '';
-      box?.style.setProperty('--o-' + key, value + unit);
+      box?.style.setProperty('--o-' + key, cssValue(key));
       changed = true;
     }
     if (changed && initialized) options.onChange?.({ ...state });
@@ -141,7 +145,7 @@ function createCamera(bigbang, options) {
   const start = {};
   for (const [key, fallback] of Object.entries(defaults)) {
     const property = '--o-' + key;
-    if (box) previous.push([property, box.style.getPropertyValue(property), box.style.getPropertyPriority(property)]);
+    if (box) previous.push([key, box.style.getPropertyValue(property), box.style.getPropertyPriority(property)]);
     const type = key === 'yaw' || key === 'pitch' ? 'angle' : 'number';
     start[key] = Number.isFinite(options[key]) ? options[key] :
       cssNumber(box, computed?.getPropertyValue(property), fallback, type);
@@ -161,7 +165,13 @@ function createCamera(bigbang, options) {
       destroyed = true;
       unbind?.();
       if (!box) return;
-      for (const args of previous) box.style.setProperty(...args);
+      // A framework may have already applied the next scene's inline styles.
+      for (const [key, value, priority] of previous) {
+        const property = '--o-' + key;
+        if (box.style.getPropertyValue(property) === cssValue(key) && !box.style.getPropertyPriority(property)) {
+          box.style.setProperty(property, value, priority);
+        }
+      }
       if (addClass) box.classList.remove('orbit-camera');
       delete box[CAMERA];
     },

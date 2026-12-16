@@ -1155,7 +1155,7 @@
     const provide = (name, value) => {
       if (box.hasAttribute(name)) return;
       box.setAttribute(name, value);
-      added.push(name);
+      added.push([name, value]);
     };
     provide("data-orbit-interactive", "");
     provide("tabindex", "0");
@@ -1208,7 +1208,7 @@
       box.addEventListener("selectstart", (e) => e.preventDefault(), watch3);
     }, { signal });
     box.addEventListener("keydown", (event) => {
-      if (event.target !== box || event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.composedPath()[0] !== box || event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
       switch (event.key) {
         case "ArrowLeft":
           set({ yaw: state.yaw - 5 });
@@ -1245,8 +1245,12 @@
     return () => {
       endDrag == null ? void 0 : endDrag();
       controller.abort();
-      for (const name of added) box.removeAttribute(name);
-      box.style.setProperty("touch-action", touch, priority);
+      for (const [name, value] of added) {
+        if (box.getAttribute(name) === value) box.removeAttribute(name);
+      }
+      if (box.style.touchAction === "pinch-zoom" && !box.style.getPropertyPriority("touch-action")) {
+        box.style.setProperty("touch-action", touch, priority);
+      }
     };
   }
   function camera(bigbang, options = {}) {
@@ -1262,6 +1266,7 @@
     const computed = box && view.getComputedStyle(box);
     const previous = [];
     const state = {};
+    const cssValue = (key) => state[key] + (key === "yaw" || key === "pitch" ? "deg" : "");
     let destroyed = false;
     function set(partial) {
       var _a2;
@@ -1273,8 +1278,7 @@
         if (limits[key]) value = Math.min(limits[key][1], Math.max(limits[key][0], value));
         if (state[key] === value) continue;
         state[key] = value;
-        const unit = key === "yaw" || key === "pitch" ? "deg" : "";
-        box == null ? void 0 : box.style.setProperty("--o-" + key, value + unit);
+        box == null ? void 0 : box.style.setProperty("--o-" + key, cssValue(key));
         changed = true;
       }
       if (changed && initialized) (_a2 = options.onChange) == null ? void 0 : _a2.call(options, { ...state });
@@ -1282,7 +1286,7 @@
     const start = {};
     for (const [key, fallback] of Object.entries(defaults)) {
       const property = "--o-" + key;
-      if (box) previous.push([property, box.style.getPropertyValue(property), box.style.getPropertyPriority(property)]);
+      if (box) previous.push([key, box.style.getPropertyValue(property), box.style.getPropertyPriority(property)]);
       const type = key === "yaw" || key === "pitch" ? "angle" : "number";
       start[key] = Number.isFinite(options[key]) ? options[key] : cssNumber(box, computed == null ? void 0 : computed.getPropertyValue(property), fallback, type);
     }
@@ -1302,7 +1306,12 @@
         destroyed = true;
         unbind == null ? void 0 : unbind();
         if (!box) return;
-        for (const args of previous) box.style.setProperty(...args);
+        for (const [key, value, priority] of previous) {
+          const property = "--o-" + key;
+          if (box.style.getPropertyValue(property) === cssValue(key) && !box.style.getPropertyPriority(property)) {
+            box.style.setProperty(property, value, priority);
+          }
+        }
         if (addClass) box.classList.remove("orbit-camera");
         delete box[CAMERA];
       }

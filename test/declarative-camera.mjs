@@ -86,6 +86,39 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     assert.equal(await read('zoom'), '');
     assert.equal(await scene.getAttribute('tabindex'), null);
 
+    // When the camera itself is a shadow host, the browser retargets key
+    // events from the editor to the camera outside the shadow tree.
+    await page.evaluate(() => {
+      const box = document.body.appendChild(document.createElement('div'));
+      box.id = 'viewer';
+      box.className = 'bigbang';
+      box.setAttribute('o-camera', '');
+      box.attachShadow({ mode: 'open' }).innerHTML = '<input type="range" value="42">';
+    });
+    await ready();
+    const viewer = page.locator('#viewer');
+    const range = viewer.locator('input');
+    await viewer.press('ArrowRight');
+    await range.press('ArrowLeft');
+    assert.equal(await range.inputValue(), '41');
+    assert.equal(await viewer.evaluate(el => el.style.getPropertyValue('--o-yaw')), '5deg');
+
+    // Preserve changes made by the host application while the camera was live.
+    await viewer.evaluate(el => {
+      el.tabIndex = -1;
+      el.setAttribute('aria-label', 'Sky map');
+      el.setAttribute('role', 'region');
+      el.style.setProperty('touch-action', 'pan-x', 'important');
+      el.style.setProperty('--o-yaw', '70deg');
+      el.removeAttribute('o-camera');
+    });
+    await ready();
+    assert.deepEqual(await viewer.evaluate(el => [
+      el.getAttribute('tabindex'), el.getAttribute('aria-label'), el.getAttribute('role'),
+      el.hasAttribute('aria-description'), el.hasAttribute('data-orbit-interactive'),
+      el.style.touchAction, el.style.getPropertyPriority('touch-action'), el.style.getPropertyValue('--o-yaw'),
+    ]), ['-1', 'Sky map', 'region', false, false, 'pan-x', 'important', '70deg']);
+
     // Flat rings can be projected too. Teardown restores a shadow host's
     // original CSS and leaves no keyboard handlers on its former camera.
     assert.deepEqual(await page.evaluate(async css => {
