@@ -1,29 +1,38 @@
-# How should CSS distribute participating child boxes around a circle or arc?
+# How should CSS distribute in-flow boxes around a circle or arc?
 
-*Independent issue draft. Before sharing externally, search [CSSWG issues](https://github.com/w3c/csswg-drafts/issues) for an existing discussion. Replace both relative links below with absolute GitHub permalinks to `comparison.html` and `README.md` at the same exact tested commit SHA. The comparison needs the local Orbit build, so include checkout instructions or a live demo of that revision. Remove this note before posting.*
+Could a container distribute its in-flow children at equal angular intervals on a shared circle, with the radius responding to their sizes? Is there an existing way to express this, or would it fit a more general form of path layout?
 
-A seven-day picker makes the boundary between Sunday and Monday visible. A context menu may have a different number of actions depending on the selection. Can authors ask a container to distribute its participating child boxes at equal angular intervals, while keeping their text upright and preserving source order?
+Consider a contextual toolbar. When one of four actions stops generating a box, the other three should redistribute. A longer translation of one label should leave all three on the same circle. The buttons should stay upright and keep their source order. A gauge needs a related arrangement on an open arc, with ticks at both endpoints.
 
-### Reduced case
+## Reduced case
 
-Take four buttons in a square. Place A at the top, then B, C and D clockwise. The comparison uses `sin()` and `cos()` to position each button at the following angle.
+This example uses a single Grid cell and [tree-counting functions](https://drafts.csswg.org/css-values-5/#tree-counting). Toggle B, then try removing its element instead.
 
-```css
---angle: calc(1turn * (sibling-index() - 1) / sibling-count());
+```html
+<!doctype html>
+<style>
+  .ring { display: grid; place-items: center; width: 240px; height: 240px; }
+  button {
+    grid-area: 1 / 1;
+    --a: calc(1turn * (sibling-index() - 1) / sibling-count());
+    translate: calc(90px * sin(var(--a))) calc(-90px * cos(var(--a)));
+  }
+  #hide:checked ~ .ring > .b { display: none; }
+</style>
+<input id="hide" type="checkbox"><label for="hide">Hide B</label>
+<div class="ring">
+  <button>A</button><button class="b">B</button><button>C</button><button>D</button>
+</div>
 ```
 
-Now give B `display: none`. The element still counts, so A and C are 180° apart. For a menu we want the three visible buttons at 0°, 120° and 240°. A translated label can also change the largest usable radius without changing the item count.
+With B at `display: none`, A, C and D land at 0°, 180° and 270°. Removing B from the DOM gives the desired 0°, 120° and 240°. A `visibility: hidden` box should keep its slot. An absolutely positioned pointer should take none.
 
-The [reduced comparison](comparison.html) demonstrates both behaviors. Open the file from a checkout of the linked revision. The first group uses CSS sibling functions, and a JavaScript library measures and redistributes the second group. The [explainer](README.md) includes measurements, proposed bounds and test cases. The CSS result follows the tree-counting rules. Can a container instead distribute only the boxes that participate in layout?
+The current element count is correct. [Selector filtering](https://github.com/w3c/csswg-drafts/issues/9572) could handle exclusions known to the author. Could participation instead be resolved during layout, after box generation, avoiding [a dependency on layout during style resolution](https://github.com/w3c/csswg-drafts/issues/4559#issuecomment-1644117477)?
 
-### Relationship to existing work
+## Why a shared radius?
 
-- [Motion Path](https://www.w3.org/TR/motion-1/) can place individual items on a ray or circle. [Issue 214](https://github.com/w3c/csswg-drafts/issues/214) covers earlier polar positioning work.
-- [Tree counting](https://drafts.csswg.org/css-values-5/#funcdef-sibling-count) counts siblings in the element tree. Circular placement also came up in [issue 4559](https://github.com/w3c/csswg-drafts/issues/4559#issuecomment-1642880894).
-- Flexbox and Grid already solve box participation and sizing for linear and rectangular arrangements.
+[Motion Path's `ray()` with `contain`](https://www.w3.org/TR/motion-1/#valdef-ray-contain) already addresses clock faces. In a 200 × 160px container, four 20px squares on centered cardinal rays reach 70px at `offset-distance: 100%` with `closest-side contain`. Widening just the east box to 100px gives distances of 70, 30, 70 and 70px. A common radius of 50px would keep all four aligned and inside the container. Authors can specify a common circle when they know that radius in advance.
 
-### Question for the group
+[Standalone comparison](https://github.com/zumerlab/orbit/blob/828274eec8b38e11cb0922914f80bffcbebb8a30/proposals/radial-layout/experiment.html) (save the raw HTML and open locally) · [Measurements and limitations](https://github.com/zumerlab/orbit/blob/828274eec8b38e11cb0922914f80bffcbebb8a30/proposals/radial-layout/README.md). The comparison uses CSS and a small JavaScript simulation. The CSS results reproduced in Chromium, Firefox and WebKit.
 
-Would an existing layout model or path-based primitive be a suitable home for this behavior? As a first experiment, consider one definite-size container, one circle or open arc, and independently sized children. On a full turn the start and end coincide. On an open arc both endpoints can be occupied. Intrinsic sizing and overflow need further work.
-
-Feedback on existing solutions, additional use cases and implementation constraints would help narrow the problem before discussing syntax.
+For a first discussion, assume a definite-size container, independently sized boxes and one circle or arc. What existing primitives could handle both participation and shared sizing? How should authors handle cases where the boxes would overlap?
