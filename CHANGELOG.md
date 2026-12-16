@@ -2,6 +2,48 @@
 
 All notable changes to this project will be documented in this file. 
 
+#### [v3.0.0](https://github.com/zumerlab/orbit/compare/v2.3.1...v3.0.0)
+
+> 16 December 2026
+
+**Features**
+
+- describe layout, motion and relationships with Orbit attributes [`af19710`](https://github.com/zumerlab/orbit/commit/af19710f522c47e250c8fd295461abbe6ae8e1db)
+- add 3D layouts, camera controls, local picking and an interactive layout comparison [`c114054`](https://github.com/zumerlab/orbit/commit/c114054e464ebe0e244cff0c3e4f8b160e8a87aa)
+- add native repeats, weighted spacing, polar helpers and Orbit layout tools [`bcb7f12`](https://github.com/zumerlab/orbit/commit/bcb7f12c92efe2dba7a80ae758fbd3f63e280932)
+- lay out ordinary HTML children around a center alongside Flexbox and Grid [`90e4b54`](https://github.com/zumerlab/orbit/commit/90e4b5421bbdaccca1ecacda925112fa7b201e8a)
+
+**Fixes**
+
+- stabilize radial controls with padding, margins and percentage sizes [`9469181`](https://github.com/zumerlab/orbit/commit/9469181035d4e5477fe62961f940f8bd1305c2d3)
+- keep aria-pressed in sync with live Orbit bindings [`cc7e2c9`](https://github.com/zumerlab/orbit/commit/cc7e2c91b16faf493863ac85167d58f8a9833581)
+- keep the focused control visible when a radial menu wraps [`40a93af`](https://github.com/zumerlab/orbit/commit/40a93af21f4cbd6fb9deda81ab99f9b8271e51d2)
+- release detached rings without undoing layouts in another root [`1a2f9a6`](https://github.com/zumerlab/orbit/commit/1a2f9a624a833979ce1d580d8803d9c9d35e2504)
+- preserve live camera attributes and shadow control input [`8291e66`](https://github.com/zumerlab/orbit/commit/8291e66761b6e78067eb029a2bfe9d9facde3c0f)
+- keep positioned controls inside radial menus [`1f5e6ab`](https://github.com/zumerlab/orbit/commit/1f5e6ab1cdb5de31c77f49dd4647f160d78ac6d3)
+- expose source editor state and allow keyboard users to tab out [`d5130fe`](https://github.com/zumerlab/orbit/commit/d5130fe10dba85bd49d0985a5d10466547271a46)
+- recenter radial controls when text direction changes [`75b81de`](https://github.com/zumerlab/orbit/commit/75b81de3cd64ee409998d6ebe21ca3276525d072)
+- return focus to the source button on Escape [`74c45c2`](https://github.com/zumerlab/orbit/commit/74c45c274980e587e8f6485c5f0553e5c9f66044)
+
+**Refactoring**
+
+- keep the 3D camera in Orbit and leave view navigation to Zumly [`05cc81e`](https://github.com/zumerlab/orbit/commit/05cc81e9655ffc93331a084fe798433b47f0bb9b)
+
+**Docs**
+
+- format gallery styles for reading in the live editor [`fead731`](https://github.com/zumerlab/orbit/commit/fead731d567161077bfeb75a535d8e494e9579fd)
+- add ten world clocks and ten radial dashboards with editable source [`8919861`](https://github.com/zumerlab/orbit/commit/8919861690ff7393c49670d9b53ca06954fd8ef3)
+- make Orbit markup directly editable in all twenty gallery demos [`de5e599`](https://github.com/zumerlab/orbit/commit/de5e5996fcf1a2e1987048a2f50a240b4811f418)
+- the home hero has an Orbit view, with a switch over it [`7dee2d7`](https://github.com/zumerlab/orbit/commit/7dee2d7ce6962f70ece77f4911f067ca71be0a0f)
+- the Orbit view leads with the words, and the demo fills its disc [`c265386`](https://github.com/zumerlab/orbit/commit/c26538601dfc4be116a3130d017705f0f81ba51d)
+- square corners across the site chrome [`89c1085`](https://github.com/zumerlab/orbit/commit/89c1085bea17a961ee4d58bb985d06e47e5f2ab0)
+- SnapDOM joins the agent skills [`5e8816c`](https://github.com/zumerlab/orbit/commit/5e8816c900144e17fc9da30c65a87410a164c534)
+- keep declarative controls within narrow mobile viewports [`155c41e`](https://github.com/zumerlab/orbit/commit/155c41e8c1fc510af7b7db12c108a8d2f1589e3e)
+- show when to refresh a reconnected shadow tree [`2f37028`](https://github.com/zumerlab/orbit/commit/2f37028a6e2df3029bb2a2602398ae11256c1068)
+- install the plugin in one command, and name the versions now published [`4c89615`](https://github.com/zumerlab/orbit/commit/4c896158dc820014a896cc710e01020c45f76f24)
+- drop the never-star line from the agent skill and its page [`0281a53`](https://github.com/zumerlab/orbit/commit/0281a5361ef7c4659c703c46f92f5abe926270b4)
+- wrap long inline code so pages do not scroll sideways on phones [`0fb25d3`](https://github.com/zumerlab/orbit/commit/0fb25d33015c1cf7e6bfa02b29393a260804eab2)
+
 #### [v2.3.1](https://github.com/zumerlab/orbit/compare/v2.3.0...v2.3.1)
 
 > 12 November 2026
