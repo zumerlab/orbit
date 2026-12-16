@@ -142,6 +142,8 @@ button[aria-pressed="true"] { background: #b0f6db; color: #0b2933; }
 &lt;/div&gt;</code></pre>
 <p>Use <code>o-bind="target-id:o-attribute"</code> on a button, input or select. Supply an ID in the same document or shadow root. The target holds the current value. A button writes its <code>value</code> on click and shows its selection with <code>aria-pressed</code>. Inside a form use <code>type="button"</code>. A checked radio, select or slider writes its value as it changes. Use a checkbox to toggle a boolean attribute such as <code>o-paused</code>. Each binding addresses one Orbit attribute. No script expressions are evaluated.</p>
 
+<p>If the button’s <code>value</code> changes, Orbit updates its pressed state. Removing the binding or its target restores the button’s original <code>aria-pressed</code> value, if any.</p>
+
 <h2 id="fit">Fit labels to a ring</h2>
 <p>For menus, tags or filters with different widths, add <code>.auto-fit</code> or <code>o-layout="fit"</code> to the ring. Give each direct child the <code>satellite</code> class. A native control such as <code>&lt;button class="satellite"&gt;Save draft&lt;/button&gt;</code> can contain plain text.</p>
 <figure class="example" data-height="432" data-title="Color sampler">

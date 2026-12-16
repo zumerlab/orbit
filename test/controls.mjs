@@ -63,16 +63,51 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
     assert.equal(await ring.getAttribute('o-paused'), null);
     await page.click('#bad');
     assert.equal(await ring.getAttribute('title'), null);
-    assert.equal(await page.evaluate(async () => {
+    assert.deepEqual(await page.evaluate(async () => {
       const host = document.body.appendChild(document.createElement('section'));
       const shadow = host.attachShadow({mode:'open'});
       shadow.innerHTML = '<button value="ring" o-bind="items:o-layout">Ring</button><div id="items"></div>';
       Orbit.refresh(shadow);
-      shadow.querySelector('button').click();
+      const button = shadow.querySelector('button');
+      button.click();
       await Orbit.ready();
-      return shadow.getElementById('items').getAttribute('o-layout');
-    }), 'ring');
+      const pressed = button.getAttribute('aria-pressed');
+      host.remove();
+      await Orbit.ready();
+      return [shadow.getElementById('items').getAttribute('o-layout'), pressed, button.getAttribute('aria-pressed')];
+    }), ['ring', 'true', null]);
     assert.equal(await ring.getAttribute('o-layout'), 'grid');
+    // Bindings can change independently of layout. Do not call Orbit.ready()
+    // here, since that would manually schedule a control sync.
+    const buttons = await page.evaluate(async () => {
+      const wait = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const button = document.getElementById('grid');
+      const target = document.getElementById('items');
+      const custom = document.createElement('button');
+      custom.setAttribute('aria-pressed', 'mixed');
+      custom.setAttribute('o-bind', 'items:o-layout');
+      custom.value = 'grid';
+      document.body.append(custom);
+      const states = [];
+      const sample = async () => {
+        await wait();
+        states.push([button, custom].map(el => el.getAttribute('aria-pressed')));
+      };
+      await sample();
+      button.value = 'list';
+      await sample();
+      target.id = 'renamed';
+      await sample();
+      target.id = 'items';
+      await sample();
+      button.removeAttribute('o-bind');
+      custom.remove();
+      await sample();
+      return states;
+    });
+    assert.deepEqual(buttons, [
+      ['true', 'true'], ['false', 'true'], [null, 'mixed'], ['false', 'true'], [null, 'mixed']
+    ], 'pressed state follows the current value and is released when a binding disappears');
     assert.deepEqual(errors, []);
     console.log(name + ': declarative layout changes, native controls, shared state, shadow scoping and reduced motion passed');
   } finally { await browser.close(); }

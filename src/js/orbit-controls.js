@@ -11,6 +11,25 @@ function binding(scope, control) {
 }
 
 const controls = 'button[o-bind], select[o-bind], input[o-bind]';
+const pressed = new WeakMap();
+
+function releaseButton(state, button) {
+  const saved = pressed.get(button);
+  if (!saved || saved.scope !== state.scope) return;
+  pressed.delete(button);
+  // Leave any later change by the application intact.
+  if (button.getAttribute('aria-pressed') !== saved.value) return;
+  if (saved.original === null) button.removeAttribute('aria-pressed');
+  else button.setAttribute('aria-pressed', saved.original);
+}
+
+export function releaseControls(state) {
+  for (const control of state.bindings || []) {
+    if (state.disposed || !control.hasAttribute('o-bind') || control.getRootNode() !== state.scope) {
+      releaseButton(state, control);
+    }
+  }
+}
 
 export function bindControls(state, listen) {
   const send = event => {
@@ -40,10 +59,17 @@ export function bindControls(state, listen) {
 
 // The target remains the source of truth, even after a programmatic change.
 export function syncControls(state, scan, source) {
-  if (scan) state.bindings = state.scope.querySelectorAll(controls);
+  if (scan) {
+    releaseControls(state);
+    state.bindings = state.scope.querySelectorAll(controls);
+  }
   for (const control of state.bindings || []) {
     const ref = binding(state.scope, control);
-    if (!ref || control.type === 'file' || (source && ref.target !== source)) continue;
+    if (!ref) {
+      releaseButton(state, control);
+      continue;
+    }
+    if (control.type === 'file' || (source && ref.target !== source)) continue;
     // Dragging and keyboard input change the projection independently of
     // its initial markup. Reflect the live value without rewriting the DOM.
     const camera = state.cameras?.get(ref.target)?.handle.state;
@@ -51,8 +77,14 @@ export function syncControls(state, scan, source) {
     const value = camera && Object.hasOwn(camera, key)
       ? String(camera[key]) : ref.target.getAttribute(ref.name);
     if (control.localName === 'button') {
-      const pressed = String(value === control.value);
-      if (control.getAttribute('aria-pressed') !== pressed) control.setAttribute('aria-pressed', pressed);
+      const current = control.getAttribute('aria-pressed');
+      const next = String(value === control.value);
+      const saved = pressed.get(control);
+      if (!saved || saved.scope !== state.scope || saved.value !== next || current !== next) {
+        const original = saved?.value === current ? saved.original : current;
+        pressed.set(control, { scope: state.scope, original, value: next });
+      }
+      if (current !== next) control.setAttribute('aria-pressed', next);
     } else if (control.type === 'checkbox') control.checked = value !== null && !/^(false|0)$/i.test(value.trim());
     else if (control.type === 'radio') control.checked = value === control.value;
     else if (value !== null && control.value !== value) control.value = value;
