@@ -412,6 +412,10 @@ The reset and the default theme have zero specificity, so a single class of your
 
 Orbit needs CSS `sin()`, `cos()` and container query units. Without JavaScript, a CSS fallback still places simple layouts (up to 24 rings and 60 children per type; it also needs `:has()` and `:nth-child(… of …)`); `<o-arc>` and `<o-progress>` always need the runtime.
 
+## Coming from 2.x
+
+Keep your rings, arcs and progress elements. Update the stylesheet and runtime together. The [Orbit 3 migration guide](https://zumerlab.com/orbit/migrating.html#from-2-x) covers CSS names, TypeScript mocks and an editable gauge that replaces four marks with one `o-repeat` attribute.
+
 ## Coming from 1.x
 
 Version 2 changes where size comes from. In 1.x every system was 500px across, whatever the size of its `.bigbang`, and you needed `Orbit.resize()` to make it responsive. Now `orbit-12` reaches the edge of the `.bigbang`.
@@ -447,7 +451,7 @@ Report bugs in [Issues](https://github.com/zumerlab/orbit/issues), share what yo
 
 ## AI agents
 
-Orbit ships an agent skill, [`skills/orbit/`](skills/orbit/SKILL.md), that teaches coding agents the Orbit 2 model so they write gauges, menus and rings with the right structure. Install it with the skills CLI:
+Orbit ships an agent skill, [`skills/orbit/`](skills/orbit/SKILL.md), that teaches coding agents the Orbit 3 model so they write gauges, menus and rings with the right structure. Install it with the skills CLI:
 
 ```sh
 npx skills add zumerlab/orbit

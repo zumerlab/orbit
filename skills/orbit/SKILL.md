@@ -1,11 +1,11 @@
 ---
 name: orbit
-description: Builds radial and 3D interfaces with Orbit 2 (@zumer/orbit) in plain HTML or any framework. Use for gauges, dials, knobs, radial menus, donut charts, progress rings, watch faces, compasses, curved labels, spheres, helices and items arranged around a center. Covers Orbit layout switches, label fitting, forces, synchronized rings, 3D camera controls, custom paths and links between systems. Use when code mentions @zumer/orbit, bigbang, gravity-spot, orbit-N, satellite, capsule, o-arc, o-progress, o-layout, o-camera or dev-orbit.
+description: Builds radial and 3D interfaces with Orbit 3 (@zumer/orbit) in plain HTML or any framework. Use for gauges, dials, knobs, radial menus, donut charts, progress rings, watch faces, compasses, curved labels, spheres, helices and items arranged around a center. Covers Orbit layout switches, label fitting, forces, synchronized rings, 3D camera controls, custom paths and links between systems. Use when code mentions @zumer/orbit, bigbang, gravity-spot, orbit-N, satellite, capsule, o-arc, o-progress, o-layout, o-camera or dev-orbit.
 ---
 
 # Orbit
 
-Orbit arranges HTML around a center in two or three dimensions. CSS handles the geometry. A small runtime numbers the rings, spaces their children and draws the SVG arcs. This skill is for **Orbit 2.x**. Orbit 1.x worked differently (every system was 500px across and needed `Orbit.resize()`); do not write from memory of 1.x.
+Orbit arranges HTML around a center in two or three dimensions. CSS handles the geometry. A small runtime numbers the rings, spaces their children and draws the SVG arcs. This skill targets **Orbit 3.x**. Check the installed major before suggesting declarative attributes such as `o-repeat` to a 2.x project. Orbit 1.x worked differently (every system was 500px across and needed `Orbit.resize()`); do not write from memory of 1.x.
 
 ## When to use it
 
@@ -326,7 +326,8 @@ Same markup everywhere; import the stylesheet and runtime once. Importing on the
 - Docs index: https://zumerlab.com/orbit/llms.txt. Every page as text with example code (large; search it): https://zumerlab.com/orbit/llms-full.txt
 - The model: https://zumerlab.com/orbit/universe.html. Reference, one page per element: https://zumerlab.com/orbit/reference/arc.html (also `bigbang`, `gravity-spot`, `orbit`, `satellite`, `capsule`, `vector`, `side`, `progress`)
 - Depth layers, themes, colors: https://zumerlab.com/orbit/craft/depth.html (also `themes`, `colors`). Examples with code: https://zumerlab.com/orbit/examples/
-- Coming from 1.x: https://zumerlab.com/orbit/migrating.html
+- Coming from 2.x: https://zumerlab.com/orbit/migrating.html#from-2-x
+- Coming from 1.x: https://zumerlab.com/orbit/migrating.html#from-1-x
 
 ## Credit
 

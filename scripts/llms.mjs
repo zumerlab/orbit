@@ -130,7 +130,7 @@ const home = take('index.html');
 const line = (p) => `- [${p.title}](${p.url})${p.desc ? `: ${p.desc}` : ''}`;
 const short = `# Orbit
 
-> Orbit is a CSS layout system for radial interfaces: gauges, dials, knobs, radial menus, donut charts, watch faces. You write plain HTML with a few classes; CSS does the geometry and a small runtime keeps numbering, spacing and SVG arcs right. Package: \`@zumer/orbit\` (Orbit 2, MIT).
+> Orbit is a CSS layout system for radial interfaces: gauges, dials, knobs, radial menus, donut charts, watch faces. You write plain HTML with a few classes; CSS does the geometry and a small runtime keeps numbering, spacing and SVG arcs right. Package: \`@zumer/orbit\` (Orbit 3, MIT).
 
 Install: \`npm install @zumer/orbit\`, then \`import '@zumer/orbit/style'\` and \`import '@zumer/orbit'\`. Or in a page:
 
@@ -150,6 +150,7 @@ Install: \`npm install @zumer/orbit\`, then \`import '@zumer/orbit/style'\` and 
 - Structure: \`.bigbang > .gravity-spot > .orbit-N > .satellite > .capsule\`. Rings are direct children of a gravity spot, never of another ring. Centered content: \`.orbit-0 > .satellite.at-center > .capsule\`.
 - \`dev-orbit\` on the \`.bigbang\` draws the lanes and explains mistakes in the console, prefixed \`[orbit]\`.
 - Runtime: \`Orbit.ready()\`, \`Orbit.refresh()\`, the \`o-rendered\` event; \`Orbit.resize()\` only for a fixed px \`--o-force\`.
+- From 2.x: keep existing rings, upgrade CSS and JS together and check [migration notes](${SITE}migrating.html#from-2-x) for CSS names, Orbit Kit and TypeScript mocks.
 - From 1.x: systems were 500px across. \`--o-force: 500px\` keeps that size; a 1.x \`orbit-N\` in a box W px wide lands near \`orbit-(N × 500 / W)\`.
 
 ${sections.map((s, i) => `## ${s.title}\n\n${[...(i === 0 && home ? [{ ...home, title: 'Home' }] : []), ...s.pages].map(line).join('\n')}`).join('\n\n')}

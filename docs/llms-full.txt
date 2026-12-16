@@ -78,9 +78,9 @@ A whole Orbit: a progress ring and a label. Nothing in it has a size in pixels, 
 - [Build a knob](https://zumerlab.com/orbit/guide.html): From an empty box to a control you can drag, step by step.
 - [Examples](https://zumerlab.com/orbit/examples/index.html): Full pages with live controls, and small layouts to copy: gauges, a radar, watches, depth in 3D.
 - [Orbit Kit](https://zumerlab.com/orbit/kit/index.html): Ready-made gauges, donuts, knobs and clocks, one tag each.
-- [Coming from 1.x](https://zumerlab.com/orbit/migrating.html): What changed in 2.0, and one line to keep everything as it was.
+- [Migrating to Orbit 3](https://zumerlab.com/orbit/migrating.html): Coming from 2.x or 1.x? Keep your ring sizes and try a simpler way to draw ticks.
 
-Orbit is open source under the MIT license, made by [Zumerlab](https://github.com/zumerlab). If it saves you time, you can [sponsor its development](https://github.com/sponsors/tinchox5). Using Orbit 1.x? [Coming from 1.x](https://zumerlab.com/orbit/migrating.html) shows what changed.
+Orbit is open source under the MIT license, made by [Zumerlab](https://github.com/zumerlab). If it saves you time, you can [sponsor its development](https://github.com/sponsors/tinchox5). See how to upgrade from [Orbit 2.x](https://zumerlab.com/orbit/migrating.html#from-2-x) or [1.x](https://zumerlab.com/orbit/migrating.html#from-1-x).
 
 ---
 
@@ -836,6 +836,8 @@ Source: https://zumerlab.com/orbit/install.html
 
 Orbit is two files: a stylesheet and a small runtime. Load both. The CSS does the geometry and the look; the runtime registers `<o-arc>` and `<o-progress>`, numbers the rings and keeps everything drawn as your layout changes.
 
+Already using Orbit? See the upgrade steps for [2.x](https://zumerlab.com/orbit/migrating.html#from-2-x) or [1.x](https://zumerlab.com/orbit/migrating.html#from-1-x).
+
 ## From npm
 
 ```sh
@@ -853,24 +855,24 @@ The package is safe to import during server rendering. Import it in the browser 
 
 ## From a CDN
 
-Load it from unpkg. This always gets the latest release; add a version after the name (`@zumer/orbit@2`) if you want it to change only when you decide.
+Unversioned URLs load the latest release. Use `@zumer/orbit@3` to stay on 3.x, or pin both files to the same exact version as shown here.
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit/dist/orbit.min.css">
-<script defer src="https://unpkg.com/@zumer/orbit/dist/orbit.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css">
+<script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"></script>
 ```
 
-The script puts the API on `window.Orbit`. To load it as an ES module instead: `import { Orbit } from 'https://unpkg.com/@zumer/orbit/dist/orbit.mjs'`.
+The script puts the API on `window.Orbit`. To load it as an ES module instead: `import { Orbit } from 'https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.mjs'`.
 
 ## What is in the package
 
 Everything lives in `dist/`. You can [browse it on unpkg](https://unpkg.com/browse/@zumer/orbit/dist/).
 
 | File | Import as | What it is |
-| `orbit.css`, `orbit.min.css` | `@zumer/orbit/style` | The stylesheet: geometry, reset, default theme, `theme-cyan`, the color palette and `dev-orbit`. About 18 kB gzipped. |
+| `orbit.css`, `orbit.min.css` | `@zumer/orbit/style` | The stylesheet: geometry, reset, default theme, `theme-cyan`, the color palette and `dev-orbit`. About 22 kB gzipped when minified. |
 | `orbit-properties.css` | `@zumer/orbit/properties` | Only the five `@property` rules, for the page of an app that keeps `orbit.css` inside shadow roots and runs without the runtime. The runtime registers them itself, so with it this file is not needed. |
 | `orbit.mjs` | `@zumer/orbit` (import) | The runtime as an ES module. |
-| `orbit.js`, `orbit.min.js` | `@zumer/orbit` (require) | The runtime as a classic script that sets `window.Orbit`. About 9 kB gzipped. |
+| `orbit.js`, `orbit.min.js` | `@zumer/orbit` (require) | The runtime as a classic script that sets `window.Orbit`. About 26 kB gzipped when minified. |
 | `orbit.d.ts`, `style.d.ts` | | TypeScript types for the API, the elements and the stylesheet import. |
 | `react.d.ts` | `@zumer/orbit/react` | JSX types for `<o-arc>` and `<o-progress>`. Types only, no code. See [React](https://zumerlab.com/orbit/frameworks/react.html). |
 | `custom-elements.json` | `@zumer/orbit/custom-elements.json` | A [Custom Elements Manifest](https://custom-elements-manifest.open-wc.org/) for tools that read one. |
@@ -1341,13 +1343,134 @@ Change `width` on `.knob` and all of it scales together, ticks, band, body and d
 
 Source: https://zumerlab.com/orbit/migrating.html
 
-# Coming from 1.x
+# Migrating to Orbit 3
 
-Orbit 2 changes one big thing: where size comes from. Everything else is smaller and mostly in your favor. You can move a layout over in a few minutes, or keep it exactly as it was with one line of CSS.
+## Coming from 2.x
+
+Orbit 3 keeps the sizing, lane numbers and angles of your 2.x rings. You can upgrade a gauge first and simplify its markup later.
+
+Keep `.bigbang`, `.gravity-spot`, `.orbit-N` and the marks inside each ring. Existing `<o-arc>` and `<o-progress>` elements still work. Your calls to `Orbit.ready()`, `Orbit.refresh()` and `Orbit.resize()` can stay.
+
+### Upgrade the stylesheet and runtime together
+
+**Using Orbit Kit?** Check which Orbit versions your Kit release supports. [Orbit Kit 2.1.0](https://zumerlab.com/orbit/kit/index.html#install) requires `@zumer/orbit@^2.0.0`. Stay on 2.x until your Kit release supports Orbit 3.
+
+For npm, update the package and keep your existing imports from `@zumer/orbit/style` and `@zumer/orbit`.
+
+```sh
+npm install @zumer/orbit@3
+```
+
+For a CDN, replace both 2.x URLs. These two files pin the same release. If you host the files yourself, copy both from the same `dist/` directory.
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css">
+<script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"></script>
+```
+
+### Check your styles and attributes
+
+- **CSS variables.** Orbit now writes [`--o-index`, `--o-count` and `--o-fraction`](https://zumerlab.com/orbit/reference/orbit.html#index) on each mark. Rename any app variables that share these names. For example, change `--o-index` to `--app-index` wherever you set or read it.
+- **Classes.** `.auto-fit` on a ring fits labels. In a `.depth` system, `.sphere` and `.helix` arrange satellites in 3D. Rename those classes if you use them for a different purpose.
+- **Attributes.** Reserve `o-*` for Orbit controls and layouts. If you use `data-orbit-copy` in your HTML, rename it before loading 3.x. Orbit treats those elements as generated copies and removes them when it cannot find the original.
+- **Upgrading from 2.0 or 2.1?** If a hover or focus rule changes the geometry of an SVG arc, call [`Orbit.refresh(element)`](https://zumerlab.com/orbit/craft/runtime.html) when that state changes. Color changes work through CSS alone.
+
+### TypeScript mocks
+
+Orbit 3 adds methods such as `camera()` and `pointer()` to `OrbitApi`. A mock that implements the full interface needs those methods too. If a component only waits for layout and requests redraws, give the component and its mock the same smaller type.
+
+```ts
+import type { OrbitApi } from '@zumer/orbit'
+
+type Layout = Pick<OrbitApi, 'ready' | 'refresh'>
+
+const mock: Layout = {
+  ready: async () => {},
+  refresh: () => {}
+}
+```
+
+### Optional shortcut for repeated marks
+
+A 2.x gauge might use four vectors for the tick marks. This ring still works in 3.x.
+
+```html
+<div class="orbit-10">
+  <div class="vector"></div>
+  <div class="vector"></div>
+  <div class="vector"></div>
+  <div class="vector"></div>
+</div>
+```
+
+With [`o-repeat="4"`](https://zumerlab.com/orbit/reference/orbit.html#repeat), keep the first vector and remove the other three. The count includes the original.
+
+```html
+<div class="orbit-10">
+  <div class="vector" o-repeat="4"></div>
+</div>
+```
+
+Try changing the number of ticks below. The progress ring stays at 70%.
+
+```html
+<main class="stage">
+  <div class="bigbang">
+    <div class="gravity-spot">
+      <div class="orbit-10" aria-hidden="true">
+        <div class="vector" id="tick" o-repeat="4"></div>
+      </div>
+      <div class="orbit-7" style="--o-size-ratio: 1.5">
+        <o-progress value="70" shape="rounded" aria-label="Charge"></o-progress>
+      </div>
+      <div class="orbit-0" style="--o-size-ratio: 9">
+        <div class="satellite at-center">
+          <div class="capsule readout"><strong>70%</strong><span>Charge</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div role="group" aria-label="Number of ticks">
+    <span>Ticks</span>
+    <button type="button" o-bind="tick:o-repeat" value="4">4</button>
+    <button type="button" o-bind="tick:o-repeat" value="12">12</button>
+    <button type="button" o-bind="tick:o-repeat" value="60">60</button>
+  </div>
+</main>
+```
+
+```css
+.stage { align-content: center; gap: 12px; }
+.stage > .bigbang { width: min(100%, 244px); }
+.orbit-10 { border: 1px solid var(--line); }
+.vector { height: 3px; background: var(--text); }
+o-progress {
+  --o-fill: var(--accent);
+  --o-back-fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  --o-stroke: none;
+}
+[role="group"] { display: flex; align-items: center; gap: 8px; }
+button { min-width: 46px; min-height: 44px; }
+button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+```
+
+Open HTML to see how each button changes the tick count with [`o-bind`](https://zumerlab.com/orbit/craft/declarative.html#controls). Keep individual elements when each mark has its own state or label.
+
+For a menu of ordinary buttons, try [`o-layout="orbit"` on their container](https://zumerlab.com/orbit/layouts.html). For an existing ring with satellites, use [`o-layout="ring"` to switch back from a grid or list](https://zumerlab.com/orbit/craft/declarative.html#layouts). Both approaches keep the original controls in the DOM.
+
+## Coming from 1.x
+
+Start with the sizing change introduced in Orbit 2. The same rules apply in Orbit 3. Once your layout fits, follow the 2.x upgrade steps above.
 
 The 1.x source and README stay on GitHub, at the [v1.6.0 tag](https://github.com/zumerlab/orbit/tree/v1.6.0#readme).
 
-## Size comes from the universe
+### Size comes from the universe
 
 In 1.x every system was 500px across, whatever the size of its `.bigbang`. `orbit-12` was always 500px wide, and to make a layout follow its container you called `Orbit.resize()`.
 
@@ -1413,7 +1536,7 @@ o-progress {
 
 No `--o-force`: the dashed `orbit-12` touches the edge of the frame, and `orbit-7` lands where 1.x put `orbit-4`.
 
-## Two ways to move
+### Two ways to move
 
 **Keep the 1.x size.** Set the old reach back on your systems:
 
@@ -1432,7 +1555,7 @@ Round to the nearest lane; if that is visibly off, try the neighbor or nudge wit
 
 Text inside arcs keeps its font size, so on a smaller layout a label may no longer fit its arc. The console will tell you (`[orbit] <o-arc> text "…" overflows its arc`); widen the range, use `range="auto"`, or move the ring out a lane.
 
-## Everything else
+### Everything else
 
 - **The universe.** A `.bigbang` is square by default and a size container, so it is the containing block of `position: fixed` descendants. Directly in `<body>` it is capped at the viewport height instead of forced to it, so your own `width` and `aspect-ratio` apply.
 - **Thickness.** `.satellite` no longer resets `--o-size-ratio`, so a value set on its ring reaches it. `shrink-N` on a ring only changes how close it sits to the previous lane; it does not shrink what is on it.
@@ -1452,11 +1575,11 @@ Source: https://zumerlab.com/orbit/agents.html
 
 # AI agents
 
-Orbit has an agent skill: one file that teaches a coding agent the Orbit 2 model, so it writes a gauge or a radial menu with the right structure instead of improvising radial CSS.
+Orbit has an agent skill: one file that teaches a coding agent the Orbit 3 model, so it writes a gauge or a radial menu with the right structure instead of improvising radial CSS.
 
 ## Why a skill
 
-Asked for a dial, an agent that does not know Orbit writes trigonometry by hand, or half remembers Orbit 1.x, where every system was 500px across. Both give layouts that break when the box changes size. The skill is a short set of instructions the agent loads when a task is about a radial interface. It is written for Orbit 2 and checked against the source, and its recipes were rendered in a browser before they went in.
+Asked for a dial, an agent that does not know Orbit writes trigonometry by hand, or half remembers Orbit 1.x, where every system was 500px across. Both give layouts that break when the box changes size. The skill is a short set of instructions the agent loads when a task is about a radial interface. It is written for Orbit 3 and checked against the source, and its recipes were rendered in a browser before they went in.
 
 ## Install it
 
@@ -5930,7 +6053,7 @@ Here the same layout has `--o-force: 300px` and `Orbit.resize('.wrapper')`. At 2
 const stopResizing = Orbit.resize('.wrapper');
 ```
 
-For new layouts, leave `--o-force` alone and size the `.bigbang` instead. `Orbit.resize()` is there mostly for layouts written for Orbit 1.x, where every system was 500px across. [Coming from 1.x](https://zumerlab.com/orbit/migrating.html) has the rest.
+For new layouts, leave `--o-force` alone and size the `.bigbang` instead. `Orbit.resize()` is there mostly for layouts written for Orbit 1.x, where every system was 500px across. [Coming from 1.x](https://zumerlab.com/orbit/migrating.html#from-1-x) has the rest.
 
 ---
 
@@ -6598,10 +6721,10 @@ Each component writes the Orbit structure you would write by hand (a `.bigbang`,
 
 ## Install
 
-The kit needs Orbit 2 on the page: its stylesheet and its script, which draws the arcs. With npm:
+Orbit Kit 2.1.0 declares Orbit 2.x as a peer dependency. Install a compatible pair together. Check the [migration guide](https://zumerlab.com/orbit/migrating.html#from-2-x) before upgrading Orbit.
 
 ```
-npm install @zumer/orbit @zumer/orbit-kit
+npm install @zumer/orbit@2 @zumer/orbit-kit@2.1.0
 ```
 
 ```
@@ -6613,12 +6736,12 @@ import '@zumer/orbit-kit'
 Or in a plain page:
 
 ```
-<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit/dist/orbit.min.css">
-<script defer src="https://unpkg.com/@zumer/orbit/dist/orbit.min.js"></script>
-<script type="module" src="https://unpkg.com/@zumer/orbit-kit/src/orbit-kit.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@2.3.1/dist/orbit.min.css">
+<script defer src="https://unpkg.com/@zumer/orbit@2.3.1/dist/orbit.min.js"></script>
+<script type="module" src="https://unpkg.com/@zumer/orbit-kit@2.1.0/src/orbit-kit.js"></script>
 ```
 
-The entry registers every component. To load only some, import their files: `import '@zumer/orbit-kit/o-gauge.js'`. Orbit 2 is a peer dependency; the kit does not work with Orbit 1.x.
+The entry registers every component. To load only some, import their files: `import '@zumer/orbit-kit/o-gauge.js'`.
 
 Inside a shadow root (a card, a component of yours) the page's stylesheets do not reach the components. The kit adopts its own stylesheets into that root on its own. Orbit's stylesheet is yours to put there, as for any Orbit layout in shadow DOM: `root.adoptedStyleSheets = [orbitSheet]`, or a `<link>` inside the root.
 
