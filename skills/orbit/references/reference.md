@@ -7,6 +7,7 @@ Less common classes and properties, by element. This reference targets Orbit 3.x
 - [Bigbang](#bigbang)
 - [Gravity spot](#gravity-spot)
 - [Rings](#rings)
+- [Layout for ordinary children](#layout-for-ordinary-children)
 - [Declarative layouts](#declarative-layouts)
 - [Spatial layouts](#spatial-layouts)
 - [Camera and coordinates](#camera-and-coordinates)
@@ -32,7 +33,7 @@ A half gauge: a 2:1 bigbang with `.at-bottom`, and `--o-force: 100cqw` on the gr
 
 ## Gravity spot
 
-Set these on the `.gravity-spot` for the whole system, or on a ring or element for that part. Every `.gravity-spot` resets them to the defaults, so a nested system inherits nothing.
+Set these on the `.gravity-spot` for the whole system, or on a ring or element for that part. Every `.gravity-spot` resets them to the defaults, so nested systems start with fresh geometry. Fonts, colors and theme variables can still cascade.
 
 | Class or property | Default | What it does |
 | --- | --- | --- |
@@ -62,11 +63,15 @@ Set these on the `.gravity-spot` for the whole system, or on a ring or element f
 | `.shrink-5` … `.shrink-100` (steps of 5) | Moves the ring toward the previous lane by that percentage of a lane. The elements keep their size. |
 | `.gooey-fx`, `.gooey-fx-medium`, `.gooey-fx-max` | Blends touching elements into a blob with an SVG filter. Not supported in Safari. |
 
+On a mixed ring the side count determines the angular step when there are sides. Otherwise the largest group of unplaced arcs, satellites or vectors determines it. Put independent scales on separate rings.
+
 ## Layout for ordinary children
 
-In the repository build, place `o-layout="orbit"` on a semantic container outside a gravity spot. Each direct HTML child is an item. The first item starts at the top. CSS `gap`, `--o-from`, `--o-range` and `--o-direction` configure spacing and angles. One child may take `.at-center`. Use `display: none` to remove a slot. If items cannot fit, a wrapping flex container keeps them reachable. During radial placement the runtime sets `data-orbit-flow` and uses CSS `translate` on the children.
+In Orbit 3, place `o-layout="orbit"` on a semantic container outside a gravity spot. Each direct HTML child is an item. The first item starts at the top. CSS `gap`, `--o-from`, `--o-range` and `--o-direction` configure spacing and angles. One child may take `.at-center`. Use `display: none` to remove a slot. If items cannot fit, a wrapping flex container keeps them reachable. During radial placement the runtime sets `data-orbit-flow` and uses CSS `translate` on the children.
 
 Switch that same container to `o-layout="flex"` or `o-layout="grid"` with `o-bind` for native Flexbox or Grid. Style tracks and alignment with CSS. On a lane inside a gravity spot, `grid` still means the satellite preset described below.
+
+Use logical padding and margins for RTL. The sweep stays clockwise unless `--o-direction: -1` reverses it. Use `--o-from: -90deg; --o-range: 180deg` for the upper semicircle. A child with `visibility: hidden` keeps its slot. Leave the positioning and `translate` properties available for the runtime and allow room for focus outlines.
 
 ## Declarative layouts
 
@@ -129,7 +134,7 @@ Add [`o-camera`](https://zumerlab.com/orbit/craft/declarative.html#camera) to th
 </div>
 ```
 
-Numeric attributes override CSS defaults. `o-yaw` and `o-pitch` rotate around the Y and X axes in degrees. Pitch ranges from −89 to 89. `o-zoom` sets the optical scale of the scene. A value of `1.1` enlarges it by 10%. `o-perspective` sets the viewing distance from 1 to 100,000 CSS pixels. Drag or use the arrow keys to rotate, + and − to zoom, and Home to restore the projection defined by the attributes.
+Use unitless numbers for camera attributes and CSS angles for `--o-yaw` and `--o-pitch`. Numeric attributes override CSS defaults. `o-yaw` and `o-pitch` rotate around the Y and X axes in degrees. Pitch ranges from −89 to 89. `o-zoom` sets the optical scale of the scene from 0.1 to 10. A value of `1.1` enlarges it by 10%. `o-perspective` sets the viewing distance from 1 to 100,000 CSS pixels. Drag or use the arrow keys to rotate, + and − to zoom, and Home to restore the projection defined by the attributes.
 
 ### Paths
 

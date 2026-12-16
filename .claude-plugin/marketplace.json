@@ -9,7 +9,7 @@
     {
       "name": "orbit",
       "source": "./",
-      "description": "Radial interfaces with Orbit 2: gauges, dials, knobs, radial menus, donut charts, progress rings."
+      "description": "Build Orbit 3 radial layouts and 3D scenes with declarative HTML and CSS. Switch between Orbit, Flexbox and Grid, draw gauges and use Orbit Kit controls."
     },
     {
       "name": "zumly",
@@ -17,7 +17,7 @@
         "source": "github",
         "repo": "zumerlab/zumly"
       },
-      "description": "Zooming user interfaces with Zumly: zoom into a trigger to open a view, depth and lateral navigation."
+      "description": "Build zoom navigation between HTML views with Zumly 1.3. Use declarative triggers, sibling navigation, accessible Back controls, gestures and custom transition drivers."
     },
     {
       "name": "pulse",

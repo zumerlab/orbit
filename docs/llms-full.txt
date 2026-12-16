@@ -1581,64 +1581,65 @@ Source: https://zumerlab.com/orbit/agents.html
 
 # AI agents
 
-Orbit has an agent skill: one file that teaches a coding agent the Orbit 3 model, so it writes a gauge or a radial menu with the right structure instead of improvising radial CSS.
+Choose a layout for ordinary controls, build a gauge with repeated ticks or turn a 3D scene with the camera. The Orbit 3 skill includes a working layout switcher.
 
-## Why a skill
+## ChatGPT and Claude chat
 
-Asked for a dial, an agent that does not know Orbit writes trigonometry by hand, or half remembers Orbit 1.x, where every system was 500px across. Both give layouts that break when the box changes size. The skill is a short set of instructions the agent loads when a task is about a radial interface. It is written for Orbit 3 and checked against the source, and its recipes were rendered in a browser before they went in.
+[Download Orbit skill (.txt)](https://zumerlab.com/orbit/orbit-skill.txt)
 
-## Install it
+Attach the file to a chat or add it to a project’s files. It includes the skill with its layout and camera reference. You can use it without repository access.
 
-Pick the one that matches your agent.
+Try this prompt with the file attached.
 
-### Claude Code plugin
+Use the attached Orbit 3 guide. Build a weekly schedule with seven checkboxes. Switch between Orbit, Grid and Flexbox using o-bind. Preserve the selected days at phone widths.
+
+If your workspace supports uploading a skill ZIP, keep `orbit/SKILL.md` and its companion files together. From the root of an Orbit checkout, package the committed skill with Git.
+
+```sh
+git archive --format=zip --output=orbit.zip HEAD:skills orbit
+```
+
+## Codex and other coding agents
+
+In your project, run the skills CLI and choose Codex, Cursor, Gemini CLI or GitHub Copilot.
+
+```sh
+npx skills add zumerlab/orbit --skill orbit
+```
+
+For a manual install, copy the entire [`skills/orbit/` folder](https://github.com/zumerlab/orbit/tree/main/skills/orbit) to `.agents/skills/orbit/` in a project that supports that path. Keep `references/` and `agents/` alongside `SKILL.md`.
+
+In Codex, start a task with `$orbit` to select the skill explicitly.
+
+## Claude Code
+
+In Claude Code 2.1.275 or newer, install the plugin from the Zumerlab catalog.
 
 ```sh
 /plugin install orbit --marketplace zumerlab/orbit
 ```
 
-This needs Claude Code 2.1.275 or later. `zumerlab/orbit` is the GitHub repository that holds the catalog for Orbit, Zumly, Pulse and SnapDOM; the plugin installed is `orbit`.
-
-### Skills CLI
+Alternatively, register the marketplace and install the plugin in two steps.
 
 ```sh
-npx skills add zumerlab/orbit
+/plugin marketplace add zumerlab/orbit
+/plugin install orbit@zumer
 ```
 
-### By hand
+Invoke the plugin with `/orbit:orbit`. For a project-only skill, copy the folder to `.claude/skills/orbit/` and use `/orbit`.
 
-Copy the [`skills/orbit/`](https://github.com/zumerlab/orbit/tree/main/skills/orbit) folder from the repository into `.claude/skills/orbit/` in your project, or into the skills folder your agent reads.
+## Which files to use
 
-If Orbit is already installed from npm, the folder is in the package, at `node_modules/@zumer/orbit/skills/orbit/`, and matches the version you have:
-
-```sh
-mkdir -p .claude/skills
-cp -r node_modules/@zumer/orbit/skills/orbit .claude/skills/
-```
-
-### Any other agent
-
-Give it one of these and ask it to read it before writing Orbit: [llms.txt](https://zumerlab.com/orbit/llms.txt), a short index of these docs with the model in a few lines, or the skill itself, as a raw file. [llms-full.txt](https://zumerlab.com/orbit/llms-full.txt) is every page as text.
-
-```
-https://zumerlab.com/orbit/llms.txt
-https://raw.githubusercontent.com/zumerlab/orbit/main/skills/orbit/SKILL.md
-```
+- The [skill](https://github.com/zumerlab/orbit/blob/main/skills/orbit/SKILL.md) explains the API and the [layout and camera reference](https://github.com/zumerlab/orbit/blob/main/skills/orbit/references/reference.md) covers specialized cases.
+- The npm package includes a snapshot in `node_modules/@zumer/orbit/skills/orbit/`. Check the project’s installed version. The repository and download may have newer guidance.
+- For assistants that can read URLs, start with [llms.txt](https://zumerlab.com/orbit/llms.txt) or search [llms-full.txt](https://zumerlab.com/orbit/llms-full.txt) for details.
 
 ## What it covers
 
-The skill is not copied here, so there is one place to keep right: [skills/orbit/SKILL.md](https://github.com/zumerlab/orbit/blob/main/skills/orbit/SKILL.md) on GitHub. In short:
-
-- when Orbit fits and when it does not, and when [Orbit Kit](https://zumerlab.com/orbit/kit/index.html) is the shorter way;
-- installing from npm or a CDN;
-- the model and the structure every layout needs, as in [How Orbit thinks](https://zumerlab.com/orbit/universe.html);
-- the angle, range and size controls used most;
-- `<o-arc>` and `<o-progress>`;
-- recipes: a progress ring with a label, a gauge with ticks and a needle, a radial menu, a donut chart, curved text;
-- the mistakes agents make most, and how `dev-orbit` reports them in the console;
-- the runtime API and notes for React, Vue, Svelte, Angular and Astro.
-
-A second file next to it, `references/reference.md`, lists the less common classes and properties. The agent opens it only when it needs them.
+- [The same HTML in Orbit, Flexbox and Grid](https://zumerlab.com/orbit/layouts.html), including label fitting, RTL, keyboard order and fallback at narrow widths.
+- Explicit rings, `o-repeat`, `o-bind`, charts, progress indicators and [Orbit Kit 2.2.0](https://zumerlab.com/orbit/kit/index.html).
+- [The 3D camera](https://zumerlab.com/orbit/craft/declarative.html#camera), local pointer coordinates and how to hand navigation between views to [Zumly](https://zumerlab.com/zumly/agents.html).
+- Frameworks, shadow DOM, reduced motion and debugging with `dev-orbit`.
 
 ## What the skill asks of agents
 
