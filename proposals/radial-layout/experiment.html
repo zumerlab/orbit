@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which boxes share the circle? · Radial layout experiment</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: #152e3e;
+      background: #f7f7f2;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    main { max-width: 56rem; margin: auto; padding: clamp(1rem, 4vw, 2rem); }
+    h1, h2, p { margin: 0; }
+    h1 { font: 600 clamp(2rem, 5vw, 3.15rem)/1.1 Georgia, serif; letter-spacing: -.03em; margin: .3em 0; }
+    h2 { font-size: 1.1rem; }
+    .kicker { font: 700 .78rem/1.4 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: #15624f; }
+    .controls, .checks { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; }
+    .controls { border-block: 1px solid #b5c6c9; margin: 1.25rem 0; padding: .75rem 0; }
+    label { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; min-height: 44px; cursor: pointer; }
+    select { max-width: 100%; min-height: 44px; padding: .4rem; color: inherit; background: white; border: 1px solid #8ba2ac; border-radius: .4rem; font: inherit; }
+    input { margin: 0; width: 1.2rem; height: 1.2rem; accent-color: #116653; }
+    :focus-visible { outline: 3px solid #7b37d1; outline-offset: 3px; }
+    .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+    section { min-width: 0; padding: 1rem; background: white; border: 1px solid #d1dce0; border-radius: 1rem; text-align: center; }
+    section p, footer { font-size: .94rem; color: #435b68; }
+    .stage {
+      --inset: 22px;
+      --ink: #244968;
+      display: grid;
+      place-items: center;
+      position: relative;
+      container-type: inline-size;
+      width: min(calc(100% - 16px), 284px);
+      aspect-ratio: 1;
+      margin: 1.2rem auto;
+      outline: 1px dashed #c7d3d8;
+    }
+    .stage::before { content: ""; position: absolute; inset: var(--inset); border-radius: 50%; outline: 1px solid #9baeb6; }
+    .stage button {
+      grid-area: 1 / 1;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      margin: 0;
+      font: 650 16px/1 system-ui, sans-serif;
+      color: white;
+      border: 0;
+      background: var(--ink);
+      border-radius: 22px;
+      cursor: pointer;
+    }
+    .stage button[data-key="B"] { background: #ad441b; }
+    .stage button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px white, 0 0 0 2px var(--ink); }
+    .stage .pointer {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      translate: -50% -50%;
+      width: 20px;
+      height: 22px;
+      background: #b14a21;
+      clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%);
+    }
+    /* A real CSS baseline. The container is square, each button starts at its center. */
+    #css button {
+      --radius: calc(50cqi - 22px);
+      --angle: calc(1turn * (sibling-index() - 1) / sibling-count());
+      translate: calc(var(--radius) * sin(var(--angle)))
+                 calc(-1 * var(--radius) * cos(var(--angle)));
+    }
+    #model { --ink: #116653; }
+    #model button { translate: var(--x) var(--y); }
+    output { display: block; font-variant-numeric: tabular-nums; font-weight: 600; }
+    #finding { margin: 1rem 0; }
+    footer { border-top: 1px solid #b5c6c9; padding-top: 1rem; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="kicker">CSS layout · Independent experiment</p>
+    <h1>Which boxes share the circle?</h1>
+    <p>Change B from <code>display: none</code> to “Removed”. Watch the angle from A to C.
+      Then widen D to see how the labels affect the shared radius.</p>
+    <noscript>Enable JavaScript to run this comparison. All code is in this file.</noscript>
+    <div class="controls">
+      <label>Button B
+        <select id="state">
+          <option value="visible">Visible</option>
+          <option value="none" selected>display: none</option>
+          <option value="hidden">visibility: hidden</option>
+          <option value="removed">Removed</option>
+        </select>
+      </label>
+      <div class="checks">
+        <label><input id="wide" type="checkbox"> Widen D</label>
+        <label><input id="pointer" type="checkbox"> Add absolute pointer</label>
+      </div>
+    </div>
+    <div class="panels">
+      <section aria-labelledby="css-title">
+        <h2 id="css-title">CSS sibling functions</h2>
+        <p>Elements · radius based on 44px</p>
+        <div id="css" class="stage" role="group" aria-labelledby="css-title"></div>
+        <output id="css-result" aria-live="off"></output>
+      </section>
+      <section aria-labelledby="model-title">
+        <h2 id="model-title">In-flow boxes</h2>
+        <p>JavaScript · measured button sizes</p>
+        <div id="model" class="stage" role="group" aria-labelledby="model-title"></div>
+        <output id="model-result" aria-live="off"></output>
+      </section>
+    </div>
+    <p id="finding" role="status"></p>
+    <footer>Both panels use Grid and translations. The dashed square is the content box.
+      Each reading measures the rendered button centers clockwise from the top.
+      Press a button to mark it, or use Tab to check focus order.
+      The second panel simulates one possible layout rule. It requires no library or network access.</footer>
+  </main>
+  <script>
+    // Fixed, untransformed, zero-margin boxes in this fixture. Other sizes passed
+    // to this function represent independently resolved margin boxes.
+    function distribute(width, height, boxes, start = 0, sweep = 360) {
+      if (!boxes.length) return { radius: 0, points: [] };
+      const w = Math.max(...boxes.map(box => box.width));
+      const h = Math.max(...boxes.map(box => box.height));
+      const radius = Math.max(0, Math.min(width - w, height - h) / 2);
+      const intervals = Math.abs(sweep) === 360 ? boxes.length : Math.max(1, boxes.length - 1);
+      const points = boxes.map((_, index) => {
+        const angle = (start + sweep * index / intervals) * Math.PI / 180;
+        return { x: width / 2 + radius * Math.sin(angle), y: height / 2 - radius * Math.cos(angle) };
+      });
+      return { radius, points };
+    }
+
+    const css = document.querySelector('#css');
+    const model = document.querySelector('#model');
+    const state = document.querySelector('#state');
+    const wide = document.querySelector('#wide');
+    const pointer = document.querySelector('#pointer');
+    const supported = CSS.supports('(width: 1cqi) and (order: sibling-index()) and (order: sibling-count()) and (translate: calc(1px * sin(1turn)) calc(1px * cos(1turn)))');
+    if (!supported) {
+      css.hidden = true;
+      document.querySelector('#css-result').textContent = 'This browser lacks CSS sibling counting, container units or trigonometry.';
+    }
+
+    const panels = [css, model].map(stage => {
+      const buttons = [...'ABCD'].map(key => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = button.dataset.key = key;
+        button.setAttribute('aria-pressed', 'false');
+        button.onclick = () => button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') !== 'true');
+        stage.append(button);
+        return button;
+      });
+      const marker = document.createElement('span');
+      marker.className = 'pointer';
+      marker.setAttribute('aria-hidden', 'true');
+      return { stage, buttons, marker };
+    });
+
+    function update() {
+      for (const {stage, buttons: [, b, c, d], marker} of panels) {
+        if (state.value === 'removed') b.remove();
+        else if (!b.isConnected) stage.insertBefore(b, c);
+        b.style.display = state.value === 'none' ? 'none' : '';
+        b.style.visibility = state.value === 'hidden' ? 'hidden' : '';
+        d.textContent = wide.checked ? 'Details' : 'D';
+        d.style.width = wide.checked ? '100px' : '';
+        if (pointer.checked) stage.append(marker);
+        else marker.remove();
+      }
+      render();
+    }
+
+    function measure(stage) {
+      const area = stage.getBoundingClientRect();
+      const angles = [];
+      let radius;
+      for (const button of stage.querySelectorAll('button')) {
+        if (!button.getClientRects().length || getComputedStyle(button).visibility === 'hidden') continue;
+        const rect = button.getBoundingClientRect();
+        const x = rect.x + rect.width / 2 - area.x - area.width / 2;
+        const y = rect.y + rect.height / 2 - area.y - area.height / 2;
+        radius = Math.round(Math.hypot(x, y));
+        angles.push(button.dataset.key + ' ' + Math.round(360 + Math.atan2(x, -y) * 180 / Math.PI) % 360 + '°');
+      }
+      document.getElementById(stage.id + '-result').textContent = angles.join(' · ') + ' | r = ' + radius + 'px';
+    }
+
+    function render() {
+      const {width, height} = model.getBoundingClientRect();
+      const items = Array.from(model.children).filter(child =>
+        child.getClientRects().length && !['absolute', 'fixed'].includes(getComputedStyle(child).position));
+      const {radius, points} = distribute(width, height, items.map(item => item.getBoundingClientRect()));
+      model.style.setProperty('--inset', (width / 2 - radius) + 'px');
+      items.forEach((item, index) => {
+        item.style.setProperty('--x', (points[index].x - width / 2) + 'px');
+        item.style.setProperty('--y', (points[index].y - height / 2) + 'px');
+      });
+      if (supported) measure(css);
+      measure(model);
+      const findings = {
+        visible: 'B occupies a slot in both groups.',
+        none: 'B remains an element but generates no box. Three in-flow boxes share the circle at 120° intervals.',
+        hidden: 'B still generates a box. Its place is reserved even though it is invisible.',
+        removed: 'Removing B removes both the element and its box.'
+      };
+      document.querySelector('#finding').textContent = findings[state.value]
+        + (pointer.checked ? ' The absolute pointer adds an element, but takes no in-flow slot.' : '')
+        + (wide.checked ? ' D is 56px wider. The model reduces the common radius by 28px.' : '');
+    }
+    document.querySelector('.controls').addEventListener('change', update);
+    update();
+    new ResizeObserver(render).observe(model);
+  </script>
+</body>
+</html>
