@@ -1,6 +1,6 @@
 ---
 name: orbit
-description: Builds radial and 3D interfaces with Orbit 2 (@zumer/orbit) in plain HTML or any framework. Use for gauges, dials, knobs, radial menus, donut charts, progress rings, watch faces, compasses, curved labels, spheres, helices and items arranged around a center. Covers Orbit layout switches, label fitting, forces, synchronized rings, camera focus, custom paths and links between systems. Use when code mentions @zumer/orbit, bigbang, gravity-spot, orbit-N, satellite, capsule, o-arc, o-progress, o-layout or dev-orbit.
+description: Builds radial and 3D interfaces with Orbit 2 (@zumer/orbit) in plain HTML or any framework. Use for gauges, dials, knobs, radial menus, donut charts, progress rings, watch faces, compasses, curved labels, spheres, helices and items arranged around a center. Covers Orbit layout switches, label fitting, forces, synchronized rings, 3D camera controls, custom paths and links between systems. Use when code mentions @zumer/orbit, bigbang, gravity-spot, orbit-N, satellite, capsule, o-arc, o-progress, o-layout, o-camera or dev-orbit.
 ---
 
 # Orbit
@@ -11,7 +11,7 @@ Orbit arranges HTML around a center in two or three dimensions. CSS handles the 
 
 - Use it for anything arranged around a center: gauges, dials, knobs, radial menus, donut and pie charts, progress rings, watch faces, compasses, curved labels, items on a circle.
 - Use Flexbox for a row or column, Grid for a matrix and Orbit when position around a center matters. [Compare the same six colors in all three layouts](https://zumerlab.com/orbit/layouts.html).
-- For 3D, use a tilted ring for a dial, a sphere for a cloud of markers or a helix for a sequence. Orbit can handle camera input. Your application supplies the data and selection state.
+- For 3D, use a tilted ring for a dial, a sphere for a cloud of markers or a helix for a sequence. Orbit's camera controls a single 3D projection. Use [Zumly](https://github.com/zumerlab/zumly) for zoom navigation between views.
 - If a ready-made component fits, Orbit Kit is the shortcut. It is a separate package with one tag per component (`<o-gauge>`, `<o-knob>`, `<o-donut>`, `<o-menu>`, `<o-clock>` and more): `npm install @zumer/orbit @zumer/orbit-kit`, then `import '@zumer/orbit-kit'` after the two Orbit imports. Docs: https://zumerlab.com/orbit/kit/
 
 ## Install
@@ -105,11 +105,11 @@ Choose the behavior by what the user needs. See [attribute details and examples]
 
 | Goal | Start with |
 | --- | --- |
-| [Switch views](https://zumerlab.com/orbit/craft/declarative.html#layouts) | `o-layout="ring"`, `list` or `grid`. Add `.depth` to the gravity spot for `sphere` and `helix`. |
+| [Switch layouts](https://zumerlab.com/orbit/craft/declarative.html#layouts) | `o-layout="ring"`, `list` or `grid`. Add `.depth` to the gravity spot for `sphere` and `helix`. |
 | [Fit different label widths](https://zumerlab.com/orbit/craft/declarative.html#fit) | `o-layout="fit"` on a flat ring. Use `o-fit-gap` for clearance. |
 | [Group related marks](https://zumerlab.com/orbit/craft/declarative.html#forces) | `o-layout="force"` on the ring, `o-attract="hub"` on a satellite with a sibling named `id="hub"`. |
 | [Synchronize motion](https://zumerlab.com/orbit/craft/declarative.html#time) | `id="driver" o-period="60s"` on one ring, `o-sync="driver" o-ratio="1/12"` on another. This measures elapsed time. |
-| [Reveal detail on zoom](https://zumerlab.com/orbit/craft/declarative.html#focus) | `o-camera` on the universe, `o-focus="2"` on a satellite button, `o-min-zoom="2"` on the detail. |
+| [Adjust the 3D camera](https://zumerlab.com/orbit/craft/declarative.html#camera) | Put `o-camera` on the bigbang. Set `o-yaw` and `o-pitch` in degrees, `o-zoom` as optical scale and `o-perspective` in CSS pixels. |
 | [Follow a curve](https://zumerlab.com/orbit/craft/declarative.html#paths) | `o-layout="spiral" o-turns="3"` or `o-layout="path" o-path="M0 0 Q50 80 100 0"` on a ring. |
 | [Connect systems](https://zumerlab.com/orbit/craft/declarative.html#links) | `o-center` moves a gravity spot, `o-aim` points a mark and `o-link` joins two targets by ID. |
 
@@ -256,7 +256,7 @@ Curved text (titles along a ring, labels that read upright at the bottom) is in 
 
 ## Spatial layouts
 
-Use matching CSS and JS from a build that includes `Orbit.camera`. Keep the usual hierarchy and add `depth` to the gravity spot. Put `sphere` or `helix` on a ring to distribute satellites in 3D. A plain ring can tilt with the same controls.
+Keep the usual hierarchy and add `depth` to the gravity spot. Put `sphere` or `helix` on a ring to distribute satellites in 3D. A plain ring can tilt with the same controls. Use either the [declarative camera](references/reference.md#camera) or the JavaScript controller below on a given bigbang.
 
 ```html
 <div class="bigbang orbit-camera" id="coil" aria-label="Helix">

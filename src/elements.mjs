@@ -140,16 +140,11 @@ export function vscodeHtmlData() {
       { name: 'o-sync', description: 'Follow the angle of the timed ring with this ID in the same document or shadow root.' },
       { name: 'o-ratio', description: 'Turns per turn of the driving ring. Use a signed number or a fraction such as 1/12. Default 1.' },
 
-      { name: 'o-camera', description: 'Enable an interactive camera on this .bigbang.', valueSet: 'v' },
+      { name: 'o-camera', description: 'Rotate and scale the 3D projection of one .bigbang.', valueSet: 'v' },
       { name: 'o-yaw', description: 'Initial camera rotation around the vertical axis in degrees.' },
       { name: 'o-pitch', description: 'Initial camera tilt around the horizontal axis in degrees, from -89 to 89.' },
       { name: 'o-zoom', description: 'Initial camera magnification from 0.1 to 10.' },
       { name: 'o-perspective', description: 'Camera perspective distance in CSS pixels, from 1 to 100000.' },
-      { name: 'o-focus', description: 'Center the camera on this satellite at the given zoom. Leave empty to double the current zoom.' },
-      { name: 'o-back', description: 'Go back one step in the camera focus history.', valueSet: 'v' },
-      { name: 'o-reset', description: 'Restore the initial camera view and clear the focus history.', valueSet: 'v' },
-      { name: 'o-min-zoom', description: 'Show this element at or above the specified camera zoom.' },
-      { name: 'o-max-zoom', description: 'Show this element below the specified camera zoom.' },
       { name: 'data-depth', description: 'Depth steps behind the front plane for a layer, satellite or vector in .depth.', values: Array.from({ length: 9 }, (_, n) => ({ name: String(n) })) },
     ],
     tags: elements.map(element => ({

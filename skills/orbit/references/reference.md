@@ -108,11 +108,22 @@ A driving ring makes one turn per `o-period` at `o-speed="1"`. Durations accept 
 
 The example tracks elapsed time from layout. `o-paused` stops a driver and its followers. A paused follower catches up on resume. Hidden pages and reduced motion pause the clock. The CSS `rotate` property turns the entire ring. Use `rotate: calc(-1 * var(--o-time-angle))` inside a capsule to keep a label upright.
 
-### Focus
+### Camera
 
-Add `o-camera` to the bigbang for automatic camera controls. Use either this attribute or `Orbit.camera()` on a given box. Numeric `o-yaw`, `o-pitch`, `o-zoom` and `o-perspective` override CSS defaults. A button with `o-focus="2.5"` inside a satellite centers it at 2.5×. Bare `o-focus` doubles the current zoom. Style the active satellite with `[data-orbit-focused]`.
+Add [`o-camera`](https://zumerlab.com/orbit/craft/declarative.html#camera) to the bigbang for interactive control of a single 3D projection. Choose either this attribute or [`Orbit.camera()`](#camera-and-coordinates) per universe. Use [Zumly](https://github.com/zumerlab/zumly) for zoom navigation between views.
 
-Place `o-min-zoom="2"` on detail shown at 2× and above, and `o-max-zoom="2"` on its summary below 2×. Keep the satellite visible. Put buttons with `o-back` and `o-reset` inside the camera, beside the gravity spot. Escape goes back and Home on the camera resets.
+```html
+<div class="bigbang" o-camera o-yaw="-30" o-pitch="18" o-zoom="1.1" o-perspective="900"
+     aria-label="Sphere" style="width: min(100%, 300px)">
+  <div class="gravity-spot depth">
+    <div class="orbit-8 sphere">
+      <div class="satellite orbit-lit" o-repeat="48"></div>
+    </div>
+  </div>
+</div>
+```
+
+Numeric attributes override CSS defaults. `o-yaw` and `o-pitch` rotate around the Y and X axes in degrees. Pitch ranges from −89 to 89. `o-zoom` sets the optical scale of the scene. A value of `1.1` enlarges it by 10%. `o-perspective` sets the viewing distance from 1 to 100,000 CSS pixels. Drag or use the arrow keys to rotate, + and − to zoom, and Home to restore the projection defined by the attributes.
 
 ### Paths
 

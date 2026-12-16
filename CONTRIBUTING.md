@@ -19,22 +19,23 @@ npm run docs
 | `src/scss/_depth.scss`, `_spatial.scss` | Layer offsets, tilted rings, the shared camera, spheres, helices and lit markers. |
 | `src/js/orbit-layout.js` | Discovers rings, assigns indices and weighted spacing, and batches DOM updates per frame. |
 | `src/js/orbit-dom.js`, `orbit-repeat.js`, `orbit-diagnostics.js` | Shared DOM helpers, expansion of `o-repeat` and developer checks for collisions and 3D controls. |
-| `src/js/orbit-geometry.js`, `orbit-camera.js` | Mark positions, projection, local pointer coordinates and interactive camera controls. |
+| `src/js/orbit-geometry.js`, `orbit-camera.js` | Mark positions, projection, local pointer coordinates and both camera entry points, `o-camera` and `Orbit.camera()`. |
 | `src/js/orbit-controls.js`, `src/scss/_presets.scss` | Bind native controls with `o-bind`, switch layouts with `o-layout` and animate satellite transforms. |
 | `src/js/orbit-fit.js`, `orbit-forces.js`, `orbit-paths.js` | Measure labels, settle force layouts and sample curves. The matching SCSS partials apply positions. |
-| `src/js/orbit-time.js`, `orbit-focus.js`, `orbit-links.js` | Synchronize rings, focus the camera and connect targets across universes. |
+| `src/js/orbit-time.js`, `orbit-links.js` | Synchronize rings and connect targets across universes. |
 | `src/js/orbit-base.js`, `orbit-arc.js`, `orbit-progress.js` | The `<o-arc>` and `<o-progress>` elements and their SVG paths. |
 | `src/js/orbit-resize.js` | Assembles the public `Orbit` API, including `ready()`, `refresh()` and `resize()`. |
 | `src/types/` | TypeScript declarations, copied to `dist/`. Update them with any public API change. |
 | `src/elements.mjs` | Attributes and CSS properties of the custom elements. The build turns it into `custom-elements.json` and the VS Code data file. |
 | `docs/` | The documentation site (plain HTML, GitHub Pages). `docs/demos/` has the full-page examples. `npm run docs:sync` copies the build into `docs/orbit/`. |
 | [`docs/layouts.html`](docs/layouts.html) | Editable comparison of one color picker in Flexbox, Grid and Orbit. |
-| [`docs/craft/declarative.html`](docs/craft/declarative.html) | Editable examples for layout switches, fitting, forces, time, focus, paths and links. |
+| [`docs/craft/declarative.html`](docs/craft/declarative.html) | Editable examples for layout switches, fitting, forces, time, the [3D camera](docs/craft/declarative.html#camera), paths and links. |
 | `test/` | Package, browser, shadow DOM, layout, spatial and demo tests. |
 
 ## Guidelines
 
 - Keep the metaphor consistent: the `.bigbang` is the space, the `.gravity-spot` reaches it, rings are lanes. New features should size themselves from that, not from fixed pixels.
+- Keep the Orbit camera scoped to a single 3D projection. `o-yaw`, `o-pitch`, `o-zoom` and `o-perspective` control orientation, optical scale and viewing distance. [Zumly](https://github.com/zumerlab/zumly) handles navigation between views.
 - Library defaults that people commonly override belong in zero-specificity `:where()` rules, or in the `.gravity-spot` defaults so they cascade.
 - When a mistake is easy to make, report it once with `warnOnce()` from `orbit-dom.js`, with the fix in the message. Structural checks run only inside `.dev-orbit`.
 - Write code, comments and demo text in English.
@@ -50,7 +51,7 @@ BROWSERS=chromium,firefox,webkit npm test
 
 `npm test` compiles first and uses Chromium unless `BROWSERS` is set. For a focused run after compiling, use `npm run test:package`, `npm run test:browser`, `npm run test:shadow`, `npm run test:layout` or `npm run test:spatial`. The spatial suite checks 3D geometry, projection and camera input.
 
-Run `npm run test:declarative` after compiling to check all seven declarative features. For a single feature, run its module directly, for example `node test/time.mjs`. Use `BROWSERS=chromium,firefox,webkit` for cross-browser checks.
+Run `npm run test:declarative` after compiling to check all seven declarative features. To check just the camera attributes, run `node test/declarative-camera.mjs`. Use `BROWSERS=chromium,firefox,webkit` for cross-browser checks.
 
 Run `npm run test:demos` separately in a second terminal with the docs server running. It checks the gallery, inspectors, benchmark, observatory, layout comparison and declarative examples in Chromium. If you change the server port, set the same `PORT` for the tests.
 

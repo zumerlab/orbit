@@ -262,7 +262,7 @@ The [seven editable examples](docs/craft/declarative.html) use HTML, CSS and the
 | Fit a menu | Put `auto-fit` on a ring with satellite buttons. Set the minimum gap with `o-fit-gap`. Crowded labels wrap inward, then fall back to a scrollable list. |
 | Attract particles | Use `o-layout="force"` with `o-gravity` and `o-repel`. Use `o-pin`, `o-mass` and `o-attract` on individual satellites. |
 | Synchronize rings | Set `id="seconds" o-period="60s"` on a driver and `o-sync="seconds" o-ratio="1/60"` on a follower for a one-hour cycle. |
-| Reveal detail | Put `o-camera` on the universe, `o-focus="3"` on a satellite button, `o-min-zoom="2"` on its details and `o-back` on a button to return. |
+| [Adjust the 3D camera](docs/craft/declarative.html#camera) | Put `o-camera` on the universe. Try `o-yaw="-30" o-pitch="18" o-zoom="1.1" o-perspective="900"`. |
 | Follow a curve | Use `spiral`, `logarithmic`, `fibonacci`, `superellipse`, `torus`, `bezier` or `path`. Pass SVG path data via `o-path`. |
 | Connect systems | Give the ends IDs. Use `o-center` on a gravity spot, `o-aim` on a mark and `o-link="alpha beta"` on a connector. |
 
@@ -292,7 +292,9 @@ A layer can be a whole system, ring, label and face together: make it a nested `
 
 ### Place HTML in 3D
 
-Add a camera to turn the entire scene. Tilt individual rings with `--o-tilt-x`, `--o-tilt-y` and `--o-tilt-z`. A satellite or vector can have its own `--o-z` offset in pixels relative to the ring.
+Orbit's camera controls a single 3D projection. Set `o-yaw` and `o-pitch` in degrees, `o-zoom` as the optical scale of the scene and `o-perspective` as the viewing distance in CSS pixels. Use [Zumly](https://github.com/zumerlab/zumly) for zoom navigation between views.
+
+Tilt individual rings with `--o-tilt-x`, `--o-tilt-y` and `--o-tilt-z`. A satellite or vector can have its own `--o-z` offset in pixels relative to the ring. For programmatic camera controls, use `Orbit.camera()` in place of the `o-camera` attribute.
 
 ```html
 <div class="bigbang orbit-camera" id="sky">

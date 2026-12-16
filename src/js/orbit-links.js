@@ -147,9 +147,8 @@ function watch(state) {
   };
   links.resize = new view.ResizeObserver(queue);
   links.styles = new view.MutationObserver(records => {
-    // Ignore our own properties and driver writes. Camera panning can also
-    // happen on its own, e.g. selecting another mark at the same zoom.
-    const authored = text => (text || '').replace(/--o-layout-(?!focus-)[\w-]+:[^;]+;?\s*/g, '').trim();
+    // Ignore our own properties and driver writes.
+    const authored = text => (text || '').replace(/--o-layout-[\w-]+:[^;]+;?\s*/g, '').trim();
     if (records.some(({ target, attributeName, oldValue }) => attributeName !== 'style' ||
       authored(oldValue) !== authored(target.getAttribute('style')))) queue();
   });
@@ -200,7 +199,7 @@ export function updateLinks(state) {
     links.watched = watched;
     for (const element of watched) {
       links.styles.observe(element, { attributes: true, attributeOldValue: true,
-        attributeFilter: ['style', 'hidden', 'class', 'data-orbit-zoom-hidden'] });
+        attributeFilter: ['style', 'hidden', 'class'] });
       if (!element.hasAttribute('o-link')) links.resize.observe(element);
     }
     links.motion();

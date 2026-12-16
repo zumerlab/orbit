@@ -1,4 +1,5 @@
 import { cssNumber } from './orbit-layout.js';
+import { syncControls } from './orbit-controls.js';
 
 const CAMERA = Symbol.for('zumer.orbit.camera.v1');
 const defaults = { yaw: 0, pitch: 0, zoom: 1, perspective: 900 };
@@ -106,6 +107,10 @@ function bindControls(box, state, set, reset) {
 
 /** Control a camera with CSS properties on the universe, leaving its geometry unchanged. */
 export function camera(bigbang, options = {}) {
+  return createCamera(bigbang, options).handle;
+}
+
+function createCamera(bigbang, options) {
   const view = bigbang?.ownerDocument?.defaultView;
   const box = view && bigbang.style ? bigbang : null;
   box?.[CAMERA]?.destroy();
@@ -162,5 +167,42 @@ export function camera(bigbang, options = {}) {
     },
   };
   if (box) box[CAMERA] = handle;
-  return handle;
+  return { handle, start };
+}
+
+// One controller per opted-in universe. The initial CSS values are the
+// fallback when an attribute is removed. Home restores the authored settings.
+export function updateCameras(state, scan) {
+  if (scan) {
+    const boxes = state.scope.querySelectorAll('.bigbang[o-camera]');
+    if (!boxes.length) return disposeCameras(state);
+    const cameras = state.cameras ??= new Map();
+    for (const [box, instance] of cameras) {
+      if (box.matches('.bigbang[o-camera]') && box.getRootNode() === state.scope) continue;
+      instance.handle.destroy();
+      cameras.delete(box);
+    }
+    for (const box of boxes) {
+      if (cameras.has(box)) continue;
+      const { handle, start } = createCamera(box, {
+        onChange: () => syncControls(state, false, box),
+      });
+      cameras.set(box, { handle, start, css: { ...start } });
+    }
+  }
+  // Reapply only edited parameters. A layout pass must not undo a drag.
+  for (const [box, { handle, start, css }] of state.cameras) {
+    const next = {};
+    for (const key of Object.keys(defaults)) {
+      const raw = box.getAttribute('o-' + key)?.trim();
+      const value = raw && Number.isFinite(+raw) ? +raw : css[key];
+      if (value !== start[key]) next[key] = start[key] = value;
+    }
+    handle.set(next);
+  }
+}
+
+export function disposeCameras(state) {
+  for (const { handle } of state.cameras?.values() || []) handle.destroy();
+  state.cameras = null;
 }
