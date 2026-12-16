@@ -77,9 +77,30 @@ function packRow(items, placed, radius, { from, direction, range, gap, gapY, dir
   trial(limit, lo);
 }
 
-function gapSize(value, extent) {
+function gapSize(ring, value, extent) {
+  // A computed length-percentage can still be a calc(), min() or clamp().
+  // Supply the percentage basis and let the browser resolve the expression.
+  if (value.includes('(')) {
+    const length = value.replace(/([\d.]+(?:e[+-]?\d+)?)%/gi, (_, n) => (n * extent / 100) + 'px');
+    return cssNumber(ring, length, 0, 'length');
+  }
   const size = parseFloat(value) || 0;
   return value.endsWith('%') ? size * extent / 100 : size;
+}
+
+// Pack each positive margin as space around the border box. Absolute
+// positioning already adds the leading margins, so offset the translation
+// to put the center of the entire margin box at the computed point.
+function marginBox(element, view, width, height) {
+  const style = view.getComputedStyle(element);
+  const left = parseFloat(style.marginLeft) || 0;
+  const top = parseFloat(style.marginTop) || 0;
+  const extraX = Math.max(0, left) + Math.max(0, parseFloat(style.marginRight) || 0);
+  const extraY = Math.max(0, top) + Math.max(0, parseFloat(style.marginBottom) || 0);
+  return {
+    width: width + extraX, height: height + extraY,
+    dx: extraX / 2 + Math.min(0, left), dy: extraY / 2 + Math.min(0, top)
+  };
 }
 
 function layout(ring, { items: members, box, direct }, view) {
@@ -93,6 +114,15 @@ function layout(ring, { items: members, box, direct }, view) {
   const top = direct ? parseFloat(style.paddingTop) : 0;
   const boxWidth = box?.clientWidth ?? view.innerWidth;
   const boxHeight = box?.clientHeight ?? view.innerHeight;
+  // Resolve percentages and shrink-to-fit sizes against the actual absolute
+  // containing block before packing. Measuring flex boxes here can alternate
+  // between fallback and radial placement on every ResizeObserver callback.
+  let invalid = false;
+  if (direct && members.size && !ring.hasAttribute('data-orbit-flow')) {
+    ring.setAttribute('data-orbit-flow', '');
+    // Intrinsically sized containers can collapse when children leave flow.
+    invalid = ring.clientWidth < boxWidth || ring.clientHeight < boxHeight;
+  }
   const width = boxWidth - left - (direct ? parseFloat(style.paddingRight) : 0);
   const height = boxHeight - top - (direct ? parseFloat(style.paddingBottom) : 0);
   const options = {
@@ -100,19 +130,21 @@ function layout(ring, { items: members, box, direct }, view) {
     from: cssNumber(ring, style.getPropertyValue('--o-from'), 0, 'angle'),
     direction: cssNumber(ring, style.getPropertyValue('--o-direction'), 1) < 0 ? -1 : 1,
     range: Math.max(0, Math.min(360, cssNumber(ring, style.getPropertyValue('--o-range'), 360, 'angle'))),
-    gap: gapSize(style.columnGap, width),
-    gapY: gapSize(direct ? style.rowGap : style.columnGap, height)
+    gap: gapSize(ring, style.columnGap, width),
+    gapY: gapSize(ring, direct ? style.rowGap : style.columnGap, height)
   };
   const items = [];
   let radius = Math.floor(Math.min(ring.offsetWidth, ring.offsetHeight) / 2);
-  let area = 0, rowHeight = 0, invalid = false;
+  let area = 0, rowHeight = 0;
   for (const element of members) {
     // offset sizes ignore ancestor transforms. Round outwards for fractional text metrics.
     // Inline SVG roots have CSS boxes but no offsetWidth or offsetHeight.
     const rect = element.offsetWidth == null ? element.getBoundingClientRect() : null;
-    const w = rect ? rect.width : element.offsetWidth, h = rect ? rect.height : element.offsetHeight;
-    if (!w || !h) { place(element, null); continue; }
-    const item = { element, w: (w + 1) / 2, h: (h + 1) / 2 };
+    const ew = rect ? rect.width : element.offsetWidth, eh = rect ? rect.height : element.offsetHeight;
+    if (!ew || !eh) { place(element, null); continue; }
+    const { width: w, height: h, dx, dy } = direct
+      ? marginBox(element, view, ew, eh) : { width: ew, height: eh };
+    const item = { element, w: (w + 1) / 2, h: (h + 1) / 2, dx, dy };
     if (direct && element.classList.contains('at-center')) {
       if (options.center || w > width || h > height) invalid = true;
       if (options.center) place(options.center.element, null);
@@ -135,22 +167,15 @@ function layout(ring, { items: members, box, direct }, view) {
       radius = Math.max(0, radius - inset);
     }
   }
-  let overflow = invalid || placed.length !== items.length;
-  let origin;
+  const overflow = invalid || placed.length !== items.length;
+  function origin(item) {
+    if (direct && !overflow) return { x: left + width / 2 - item.dx + 'px', y: top + height / 2 - item.dy + 'px' };
+  }
   if (direct) {
-    // Intrinsically sized containers can collapse when their children leave
-    // flow. Check once on entry, before ResizeObserver can start a loop.
-    if (!overflow && (items.length || options.center) && !ring.hasAttribute('data-orbit-flow')) {
-      ring.setAttribute('data-orbit-flow', '');
-      overflow = ring.clientWidth < boxWidth || ring.clientHeight < boxHeight;
-    }
-    if (!overflow && (items.length || options.center)) {
-      origin = { x: left + width / 2 + 'px', y: top + height / 2 + 'px' };
-    }
-    ring.toggleAttribute('data-orbit-flow', !!origin);
-    if (options.center) place(options.center.element, overflow ? null : options.center, origin);
+    ring.toggleAttribute('data-orbit-flow', !overflow && !!(items.length || options.center));
+    if (options.center) place(options.center.element, overflow ? null : options.center, origin(options.center));
   } else flow(ring, overflow);
-  items.forEach(({ element }, i) => place(element, overflow ? null : placed[i], origin));
+  items.forEach((item, i) => place(item.element, overflow ? null : placed[i], origin(item)));
 }
 
 // One observer per scope. A rectangular universe can narrow without its

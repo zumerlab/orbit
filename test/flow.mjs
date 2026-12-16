@@ -152,6 +152,51 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     await ready();
     assert.equal(await tools.getAttribute('data-orbit-flow'), '');
 
+    // Percentage widths resolve against the padding box in absolute
+    // positioning, but the content box in the wrapping fallback.
+    await page.evaluate(() => {
+      const padded = document.body.appendChild(document.createElement('div'));
+      padded.id = 'padded';
+      padded.setAttribute('o-layout', 'orbit');
+      padded.style.cssText = 'width:300px;height:300px;padding:40px';
+      padded.innerHTML = '<button style="width:80%;height:44px">Chapter</button>';
+    });
+    const padded = page.locator('#padded');
+    const stable = async (width, position) => {
+      await padded.evaluate((el, w) => { el.style.width = w + 'px'; }, width);
+      await ready();
+      const frames = await padded.evaluate(async el => {
+        const samples = [];
+        for (let i = 0; i < 6; i++) {
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          samples.push(getComputedStyle(el.firstElementChild).position);
+        }
+        return samples;
+      });
+      assert.deepEqual(frames, Array(6).fill(position), 'no oscillation at ' + width + 'px');
+    };
+    await stable(300, 'static');
+    await stable(500, 'absolute');
+    await stable(300, 'static');
+
+    await padded.evaluate(el => {
+      el.style.cssText = 'width:180px;height:180px;gap:calc(10% + 20px)';
+      el.innerHTML = '<button style="width:50px;height:50px">Tag</button>'.repeat(4);
+    });
+    await ready();
+    assert.equal(await padded.getAttribute('data-orbit-flow'), null, '38px gap does not fit');
+    await padded.evaluate(el => {
+      el.style.gap = '8px';
+      for (const child of el.children) child.style.margin = '12px';
+    });
+    await ready();
+    assert((await padded.evaluate(read)).every(item => item.inside), 'margins cannot push controls outside');
+    await padded.evaluate(el => { el.style.width = el.style.height = '320px'; });
+    await ready();
+    const spaced = await padded.evaluate(read);
+    assert(spaced.every(item => item.inside && item.position === 'absolute'));
+    assert(spaced.every(item => Math.abs(item.radius - 122) < .5), 'radius reserves both margins');
+
     await page.evaluate(({ css, styles, menu }) => {
       const shadow = document.body.appendChild(document.createElement('section')).attachShadow({ mode: 'open' });
       shadow.innerHTML = `<style>${css}${styles}</style>${menu}`;
