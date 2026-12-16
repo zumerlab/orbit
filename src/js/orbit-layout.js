@@ -5,6 +5,13 @@ import { composedClosest, orbitNumber, warnOnce } from './orbit-dom.js';
 import { registerProperties } from './orbit-properties.js';
 import { expandRepeats } from './orbit-repeat.js';
 import { checkCollisions } from './orbit-diagnostics.js';
+import { bindControls, syncControls, configureLayout } from './orbit-controls.js';
+import { updatePaths, disposePaths } from './orbit-paths.js';
+import { updateFit, disposeFit } from './orbit-fit.js';
+import { updateForces, disposeForces } from './orbit-forces.js';
+import { updateTime, disposeTime } from './orbit-time.js';
+import { updateFocus, disposeFocus } from './orbit-focus.js';
+import { updateLinks, disposeLinks } from './orbit-links.js';
 
 const STATE = Symbol.for('zumer.orbit.layout.state.v1');
 const REGISTRY = Symbol.for('zumer.orbit.layout.registry.v1');
@@ -12,6 +19,8 @@ const PROBE = Symbol.for('zumer.orbit.layout.probe.v1');
 const VISUALS = 'o-arc, o-progress';
 const OBSERVE = { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true };
 
+const STRUCTURE = '.gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress, [o-repeat], [data-orbit-copy], ' +
+  '[o-bind], [o-link], [o-center], [o-aim], [o-camera]';
 const KINDS = '.satellite, .vector, .side, o-arc, o-progress';
 
 function describe(element) {
@@ -43,7 +52,7 @@ function diagnose(ring) {
   }
   if (!composedClosest(ring, '.dev-orbit')) return false;
   for (const child of ring.children) {
-    if (child.hasAttribute('data-orbit-measure')) continue;
+    if (child.hasAttribute('data-orbit-measure') || child.hasAttribute('o-link')) continue;
     if (orbitNumber(child) !== undefined) {
       warnOnce(child, 'nested-ring', `${describe(child)} is inside another ring. Rings must be direct children of .gravity-spot; ` +
         'to nest a system, put a .gravity-spot directly inside a .satellite.');
@@ -52,7 +61,8 @@ function diagnose(ring) {
         'wrap content as <div class="satellite"><div class="capsule">…</div></div>.');
     } else if (child.classList.contains('satellite')) {
       for (const inner of child.children) {
-        if (!inner.matches('.capsule, .gravity-spot, .bigbang, [data-orbit-measure]')) {
+        if (!inner.matches('.capsule, .gravity-spot, .bigbang, [data-orbit-measure], [o-link], [o-bind], [o-focus]') &&
+            !ring.matches('.auto-fit, [o-layout="fit"]')) {
           warnOnce(inner, 'satellite-child', `${describe(inner)} sits directly in a .satellite. Put content in a .capsule so it stays upright and centered.`);
         }
       }
@@ -142,6 +152,7 @@ function layoutRing(ring) {
     const kind = group(child);
     if (kind) groups[kind].push(child);
   }
+  configureLayout(ring, groups.satellite, setLayoutProperty);
   const count = Math.max(groups.arc.length, groups.satellite.length, groups.vector.length, 1);
   // Preserve Orbit's existing mixed-group convention. Sides close a polygon
   // and therefore never subtract the fit-range endpoint. fit-range puts points
@@ -205,6 +216,12 @@ function dispose(state) {
   state.observer.disconnect();
   state.resize.disconnect();
   for (const remove of state.listeners) remove();
+  disposePaths(state);
+  disposeFit(state);
+  disposeForces(state);
+  disposeTime(state);
+  disposeFocus(state);
+  disposeLinks(state);
   state.rings.clear();
   state.visuals.clear();
   state.dirty.clear();
@@ -229,8 +246,8 @@ function invalidateDescendants(state, target = state.scope) {
 
 function hasLayoutStructure(node) {
   if (node.nodeType !== 1 || node.hasAttribute('data-orbit-measure')) return false;
-  if (orbitNumber(node) !== undefined || node.matches('.gravity-spot, o-arc, o-progress, [o-repeat], [data-orbit-copy]')) return true;
-  return !!node.querySelector('.gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress, [o-repeat], [data-orbit-copy]');
+  if (orbitNumber(node) !== undefined || node.matches(STRUCTURE)) return true;
+  return !!node.querySelector(STRUCTURE);
 }
 
 function hasStylesheet(node) {
@@ -242,7 +259,7 @@ function hasStylesheet(node) {
 // text is measured). Sizes reach the ResizeObserver on their own.
 // Moving the camera changes only the projection. Keep drag events out of
 // discovery, slot numbering and SVG redraws, including in shadow trees.
-const READ_INLINE = /^(?:--o-(?!(?:yaw|pitch|zoom|perspective)$)|font|letter-spacing|word-spacing)/;
+const READ_INLINE = /^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective)$)|font|letter-spacing|word-spacing)/;
 
 function readDeclarations(text) {
   const declarations = new Map();
@@ -270,7 +287,7 @@ function inlineStyleChanged(before, after) {
 // an ancestor, leaves the drawing alone.
 function attributeMatters(record, target) {
   const name = record.attributeName;
-  if (name === 'class' || name === 'o-repeat' || name === 'o-weight' || name === 'data-depth') return true;
+  if (name === 'class' || name === 'id' || name.startsWith('o-') || name === 'data-depth') return true;
   if (name === 'style') return inlineStyleChanged(record.oldValue, target.getAttribute('style'));
   return !!target.matches?.(VISUALS);
 }
@@ -280,10 +297,10 @@ function needsDiscovery(record, state) {
     if (record.nextSibling?.hasAttribute?.('data-orbit-copy')) return true;
     return [...record.addedNodes, ...record.removedNodes].some(hasLayoutStructure);
   }
-  if (record.attributeName === 'o-repeat') return true;
+  if (['o-repeat', 'o-bind', 'o-link', 'o-camera', 'o-center', 'o-aim'].includes(record.attributeName)) return true;
   if (record.attributeName !== 'class') return false;
   const element = record.target;
-  return state.rings.has(element) || element.hasAttribute('o-repeat') || element.classList.contains('gravity-spot') ||
+  return state.rings.has(element) || element.matches('[o-repeat], [o-camera], [o-aim]') || element.classList.contains('gravity-spot') ||
     orbitNumber(element) !== undefined ||
     (record.oldValue || '').split(/\s+/).some(token => token === 'gravity-spot' || token === 'orbit' || /^orbit-\d+$/.test(token));
 }
@@ -300,6 +317,7 @@ function createState(scope) {
     target?.addEventListener(event, listener, options);
     state.listeners.push(() => target?.removeEventListener(event, listener, options));
   };
+  bindControls(state, listen);
   // Draw on the next frame. Hidden pages get no frames, so they use a task:
   // layouts are ready in background tabs and in tests.
   const queue = () => {
@@ -329,6 +347,14 @@ function createState(scope) {
       if (record.type === 'childList' && [...record.addedNodes, ...record.removedNodes]
         .every(node => node.hasAttribute?.('data-orbit-measure'))) continue;
       if (record.type === 'attributes' && !attributeMatters(record, target)) continue;
+      // Controls and connectors can sit beside a universe. They may not
+      // contain a dirty ring themselves, but still need a scoped sync.
+      if (record.attributeName === 'id' || record.attributeName?.startsWith('o-')) queue();
+      if (record.type === 'childList') {
+        if (state.focus?.size && target.closest?.('.bigbang[o-camera]')) queue();
+        if ((state.links || state.bindings?.length) && [...record.addedNodes, ...record.removedNodes]
+          .some(node => node.id || node.querySelector?.('[id]'))) queue();
+      }
       const structural = needsDiscovery(record, state);
       if (structural) state.scan = true;
       const stylesheetChange = record.type === 'childList' &&
@@ -425,7 +451,8 @@ function flush(state) {
   state.observer.disconnect();
   const drawn = [];
   try {
-    if (state.scan) discover(state);
+    const scan = state.scan;
+    if (scan) discover(state);
     const dirty = state.all ? new Set([...state.rings, ...state.visuals]) : state.dirty;
     const visuals = new Set();
     const rings = [];
@@ -437,6 +464,15 @@ function flush(state) {
         for (const visual of target.querySelectorAll(VISUALS)) visuals.add(visual);
       } else if (state.visuals.has(target)) visuals.add(target);
     }
+    updatePaths(state, rings);
+    updateFit(state, rings);
+    updateForces(state, rings);
+    updateTime(state, rings);
+    // Keep idle redraws local. A plain ring should never have to scan the
+    // whole document to check whether a camera or a connector was added.
+    if (scan || state.focus?.size) updateFocus(state);
+    if (scan || state.links) updateLinks(state);
+    syncControls(state, scan);
     // Batch the ring writes above before diagnostics read the layout.
     let debug = false;
     for (const ring of rings) if (diagnose(ring)) debug = true;

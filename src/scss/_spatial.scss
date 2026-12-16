@@ -53,7 +53,7 @@ $lane: ':where(.depth > #{$orbit-selector})';
 
 // Fibonacci sphere. Each satellite occupies the midpoint of an equal-area
 // band along Z. Successive longitudes differ by the golden angle.
-#{$lane}:where(.sphere) > .satellite:where(:not(.at-center, .at-value)) {
+#{$lane}:where(.sphere:not([o-layout]), [o-layout="sphere"]) > .satellite:where(:not(.at-center, .at-value)) {
   --o-normal-z: calc(1 - (2 * var(--o-index, 0) + 1) / var(--o-count, 1));
   --o-latitude-radius: sqrt(max(0, 1 - var(--o-normal-z) * var(--o-normal-z)));
   --o-surface-radius: calc(var(--o-radius) - var(--o-alignment, var(--o-aligment, 0px)));
@@ -66,7 +66,7 @@ $lane: ':where(.depth > #{$orbit-selector})';
 }
 
 // A helix includes both endpoints. Rise is a length per turn, centered on Z=0.
-#{$lane}:where(.helix) > .satellite:where(:not(.at-center, .at-value)) {
+#{$lane}:where(.helix:not([o-layout]), [o-layout="helix"]) > .satellite:where(:not(.at-center, .at-value)) {
   --o-normal-z: calc(2 * var(--o-fraction, 0) - min(1, var(--o-count, 1) - 1));
   --o-surface-z: calc(var(--o-normal-z) * .5 * var(--o-turns, 2) * var(--o-rise, var(--o-radius) * .75));
   --o-angle-composite: (360deg * var(--o-turns, 2) * var(--o-fraction, 0) + var(--o-offset, 270deg)) * var(--o-direction, 1);

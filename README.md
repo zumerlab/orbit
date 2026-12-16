@@ -234,6 +234,38 @@ Arcs and progress are decorative until you say otherwise. `interactive` makes th
 
 You bring the keyboard behavior and the accessible names for any control you build. Arcs are placed with the `rotate` property, so a `transform` or `scale` of yours adds to it instead of replacing it.
 
+## Declarative layouts
+
+Use a standard HTML control to change a ring. Each button below writes its value to the `o-layout` attribute of `#swatches`. Try selecting a checkbox and switching layouts. The same form control moves with its checked state intact.
+
+```html
+<button type="button" o-bind="swatches:o-layout" value="grid">Grid</button>
+<button type="button" o-bind="swatches:o-layout" value="ring">Ring</button>
+<button type="button" o-bind="swatches:o-layout" value="sphere">Sphere</button>
+<div class="bigbang" o-camera style="max-width: 360px">
+  <div class="gravity-spot depth">
+    <div class="orbit-9" id="swatches" o-layout="ring" o-transition="500ms">
+      <input class="satellite orbit-billboard" type="checkbox" aria-label="Coral">
+      <input class="satellite orbit-billboard" type="checkbox" aria-label="Mint">
+      <input class="satellite orbit-billboard" type="checkbox" aria-label="Indigo">
+      <input class="satellite orbit-billboard" type="checkbox" aria-label="Gold">
+    </div>
+  </div>
+</div>
+```
+
+The [seven editable examples](docs/craft/declarative.html) use HTML, CSS and the Orbit runtime. The runtime listens for native input and button events. IDs resolve within the same document or shadow root.
+
+| Goal | Declare |
+| --- | --- |
+| Change the arrangement | Set `o-layout` to `list`, `grid`, `ring`, `sphere` or `helix`. Use `o-columns` to size the grid. |
+| Fit a menu | Put `auto-fit` on a ring with satellite buttons. Set the minimum gap with `o-fit-gap`. Crowded labels wrap inward, then fall back to a scrollable list. |
+| Attract particles | Use `o-layout="force"` with `o-gravity` and `o-repel`. Use `o-pin`, `o-mass` and `o-attract` on individual satellites. |
+| Synchronize rings | Set `id="seconds" o-period="60s"` on a driver and `o-sync="seconds" o-ratio="1/60"` on a follower for a one-hour cycle. |
+| Reveal detail | Put `o-camera` on the universe, `o-focus="3"` on a satellite button, `o-min-zoom="2"` on its details and `o-back` on a button to return. |
+| Follow a curve | Use `spiral`, `logarithmic`, `fibonacci`, `superellipse`, `torus`, `bezier` or `path`. Pass SVG path data via `o-path`. |
+| Connect systems | Give the ends IDs. Use `o-center` on a gravity spot, `o-aim` on a mark and `o-link="alpha beta"` on a connector. |
+
 ## Depth
 
 A system can stack its rings in 3D. Add `depth` to the `.gravity-spot` and each ring becomes a layer: `data-depth="1"` sends it one step back, `.layer-front` marks the one in front. Layers keep their apparent size, because the scale makes up for the perspective, and they animate when their depth changes.

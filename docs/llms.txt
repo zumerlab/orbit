@@ -46,6 +46,7 @@ Install: `npm install @zumer/orbit`, then `import '@zumer/orbit/style'` and `imp
 
 ## Craft
 
+- [Declarative layouts](https://zumerlab.com/orbit/craft/declarative.html): Explore seven editable Orbit layouts with HTML and CSS. Switch shapes, wrap labels, attract satellites, synchronize rings, zoom into a group and connect systems.
 - [Depth, 3D layouts and cameras](https://zumerlab.com/orbit/craft/depth.html): Tilt a dial, measure local angles, distribute HTML on a sphere or helix, and move through the scene with an Orbit camera.
 - [Themes](https://zumerlab.com/orbit/craft/themes.html): Orbit's default theme, theme-cyan and the dev-orbit helper. All have zero specificity, so one class of yours always wins.
 - [Colors](https://zumerlab.com/orbit/craft/colors.html): Orbit's color palette: ten hues in seven shades each, as CSS custom properties.

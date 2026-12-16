@@ -1,0 +1,154 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import * as playwright from 'playwright';
+
+const css = await readFile(new URL('../dist/orbit.min.css', import.meta.url), 'utf8');
+const js = await readFile(new URL('../dist/orbit.min.js', import.meta.url), 'utf8');
+const near = (actual, expected, tolerance = .1) =>
+  assert(Math.abs(actual - expected) < tolerance, `expected ${expected} ± ${tolerance}, got ${actual}`);
+
+for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.trim())) {
+  const browser = await playwright[name].launch();
+  try {
+    const page = await browser.newPage();
+    const errors = [], warnings = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', msg => { if (msg.type() === 'warning') warnings.push(msg.text()); });
+    await page.setContent(`<!doctype html>
+      <main style="display:flex;position:relative;gap:80px;border:4px solid">
+        <span id="line" o-link="#point bearing"></span>
+        <div class="bigbang" style="width:240px">
+          <div class="gravity-spot" id="follower" o-center="point">
+            <div class="orbit-0"><div id="dot" class="satellite at-center"></div></div>
+          </div>
+          <div class="gravity-spot">
+            <div class="orbit-9 from-315" id="driver">
+              <div class="satellite" id="point"></div>
+            </div>
+          </div>
+        </div>
+        <div class="bigbang" id="remote" style="width:240px">
+          <div class="gravity-spot" id="receiver">
+            <div class="orbit-8 from-35 ccw" id="compass">
+              <div id="bearing" class="satellite" o-aim="#dot"></div>
+              <div id="needle" class="vector" o-aim="point"></div>
+            </div>
+          </div>
+        </div>
+      </main>`);
+    await page.addStyleTag({ content: css });
+    await page.addScriptTag({ content: js });
+    const ready = () => page.evaluate(() => Orbit.ready());
+    await ready();
+
+    const check = async () => {
+      const [gap, angle, vector, start, end] = await page.evaluate(() => {
+        const center = id => {
+          const box = document.getElementById(id).getBoundingClientRect();
+          return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+        };
+        const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+        const p = center('point'), origin = center('receiver'), b = center('bearing');
+        const direction = pos => Math.atan2(pos.y - origin.y, pos.x - origin.x);
+        const diff = pos => Orbit.angleDelta(direction(p) * 180 / Math.PI, direction(pos) * 180 / Math.PI);
+        const line = document.getElementById('line');
+        const angle = parseFloat(line.style.getPropertyValue('--o-layout-link-angle')) * Math.PI / 180;
+        const length = parseFloat(getComputedStyle(line).width);
+        const ends = [-.5, .5].map(f => ({
+          x: center('line').x + f * length * Math.cos(angle),
+          y: center('line').y + f * length * Math.sin(angle),
+        }));
+        return [dist(p, center('dot')), diff(b), diff(center('needle')), dist(p, ends[0]), dist(b, ends[1])];
+      });
+      for (const value of [gap, angle, vector, start, end]) near(value, 0);
+    };
+    await check();
+    await page.evaluate(() => {
+      document.getElementById('remote').style.width = '320px';
+      document.getElementById('compass').style.rotate = '23deg';
+      document.getElementById('driver').className = 'orbit-9 from-215';
+    });
+    await ready();
+    await check();
+
+    // A ring moves even when no structural mutations reach the scheduler.
+    const frame = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await page.locator('#driver').evaluate(node => node.style.transform = 'translate(36px, 8px)');
+    await frame();
+    await check();
+    await page.locator('#driver').evaluate(node => node.setAttribute('o-period', '3s'));
+    await ready();
+    const first = await page.locator('#point').boundingBox();
+    await frame();
+    const last = await page.locator('#point').boundingBox();
+    assert.notDeepEqual(first, last);
+    await check();
+
+    await page.evaluate(() => {
+      document.getElementById('driver').removeAttribute('o-period');
+      document.getElementById('point').id = 'gone';
+    });
+    await ready();
+    assert.equal(await page.locator('#line').evaluate(el => el.getBoundingClientRect().width), 0);
+    assert.equal(await page.locator('#follower').evaluate(el => el.style.getPropertyValue('--o-layout-center-x')), '');
+    await page.locator('#gone').evaluate(node => node.id = 'point');
+    await ready();
+    await check();
+
+    await page.evaluate(() => {
+      document.getElementById('follower').setAttribute('o-center', 'bearing');
+    });
+    await ready();
+    assert.ok(warnings.some(msg => msg.includes('Circular Orbit relationship')));
+    assert.equal(await page.locator('[data-orbit-aimed]').count(), 1, 'independent vector still active');
+    await page.locator('#follower').evaluate(node => node.setAttribute('o-center', 'point'));
+    await ready();
+    await check();
+
+    // The source may be an ordinary DOM element, even one inserted later.
+    await page.locator('#follower').evaluate(el => el.setAttribute('o-center', 'anchor'));
+    await ready();
+    await page.evaluate(() => {
+      const anchor = document.createElement('span');
+      anchor.id = 'anchor';
+      anchor.style.cssText = 'position:absolute; left:115px; top:175px';
+      document.body.append(anchor);
+    });
+    await ready();
+    const dot = await page.locator('#dot').boundingBox();
+    near(dot.x + dot.width / 2, 115);
+    near(dot.y + dot.height / 2, 175);
+    await page.locator('#anchor').evaluate(el => el.remove());
+    await ready();
+    assert.equal(await page.locator('#follower').evaluate(el => el.style.getPropertyValue('--o-layout-center-x')), '');
+    await page.locator('#follower').evaluate(el => el.setAttribute('o-center', 'point'));
+    await ready();
+    await check();
+
+    // IDs resolve in this tree only, even with an identically named document ID.
+    await page.evaluate(css => {
+      const host = document.createElement('section');
+      document.body.append(host);
+      const root = host.attachShadow({ mode: 'open' });
+      root.innerHTML = `<style>${css}</style>
+        <div class="bigbang" style="width:180px"><div class="gravity-spot">
+          <div class="orbit-6"><div class="satellite angle-90" id="point"></div></div>
+          <div class="orbit-9"><div id="shadow-aim" class="satellite" o-aim="point"></div></div>
+        </div></div>`;
+      Orbit.refresh(root);
+    }, css);
+    near(await page.locator('#shadow-aim').evaluate(el => Orbit.position(el).angle), 90);
+    await page.locator('section').evaluate(el => el.remove());
+    await page.evaluate(() => {
+      for (const attr of ['o-center', 'o-aim', 'o-link']) {
+        for (const el of document.querySelectorAll('[' + attr + ']')) el.removeAttribute(attr);
+      }
+    });
+    await ready();
+    assert.equal(await page.locator('[data-orbit-aimed], [style*="--o-layout-aim"], [style*="--o-layout-center-"], [style*="--o-layout-link-"]').count(), 0);
+    assert.deepEqual(errors, []);
+    console.log(name + ': moving centers, bearings and connectors passed');
+  } finally {
+    await browser.close();
+  }
+}

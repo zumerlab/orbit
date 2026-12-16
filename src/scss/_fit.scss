@@ -1,0 +1,33 @@
+/* Fit measures the same border boxes the user sees, including native controls.
+   If no radial placement fits, the ring becomes a scrollable flex container. */
+:is(:where([data-orbit-ring]:not([o-layout])).auto-fit, :where([data-orbit-ring])[o-layout="fit"]) {
+  --o-layout-fit-position: absolute;
+  gap: var(--o-layout-fit-gap, var(--o-fit-gap, 8px));
+  flex-wrap: wrap;
+  align-content: safe center;
+  justify-content: safe center;
+  overflow: var(--o-layout-fit-overflow, visible);
+  border-radius: var(--o-layout-fit-corner, 50%);
+  pointer-events: var(--o-layout-fit-events, none);
+
+  > :where(.satellite:not(.at-center, .at-value)) {
+    position: var(--o-layout-fit-position);
+    container-type: normal;
+    flex: none;
+    width: max-content;
+    height: max-content;
+    white-space: nowrap;
+    --o-angle-composite: calc(var(--o-layout-fit-angle, 0deg) - 90deg - var(--o-from));
+    --o-transform: translate(
+      calc(var(--o-layout-fit-radius, 0px) * var(--o-dir-x)),
+      calc(var(--o-layout-fit-radius, 0px) * var(--o-dir-y))
+    );
+
+    > :where(.capsule) {
+      position: relative;
+      width: max-content;
+    }
+
+    &[hidden] { display: none; }
+  }
+}

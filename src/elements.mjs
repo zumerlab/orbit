@@ -3,6 +3,11 @@
 
 const shapes = ['none', 'rounded', 'circle', 'circle-a', 'circle-b', 'bullet', 'arrow', 'slash', 'backslash', 'zigzag'];
 
+const layouts = [
+  'ring', 'grid', 'list', 'fit', 'force', 'sphere', 'helix', 'spiral',
+  'logarithmic', 'superellipse', 'torus', 'fibonacci', 'bezier', 'path',
+];
+
 const common = {
   value: { type: 'number', description: 'Value relative to max.' },
   max: { type: 'number', default: '100', description: 'Value that fills the ring\'s range. Must be positive. Without it, --o-max of the ring or system.' },
@@ -104,6 +109,47 @@ export function vscodeHtmlData() {
     globalAttributes: [
       { name: 'o-repeat', description: 'Total number of .vector, .satellite or .side elements to create on a ring, including this one. Integer from 1 to 10000.' },
       { name: 'o-weight', description: 'Relative size of the gap after a .satellite or .vector. Positive number, default 1.' },
+      { name: 'o-layout', description: 'Place the satellites of this ring. Default ring.', values: layouts.map(name => ({ name })) },
+      { name: 'o-columns', description: 'Positive number of columns for a grid. Defaults to the square root of the satellite count, rounded up.' },
+      { name: 'o-transition', description: 'Animate changes in satellite position. Use a CSS duration such as 300ms or 1s. Default 500ms when present.' },
+      { name: 'o-fit-gap', description: 'Minimum space in CSS pixels between items on a fit ring. Defaults to --o-fit-gap or 8px.' },
+      { name: 'o-bind', description: 'Connect an input, select or button to an Orbit attribute. Use id:o-attribute, for example dial:o-layout.' },
+
+      { name: 'o-turns', description: 'Number of turns of a spiral or logarithmic layout, from 0 to 100. Default 2.' },
+      { name: 'o-path-ratio', description: 'Starting radius of a spiral or logarithmic layout, or tube radius of a torus, as a fraction of the ring radius.' },
+      { name: 'o-exponent', description: 'Superellipse exponent from 0.5 to 16. Use 1 for a diamond, 2 for a circle or 4 for a rounded square.' },
+      { name: 'o-bezier', description: 'Four x,y pairs defining the start, two control points and end of a cubic Bézier curve.' },
+      { name: 'o-path', description: 'SVG path data for a path layout. End with Z to close the curve.' },
+
+      { name: 'o-gravity', description: 'Pull force-layout satellites toward the center. Range 0 to 20, default 1.' },
+      { name: 'o-repel', description: 'Repulsion between satellites in a force layout. Range 0 to 20, default 1.' },
+      { name: 'o-mass', description: 'Satellite mass in a force layout. Range 0.1 to 20, default 1.' },
+      { name: 'o-attract', description: 'Connect this satellite by a spring to the sibling with this ID.' },
+      { name: 'o-pin', description: 'Fix a satellite at x y in ring radii, for example 0 0 for the center. Leave empty to hold its starting position.' },
+
+      { name: 'o-center', description: 'Center this .gravity-spot on the element with this ID.' },
+      { name: 'o-aim', description: 'Aim this satellite or vector at the element with this ID.' },
+      { name: 'o-link', description: 'Draw a line between the centers of two elements. Supply two IDs separated by a space.' },
+
+      { name: 'o-period', description: 'Time for one turn at normal speed. Use ms, s, m or h. A bare number means seconds.' },
+      { name: 'o-phase', description: 'Initial angle or phase offset of a timed ring. A bare number means degrees.' },
+      { name: 'o-direction', description: 'Direction of motion for a timed ring. Default clockwise.', values: [{ name: 'cw' }, { name: 'ccw' }] },
+      { name: 'o-speed', description: 'Speed multiplier for a timed ring. Negative values reverse motion. Default 1.' },
+      { name: 'o-acceleration', description: 'Change in speed multiplier per second of active time. Default 0.' },
+      { name: 'o-paused', description: 'Pause motion and acceleration. Remove the attribute to resume.', valueSet: 'v' },
+      { name: 'o-sync', description: 'Follow the angle of the timed ring with this ID in the same document or shadow root.' },
+      { name: 'o-ratio', description: 'Turns per turn of the driving ring. Use a signed number or a fraction such as 1/12. Default 1.' },
+
+      { name: 'o-camera', description: 'Enable an interactive camera on this .bigbang.', valueSet: 'v' },
+      { name: 'o-yaw', description: 'Initial camera rotation around the vertical axis in degrees.' },
+      { name: 'o-pitch', description: 'Initial camera tilt around the horizontal axis in degrees, from -89 to 89.' },
+      { name: 'o-zoom', description: 'Initial camera magnification from 0.1 to 10.' },
+      { name: 'o-perspective', description: 'Camera perspective distance in CSS pixels, from 1 to 100000.' },
+      { name: 'o-focus', description: 'Center the camera on this satellite at the given zoom. Leave empty to double the current zoom.' },
+      { name: 'o-back', description: 'Go back one step in the camera focus history.', valueSet: 'v' },
+      { name: 'o-reset', description: 'Restore the initial camera view and clear the focus history.', valueSet: 'v' },
+      { name: 'o-min-zoom', description: 'Show this element at or above the specified camera zoom.' },
+      { name: 'o-max-zoom', description: 'Show this element below the specified camera zoom.' },
       { name: 'data-depth', description: 'Depth steps behind the front plane for a layer, satellite or vector in .depth.', values: Array.from({ length: 9 }, (_, n) => ({ name: String(n) })) },
     ],
     tags: elements.map(element => ({
