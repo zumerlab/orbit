@@ -1,15 +1,24 @@
 # Orbit
 
-> Orbit is a CSS layout system for radial interfaces: gauges, dials, knobs, radial menus, donut charts, watch faces. You write plain HTML with a few classes; CSS does the geometry and a small runtime keeps numbering, spacing and SVG arcs right. Package: `@zumer/orbit` (Orbit 3, MIT).
+> Orbit 3 (`@zumer/orbit`, MIT) is a radial layout system for HTML. CSS handles geometry. A small runtime measures content and draws SVG arcs.
 
-Install: `npm install @zumer/orbit`, then `import '@zumer/orbit/style'` and `import '@zumer/orbit'`. Or in a page:
+[Orbit 3 skill and reference for chat](https://zumerlab.com/orbit/orbit-skill.txt) · [Install the skill](https://zumerlab.com/orbit/agents.html)
+
+Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `import '@zumer/orbit'`. For a standalone page, load matching CSS and JS:
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit/dist/orbit.min.css">
-<script defer src="https://unpkg.com/@zumer/orbit/dist/orbit.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css">
+<script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"></script>
 ```
 
-## The model
+## Choosing a layout
+
+- Put `o-layout="orbit"` on an ordinary container with native controls. Switch to `o-layout="flex"` or `o-layout="grid"` with `<button type="button" o-bind="days:o-layout" value="grid">Grid</button>` targeting `id="days"`. All modes keep the same DOM.
+- Keep padding, positive margins, CSS `gap` and the wrapping fallback in mind. Check long labels, RTL, keyboard order and narrow widths. `data-orbit-flow` indicates active radial placement.
+- Use explicit rings for ticks, charts, arcs or multiple radii. `o-repeat="60"` on one vector creates 60 ticks. For ready-made controls, install `@zumer/orbit-kit@2.2.0` alongside Orbit 3.
+- Use `o-camera` to inspect a 3D scene. Use [Zumly](https://zumerlab.com/zumly/agents.html) for zoom navigation between views.
+
+## Explicit rings
 
 - `.bigbang` is the universe: its box is the only size you set. Square by default, as wide as its parent, capped by a parent with a definite height.
 - `.gravity-spot` is the center. Its reach, `--o-force` (default `100cqmin`), is the diameter of `orbit-12`.
@@ -31,7 +40,7 @@ Install: `npm install @zumer/orbit`, then `import '@zumer/orbit/style'` and `imp
 - [Install](https://zumerlab.com/orbit/install.html): Install Orbit 3 from npm or a CDN. Find the right files, check browser support and troubleshoot console messages.
 - [Build a knob](https://zumerlab.com/orbit/guide.html): Build a volume knob with Orbit step by step: a universe, a center, rings, ticks, a progress band and a body that is a system of its own.
 - [Migrating to Orbit 3](https://zumerlab.com/orbit/migrating.html): Upgrade from Orbit 2.x or 1.x to Orbit 3. Check CSS names and TypeScript mocks, keep your ring sizes and try an editable gauge with repeated ticks.
-- [AI agents](https://zumerlab.com/orbit/agents.html): An agent skill that teaches AI coding agents to write Orbit 3 correctly: how to install it in Claude Code and other agents, what it covers and what it asks of them.
+- [AI agents](https://zumerlab.com/orbit/agents.html): Use Orbit 3 with Claude Code, ChatGPT, Codex, Cursor, Gemini CLI and GitHub Copilot. Download the skill with its layout and camera reference.
 
 ## Elements
 

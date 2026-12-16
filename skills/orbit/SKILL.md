@@ -1,47 +1,99 @@
 ---
 name: orbit
-description: Builds radial and 3D interfaces with Orbit 3 (@zumer/orbit) in plain HTML or any framework. Use for gauges, dials, knobs, radial menus, donut charts, progress rings, watch faces, compasses, curved labels, spheres, helices and items arranged around a center. Covers Orbit layout switches, label fitting, forces, synchronized rings, 3D camera controls, custom paths and links between systems. Use when code mentions @zumer/orbit, bigbang, gravity-spot, orbit-N, satellite, capsule, o-arc, o-progress, o-layout, o-camera or dev-orbit.
+description: Build and debug Orbit 3 (@zumer/orbit) layouts, from ordinary HTML switching between Orbit, Flexbox and Grid to multi-ring gauges, dashboards, menus, clocks, charts and 3D scenes. Use when a task involves radial layout, Orbit Kit components, o-layout, o-bind, o-repeat, o-camera, bigbang, gravity-spot, o-arc or o-progress. For zoom navigation between views use Zumly.
 ---
 
 # Orbit
 
-Orbit arranges HTML around a center in two or three dimensions. CSS handles the geometry. A small runtime numbers the rings, spaces their children and draws the SVG arcs. This skill targets **Orbit 3.x**. Check the installed major before suggesting declarative attributes such as `o-repeat` to a 2.x project. Orbit 1.x worked differently (every system was 500px across and needed `Orbit.resize()`); do not write from memory of 1.x.
+Orbit 3 places HTML around a shared center. CSS handles the geometry and a small runtime measures content, draws arcs and responds to declarative controls. Check the installed version first. In an Orbit 2 project, keep the existing ring structure until you can [upgrade the CSS and runtime together](https://zumerlab.com/orbit/migrating.html#from-2-x).
 
-## When to use it
+## Choose the smallest layout that fits
 
-- Use it for anything arranged around a center: gauges, dials, knobs, radial menus, donut and pie charts, progress rings, watch faces, compasses, curved labels, items on a circle.
-- Use Flexbox for a row or column, Grid for a matrix and Orbit when position around a center matters. [Compare the same seven checkboxes in all three layouts](https://zumerlab.com/orbit/layouts.html).
-- In the repository build, use `<nav o-layout="orbit">…</nav>` for a single group of ordinary links. Set CSS `gap`, `--o-from` and `--o-range` on the container. Switch to `flex` or `grid` for native layouts. For explicit lanes, arcs or 3D, use the universe structure below.
-- For 3D, use a tilted ring for a dial, a sphere for a cloud of markers or a helix for a sequence. Orbit's camera controls a single 3D projection. Use [Zumly](https://github.com/zumerlab/zumly) for zoom navigation between views.
-- If a ready-made component fits, Orbit Kit is the shortcut. It is a separate package with one tag per component (`<o-gauge>`, `<o-knob>`, `<o-donut>`, `<o-menu>`, `<o-clock>` and more): `npm install @zumer/orbit @zumer/orbit-kit`, then `import '@zumer/orbit-kit'` after the two Orbit imports. Docs: https://zumerlab.com/orbit/kit/
+- Use native Flexbox for a row or column and Grid for tracks. Use `o-layout="orbit"` on the same container when the angle or distance from a center has meaning. Preserve the controls and DOM order.
+- Use explicit rings for gauges, tick marks, multiple radii, curved text and depth. Start with attributes, CSS and semantic HTML. Let Orbit place the elements.
+- For a ready-made control or chart, use [Orbit Kit](https://zumerlab.com/orbit/kit/). Kit 2.2.0 supports Orbit 2 and 3. Use core alone if the project calls for it.
+- Use `o-camera` to inspect a single 3D scene. [Zumly](https://zumerlab.com/zumly/agents.html) owns transitions and history between views.
 
 ## Install
 
-```js
-// npm install @zumer/orbit
-import '@zumer/orbit/style';   // the stylesheet
-import '@zumer/orbit';         // the runtime: registers <o-arc> and <o-progress>, watches the page
+```sh
+npm install @zumer/orbit@3
 ```
 
-Both are needed. For a quick prototype in a single HTML file:
+```js
+import '@zumer/orbit/style'
+import '@zumer/orbit'
+```
+
+The browser script sets `window.Orbit`. The module exports `Orbit`, `OrbitArc`, `OrbitProgress` and `registerOrbit`. Load the CSS and JS once per page. For Kit, install `npm install @zumer/orbit@3 @zumer/orbit-kit@2.2.0` and add `import '@zumer/orbit-kit'` after those imports. A whole control can be one tag, e.g. `<o-knob name="gain" value="40" label="Gain"></o-knob>`.
+
+## First example · Orbit, Flexbox and Grid
+
+This complete page switches the same checkboxes between three layouts. Select a day, change the layout, then narrow and widen the window. The original inputs keep their state.
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit/dist/orbit.min.css">
-<script defer src="https://unpkg.com/@zumer/orbit/dist/orbit.min.js"></script>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repeat days</title>
+<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css">
+<script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"></script>
+<style>
+  body { font: 1rem system-ui; color: #172554; }
+  button[o-bind="days:o-layout"], #days label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: .625rem;
+    border: 1px solid #94a3b8;
+    border-radius: .75rem;
+    background: white;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  button[o-bind="days:o-layout"][aria-pressed="true"], #days label:has(:checked) {
+    color: white;
+    background: #1e40af;
+  }
+  #days {
+    margin-top: .75rem;
+    background: #eff6ff;
+    border-radius: 1rem;
+    box-sizing: border-box;
+    width: min(100%, 22rem);
+    gap: .75rem;
+    padding: 1rem;
+    flex-wrap: wrap;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #days input { accent-color: #172554; }
+</style>
+<button type="button" o-bind="days:o-layout" value="orbit">Orbit</button>
+<button type="button" o-bind="days:o-layout" value="flex">Flexbox</button>
+<button type="button" o-bind="days:o-layout" value="grid">Grid</button>
+<div id="days" o-layout="orbit" role="group" aria-label="Repeat days">
+  <label><input type="checkbox" name="day" value="mon"> Mon</label>
+  <label><input type="checkbox" name="day" value="wed"> Wed</label>
+  <label><input type="checkbox" name="day" value="fri"> Fri</label>
+  <label><input type="checkbox" name="day" value="sun"> Sun</label>
+</div>
+</html>
 ```
 
-The script sets `window.Orbit`; the module exports `Orbit` (plus `OrbitArc`, `OrbitProgress`, `registerOrbit`) and registers the elements on import.
+Orbit measures direct children, padding, positive margins and CSS `gap`. It can place items on inner rings or fall back to a wrapping row if they do not fit. `data-orbit-flow` is present only during radial placement. Keep the fallback usable. See [ordinary children](references/reference.md#layout-for-ordinary-children) and [the live comparison](https://zumerlab.com/orbit/layouts.html).
 
-## The model
+## Explicit rings
 
 - `.bigbang` is the universe. **Its box is the only size you set.** It is square by default, as wide as its parent, and capped by a parent with a definite height. Give it or its parent a `width`.
 - `.gravity-spot` is the center. Its reach, `--o-force` (default `100cqmin`, the shorter side of the bigbang), is the diameter of `orbit-12`.
 - `.orbit-1` to `.orbit-12` are twelve lanes from the center to the edge: `orbit-6` is halfway, `orbit-12` touches the edge. `.orbit-0` is the center itself. `.orbit-13` to `.orbit-24` stick out past the edge.
-- A ring holds `.satellite` (content, in a `.capsule`), `.vector` (a ray: ticks, needles), `.side` (a chord: polygons), `<o-arc>` (a piece of the lane, optionally with curved text) and `<o-progress>` (the lane filled up to a value). Each kind is spread evenly around the ring on its own.
+- A ring holds `.satellite` (content, in a `.capsule`), `.vector` (a ray: ticks, needles), `.side` (a chord: polygons), `<o-arc>` (a piece of the lane, optionally with curved text) and `<o-progress>` (the lane filled up to a value). Marks of different kinds share an angular step. Put 60 ticks and 12 labels on separate sibling rings for independent spacing.
 - Everything on a ring is **one lane thick** (a twelfth of the radius). `--o-size-ratio`, in lanes, changes that; set it on the element, its ring or the `.gravity-spot`. An element on `orbit-N` reaches half its thickness past lane N, so a band 2 lanes thick on `orbit-11` ends exactly at the edge.
 - Angles start at the top (0deg) and grow clockwise. Every size is a fraction of the bigbang, so layouts are responsive with no code.
 
-## Mandatory structure
+### Structure for explicit rings
 
 ```
 .bigbang
@@ -56,7 +108,7 @@ The script sets `window.Orbit`; the module exports `Orbit` (plus `OrbitArc`, `Or
 1. Rings are direct children of a `.gravity-spot`, never of another ring, and hold only the five kinds above.
 2. Wrap content in a `.capsule` inside a `.satellite`. A native control can itself be a satellite. In a fit layout, a `button.satellite` can contain plain text.
 3. Centered content is `.orbit-0 > .satellite.at-center > .capsule`; size it with `--o-size-ratio` on `orbit-0` (its diameter in lanes: `12` reaches `orbit-6`).
-4. To nest a system, put a `.gravity-spot` directly inside a `.satellite`. It reaches the satellite's edge and starts from the defaults (nothing is inherited from the outer system).
+4. To nest a system, put a `.gravity-spot` directly inside a `.satellite`. Its geometry starts from the defaults and reaches the satellite’s edge. Colors and fonts can still inherit.
 
 Rings, satellites and capsules are invisible until you style them with plain CSS (`border`, `background`, `border-radius`). In a flat system, later rings paint on top. In a depth system, position along Z also affects what you see.
 
@@ -85,9 +137,19 @@ More classes and properties (satellite sizes and label placement, capsule orient
 
 ## Declarative layouts and controls
 
-Use matching CSS and JavaScript from a build that supports these attributes. Keep the same satellites when switching layouts so focus, form values and DOM order survive. Give the ring a unique ID. A native control with `o-bind="id:o-attribute"` updates that attribute without application JavaScript.
+On an explicit ring, keep the same satellites when switching layouts so focus, form values and DOM order survive. Give the ring a unique ID. A native control with `o-bind="id:o-attribute"` updates that attribute in the same document or shadow root. Use a button, input or select. The binding targets `o-*` attributes only. A Kit control’s `value` uses its own API.
 
 ```html
+<style>
+  #actions button {
+    min-height: 44px;
+    padding-inline: .75rem;
+    background: #1e40af;
+    color: white;
+    border-radius: 1rem;
+    cursor: pointer;
+  }
+</style>
 <button type="button" o-bind="actions:o-layout" value="fit">Circle</button>
 <button type="button" o-bind="actions:o-layout" value="list">List</button>
 <div class="bigbang" style="width: min(100%, 300px)">
@@ -140,7 +202,7 @@ For screen readers add the role yourself: `role="progressbar"` or `role="meter"`
 
 ## Recipes
 
-These were rendered against the 2.3 build with `dev-orbit` on and no console messages. Each needs a sized parent, for example `.widget { width: 260px }` around the `.bigbang`.
+Load the CSS and runtime from the first example. Give each `.bigbang` a sized parent such as `.widget { width: min(100%, 260px) }`.
 
 ### Progress ring with a center label
 
@@ -163,7 +225,7 @@ These were rendered against the 2.3 build with `dev-orbit` on and no console mes
 .ring .value { font-size: 40px; font-weight: 600; }
 ```
 
-To update it, set the `value` attribute (and `aria-valuenow`); the ring redraws on its own.
+Keep `value`, `aria-valuenow` and the visible label in sync. Orbit redraws the band automatically.
 
 ### Gauge with ticks and a needle
 
@@ -173,9 +235,7 @@ To update it, set the `value` attribute (and `aria-valuenow`); the ring redraws 
   <!-- 240° with the gap at the bottom, for every ring. -->
   <div class="gravity-spot" style="--o-range: 240deg; --o-from: 240deg">
     <div class="orbit-11 fit-range">  <!-- 11 ticks, first and last on the ends -->
-      <div class="vector"></div><div class="vector"></div><div class="vector"></div><div class="vector"></div>
-      <div class="vector"></div><div class="vector"></div><div class="vector"></div><div class="vector"></div>
-      <div class="vector"></div><div class="vector"></div><div class="vector"></div>
+      <div class="vector" o-repeat="11"></div>
     </div>
     <div class="orbit-9" style="--o-size-ratio: 1.5">
       <o-progress value="64" shape="rounded"></o-progress>
@@ -192,41 +252,42 @@ To update it, set the `value` attribute (and `aria-valuenow`); the ring redraws 
 ```
 
 ```css
-.gauge o-progress { --o-fill: #2dd4bf; --o-back-fill: #1d2630; --o-stroke: none; }
-.gauge .vector { height: 2px; background: #7b8794; }
+.gauge { background: #0f172a; border-radius: 50%; overflow: clip; }
+.gauge o-progress { --o-fill: #2dd4bf; --o-back-fill: #475569; --o-stroke: none; }
+.gauge .vector { height: 2px; background: #cbd5e1; }
 /* start angle + value × (range / max) */
-.gauge .needle-ring { rotate: calc(240deg + var(--value) * 2.4deg); transition: rotate .4s; }
+.gauge .needle-ring { rotate: calc(240deg + var(--value) * 2.4deg); }
+@media (prefers-reduced-motion: no-preference) { .gauge .needle-ring { transition: rotate .4s; } }
 .gauge .needle { height: 3px; border-radius: 2px; background: #f5f7fa; }
 .gauge .hub { width: 100%; aspect-ratio: 1; border-radius: 50%; background: #f5f7fa; }
 ```
 
 To update: set `--value` on the `.bigbang`, `value` on the `<o-progress>` and `aria-valuenow`. For a readout, add a centered capsule as in the ring above, or a `.satellite.angle-180` on an inner ring.
 
-### Radial menu
+### Radial navigation
+
+Use native links for destinations. Use a labeled group of buttons for commands. For a menu with arrow keys and submenus, see [Kit’s `<o-menu>`](https://zumerlab.com/orbit/kit/menu.html).
 
 ```html
-<div class="bigbang menu">
+<nav class="bigbang menu" aria-label="Orbit guides">
   <div class="gravity-spot">
-    <div class="orbit-0" style="--o-size-ratio: 7">
-      <div class="satellite at-center"><div class="capsule"><button type="button" aria-label="Close menu">✕</button></div></div>
-    </div>
-    <div class="orbit-9" role="menu" aria-label="Actions" style="--o-size-ratio: 5">
-      <div class="satellite"><div class="capsule"><button type="button" role="menuitem">Cut</button></div></div>
-      <div class="satellite"><div class="capsule"><button type="button" role="menuitem">Copy</button></div></div>
-      <div class="satellite"><div class="capsule"><button type="button" role="menuitem">Paste</button></div></div>
-      <div class="satellite"><div class="capsule"><button type="button" role="menuitem">Share</button></div></div>
+    <div class="orbit-9" style="--o-size-ratio: 5">
+      <div class="satellite"><a class="capsule" href="https://zumerlab.com/orbit/layouts.html">Flow</a></div>
+      <div class="satellite"><a class="capsule" href="https://zumerlab.com/orbit/craft/depth.html">Depth</a></div>
+      <div class="satellite"><a class="capsule" href="https://zumerlab.com/orbit/kit/">Kit</a></div>
+      <div class="satellite"><a class="capsule" href="https://zumerlab.com/orbit/examples/">Demos</a></div>
     </div>
   </div>
-</div>
+</nav>
 ```
 
 ```css
-.menu .satellite { border-radius: 50%; background: #1d2630; }
-.menu button { width: 100%; aspect-ratio: 1; border: 0; border-radius: 50%; background: none; color: inherit; font: inherit; cursor: pointer; }
-.menu button:hover, .menu button:focus-visible { background: #3da9fc; color: #10151b; }
+.menu a { display: grid; place-items: center; width: 100%; aspect-ratio: 1;
+  border-radius: 50%; background: #1d2630; color: white; font: clamp(.8125rem, 22cqmin, 1.125rem) system-ui; }
+.menu a:hover, .menu a:focus-visible { background: #3da9fc; color: #10151b; }
 ```
 
-Add or remove satellites and Orbit respaces them. For a fan instead of a full circle, add `range-180 from-270 fit-range` to the ring.
+A satellite is a size container. The link’s `cqmin` values scale with its satellite. Keep a readable minimum and check the longest label at the smallest supported width.
 
 ### Donut chart
 
@@ -246,6 +307,7 @@ Add or remove satellites and Orbit respaces them. For a fan instead of a full ci
 ```
 
 ```css
+.donut { overflow: clip; }
 .donut o-arc { --o-stroke: none; }
 .donut .total { display: grid; text-align: center; font-size: 14px; }
 .donut .total strong { font-size: 34px; }
@@ -257,26 +319,28 @@ Curved text (titles along a ring, labels that read upright at the bottom) is in 
 
 ## Spatial layouts
 
-Keep the usual hierarchy and add `depth` to the gravity spot. Put `sphere` or `helix` on a ring to distribute satellites in 3D. A plain ring can tilt with the same controls. Use either the [declarative camera](references/reference.md#camera) or the JavaScript controller below on a given bigbang.
+For a sphere or helix, put a ring inside `.gravity-spot.depth`. Start with the [declarative camera](references/reference.md#camera). Drag or use arrow keys to rotate, +/− for optical zoom and Home to reset. Use `.orbit-billboard` for labels that face the viewer.
 
 ```html
-<div class="bigbang orbit-camera" id="coil" aria-label="Helix">
+<div class="bigbang" id="coil" o-camera o-yaw="20" o-pitch="10"
+     aria-label="Helix" style="width: min(100%, 320px)">
   <div class="gravity-spot depth">
-    <div class="orbit-7 helix" style="--o-turns: 2; --o-rise: 16cqw; --o-tilt-x: 35deg">
+    <div class="orbit-7" o-layout="helix" style="--o-turns: 2; --o-rise: 16cqw">
       <div class="satellite orbit-lit" o-repeat="48"></div>
     </div>
   </div>
 </div>
 ```
 
-```js
-// Run after the markup and Orbit runtime have loaded.
-const coil = document.querySelector('#coil');
-const camera = Orbit.camera(coil, { yaw: 20, pitch: 10 });
-// Call camera.destroy() when removing the view.
-```
+For custom imperative control, omit `o-camera`, use `Orbit.camera(element, options)` and call `camera.destroy()` at teardown. See [projection](references/reference.md#camera-and-coordinates) and the [3D inspector](https://zumerlab.com/orbit/demos/spatial.html).
 
-Drag or use arrow keys to rotate, +/− to zoom and Home to reset. Use `.orbit-billboard` on satellites with text to keep them facing the viewer. See [spatial controls and projection](references/reference.md#spatial-layouts) and the [3D inspector](https://zumerlab.com/orbit/demos/spatial.html).
+Inside a Zumly 1.3 view, the camera marks its own interactive region. Reserve gestures on other widgets with `data-z-interactive`. A native `<button type="button" class="capsule zoom-me" data-to="detail">Details</button>` inside a satellite opens the named Zumly view. Keep the trigger mounted so focus can return to it.
+
+## Verify the result
+
+1. Await `Orbit.ready()` after mounting. Check the computed geometry and look for `[orbit]` warnings. Keep `--o-layout-*` and `data-orbit-copy` for the runtime. Orphaned generated copies are removed.
+2. Try long labels, RTL and small screens. Shrink to trigger fallback, then expand. Check that controls stay reachable, focus and form values survive resize, and the document order makes sense.
+3. Test keyboard operation and reduced motion. Keep native control semantics. Provide equivalent text for a chart and an accessible name and current value for a meter.
 
 ## Mistakes to avoid
 
@@ -319,7 +383,7 @@ Same markup everywhere; import the stylesheet and runtime once. Importing on the
 - Vue: `compilerOptions.isCustomElement = (tag) => tag.startsWith('o-')`.
 - Svelte, Astro: no setup. In Astro, import the stylesheet in frontmatter and the runtime in a `<script>` tag.
 - Angular: `CUSTOM_ELEMENTS_SCHEMA`, stylesheet in `angular.json`, bind with `[attr.value]`.
-- Shadow DOM: include the stylesheet inside each shadow root.
+- Shadow DOM: include the stylesheet inside each shadow root. Arcs and progress elements register the root. Without them, call `Orbit.refresh(shadowRoot)` after every mount or reconnect, then `await Orbit.ready(shadowRoot)` before measuring.
 
 ## More
 

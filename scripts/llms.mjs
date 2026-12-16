@@ -1,5 +1,5 @@
 // Builds docs/llms.txt (a short index) and docs/llms-full.txt (the text of every docs page)
-// from the HTML pages in docs/. Run it after changing the docs: node scripts/llms.mjs
+// from the HTML pages in docs/. Run it after changing docs or the skill: node scripts/llms.mjs
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -130,16 +130,25 @@ const home = take('index.html');
 const line = (p) => `- [${p.title}](${p.url})${p.desc ? `: ${p.desc}` : ''}`;
 const short = `# Orbit
 
-> Orbit is a CSS layout system for radial interfaces: gauges, dials, knobs, radial menus, donut charts, watch faces. You write plain HTML with a few classes; CSS does the geometry and a small runtime keeps numbering, spacing and SVG arcs right. Package: \`@zumer/orbit\` (Orbit 3, MIT).
+> Orbit 3 (\`@zumer/orbit\`, MIT) is a radial layout system for HTML. CSS handles geometry. A small runtime measures content and draws SVG arcs.
 
-Install: \`npm install @zumer/orbit\`, then \`import '@zumer/orbit/style'\` and \`import '@zumer/orbit'\`. Or in a page:
+[Orbit 3 skill and reference for chat](${SITE}orbit-skill.txt) · [Install the skill](${SITE}agents.html)
+
+Install \`npm install @zumer/orbit@3\`, then \`import '@zumer/orbit/style'\` and \`import '@zumer/orbit'\`. For a standalone page, load matching CSS and JS:
 
 \`\`\`html
-<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit/dist/orbit.min.css">
-<script defer src="https://unpkg.com/@zumer/orbit/dist/orbit.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css">
+<script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"></script>
 \`\`\`
 
-## The model
+## Choosing a layout
+
+- Put \`o-layout="orbit"\` on an ordinary container with native controls. Switch to \`o-layout="flex"\` or \`o-layout="grid"\` with \`<button type="button" o-bind="days:o-layout" value="grid">Grid</button>\` targeting \`id="days"\`. All modes keep the same DOM.
+- Keep padding, positive margins, CSS \`gap\` and the wrapping fallback in mind. Check long labels, RTL, keyboard order and narrow widths. \`data-orbit-flow\` indicates active radial placement.
+- Use explicit rings for ticks, charts, arcs or multiple radii. \`o-repeat="60"\` on one vector creates 60 ticks. For ready-made controls, install \`@zumer/orbit-kit@2.2.0\` alongside Orbit 3.
+- Use \`o-camera\` to inspect a 3D scene. Use [Zumly](https://zumerlab.com/zumly/agents.html) for zoom navigation between views.
+
+## Explicit rings
 
 - \`.bigbang\` is the universe: its box is the only size you set. Square by default, as wide as its parent, capped by a parent with a definite height.
 - \`.gravity-spot\` is the center. Its reach, \`--o-force\` (default \`100cqmin\`), is the diameter of \`orbit-12\`.
@@ -171,7 +180,22 @@ const full = `# Orbit documentation, full text
 ${all.map((p) => `\n\n---\n\nSource: ${p.url}\n\n${p.text}`).join('')}
 `;
 
-writeFileSync(join(DOCS, 'llms.txt'), short);
-writeFileSync(join(DOCS, 'llms-full.txt'), full);
+// A chat attachment must work without access to sibling files.
+const skill = read('../skills/orbit/SKILL.md').replace(/^---\r?\n[\s\S]*?\n---\s*/, '')
+  .replaceAll('](references/reference.md#', '](#')
+  .replaceAll('](references/reference.md)', '](#orbit-3-reference)');
+const reference = read('../skills/orbit/references/reference.md');
+const outputs = {
+  'orbit-skill.txt': skill.trimEnd() + '\n\n---\n\n' + reference,
+  'llms.txt': short,
+  'llms-full.txt': full,
+};
+for (const [file, content] of Object.entries(outputs)) {
+  if (!process.argv.includes('--check')) writeFileSync(join(DOCS, file), content);
+  else if (!existsSync(join(DOCS, file)) || read(file) !== content) {
+    console.error(`Out of date: docs/${file}. Run node scripts/llms.mjs`);
+    process.exitCode = 1;
+  }
+}
 console.log(`llms.txt: ${short.length} bytes; llms-full.txt: ${all.length} pages, ${full.length} bytes`);
 if (missing.length) console.log(`skipped (not found): ${missing.join(', ')}`);

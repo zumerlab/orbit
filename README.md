@@ -13,7 +13,7 @@ A calendar grid helps you find a date. A circle makes it obvious that Sunday and
 
 ## One container
 
-With the stylesheet and runtime from this repository build, put `o-layout="orbit"` on an ordinary HTML container. Each direct child keeps its identity, input state and place in the tab order.
+With the Orbit 3 stylesheet and runtime, put `o-layout="orbit"` on an ordinary HTML container. Each direct child keeps its identity, input state and place in the tab order.
 
 ```html
 <nav o-layout="orbit" aria-label="Sections">
@@ -35,7 +35,7 @@ nav {
 
 Change the attribute to `flex` or `grid` to use the browser’s Flexbox or Grid implementation. The radial mode fits upright items to the available space and falls back to a wrapping row when space runs out. Set `--o-from` and `--o-range` to describe an arc. Add `.at-center` to one child to reserve the middle.
 
-This feature is in the repository build. Run `npm ci` and `npm run docs` to try [the comparison locally](http://localhost:5174/layouts.html). Orbit is a library. The [independent CSS discussion draft](proposals/radial-layout/README.md) explores what a native radial layout would need.
+[Try the live comparison](https://zumerlab.com/orbit/layouts.html). Orbit is a library. The [independent CSS discussion draft](proposals/radial-layout/README.md) explores what a native radial layout would need.
 
 ## Multiple rings and depth
 
@@ -133,7 +133,7 @@ Add `dev-orbit` to the `.bigbang` while you build. It draws the lanes and warns 
 
 ### Repeat and style marks
 
-The current repository build can draw all 60 minute ticks from one vector. Try this inside a gravity spot.
+Orbit 3 can draw all 60 minute ticks from one vector. Try this inside a gravity spot.
 
 ```html
 <div class="orbit-10">
@@ -451,19 +451,21 @@ Report bugs in [Issues](https://github.com/zumerlab/orbit/issues), share what yo
 
 ## AI agents
 
-Orbit ships an agent skill, [`skills/orbit/`](skills/orbit/SKILL.md), that teaches coding agents the Orbit 3 model so they write gauges, menus and rings with the right structure. Install it with the skills CLI:
+The [Orbit 3 skill](skills/orbit/SKILL.md) and its [layout and camera reference](skills/orbit/references/reference.md) include runnable examples. For ChatGPT or Claude chat, [download the combined text](https://zumerlab.com/orbit/orbit-skill.txt) and attach it to a chat or project.
+
+For Codex, Cursor, Gemini CLI or GitHub Copilot, choose your agent in the skills CLI.
 
 ```sh
-npx skills add zumerlab/orbit
+npx skills add zumerlab/orbit --skill orbit
 ```
 
-In Claude Code it is a plugin:
+In Claude Code, install the plugin from the Zumerlab marketplace.
 
 ```
 /plugin install orbit --marketplace zumerlab/orbit
 ```
 
-It is also in the npm package, at `node_modules/@zumer/orbit/skills/orbit/`. Other ways to install it, and what it covers, are on the [AI agents page](https://zumerlab.com/orbit/agents.html). For any other assistant, [llms.txt](https://zumerlab.com/orbit/llms.txt) is a short reference and [llms-full.txt](https://zumerlab.com/orbit/llms-full.txt) the complete one.
+Find the bundled skill in `node_modules/@zumer/orbit/skills/orbit/`. See the [AI agents guide](https://zumerlab.com/orbit/agents.html) for project setup, an example prompt and other installation options.
 
 ## Sponsor
 

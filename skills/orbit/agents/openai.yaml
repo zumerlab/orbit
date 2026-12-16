@@ -1,0 +1,4 @@
+interface:
+  display_name: "Orbit"
+  short_description: "Orbit 3 radial layouts, gauges and 3D scenes"
+  default_prompt: "Use $orbit to build a responsive, keyboard-accessible Orbit 3 layout with declarative HTML and CSS."
