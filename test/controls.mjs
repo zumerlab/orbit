@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import * as playwright from 'playwright';
+
+const css = await readFile(new URL('../dist/orbit.min.css', import.meta.url), 'utf8');
+const js = await readFile(new URL('../dist/orbit.min.js', import.meta.url), 'utf8');
+for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
+  const browser = await playwright[name].launch();
+  try {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.setContent(`<!doctype html><button id="grid" o-bind="items:o-layout" value="grid"><b>Grid</b></button>
+      <select id="layout" o-bind="#items:o-layout">
+        <option>list</option><option>grid</option><option>ring</option><option>sphere</option><option>helix</option>
+      </select>
+      <input id="columns" type="range" min="1" max="6" o-bind="items:o-columns">
+      <input id="pause" type="checkbox" o-bind="items:o-paused">
+      <button id="bad" o-bind="items:title" value="no">Test</button>
+      <div class="bigbang" style="width:480px"><div class="gravity-spot depth">
+        <div class="orbit-10" id="items" o-layout="list" o-transition="620ms" o-columns="3">
+          <input type="checkbox" class="satellite" o-repeat="5">
+        </div>
+      </div></div>`);
+    await page.addStyleTag({ content: css });
+    await page.addScriptTag({ content: js });
+    const settle = () => page.evaluate(() => Orbit.ready());
+    const marks = page.locator('.satellite');
+    const ring = page.locator('.orbit-10#items');
+    const positions = () => marks.evaluateAll(nodes => nodes.map(el => {
+      const {x,y,z} = Orbit.position(el);
+      return [x,y,z].map(Math.round);
+    }));
+    await settle();
+    assert.deepEqual(await positions(), [-160,-80,0,80,160].map(y => [0,y,0]));
+    await marks.nth(1).check();
+    await marks.nth(1).evaluate(el => { window.original = el; el.dataset.test = 'preserved'; });
+    await page.click('#grid b');
+    await settle();
+    assert.deepEqual(await positions(), [[-133,-100,0],[0,-100,0],[133,-100,0],[-67,100,0],[67,100,0]]);
+    assert.equal(await page.locator('#layout').inputValue(), 'grid');
+    assert.equal(await page.locator('#grid').getAttribute('aria-pressed'), 'true');
+    await page.locator('#columns').press('End');
+    await settle();
+    assert.equal(await ring.getAttribute('o-columns'), '6');
+    assert.deepEqual(await positions(), [-160,-80,0,80,160].map(x => [x,0,0]));
+    for (const shape of ['helix','sphere','ring']) {
+      await page.selectOption('#layout', shape);
+      await settle();
+      const points = await positions();
+      if (shape === 'ring') assert.ok(points.every(([x,y,z]) => !z && Math.abs(Math.hypot(x,y)-200)<1));
+      else assert.ok(points.some(point => point[2] > 0) && points.some(point => point[2] < 0));
+      assert.ok(await marks.nth(1).evaluate(el => el === window.original && el.checked && el.dataset.test === 'preserved'));
+    }
+    assert.equal(await marks.first().evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.click('#grid');
+    await settle();
+    assert.ok(await marks.first().evaluate(el => Math.abs(parseFloat(getComputedStyle(el).transitionDuration) - .62) < .001));
+    await page.check('#pause');
+    assert.equal(await ring.getAttribute('o-paused'), '');
+    await page.uncheck('#pause');
+    assert.equal(await ring.getAttribute('o-paused'), null);
+    await page.click('#bad');
+    assert.equal(await ring.getAttribute('title'), null);
+    assert.equal(await page.evaluate(async () => {
+      const host = document.body.appendChild(document.createElement('section'));
+      const shadow = host.attachShadow({mode:'open'});
+      shadow.innerHTML = '<button value="ring" o-bind="items:o-layout">Ring</button><div id="items"></div>';
+      Orbit.refresh(shadow);
+      shadow.querySelector('button').click();
+      await Orbit.ready();
+      return shadow.getElementById('items').getAttribute('o-layout');
+    }), 'ring');
+    assert.equal(await ring.getAttribute('o-layout'), 'grid');
+    assert.deepEqual(errors, []);
+    console.log(name + ': declarative layout changes, native controls, shared state, shadow scoping and reduced motion passed');
+  } finally { await browser.close(); }
+}

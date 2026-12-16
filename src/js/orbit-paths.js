@@ -1,0 +1,165 @@
+import { warnOnce } from './orbit-dom.js';
+import { setAttributeIfChanged, setLayoutProperty } from './orbit-layout.js';
+
+const layouts = new Set(['spiral', 'logarithmic', 'superellipse', 'fibonacci', 'torus', 'bezier', 'path']);
+const parameters = ['o-turns', 'o-path-ratio', 'o-exponent', 'o-bezier', 'o-path'];
+const goldenAngle = 180 * (3 - Math.sqrt(5));
+const radians = Math.PI / 180;
+const svgNS = 'http://www.w3.org/2000/svg';
+
+function number(ring, name, fallback, min, max) {
+  const raw = ring.getAttribute(name);
+  if (raw === null) return fallback;
+  const value = Number(raw);
+  if (raw.trim() && value >= min && value <= max) return value;
+  warnOnce(ring, name, `${name} needs a number from ${min} to ${max}. Using ${fallback}.`);
+  return fallback;
+}
+
+// All coordinates are in units of the ring radius. CSS owns the actual
+// dimensions, projection and bearing, even during a resize or animation.
+function samples(ring, layout, count) {
+  const points = [];
+  if (layout === 'path' || layout === 'bezier') return curve(ring, layout, count);
+  if (layout === 'spiral' || layout === 'logarithmic') {
+    const turns = number(ring, 'o-turns', 2, 0, 100);
+    const log = layout === 'logarithmic';
+    const start = log ? number(ring, 'o-path-ratio', .08, .001, 1) : number(ring, 'o-path-ratio', 0, 0, 1);
+    for (let i = 0; i < count; i++) {
+      const t = count === 1 ? .5 : i / (count - 1);
+      points.push([360 * turns * t, log ? start ** (1 - t) : start + (1 - start) * t]);
+    }
+  } else if (layout === 'superellipse') {
+    const n = number(ring, 'o-exponent', 4, .5, 16);
+    for (let i = 0; i < count; i++) {
+      const angle = 360 * i / count;
+      const x = Math.abs(Math.sin(angle * radians)), y = Math.abs(Math.cos(angle * radians));
+      points.push([angle, (x ** n + y ** n) ** (-1 / n)]);
+    }
+  } else if (layout === 'torus') {
+    // Sweep once around the hole. The golden angle samples the tube without
+    // requiring a particular number of rows or columns.
+    const tube = number(ring, 'o-path-ratio', .28, 0, .5);
+    for (let i = 0; i < count; i++) {
+      const phase = i * goldenAngle * radians;
+      points.push([360 * i / count, 1 - tube + tube * Math.cos(phase), tube * Math.sin(phase)]);
+    }
+  } else {
+    // A Fibonacci disk, with one point per equal-area annulus.
+    for (let i = 0; i < count; i++) points.push([i * goldenAngle, Math.sqrt((i + .5) / count)]);
+  }
+  return points;
+}
+
+function cubic(ring) {
+  const raw = ring.getAttribute('o-bezier') ?? '0 80 25 -120 75 200 100 0';
+  const values = raw.trim().split(/[\s,]+/).map(Number);
+  if (values.length !== 8 || !values.every(Number.isFinite)) return '';
+  return `M${values[0]} ${values[1]} C${values.slice(2).join(' ')}`;
+}
+
+// The browser parses SVG path data and measures arc length. getBBox needs
+// a connected SVG in all three engines. No probe remains in the document.
+function curve(ring, layout, count) {
+  const doc = ring.ownerDocument;
+  const d = layout === 'bezier' ? cubic(ring) : ring.getAttribute('o-path')?.trim().replace(/\s+/g, ' ');
+  if (!d || !/^[Mm][0-9aAcChHlLmMqQsStTvVzZeE+., -]+$/.test(d)) return null;
+  const css = doc.defaultView.CSS;
+  if (css.supports('offset-path', 'path("M0 0L1 1")') && !css.supports('offset-path', `path("${d}")`)) return null;
+  const svg = doc.createElementNS(svgNS, 'svg');
+  const path = doc.createElementNS(svgNS, 'path');
+  svg.setAttribute('data-orbit-measure', '');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:0;height:0';
+  path.setAttribute('d', d);
+  svg.append(path);
+  doc.documentElement.append(svg);
+  try {
+    const length = path.getTotalLength();
+    const { x, y, width, height } = path.getBBox();
+    const scale = Math.max(width, height) / 2;
+    if (!(length > 0 && scale > 0)) return null;
+    const closed = /z$/i.test(d);
+    const points = [];
+    for (let i = 0; i < count; i++) {
+      const t = closed ? i / count : count === 1 ? .5 : i / (count - 1);
+      const point = path.getPointAtLength(t * length);
+      const dx = (point.x - x - width / 2) / scale;
+      const dy = (point.y - y - height / 2) / scale;
+      if (!Number.isFinite(dx) || !Number.isFinite(dy)) return null;
+      points.push([Math.atan2(dx, -dy) / radians, Math.hypot(dx, dy)]);
+    }
+    return points;
+  } catch {
+    // Engines can throw when a path cannot be measured.
+    return null;
+  } finally {
+    svg.remove();
+  }
+}
+
+function clear(mark) {
+  for (const key of ['--o-path-angle', '--o-path-radius', '--o-path-z']) mark.style.removeProperty(key);
+}
+
+function release(ring, record, keep) {
+  if (!keep) ring.removeAttribute('data-orbit-path');
+  for (const mark of record.marks) {
+    if (keep?.has(mark)) continue;
+    // A move can dirty both rings, in either order. Leave an incoming
+    // point alone if its new path already supplied its coordinates.
+    const parent = mark.parentElement;
+    if (parent === ring || !layouts.has(parent?.getAttribute('o-layout'))) clear(mark);
+  }
+}
+
+export function disposePaths(state) {
+  if (!state.paths) return;
+  for (const [ring, record] of state.paths) release(ring, record);
+  state.paths.clear();
+}
+
+export function updatePaths(state, rings) {
+  // A removed layer need not appear in the dirty list.
+  if (state.paths) for (const [ring, record] of state.paths) {
+    if (!state.rings.has(ring)) {
+      release(ring, record);
+      state.paths.delete(ring);
+    }
+  }
+  for (const ring of rings) {
+    const layout = ring.getAttribute('o-layout');
+    const previous = state.paths?.get(ring);
+    if (!layouts.has(layout)) {
+      if (previous) {
+        release(ring, previous);
+        state.paths.delete(ring);
+      } else if (ring.hasAttribute('data-orbit-path')) {
+        // A clone of a measured ring can be inserted in a different mode.
+        ring.removeAttribute('data-orbit-path');
+      }
+      continue;
+    }
+    const marks = [...ring.querySelectorAll(':scope > .satellite:not(.at-center, .at-value)')];
+    const key = JSON.stringify([layout, marks.length, ...parameters.map(name => ring.getAttribute(name))]);
+    // Reuse measurements through camera, style and size changes. A reorder
+    // can reuse the points too, but must assign them in the new DOM order.
+    const points = previous?.key === key ? previous.points : marks.length ? samples(ring, layout, marks.length) : [];
+    if (previous) release(ring, previous, new Set(marks));
+    state.paths ??= new Map();
+    state.paths.set(ring, { key, marks, points });
+    if (!points) {
+      ring.removeAttribute('data-orbit-path');
+      warnOnce(ring, layout, `Invalid or empty ${layout} geometry. Using ordinary ring positions.`);
+      marks.forEach(clear);
+      continue;
+    }
+    setAttributeIfChanged(ring, 'data-orbit-path', '');
+    marks.forEach((mark, index) => {
+      const [angle, radius, z = 0] = points[index];
+      setLayoutProperty(mark, '--o-path-angle', `${angle}deg`);
+      setLayoutProperty(mark, '--o-path-radius', radius);
+      setLayoutProperty(mark, '--o-path-z', z);
+    });
+  }
+}

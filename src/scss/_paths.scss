@@ -1,0 +1,13 @@
+// Only opt-in rings with a successful measurement receive path transforms.
+// Keep Orbit's normal transform stack (lift, billboard, custom transforms).
+:where([data-orbit-ring][o-layout])[data-orbit-path] > .satellite:where(:not(.at-center, .at-value)) {
+  --o-path-size: calc(var(--o-radius) - var(--o-alignment, var(--o-aligment, 0px)));
+  --o-angle-composite: (var(--o-path-angle) + var(--o-offset, 270deg)) * var(--o-direction, 1);
+  --o-surface-z: calc(var(--o-path-size) * var(--o-path-z));
+  --o-normal-z: var(--o-path-z);
+  --o-latitude-radius: min(1, var(--o-path-radius));
+  --o-transform: translate(
+    calc(var(--o-path-size) * var(--o-path-radius) / var(--o-ellipse-x) * var(--o-dir-x)),
+    calc(var(--o-path-size) * var(--o-path-radius) / var(--o-ellipse-y) * var(--o-dir-y))
+  );
+}

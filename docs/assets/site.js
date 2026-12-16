@@ -28,6 +28,7 @@ const NAV = [
     ['Progress', 'reference/progress.html'],
   ]],
   ['Craft', [
+    ['Declarative layouts', 'craft/declarative.html'],
     ['Depth layers', 'craft/depth.html'],
     ['Themes', 'craft/themes.html'],
     ['Colors', 'craft/colors.html'],

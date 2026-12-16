@@ -206,7 +206,7 @@
   function checkDepth(ring) {
     const spot = ring.parentElement;
     const depth = spot.classList.contains("depth");
-    const shape = ring.matches(".sphere") ? ".sphere" : ring.matches(".helix") ? ".helix" : "";
+    const shape = ring.matches(".sphere:not([o-layout]),[o-layout=sphere]") ? ".sphere" : ring.matches(".helix:not([o-layout]),[o-layout=helix]") ? ".helix" : "";
     if (shape && !depth) {
       warnOnce(ring, "shape-depth", `${shape} on .${lane(ring)} needs a .gravity-spot.depth parent. Add .depth to the gravity spot.`);
     }
@@ -275,12 +275,1414 @@
     }
   }
 
+  // src/js/orbit-controls.js
+  function binding(scope, control) {
+    var _a;
+    const ref = (_a = control.getAttribute("o-bind")) == null ? void 0 : _a.trim();
+    const match = ref == null ? void 0 : ref.match(/^#?([^:\s]+):(o-[a-z][a-z0-9-]*)$/);
+    if (!match || match[2] === "o-bind") return null;
+    const target = scope.getElementById(match[1]);
+    return target && { target, name: match[2] };
+  }
+  var controls = "button[o-bind], select[o-bind], input[o-bind]";
+  function bindControls(state, listen) {
+    const send = (event) => {
+      var _a, _b;
+      const control = (_b = (_a = event.target).closest) == null ? void 0 : _b.call(_a, controls);
+      if (!control || control.matches(":disabled") || control.type === "file") return;
+      if (event.type === "click" !== (control.localName === "button")) return;
+      if (control.type === "radio" && !control.checked) return;
+      const ref = binding(state.scope, control);
+      if (!ref) {
+        warnOnce(control, "o-bind", 'Use o-bind="id:o-attribute" with a target in this document or shadow root.');
+        return;
+      }
+      const { target, name } = ref;
+      if (control.type === "checkbox") {
+        if (control.checked) {
+          if (target.getAttribute(name) !== "") target.setAttribute(name, "");
+        } else target.removeAttribute(name);
+      } else if (target.getAttribute(name) !== control.value) target.setAttribute(name, control.value);
+    };
+    for (const event of ["click", "input", "change"]) listen(state.scope, event, send);
+  }
+  function syncControls(state, scan) {
+    if (scan) state.bindings = state.scope.querySelectorAll(controls);
+    for (const control of state.bindings) {
+      const ref = binding(state.scope, control);
+      if (!ref || control.type === "file") continue;
+      const value = ref.target.getAttribute(ref.name);
+      if (control.localName === "button") {
+        const pressed = String(value === control.value);
+        if (control.getAttribute("aria-pressed") !== pressed) control.setAttribute("aria-pressed", pressed);
+      } else if (control.type === "checkbox") control.checked = value !== null && !/^(false|0)$/i.test(value.trim());
+      else if (control.type === "radio") control.checked = value === control.value;
+      else if (value !== null && control.value !== value) control.value = value;
+    }
+  }
+  var modes = /* @__PURE__ */ new Set([
+    "ring",
+    "grid",
+    "list",
+    "fit",
+    "force",
+    "sphere",
+    "helix",
+    "spiral",
+    "logarithmic",
+    "superellipse",
+    "torus",
+    "fibonacci",
+    "bezier",
+    "path"
+  ]);
+  function configureLayout(ring, marks, write3) {
+    const layout2 = ring.getAttribute("o-layout");
+    if (layout2 && !modes.has(layout2)) warnOnce(ring, "layout", 'Unknown o-layout="' + layout2 + '". Try ring, list, grid or sphere.');
+    const transition = ring.getAttribute("o-transition");
+    if (transition !== null) {
+      const time = /^(?:\d*\.)?\d+(?:ms|s)$/.test(transition) ? transition : "500ms";
+      write3(ring, "--o-layout-duration", time);
+    } else if (ring.style.getPropertyValue("--o-layout-duration")) ring.style.removeProperty("--o-layout-duration");
+    if (layout2 === "grid" || layout2 === "list") {
+      marks = marks.filter((mark) => !mark.matches(".at-center, .at-value"));
+      const n = Math.max(1, marks.length);
+      const requested = Number(ring.getAttribute("o-columns"));
+      const columns = layout2 === "list" ? 1 : Number.isInteger(requested) && requested > 0 ? Math.min(n, requested) : Math.ceil(Math.sqrt(n));
+      const rows = Math.ceil(n / columns);
+      marks.forEach((mark, i) => {
+        const row = Math.floor(i / columns);
+        const width = Math.min(columns, n - row * columns);
+        write3(mark, "--o-layout-x", (2 * (i % columns) + 1 - width) / columns);
+        write3(mark, "--o-layout-y", (2 * row + 1 - rows) / rows);
+      });
+    }
+  }
+
+  // src/js/orbit-paths.js
+  var layouts = /* @__PURE__ */ new Set(["spiral", "logarithmic", "superellipse", "fibonacci", "torus", "bezier", "path"]);
+  var parameters = ["o-turns", "o-path-ratio", "o-exponent", "o-bezier", "o-path"];
+  var goldenAngle = 180 * (3 - Math.sqrt(5));
+  var radians = Math.PI / 180;
+  var svgNS = "http://www.w3.org/2000/svg";
+  function number(ring, name, fallback, min, max) {
+    const raw = ring.getAttribute(name);
+    if (raw === null) return fallback;
+    const value = Number(raw);
+    if (raw.trim() && value >= min && value <= max) return value;
+    warnOnce(ring, name, `${name} needs a number from ${min} to ${max}. Using ${fallback}.`);
+    return fallback;
+  }
+  function samples(ring, layout2, count) {
+    const points = [];
+    if (layout2 === "path" || layout2 === "bezier") return curve(ring, layout2, count);
+    if (layout2 === "spiral" || layout2 === "logarithmic") {
+      const turns = number(ring, "o-turns", 2, 0, 100);
+      const log = layout2 === "logarithmic";
+      const start = log ? number(ring, "o-path-ratio", 0.08, 1e-3, 1) : number(ring, "o-path-ratio", 0, 0, 1);
+      for (let i = 0; i < count; i++) {
+        const t = count === 1 ? 0.5 : i / (count - 1);
+        points.push([360 * turns * t, log ? start ** (1 - t) : start + (1 - start) * t]);
+      }
+    } else if (layout2 === "superellipse") {
+      const n = number(ring, "o-exponent", 4, 0.5, 16);
+      for (let i = 0; i < count; i++) {
+        const angle = 360 * i / count;
+        const x = Math.abs(Math.sin(angle * radians)), y = Math.abs(Math.cos(angle * radians));
+        points.push([angle, (x ** n + y ** n) ** (-1 / n)]);
+      }
+    } else if (layout2 === "torus") {
+      const tube = number(ring, "o-path-ratio", 0.28, 0, 0.5);
+      for (let i = 0; i < count; i++) {
+        const phase = i * goldenAngle * radians;
+        points.push([360 * i / count, 1 - tube + tube * Math.cos(phase), tube * Math.sin(phase)]);
+      }
+    } else {
+      for (let i = 0; i < count; i++) points.push([i * goldenAngle, Math.sqrt((i + 0.5) / count)]);
+    }
+    return points;
+  }
+  function cubic(ring) {
+    var _a;
+    const raw = (_a = ring.getAttribute("o-bezier")) != null ? _a : "0 80 25 -120 75 200 100 0";
+    const values = raw.trim().split(/[\s,]+/).map(Number);
+    if (values.length !== 8 || !values.every(Number.isFinite)) return "";
+    return `M${values[0]} ${values[1]} C${values.slice(2).join(" ")}`;
+  }
+  function curve(ring, layout2, count) {
+    var _a;
+    const doc = ring.ownerDocument;
+    const d = layout2 === "bezier" ? cubic(ring) : (_a = ring.getAttribute("o-path")) == null ? void 0 : _a.trim().replace(/\s+/g, " ");
+    if (!d || !/^[Mm][0-9aAcChHlLmMqQsStTvVzZeE+., -]+$/.test(d)) return null;
+    const css = doc.defaultView.CSS;
+    if (css.supports("offset-path", 'path("M0 0L1 1")') && !css.supports("offset-path", `path("${d}")`)) return null;
+    const svg = doc.createElementNS(svgNS, "svg");
+    const path = doc.createElementNS(svgNS, "path");
+    svg.setAttribute("data-orbit-measure", "");
+    svg.setAttribute("aria-hidden", "true");
+    svg.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;width:0;height:0";
+    path.setAttribute("d", d);
+    svg.append(path);
+    doc.documentElement.append(svg);
+    try {
+      const length = path.getTotalLength();
+      const { x, y, width, height } = path.getBBox();
+      const scale = Math.max(width, height) / 2;
+      if (!(length > 0 && scale > 0)) return null;
+      const closed = /z$/i.test(d);
+      const points = [];
+      for (let i = 0; i < count; i++) {
+        const t = closed ? i / count : count === 1 ? 0.5 : i / (count - 1);
+        const point = path.getPointAtLength(t * length);
+        const dx = (point.x - x - width / 2) / scale;
+        const dy = (point.y - y - height / 2) / scale;
+        if (!Number.isFinite(dx) || !Number.isFinite(dy)) return null;
+        points.push([Math.atan2(dx, -dy) / radians, Math.hypot(dx, dy)]);
+      }
+      return points;
+    } catch (e) {
+      return null;
+    } finally {
+      svg.remove();
+    }
+  }
+  function clear(mark) {
+    for (const key of ["--o-path-angle", "--o-path-radius", "--o-path-z"]) mark.style.removeProperty(key);
+  }
+  function release(ring, record, keep) {
+    if (!keep) ring.removeAttribute("data-orbit-path");
+    for (const mark of record.marks) {
+      if (keep == null ? void 0 : keep.has(mark)) continue;
+      const parent = mark.parentElement;
+      if (parent === ring || !layouts.has(parent == null ? void 0 : parent.getAttribute("o-layout"))) clear(mark);
+    }
+  }
+  function disposePaths(state) {
+    if (!state.paths) return;
+    for (const [ring, record] of state.paths) release(ring, record);
+    state.paths.clear();
+  }
+  function updatePaths(state, rings) {
+    var _a, _b;
+    if (state.paths) for (const [ring, record] of state.paths) {
+      if (!state.rings.has(ring)) {
+        release(ring, record);
+        state.paths.delete(ring);
+      }
+    }
+    for (const ring of rings) {
+      const layout2 = ring.getAttribute("o-layout");
+      const previous = (_a = state.paths) == null ? void 0 : _a.get(ring);
+      if (!layouts.has(layout2)) {
+        if (previous) {
+          release(ring, previous);
+          state.paths.delete(ring);
+        } else if (ring.hasAttribute("data-orbit-path")) {
+          ring.removeAttribute("data-orbit-path");
+        }
+        continue;
+      }
+      const marks = [...ring.querySelectorAll(":scope > .satellite:not(.at-center, .at-value)")];
+      const key = JSON.stringify([layout2, marks.length, ...parameters.map((name) => ring.getAttribute(name))]);
+      const points = (previous == null ? void 0 : previous.key) === key ? previous.points : marks.length ? samples(ring, layout2, marks.length) : [];
+      if (previous) release(ring, previous, new Set(marks));
+      (_b = state.paths) != null ? _b : state.paths = /* @__PURE__ */ new Map();
+      state.paths.set(ring, { key, marks, points });
+      if (!points) {
+        ring.removeAttribute("data-orbit-path");
+        warnOnce(ring, layout2, `Invalid or empty ${layout2} geometry. Using ordinary ring positions.`);
+        marks.forEach(clear);
+        continue;
+      }
+      setAttributeIfChanged(ring, "data-orbit-path", "");
+      marks.forEach((mark, index) => {
+        const [angle, radius, z = 0] = points[index];
+        setLayoutProperty(mark, "--o-path-angle", `${angle}deg`);
+        setLayoutProperty(mark, "--o-path-radius", radius);
+        setLayoutProperty(mark, "--o-path-z", z);
+      });
+    }
+  }
+
+  // src/js/orbit-fit.js
+  var FIT = '.auto-fit:not([o-layout]), [o-layout="fit"]';
+  var ITEM = ".satellite:not(.at-center, .at-value)";
+  var RAD = Math.PI / 180;
+  var FLOW = { position: "relative", overflow: "auto", corner: "0", events: "auto" };
+  function write(element, key, value) {
+    const name = "--o-layout-fit-" + key;
+    if (value == null) element.style.removeProperty(name);
+    else setLayoutProperty(element, name, value);
+  }
+  function place(item, point) {
+    write(item, "angle", point && point.angle + "deg");
+    write(item, "radius", point && point.radius + "px");
+  }
+  function flow(ring, enabled) {
+    for (const [key, value] of Object.entries(FLOW)) write(ring, key, enabled ? value : null);
+  }
+  function packRow(items, placed, radius, { from, direction, range, gap }) {
+    const start = placed.length;
+    const step = Math.max(0.5, 1 / (Math.max(radius, 1) * RAD));
+    function trial(limit2, scale) {
+      placed.length = start;
+      let arc = 0;
+      for (let i = start; i < limit2; i++) {
+        const { w, h } = items[i];
+        if (i > start) arc += (items[i - 1].w + w + gap) * scale;
+        const end = range === 360 && i > start ? range - (w + items[start].w + gap) * scale : range;
+        while (arc <= end + 1e-6) {
+          const angle = from + direction * arc;
+          const x = radius * Math.sin(angle * RAD);
+          const y = -radius * Math.cos(angle * RAD);
+          if (!placed.some((p) => Math.abs(p.x - x) < w + p.w + gap && Math.abs(p.y - y) < h + p.h + gap)) {
+            placed.push({ angle, radius, x, y, w, h });
+            break;
+          }
+          arc += step;
+        }
+        if (placed.length <= i) break;
+      }
+      return placed.length;
+    }
+    const limit = trial(items.length, 0);
+    if (limit <= start + 1) return;
+    let length = range === 360 ? items[start].w + items[limit - 1].w + gap : 0;
+    for (let i = start + 1; i < limit; i++) length += items[i - 1].w + items[i].w + gap;
+    let lo = 0, hi = range / length;
+    if (trial(limit, hi) === limit) return;
+    for (let i = 0; i < 7; i++) {
+      const mid = (lo + hi) / 2;
+      if (trial(limit, mid) === limit) lo = mid;
+      else hi = mid;
+    }
+    trial(limit, lo);
+  }
+  function layout(ring, { items: members, box }, view) {
+    var _a, _b, _c;
+    const input = (_a = ring.getAttribute("o-fit-gap")) == null ? void 0 : _a.trim();
+    const explicit = input && Number.isFinite(+input) && +input >= 0;
+    write(ring, "gap", explicit ? +input + "px" : null);
+    const style = view.getComputedStyle(ring);
+    const options = {
+      from: cssNumber(ring, style.getPropertyValue("--o-from"), 0, "angle"),
+      direction: cssNumber(ring, style.getPropertyValue("--o-direction"), 1) < 0 ? -1 : 1,
+      range: Math.max(0, Math.min(360, cssNumber(ring, style.getPropertyValue("--o-range"), 360, "angle"))),
+      gap: parseFloat(style.columnGap) || 0
+    };
+    const width = (_b = box == null ? void 0 : box.clientWidth) != null ? _b : view.innerWidth;
+    const height = (_c = box == null ? void 0 : box.clientHeight) != null ? _c : view.innerHeight;
+    const items = [];
+    let radius = Math.floor(Math.min(ring.offsetWidth, ring.offsetHeight) / 2);
+    let area = 0, rowHeight = 0;
+    for (const element of members) {
+      const w = element.offsetWidth, h = element.offsetHeight;
+      if (!w || !h) {
+        place(element, null);
+        continue;
+      }
+      items.push({ element, w: (w + 1) / 2, h: (h + 1) / 2 });
+      radius = Math.min(radius, (width - w) / 2 - 1, (height - h) / 2 - 1);
+      rowHeight = Math.max(rowHeight, h + 1);
+      area += w * h;
+    }
+    const placed = [];
+    if (area <= width * height && items.length) {
+      while (radius >= 0 && placed.length < items.length) {
+        const start = placed.length;
+        packRow(items, placed, radius, options);
+        if (radius === 0) break;
+        const inset = placed.length > start ? rowHeight + options.gap : Math.max(4, rowHeight / 4);
+        radius = Math.max(0, radius - inset);
+      }
+    }
+    const overflow = placed.length !== items.length;
+    flow(ring, overflow);
+    items.forEach(({ element }, i) => place(element, overflow ? null : placed[i]));
+  }
+  function watch(fit, ring, target) {
+    if (!target) return;
+    if (!fit.targets.has(target)) {
+      fit.targets.set(target, /* @__PURE__ */ new Set());
+      fit.resize.observe(target, { box: "border-box" });
+    }
+    fit.targets.get(target).add(ring);
+  }
+  function unwatch(fit, ring, target) {
+    const owners = fit.targets.get(target);
+    if (!owners) return;
+    owners.delete(ring);
+    if (!owners.size) {
+      fit.resize.unobserve(target);
+      fit.targets.delete(target);
+    }
+  }
+  function release2(fit, ring, next) {
+    const old = fit.members.get(ring);
+    if (!old) return;
+    if (old.box !== (next == null ? void 0 : next.box)) unwatch(fit, ring, old.box);
+    for (const item of old.items) {
+      if (next == null ? void 0 : next.items.has(item)) continue;
+      unwatch(fit, ring, item);
+      place(item, null);
+    }
+    if (!next) {
+      fit.members.delete(ring);
+      flow(ring, false);
+      write(ring, "gap", null);
+    }
+  }
+  function disposeFit(state) {
+    if (!state.fit) return;
+    state.fit.resize.disconnect();
+    for (const ring of state.fit.members.keys()) release2(state.fit, ring);
+    state.fit = null;
+  }
+  function updateFit(state, rings) {
+    var _a;
+    const active = rings.filter((ring) => ring.matches(FIT));
+    if (!state.fit && !active.length) return;
+    (_a = state.fit) != null ? _a : state.fit = {
+      members: /* @__PURE__ */ new Map(),
+      targets: /* @__PURE__ */ new Map(),
+      resize: new state.view.ResizeObserver((entries) => {
+        var _a2;
+        const dirty = /* @__PURE__ */ new Set();
+        for (const { target } of entries) {
+          for (const ring of ((_a2 = state.fit) == null ? void 0 : _a2.targets.get(target)) || []) dirty.add(ring);
+        }
+        for (const ring of dirty) state.invalidate(ring);
+      })
+    };
+    const fit = state.fit;
+    for (const ring of fit.members.keys()) {
+      if (!state.rings.has(ring) || !ring.matches(FIT)) release2(fit, ring);
+    }
+    for (const ring of active) {
+      const box = composedClosest(ring.parentElement, ".bigbang, .satellite");
+      const items = new Set([...ring.children].filter((item) => item.matches(ITEM)));
+      release2(fit, ring, { box, items });
+      watch(fit, ring, box);
+      for (const item of items) watch(fit, ring, item);
+      fit.members.set(ring, { box, items });
+    }
+    for (const ring of active) layout(ring, fit.members.get(ring), state.view);
+    if (!fit.members.size) disposeFit(state);
+  }
+
+  // src/js/orbit-forces.js
+  var MAX_STEPS = 144;
+  var LIMIT2 = 128;
+  var GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+  function parameter(element, name, min = 0) {
+    const raw = element.getAttribute(name);
+    const value = Number(raw);
+    if (!(raw == null ? void 0 : raw.trim()) || !Number.isFinite(value)) return 1;
+    return Math.min(20, Math.max(min, value));
+  }
+  function contain(node) {
+    const limit = Math.max(0, 1 - node.radius);
+    const d2 = node.x * node.x + node.y * node.y;
+    if (d2 <= limit * limit) return;
+    const distance = Math.sqrt(d2);
+    node.x *= limit / distance;
+    node.y *= limit / distance;
+  }
+  function body(el, index, count, diameter, previous) {
+    const style = el.ownerDocument.defaultView.getComputedStyle(el);
+    const radius = Math.max(parseFloat(style.width), parseFloat(style.height)) / diameter || 0;
+    const mass = parameter(el, "o-mass", 0.1);
+    const pin = el.getAttribute("o-pin");
+    const point = pin == null ? void 0 : pin.trim().split(/[\s,]+/).map(Number);
+    const angle = index * GOLDEN_ANGLE;
+    const r = 0.8 * Math.sqrt((index + 0.5) / count);
+    const start = pin !== null && point.length === 2 && point.every(Number.isFinite) ? { x: point[0], y: point[1] } : pin === null && previous;
+    const node = {
+      el,
+      radius,
+      mass,
+      pin,
+      inverse: pin === null ? 1 / mass : 0,
+      x: start ? start.x : r * Math.sin(angle),
+      y: start ? start.y : -r * Math.cos(angle),
+      vx: 0,
+      vy: 0
+    };
+    contain(node);
+    return node;
+  }
+  function interact(a, b, repel) {
+    const x = a.x - b.x, y = a.y - b.y;
+    const d2 = x * x + y * y + 0.01;
+    let force = repel / (d2 * Math.sqrt(d2));
+    if (a.target === b) force -= 0.016 * Math.sqrt(b.mass);
+    if (b.target === a) force -= 0.016 * Math.sqrt(a.mass);
+    a.vx += x * force * a.inverse;
+    a.vy += y * force * a.inverse;
+    b.vx -= x * force * b.inverse;
+    b.vy -= y * force * b.inverse;
+  }
+  function separate(a, b) {
+    const inverse = a.inverse + b.inverse;
+    const gap = a.radius + b.radius + 8e-3;
+    let x = a.x - b.x, y = a.y - b.y;
+    const d2 = x * x + y * y;
+    if (!inverse || d2 >= gap * gap) return;
+    const distance = Math.sqrt(d2);
+    if (distance === 0) x = 1;
+    const correction = (gap - distance) / ((distance || 1) * inverse);
+    a.x += x * correction * a.inverse;
+    a.y += y * correction * a.inverse;
+    b.x -= x * correction * b.inverse;
+    b.y -= y * correction * b.inverse;
+  }
+  function advance(sim) {
+    const { nodes, gravity, repel } = sim;
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = 0; j < i; j++) interact(a, nodes[j], repel);
+    }
+    for (const a of nodes) {
+      a.oldX = a.x;
+      a.oldY = a.y;
+      if (!a.inverse) continue;
+      a.vx -= gravity * a.x;
+      a.vy -= gravity * a.y;
+      const damping = Math.min(0.74, 0.07 / (Math.hypot(a.vx, a.vy) || 1));
+      a.x += a.vx * damping;
+      a.y += a.vy * damping;
+    }
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = 0; j < i; j++) separate(nodes[i], nodes[j]);
+      }
+      for (const node of nodes) contain(node);
+    }
+    let speed = 0;
+    for (const a of nodes) {
+      a.vx = a.x - a.oldX;
+      a.vy = a.y - a.oldY;
+      speed = Math.max(speed, Math.abs(a.vx), Math.abs(a.vy));
+    }
+    sim.steps++;
+    return sim.steps < MAX_STEPS && speed > 15e-5;
+  }
+  function release3(sim, view, keep) {
+    var _a;
+    if (sim.frame) view.cancelAnimationFrame(sim.frame);
+    for (const { el } of sim.nodes) {
+      if ((keep == null ? void 0 : keep.has(el)) || el.parentElement !== sim.ring && ((_a = el.parentElement) == null ? void 0 : _a.getAttribute("o-layout")) === "force") continue;
+      el.style.removeProperty("--o-layout-force-x");
+      el.style.removeProperty("--o-layout-force-y");
+    }
+  }
+  function simulate(state, ring, elements, old) {
+    const style = state.view.getComputedStyle(ring);
+    const diameter = Math.min(parseFloat(style.width), parseFloat(style.height));
+    const previous = new Map(old == null ? void 0 : old.nodes.map((node) => [node.el, node]));
+    const nodes = elements.map((el, i) => body(el, i, elements.length, diameter, previous.get(el)));
+    const byId = new Map(nodes.filter((n) => n.el.id).map((n) => [n.el.id, n]));
+    for (const node of nodes) node.target = byId.get(node.el.getAttribute("o-attract"));
+    const gravity = 0.012 * parameter(ring, "o-gravity");
+    const repel = 4e-3 * parameter(ring, "o-repel") / nodes.length;
+    if (old && old.gravity === gravity && old.repel === repel && nodes.length === old.nodes.length && nodes.every((node, i) => {
+      var _a, _b;
+      const before = old.nodes[i];
+      return before.el === node.el && before.mass === node.mass && before.pin === node.pin && before.radius === node.radius && ((_a = before.target) == null ? void 0 : _a.el) === ((_b = node.target) == null ? void 0 : _b.el);
+    })) return old;
+    if (old) release3(old, state.view, new Set(elements));
+    const sim = { ring, nodes, gravity, repel, steps: 0, frame: 0 };
+    const reduced = state.view.matchMedia("(prefers-reduced-motion: reduce)");
+    function run(timestamp) {
+      var _a;
+      sim.frame = 0;
+      if (!ring.isConnected || state.disposed || ring.getAttribute("o-layout") !== "force") return;
+      const batch = reduced.matches || state.doc.hidden ? MAX_STEPS : 3;
+      let moving;
+      for (let i = 0; i < batch; i++) {
+        moving = advance(sim);
+        if (!moving) break;
+      }
+      for (const { el, x, y } of nodes) {
+        el.style.setProperty("--o-layout-force-x", x.toFixed(6));
+        el.style.setProperty("--o-layout-force-y", y.toFixed(6));
+      }
+      if (timestamp !== void 0) (_a = state.onTime) == null ? void 0 : _a.call(state);
+      if (moving) sim.frame = state.view.requestAnimationFrame(run);
+    }
+    run();
+    return sim;
+  }
+  function updateForces(state, rings) {
+    const systems = state.forces || (state.forces = /* @__PURE__ */ new Map());
+    for (const [ring, sim] of systems) {
+      if (state.rings.has(ring) && ring.getAttribute("o-layout") === "force") continue;
+      release3(sim, state.view);
+      systems.delete(ring);
+    }
+    for (const ring of rings) {
+      if (ring.getAttribute("o-layout") !== "force") continue;
+      const elements = [...ring.children].filter((el) => el.classList.contains("satellite"));
+      const old = systems.get(ring);
+      if (elements.length > LIMIT2) warnOnce(ring, "force-count", `Force layout supports up to ${LIMIT2} satellites. Using radial positions.`);
+      if (!elements.length || elements.length > LIMIT2 || !ring.clientWidth || !ring.clientHeight) {
+        if (old) release3(old, state.view);
+        systems.delete(ring);
+        continue;
+      }
+      systems.set(ring, simulate(state, ring, elements, old));
+    }
+  }
+  function disposeForces(state) {
+    var _a, _b;
+    for (const sim of ((_a = state.forces) == null ? void 0 : _a.values()) || []) release3(sim, state.view);
+    (_b = state.forces) == null ? void 0 : _b.clear();
+  }
+
+  // src/js/orbit-time.js
+  var TIMED = "[o-period], [o-sync]";
+  var ANGLE = "--o-layout-time";
+  var units = { ms: 1e-3, s: 1, m: 60, h: 3600 };
+  function invalid(ring, name, expected, fallback) {
+    warnOnce(ring, name, `${name}="${ring.getAttribute(name)}" needs ${expected}.`);
+    return fallback;
+  }
+  function numeric(ring, name, fallback) {
+    var _a;
+    if (!ring.hasAttribute(name)) return fallback;
+    const raw = ring.getAttribute(name).trim();
+    const parts = name === "o-ratio" ? raw.split("/") : [raw];
+    const value = Number(parts[0]) / Number((_a = parts[1]) != null ? _a : 1);
+    if (parts.length <= 2 && parts[0].trim() && Number.isFinite(value)) return value;
+    return invalid(ring, name, "a finite number", fallback);
+  }
+  function period(ring) {
+    const raw = ring.getAttribute("o-period").trim();
+    const match = raw.match(/^(\d+\.?\d*|\.\d+)\s*(ms|s|m|h)?$/);
+    const seconds = match && Number(match[1]) * units[match[2] || "s"];
+    if (seconds > 0 && Number.isFinite(seconds) && Number.isFinite(360 / seconds)) return seconds;
+    return invalid(ring, "o-period", "a positive duration such as 60s", 0);
+  }
+  function configure(track) {
+    var _a, _b, _c;
+    const { ring } = track;
+    const phase = ring.getAttribute("o-phase");
+    track.phase = phase === null ? 0 : cssNumber(ring, phase, NaN, "angle");
+    if (!Number.isFinite(track.phase)) track.phase = invalid(ring, "o-phase", "an angle such as 30deg", 0);
+    const direction = (_b = (_a = ring.getAttribute("o-direction")) == null ? void 0 : _a.trim().toLowerCase()) != null ? _b : "cw";
+    track.sign = direction === "ccw" ? -1 : direction === "cw" ? 1 : invalid(ring, "o-direction", "cw or ccw", 1);
+    track.paused = ring.hasAttribute("o-paused") && !/^(false|0)$/i.test(ring.getAttribute("o-paused").trim());
+    track.sync = (_c = ring.getAttribute("o-sync")) == null ? void 0 : _c.trim().replace(/^#/, "");
+    track.ratio = numeric(ring, "o-ratio", 1);
+    track.period = track.sync === void 0 ? period(ring) : 0;
+    const speed = numeric(ring, "o-speed", 1);
+    if (track.speed !== speed) track.velocity = speed;
+    track.speed = speed;
+    track.acceleration = numeric(ring, "o-acceleration", 0);
+  }
+  function resolve(scope, time) {
+    const order = [];
+    const visiting = /* @__PURE__ */ new Set();
+    const visited = /* @__PURE__ */ new Set();
+    function visit(track) {
+      if (visited.has(track)) return track.valid;
+      if (visiting.has(track)) {
+        warnOnce(track.ring, "sync-loop", "Circular o-sync references cannot drive a ring.");
+        return false;
+      }
+      visiting.add(track);
+      track.valid = !!track.period;
+      if (track.sync !== void 0) {
+        const target = time.tracks.get(scope.getElementById(track.sync));
+        if (!target) invalid(track.ring, "o-sync", "the id of a timed ring in the same root");
+        track.valid = !!target && visit(target);
+        if (track.driver !== target) track.fresh = true;
+        track.driver = target;
+      } else track.driver = null;
+      visiting.delete(track);
+      visited.add(track);
+      order.push(track);
+      return track.valid;
+    }
+    for (const track of time.tracks.values()) visit(track);
+    time.order = order;
+    time.moving = order.some((t) => t.period && !t.paused && (t.velocity || t.acceleration));
+  }
+  function advance2(state, paint = true) {
+    const time = state.time;
+    const now = state.view.performance.now();
+    const dt = time.running ? (now - time.last) / 1e3 : 0;
+    time.last = now;
+    let changed = false;
+    for (const t of time.order) {
+      if (!t.valid) t.travel = 0;
+      else if (t.driver) {
+        if (!t.paused || t.fresh) t.travel = t.driver.angle * t.ratio * t.sign;
+      } else if (!t.paused && dt) {
+        t.travel += t.sign * 360 / t.period * dt * (t.velocity + 0.5 * t.acceleration * dt);
+        t.velocity += t.acceleration * dt;
+      }
+      t.fresh = false;
+      t.angle = t.phase + t.travel;
+      if (!Number.isFinite(t.angle)) t.angle = 0;
+      if (!paint || t.angle === t.painted || !t.ring.isConnected) continue;
+      t.ring.style.setProperty(ANGLE, t.angle + "deg");
+      t.painted = t.angle;
+      changed = true;
+    }
+    return changed;
+  }
+  function schedule(state) {
+    const time = state.time;
+    time.running = time.moving && !time.motion.matches && !state.doc.hidden;
+    if (time.running && !time.frame) time.frame = state.view.requestAnimationFrame(time.tick);
+    if (!time.running && time.frame) {
+      state.view.cancelAnimationFrame(time.frame);
+      time.frame = 0;
+    }
+  }
+  function createTime(state) {
+    const motion = state.view.matchMedia("(prefers-reduced-motion: reduce)");
+    const time = { tracks: /* @__PURE__ */ new Map(), order: [], motion, frame: 0 };
+    time.tick = () => {
+      var _a;
+      time.frame = 0;
+      const changed = advance2(state);
+      schedule(state);
+      if (changed) (_a = state.onTime) == null ? void 0 : _a.call(state);
+    };
+    const resume = () => {
+      var _a;
+      const changed = advance2(state);
+      schedule(state);
+      if (changed) (_a = state.onTime) == null ? void 0 : _a.call(state);
+    };
+    state.doc.addEventListener("visibilitychange", resume);
+    motion.addEventListener("change", resume);
+    time.detach = () => {
+      state.doc.removeEventListener("visibilitychange", resume);
+      motion.removeEventListener("change", resume);
+    };
+    return time;
+  }
+  function disposeTime(state) {
+    const time = state.time;
+    if (!time) return;
+    if (time.frame) state.view.cancelAnimationFrame(time.frame);
+    time.detach();
+    for (const ring of time.tracks.keys()) ring.style.removeProperty(ANGLE);
+    state.time = null;
+  }
+  function updateTime(state, rings) {
+    if (!state.time && !rings.some((ring) => ring.matches(TIMED))) return;
+    const time = state.time || (state.time = createTime(state));
+    advance2(state, false);
+    for (const ring of time.tracks.keys()) {
+      if (state.rings.has(ring) && ring.matches(TIMED)) continue;
+      time.tracks.delete(ring);
+      ring.style.removeProperty(ANGLE);
+    }
+    for (const ring of rings) {
+      if (!ring.matches(TIMED)) continue;
+      const track = time.tracks.get(ring) || { ring, travel: 0, fresh: true };
+      configure(track);
+      time.tracks.set(ring, track);
+    }
+    if (!time.tracks.size) return disposeTime(state);
+    resolve(state.scope, time);
+    advance2(state);
+    schedule(state);
+  }
+
+  // src/js/orbit-camera.js
+  var CAMERA = Symbol.for("zumer.orbit.camera.v1");
+  var defaults = { yaw: 0, pitch: 0, zoom: 1, perspective: 900 };
+  var limits = { pitch: [-89, 89], zoom: [0.1, 10], perspective: [1, 1e5] };
+  var controls2 = [
+    "a[href]",
+    "button",
+    "input",
+    "select",
+    "textarea",
+    "label",
+    "summary",
+    "[tabindex]",
+    "[interactive]",
+    "[contenteditable]:not([contenteditable=false])",
+    "[draggable=true]",
+    "[role=button]",
+    "[role=slider]"
+  ].join(",");
+  function onControl(event, box) {
+    var _a;
+    for (const node of event.composedPath()) {
+      if (node === box) break;
+      if ((_a = node.matches) == null ? void 0 : _a.call(node, controls2)) return true;
+    }
+    return false;
+  }
+  function bindControls2(box, state, set, reset) {
+    const view = box.ownerDocument.defaultView;
+    const controller = new view.AbortController();
+    const { signal } = controller;
+    const added = [];
+    const provide = (name, value) => {
+      if (box.hasAttribute(name)) return;
+      box.setAttribute(name, value);
+      added.push(name);
+    };
+    provide("data-orbit-interactive", "");
+    provide("tabindex", "0");
+    provide("role", "group");
+    if (!box.hasAttribute("aria-labelledby")) provide("aria-label", "3D view");
+    if (!box.hasAttribute("aria-describedby")) {
+      provide("aria-description", "Use the arrow keys to rotate, plus and minus to zoom, and Home to reset.");
+    }
+    const touch = box.style.getPropertyValue("touch-action");
+    const priority = box.style.getPropertyPriority("touch-action");
+    box.style.setProperty("touch-action", "pinch-zoom");
+    let endDrag;
+    box.addEventListener("pointerdown", (event) => {
+      if (endDrag || event.defaultPrevented || event.button !== 0 || onControl(event, box)) return;
+      box.focus({ preventScroll: true });
+      const { pointerId, clientX, clientY } = event;
+      const { yaw, pitch } = state;
+      const { width, height } = box.getBoundingClientRect();
+      const step = 180 / (Math.min(width, height) || 360);
+      const drag = new view.AbortController();
+      const watch3 = { signal: drag.signal, capture: true };
+      let moving = false;
+      endDrag = () => {
+        drag.abort();
+        endDrag = null;
+        if (box.hasPointerCapture(pointerId)) box.releasePointerCapture(pointerId);
+      };
+      const finish = (e) => {
+        if (e.pointerId === pointerId) endDrag();
+      };
+      view.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== pointerId) return;
+        const dx = e.clientX - clientX, dy = e.clientY - clientY;
+        if (!moving) {
+          if (Math.hypot(dx, dy) < 3) return;
+          moving = true;
+          try {
+            box.setPointerCapture(pointerId);
+          } catch (e2) {
+          }
+        }
+        set({ yaw: yaw + dx * step, pitch: pitch - dy * step });
+      }, watch3);
+      view.addEventListener("pointerup", finish, watch3);
+      view.addEventListener("pointercancel", finish, watch3);
+      view.addEventListener("blur", endDrag, { signal: drag.signal });
+      box.addEventListener("lostpointercapture", (e) => {
+        if (e.target === box) finish(e);
+      }, watch3);
+      box.addEventListener("selectstart", (e) => e.preventDefault(), watch3);
+    }, { signal });
+    box.addEventListener("keydown", (event) => {
+      if (event.target !== box || event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+      switch (event.key) {
+        case "ArrowLeft":
+          set({ yaw: state.yaw - 5 });
+          break;
+        case "ArrowRight":
+          set({ yaw: state.yaw + 5 });
+          break;
+        case "ArrowDown":
+          set({ pitch: state.pitch - 5 });
+          break;
+        case "ArrowUp":
+          set({ pitch: state.pitch + 5 });
+          break;
+        case "+":
+        case "=":
+          set({ zoom: state.zoom * 1.1 });
+          break;
+        case "-":
+          set({ zoom: state.zoom / 1.1 });
+          break;
+        case "Home":
+          reset();
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+    }, { signal });
+    box.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey || !event.deltaY || event.defaultPrevented || !box.matches(":focus") || onControl(event, box)) return;
+      event.preventDefault();
+      set({ zoom: event.deltaY < 0 ? state.zoom * 1.1 : state.zoom / 1.1 });
+    }, { signal, passive: false });
+    return () => {
+      endDrag == null ? void 0 : endDrag();
+      controller.abort();
+      for (const name of added) box.removeAttribute(name);
+      box.style.setProperty("touch-action", touch, priority);
+    };
+  }
+  function camera(bigbang, options = {}) {
+    var _a, _b;
+    const view = (_a = bigbang == null ? void 0 : bigbang.ownerDocument) == null ? void 0 : _a.defaultView;
+    const box = view && bigbang.style ? bigbang : null;
+    (_b = box == null ? void 0 : box[CAMERA]) == null ? void 0 : _b.destroy();
+    const addClass = box && !box.classList.contains("orbit-camera");
+    if (addClass) box.classList.add("orbit-camera");
+    const computed = box && view.getComputedStyle(box);
+    const previous = [];
+    const state = {};
+    let destroyed = false;
+    function set(partial) {
+      var _a2;
+      if (destroyed) return;
+      let changed = false;
+      for (const key of Object.keys(defaults)) {
+        let value = partial[key];
+        if (!Number.isFinite(value)) continue;
+        if (limits[key]) value = Math.min(limits[key][1], Math.max(limits[key][0], value));
+        if (state[key] === value) continue;
+        state[key] = value;
+        const unit = key === "yaw" || key === "pitch" ? "deg" : "";
+        box == null ? void 0 : box.style.setProperty("--o-" + key, value + unit);
+        changed = true;
+      }
+      if (changed && initialized) (_a2 = options.onChange) == null ? void 0 : _a2.call(options, { ...state });
+    }
+    const start = {};
+    for (const [key, fallback] of Object.entries(defaults)) {
+      const property = "--o-" + key;
+      if (box) previous.push([property, box.style.getPropertyValue(property), box.style.getPropertyPriority(property)]);
+      const type = key === "yaw" || key === "pitch" ? "angle" : "number";
+      start[key] = Number.isFinite(options[key]) ? options[key] : cssNumber(box, computed == null ? void 0 : computed.getPropertyValue(property), fallback, type);
+    }
+    let initialized = false;
+    set(start);
+    initialized = true;
+    const reset = () => set(start);
+    const unbind = box && options.interactive !== false ? bindControls2(box, state, set, reset) : null;
+    const handle = {
+      get state() {
+        return { ...state };
+      },
+      set,
+      reset,
+      destroy() {
+        if (destroyed) return;
+        destroyed = true;
+        unbind == null ? void 0 : unbind();
+        if (!box) return;
+        for (const args of previous) box.style.setProperty(...args);
+        if (addClass) box.classList.remove("orbit-camera");
+        delete box[CAMERA];
+      }
+    };
+    if (box) box[CAMERA] = handle;
+    return handle;
+  }
+
+  // src/js/orbit-geometry.js
+  function polar(x, y) {
+    const radius = Math.hypot(x, y);
+    const angle = radius === 0 ? 0 : (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
+    return { angle, radius, x, y };
+  }
+  function probeFor(doc, transform) {
+    const probe = doc.createElement("span");
+    probe.setAttribute("data-orbit-measure", "");
+    probe.style.cssText = `all:initial!important;position:absolute!important;left:50%!important;top:50%!important;
+    width:0!important;height:0!important;visibility:hidden!important;pointer-events:none!important;
+    transform:${transform}!important`;
+    return probe;
+  }
+  var zoomedMatrices = /* @__PURE__ */ new WeakMap();
+  function translationScale(mark, view) {
+    const zoom = mark.currentCSSZoom;
+    if (!zoom || zoom === 1) return 1;
+    const doc = mark.ownerDocument;
+    if (!zoomedMatrices.has(doc)) {
+      const probe = probeFor(doc, "translateX(1px)");
+      mark.append(probe);
+      try {
+        const matrix = new view.DOMMatrixReadOnly(view.getComputedStyle(probe).transform);
+        zoomedMatrices.set(doc, matrix.m41 !== 1);
+      } finally {
+        probe.remove();
+      }
+    }
+    return zoomedMatrices.get(doc) ? zoom : 1;
+  }
+  function position(mark) {
+    var _a;
+    const view = (_a = mark == null ? void 0 : mark.ownerDocument) == null ? void 0 : _a.defaultView;
+    if (!view || !mark.isConnected || !mark.matches(".satellite, .vector")) return null;
+    const transform = view.getComputedStyle(mark).transform;
+    if (!transform || transform === "none") return null;
+    const { m41: x, m42: y, m43: z } = new view.DOMMatrixReadOnly(transform);
+    const scale = translationScale(mark, view);
+    return { ...polar(x / scale, y / scale), z: z / scale };
+  }
+  function pointer(element, event, options) {
+    var _a, _b;
+    if ((options == null ? void 0 : options.space) === "local") return (_b = (_a = plane(element, options.z)) == null ? void 0 : _a.pointer(event)) != null ? _b : null;
+    const box = element.getBoundingClientRect();
+    return polar(event.clientX - (box.left + box.width / 2), event.clientY - (box.top + box.height / 2));
+  }
+  function project(element, { x, y, z = 0 }) {
+    var _a, _b;
+    return (_b = (_a = plane(element, z)) == null ? void 0 : _a.project({ x, y })) != null ? _b : null;
+  }
+  function measure2(element, z, half) {
+    const doc = element.ownerDocument;
+    const style = doc.defaultView.getComputedStyle(element);
+    const dx = (parseFloat(style.borderRightWidth) - parseFloat(style.borderLeftWidth)) / 2;
+    const dy = (parseFloat(style.borderBottomWidth) - parseFloat(style.borderTopWidth)) / 2;
+    const probes = [[-half, -half], [half, -half], [-half, half], [half, half]].map(([x, y]) => probeFor(doc, `translate3d(${x + dx}px,${y + dy}px,${z}px)`));
+    try {
+      element.append(...probes);
+      if (probes[0].offsetParent !== element) return null;
+      return probes.map((probe) => probe.getBoundingClientRect());
+    } finally {
+      for (const probe of probes) probe.remove();
+    }
+  }
+  var difference = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
+  var cross = (a, b) => a.x * b.y - a.y * b.x;
+  function plane(element, z = 0) {
+    var _a;
+    if (!(element == null ? void 0 : element.isConnected) || !((_a = element.ownerDocument) == null ? void 0 : _a.defaultView) || !Number.isFinite(z)) return null;
+    const half = Math.max(32, Math.min(element.clientWidth, element.clientHeight) * 0.45);
+    const corners = measure2(element, z, half);
+    if (!corners) return null;
+    return mapping(...corners, half);
+  }
+  function mapping(origin, east, south, far, half) {
+    const right = difference(east, origin);
+    const down = difference(south, origin);
+    const diagonal = difference(far, origin);
+    const area = cross(right, down);
+    if (Math.abs(area) <= 0.04 * Math.max(Math.hypot(right.x, right.y), Math.hypot(down.x, down.y))) return null;
+    const a = cross(diagonal, down) / area;
+    const b = cross(right, diagonal) / area;
+    const scale = a + b - 1;
+    if (!(a > 0 && b > 0 && scale > 0)) return null;
+    return Object.freeze({
+      project({ x, y }) {
+        const u = 0.5 + x / (2 * half);
+        const v = 0.5 + y / (2 * half);
+        const w = scale + (1 - b) * u + (1 - a) * v;
+        if (!(w > 0 && Number.isFinite(w))) return null;
+        return {
+          clientX: origin.x + (a * u * right.x + b * v * down.x) / w,
+          clientY: origin.y + (a * u * right.y + b * v * down.y) / w
+        };
+      },
+      pointer({ clientX, clientY }) {
+        const offset2 = { x: clientX - origin.x, y: clientY - origin.y };
+        const u = cross(offset2, down) / (a * area);
+        const v = cross(right, offset2) / (b * area);
+        const w = 1 - (1 - b) * u - (1 - a) * v;
+        if (!(w > 0 && Number.isFinite(w))) return null;
+        const x = half * (2 * scale * u / w - 1);
+        const y = half * (2 * scale * v / w - 1);
+        return polar(Math.abs(x) < 1e-9 ? 0 : x, Math.abs(y) < 1e-9 ? 0 : y);
+      }
+    });
+  }
+  function angleDelta(from, to) {
+    return ((to - from) % 360 + 540) % 360 - 180;
+  }
+  function lerpAngle(from, to, t) {
+    return from + angleDelta(from, to) * t;
+  }
+
+  // src/js/orbit-focus.js
+  var scene = ".bigbang[o-camera]";
+  var actions = "[o-focus], [o-back], [o-reset]";
+  var thresholds = "[o-min-zoom], [o-max-zoom]";
+  var native = "button, a[href], input, select, textarea, summary";
+  var controls3 = native + ", label, [contenteditable], [tabindex], [role=button], [role=slider]";
+  var hidden = "data-orbit-zoom-hidden";
+  var focused = "data-orbit-focused";
+  var offset = "--o-layout-focus-";
+  function number2(element, name, fallback) {
+    var _a;
+    const raw = (_a = element.getAttribute("o-" + name)) == null ? void 0 : _a.trim();
+    return raw && Number.isFinite(Number(raw)) ? Number(raw) : fallback;
+  }
+  function center(box, target) {
+    const frame = plane(box);
+    if (!frame) return;
+    const locate = () => {
+      const screen = project(target, { x: 0, y: 0 });
+      return screen && frame.pointer(screen);
+    };
+    const before = locate();
+    if (!before || before.radius < 0.05) return;
+    const x = parseFloat(box.style.getPropertyValue(offset + "x")) || 0;
+    const y = parseFloat(box.style.getPropertyValue(offset + "y")) || 0;
+    const move = (ratio) => {
+      box.style.setProperty(offset + "x", x - before.x * ratio + "px");
+      box.style.setProperty(offset + "y", y - before.y * ratio + "px");
+    };
+    move(1);
+    const after = locate();
+    if (!after || after.radius < 0.05) return;
+    const distance = Math.hypot(before.x - after.x, before.y - after.y);
+    if (distance > 1e-3) move(before.radius / distance);
+  }
+  function actionFor(event, box) {
+    var _a, _b, _c;
+    for (const node of event.composedPath()) {
+      if (node === box || ((_a = node.matches) == null ? void 0 : _a.call(node, scene))) break;
+      if ((_b = node.matches) == null ? void 0 : _b.call(node, actions)) return node;
+      if ((_c = node.matches) == null ? void 0 : _c.call(node, controls3)) break;
+    }
+  }
+  function attach(box, view) {
+    const events = new view.AbortController();
+    const { signal } = events;
+    const history = [];
+    const added = /* @__PURE__ */ new Map();
+    const ranges = /* @__PURE__ */ new Map();
+    const controller = camera(box, { onChange: render });
+    const defaults2 = controller.state;
+    const home = {};
+    let active;
+    function render({ zoom } = controller.state) {
+      var _a;
+      for (const [node, [min, max]] of ranges) {
+        node.toggleAttribute(hidden, zoom < min || zoom >= max);
+      }
+      const target = (_a = history.at(-1)) == null ? void 0 : _a.target;
+      if (active !== target) {
+        active == null ? void 0 : active.removeAttribute(focused);
+        active = target;
+        active == null ? void 0 : active.setAttribute(focused, "");
+        if (!active) {
+          box.style.removeProperty(offset + "x");
+          box.style.removeProperty(offset + "y");
+        }
+      }
+      if (active) center(box, active);
+    }
+    function navigate(next, trigger) {
+      const previous = controller.state;
+      controller.set(next);
+      if (Object.keys(next).every((key) => previous[key] === controller.state[key])) render();
+      const destination = (trigger == null ? void 0 : trigger.getClientRects().length) ? trigger : box;
+      destination.focus({ preventScroll: true });
+    }
+    function back(reset) {
+      const entry = reset ? history[0] : history.at(-1);
+      if (!reset && !entry) return;
+      history.length = reset ? 0 : history.length - 1;
+      navigate(reset ? home : entry.previous, entry == null ? void 0 : entry.trigger);
+    }
+    box.addEventListener("click", (event) => {
+      const trigger = actionFor(event, box);
+      if (!trigger || event.defaultPrevented || trigger.matches(":disabled, [aria-disabled=true]")) return;
+      event.preventDefault();
+      if (trigger.hasAttribute("o-reset")) return back(true);
+      if (trigger.hasAttribute("o-back")) return back(false);
+      const target = trigger.closest(".satellite");
+      if (!target || !box.contains(target) || target === active) return;
+      const previous = controller.state;
+      const zoom = number2(trigger, "focus", previous.zoom * 2);
+      history.push({ target, trigger, previous });
+      navigate({ zoom });
+    }, { signal });
+    box.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.target.closest(scene) !== box) return;
+      if (event.key === "Home" && event.target === box) {
+        event.preventDefault();
+        back(true);
+      } else if (event.key === "Escape" && history.length && !event.target.matches("input, textarea, select, [contenteditable]")) {
+        event.preventDefault();
+        back(false);
+      } else if (event.key === "Enter" || event.key === " ") {
+        const trigger = actionFor(event, box);
+        if (!trigger || trigger.matches(native)) return;
+        event.preventDefault();
+        if (!event.repeat) trigger.click();
+      }
+    }, { signal, capture: true });
+    function restore(node, names) {
+      for (const name of names) node.removeAttribute(name);
+      added.delete(node);
+    }
+    function sync() {
+      const belongs = (node) => node.closest(scene) === box;
+      for (const [node, names] of added) {
+        if (!belongs(node) || !node.matches(actions)) restore(node, names);
+      }
+      for (const node of ranges.keys()) {
+        if (!belongs(node) || !node.matches(thresholds)) {
+          node.removeAttribute(hidden);
+          ranges.delete(node);
+        }
+      }
+      for (const node of box.querySelectorAll(actions + ", " + thresholds)) {
+        if (!belongs(node)) continue;
+        if (node.matches(thresholds)) {
+          ranges.set(node, [number2(node, "min-zoom", -Infinity), number2(node, "max-zoom", Infinity)]);
+        }
+        if (!node.matches(actions) || node.matches(native) || added.has(node)) continue;
+        const names = [];
+        if (!node.hasAttribute("tabindex")) names.push("tabindex");
+        if (!node.hasAttribute("role")) names.push("role");
+        for (const name of names) node.setAttribute(name, name === "role" ? "button" : "0");
+        added.set(node, names);
+      }
+      const next = {};
+      for (const key of Object.keys(defaults2)) {
+        const value = number2(box, key, defaults2[key]);
+        if (value !== home[key]) next[key] = home[key] = value;
+      }
+      if (history.some(({ target, trigger }) => !belongs(target) || !target.contains(trigger) || !trigger.hasAttribute("o-focus"))) {
+        history.length = 0;
+        Object.assign(next, home);
+      }
+      controller.set(next);
+      render();
+    }
+    function destroy() {
+      events.abort();
+      active == null ? void 0 : active.removeAttribute(focused);
+      box.style.removeProperty(offset + "x");
+      box.style.removeProperty(offset + "y");
+      for (const node of ranges.keys()) node.removeAttribute(hidden);
+      for (const [node, names] of added) restore(node, names);
+      controller.destroy();
+    }
+    return { sync, destroy };
+  }
+  function updateFocus(state) {
+    var _a;
+    const cameras = (_a = state.focus) != null ? _a : state.focus = /* @__PURE__ */ new Map();
+    for (const [box, instance] of cameras) {
+      if (box.matches(scene) && box.getRootNode() === state.scope) continue;
+      instance.destroy();
+      cameras.delete(box);
+    }
+    for (const box of state.scope.querySelectorAll(scene)) {
+      if (!cameras.has(box)) cameras.set(box, attach(box, state.view));
+      cameras.get(box).sync();
+    }
+  }
+  function disposeFocus(state) {
+    if (!state.focus) return;
+    for (const instance of state.focus.values()) instance.destroy();
+    state.focus.clear();
+  }
+
+  // src/js/orbit-links.js
+  var LINKS = ".gravity-spot[o-center], .satellite[o-aim], .vector[o-aim], [o-link]";
+  var properties = {
+    center: ["center-x", "center-y"],
+    aim: ["aim"],
+    link: ["link-x", "link-y", "link-width", "link-angle"]
+  };
+  function clear2({ node, kind }) {
+    for (const name of properties[kind]) node.style.removeProperty("--o-layout-" + name);
+    if (kind === "aim") node.removeAttribute("data-orbit-aimed");
+  }
+  function write2(node, name, value) {
+    const key = "--o-layout-" + name;
+    if (node.style.getPropertyValue(key) !== value) node.style.setProperty(key, value);
+  }
+  var px = (value) => Math.round(value * 1e3) / 1e3 + "px";
+  var degrees = (x, y) => Math.atan2(y, x) * 180 / Math.PI + "deg";
+  function plan(scope, nodes) {
+    const entries = /* @__PURE__ */ new Map();
+    for (const node of nodes) {
+      const kind = node.hasAttribute("o-link") ? "link" : node.hasAttribute("o-aim") ? "aim" : "center";
+      const ids = node.getAttribute("o-" + kind).trim().split(/\s+/);
+      const targets = ids.map((id) => scope.getElementById(id.replace(/^#/, "")));
+      const valid = targets.length === (kind === "link" ? 2 : 1) && targets.every(Boolean);
+      entries.set(node, { node, kind, targets, valid });
+    }
+    const layers = [];
+    function visit(entry) {
+      var _a;
+      if (entry.depth !== void 0) return entry.depth;
+      if (entry.visiting) {
+        warnOnce(entry.node, "link-cycle", "Circular Orbit relationship. Remove one o-center, o-aim or o-link reference.");
+        return -1;
+      }
+      entry.visiting = true;
+      let depth = 0;
+      for (const endpoint of [entry.node.parentElement, ...entry.targets]) {
+        const dependency = entries.get(endpoint == null ? void 0 : endpoint.closest(LINKS));
+        if (!dependency) continue;
+        const parent = visit(dependency);
+        if (parent < 0) entry.valid = false;
+        depth = Math.max(depth, parent + 1);
+      }
+      entry.depth = entry.valid ? depth : -1;
+      if (entry.valid) ((_a = layers[depth]) != null ? _a : layers[depth] = []).push(entry);
+      else clear2(entry);
+      return entry.depth;
+    }
+    for (const entry of entries.values()) visit(entry);
+    return { entries, layers };
+  }
+  function center2(element) {
+    if (!(element == null ? void 0 : element.getClientRects().length)) return null;
+    const rect = element.getBoundingClientRect();
+    return { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
+  }
+  function measure3({ node, kind, targets }, mappings) {
+    if (!node.isConnected || !node.getClientRects().length) return null;
+    const container = kind === "link" ? node.offsetParent : node.parentElement;
+    if (!container) return null;
+    if (!mappings.has(container)) mappings.set(container, plane(container));
+    const mapping2 = mappings.get(container);
+    const local = (point) => point && (mapping2 == null ? void 0 : mapping2.pointer(point));
+    const start = center2(targets[0]);
+    if (kind === "aim") {
+      const point = local(start);
+      if (!(point == null ? void 0 : point.radius)) return null;
+      const style = node.ownerDocument.defaultView.getComputedStyle(node);
+      return [degrees(
+        point.x * Number(style.getPropertyValue("--o-ellipse-x") || 1),
+        point.y * Number(style.getPropertyValue("--o-ellipse-y") || 1)
+      )];
+    }
+    if (kind === "center") {
+      const here = local(center2(node)), there = local(start);
+      if (!here || !there) return null;
+      return ["x", "y"].map((axis) => {
+        const old = parseFloat(node.style.getPropertyValue("--o-layout-center-" + axis)) || 0;
+        const delta = there[axis] - here[axis];
+        return px(old + (Math.abs(delta) < 1e-3 ? 0 : delta));
+      });
+    }
+    const end = center2(targets[1]);
+    if (!start || !end) return null;
+    let x, y, dx, dy;
+    if (!mapping2 && container === node.ownerDocument.body) {
+      const view = node.ownerDocument.defaultView;
+      x = px(start.clientX + view.scrollX);
+      y = px(start.clientY + view.scrollY);
+      dx = end.clientX - start.clientX;
+      dy = end.clientY - start.clientY;
+    } else {
+      const a = local(start), b = local(end);
+      if (!a || !b) return null;
+      const style = node.ownerDocument.defaultView.getComputedStyle(container);
+      const shift = (l, r) => (parseFloat(r) - parseFloat(l)) / 2;
+      x = "calc(50% + " + px(a.x + shift(style.borderLeftWidth, style.borderRightWidth)) + ")";
+      y = "calc(50% + " + px(a.y + shift(style.borderTopWidth, style.borderBottomWidth)) + ")";
+      dx = b.x - a.x;
+      dy = b.y - a.y;
+    }
+    return [x, y, px(Math.hypot(dx, dy)), degrees(dx, dy)];
+  }
+  function draw(links) {
+    for (const layer of links.layers) {
+      const mappings = /* @__PURE__ */ new Map();
+      const results = layer.map((entry) => measure3(entry, mappings));
+      layer.forEach((entry, index) => {
+        const values = results[index];
+        if (!values) return clear2(entry);
+        const { node, kind } = entry;
+        properties[kind].forEach((name, i) => write2(node, name, values[i]));
+        if (kind === "aim") node.toggleAttribute("data-orbit-aimed", true);
+      });
+    }
+  }
+  function watch2(state) {
+    const { view, scope } = state;
+    const controller = new view.AbortController();
+    const links = { controller, frame: 0, watched: /* @__PURE__ */ new Set() };
+    const queue = () => {
+      if (!links.frame) links.frame = view.requestAnimationFrame(() => {
+        var _a;
+        links.frame = 0;
+        draw(links);
+        if ((_a = links.animations) == null ? void 0 : _a.some((animation) => animation.playState === "running")) queue();
+      });
+    };
+    const motion = () => {
+      links.animations = Array.from(links.watched).flatMap((element) => {
+        var _a;
+        return ((_a = element.getAnimations) == null ? void 0 : _a.call(element)) || [];
+      });
+      if (links.animations.length) queue();
+    };
+    links.resize = new view.ResizeObserver(queue);
+    links.styles = new view.MutationObserver((records) => {
+      const authored = (text) => (text || "").replace(/--o-layout-(?!focus-)[\w-]+:[^;]+;?\s*/g, "").trim();
+      if (records.some(({ target, attributeName, oldValue }) => attributeName !== "style" || authored(oldValue) !== authored(target.getAttribute("style")))) queue();
+    });
+    links.motion = motion;
+    const options = { capture: true, signal: controller.signal };
+    view.addEventListener("scroll", queue, options);
+    if (scope.host) scope.addEventListener("scroll", queue, options);
+    for (const type of ["animationstart", "transitionrun"]) {
+      scope.addEventListener(type, (event) => {
+        if (links.watched.has(event.target)) motion();
+      }, options);
+    }
+    state.onTime = () => draw(links);
+    return links;
+  }
+  function disposeLinks(state) {
+    const links = state.links;
+    if (!links) return;
+    links.controller.abort();
+    links.styles.disconnect();
+    links.resize.disconnect();
+    state.view.cancelAnimationFrame(links.frame);
+    for (const entry of links.entries.values()) clear2(entry);
+    state.links = state.onTime = null;
+  }
+  function updateLinks(state) {
+    var _a, _b, _c;
+    const nodes = state.scope.querySelectorAll(LINKS);
+    if (!nodes.length) return disposeLinks(state);
+    const links = (_a = state.links) != null ? _a : state.links = watch2(state);
+    const { entries, layers } = plan(state.scope, nodes);
+    for (const entry of ((_b = links.entries) == null ? void 0 : _b.values()) || []) {
+      if (((_c = entries.get(entry.node)) == null ? void 0 : _c.kind) !== entry.kind) clear2(entry);
+    }
+    links.entries = entries;
+    links.layers = layers;
+    const watched = /* @__PURE__ */ new Set();
+    for (const { node, targets } of entries.values()) {
+      for (let element of [node, ...targets]) {
+        while (element && !watched.has(element)) {
+          watched.add(element);
+          element = element.parentElement || element.getRootNode().host;
+        }
+      }
+    }
+    if (watched.size !== links.watched.size || [...watched].some((element) => !links.watched.has(element))) {
+      links.styles.disconnect();
+      links.resize.disconnect();
+      links.watched = watched;
+      for (const element of watched) {
+        links.styles.observe(element, {
+          attributes: true,
+          attributeOldValue: true,
+          attributeFilter: ["style", "hidden", "class", "data-orbit-zoom-hidden"]
+        });
+        if (!element.hasAttribute("o-link")) links.resize.observe(element);
+      }
+      links.motion();
+    }
+    draw(links);
+  }
+
   // src/js/orbit-layout.js
   var STATE = Symbol.for("zumer.orbit.layout.state.v1");
   var REGISTRY = Symbol.for("zumer.orbit.layout.registry.v1");
   var PROBE = Symbol.for("zumer.orbit.layout.probe.v1");
   var VISUALS = "o-arc, o-progress";
   var OBSERVE = { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true };
+  var STRUCTURE = ".gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress, [o-repeat], [data-orbit-copy], [o-bind], [o-link], [o-center], [o-aim], [o-camera]";
   var KINDS = ".satellite, .vector, .side, o-arc, o-progress";
   function describe2(element) {
     const classes = [...element.classList].slice(0, 3).map((name) => "." + name).join("");
@@ -304,14 +1706,14 @@
     }
     if (!composedClosest(ring, ".dev-orbit")) return false;
     for (const child of ring.children) {
-      if (child.hasAttribute("data-orbit-measure")) continue;
+      if (child.hasAttribute("data-orbit-measure") || child.hasAttribute("o-link")) continue;
       if (orbitNumber(child) !== void 0) {
         warnOnce(child, "nested-ring", `${describe2(child)} is inside another ring. Rings must be direct children of .gravity-spot; to nest a system, put a .gravity-spot directly inside a .satellite.`);
       } else if (!child.matches(KINDS)) {
         warnOnce(child, "ring-child", `${describe2(child)} is not placed by its ring. A ring holds only .satellite, .vector, .side, <o-arc> and <o-progress>; wrap content as <div class="satellite"><div class="capsule">\u2026</div></div>.`);
       } else if (child.classList.contains("satellite")) {
         for (const inner of child.children) {
-          if (!inner.matches(".capsule, .gravity-spot, .bigbang, [data-orbit-measure]")) {
+          if (!inner.matches(".capsule, .gravity-spot, .bigbang, [data-orbit-measure], [o-link], [o-bind], [o-focus]") && !ring.matches('.auto-fit, [o-layout="fit"]')) {
             warnOnce(inner, "satellite-child", `${describe2(inner)} sits directly in a .satellite. Put content in a .capsule so it stays upright and centered.`);
           }
         }
@@ -388,6 +1790,7 @@
       const kind = group(child);
       if (kind) groups[kind].push(child);
     }
+    configureLayout(ring, groups.satellite, setLayoutProperty);
     const count = Math.max(groups.arc.length, groups.satellite.length, groups.vector.length, 1);
     const sides = groups.side.length;
     const points = groups.satellite.length || groups.vector.length;
@@ -434,7 +1837,7 @@
     state.frame = 0;
   }
   function settle(state) {
-    for (const resolve of state.waiters.splice(0)) resolve();
+    for (const resolve2 of state.waiters.splice(0)) resolve2();
   }
   function dispose(state) {
     if (state.disposed) return;
@@ -444,6 +1847,12 @@
     state.observer.disconnect();
     state.resize.disconnect();
     for (const remove of state.listeners) remove();
+    disposePaths(state);
+    disposeFit(state);
+    disposeForces(state);
+    disposeTime(state);
+    disposeFocus(state);
+    disposeLinks(state);
     state.rings.clear();
     state.visuals.clear();
     state.dirty.clear();
@@ -465,13 +1874,13 @@
   }
   function hasLayoutStructure(node) {
     if (node.nodeType !== 1 || node.hasAttribute("data-orbit-measure")) return false;
-    if (orbitNumber(node) !== void 0 || node.matches(".gravity-spot, o-arc, o-progress, [o-repeat], [data-orbit-copy]")) return true;
-    return !!node.querySelector(".gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress, [o-repeat], [data-orbit-copy]");
+    if (orbitNumber(node) !== void 0 || node.matches(STRUCTURE)) return true;
+    return !!node.querySelector(STRUCTURE);
   }
   function hasStylesheet(node) {
     return node.nodeType === 1 && (node.matches('style, link[rel~="stylesheet"]') || !!node.querySelector('style, link[rel~="stylesheet"]'));
   }
-  var READ_INLINE = /^(?:--o-(?!(?:yaw|pitch|zoom|perspective)$)|font|letter-spacing|word-spacing)/;
+  var READ_INLINE = /^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective)$)|font|letter-spacing|word-spacing)/;
   function readDeclarations(text) {
     const declarations = /* @__PURE__ */ new Map();
     for (const part of String(text || "").split(";")) {
@@ -492,7 +1901,7 @@
   function attributeMatters(record, target) {
     var _a;
     const name = record.attributeName;
-    if (name === "class" || name === "o-repeat" || name === "o-weight" || name === "data-depth") return true;
+    if (name === "class" || name === "id" || name.startsWith("o-") || name === "data-depth") return true;
     if (name === "style") return inlineStyleChanged(record.oldValue, target.getAttribute("style"));
     return !!((_a = target.matches) == null ? void 0 : _a.call(target, VISUALS));
   }
@@ -502,10 +1911,10 @@
       if ((_b = (_a = record.nextSibling) == null ? void 0 : _a.hasAttribute) == null ? void 0 : _b.call(_a, "data-orbit-copy")) return true;
       return [...record.addedNodes, ...record.removedNodes].some(hasLayoutStructure);
     }
-    if (record.attributeName === "o-repeat") return true;
+    if (["o-repeat", "o-bind", "o-link", "o-camera", "o-center", "o-aim"].includes(record.attributeName)) return true;
     if (record.attributeName !== "class") return false;
     const element = record.target;
-    return state.rings.has(element) || element.hasAttribute("o-repeat") || element.classList.contains("gravity-spot") || orbitNumber(element) !== void 0 || (record.oldValue || "").split(/\s+/).some((token) => token === "gravity-spot" || token === "orbit" || /^orbit-\d+$/.test(token));
+    return state.rings.has(element) || element.matches("[o-repeat], [o-camera], [o-aim]") || element.classList.contains("gravity-spot") || orbitNumber(element) !== void 0 || (record.oldValue || "").split(/\s+/).some((token) => token === "gravity-spot" || token === "orbit" || /^orbit-\d+$/.test(token));
   }
   function createState(scope) {
     const doc = scope.nodeType === 9 ? scope : scope.ownerDocument;
@@ -531,6 +1940,7 @@
       target == null ? void 0 : target.addEventListener(event, listener, options);
       state.listeners.push(() => target == null ? void 0 : target.removeEventListener(event, listener, options));
     };
+    bindControls(state, listen);
     const queue = () => {
       if (state.disposed || state.frame) return;
       const run = () => {
@@ -551,7 +1961,7 @@
       if (state.all || state.dirty.size || state.scan) queue();
     };
     state.observer = new view.MutationObserver((records) => {
-      var _a, _b;
+      var _a, _b, _c, _d, _e, _f;
       if (records.some((record) => record.type === "childList")) pruneDisconnected(registry);
       if (state.disposed) return;
       for (const record of records) {
@@ -562,10 +1972,18 @@
           return (_a2 = node.hasAttribute) == null ? void 0 : _a2.call(node, "data-orbit-measure");
         })) continue;
         if (record.type === "attributes" && !attributeMatters(record, target)) continue;
+        if (record.attributeName === "id" || ((_b = record.attributeName) == null ? void 0 : _b.startsWith("o-"))) queue();
+        if (record.type === "childList") {
+          if (((_c = state.focus) == null ? void 0 : _c.size) && ((_d = target.closest) == null ? void 0 : _d.call(target, ".bigbang[o-camera]"))) queue();
+          if ((state.links || ((_e = state.bindings) == null ? void 0 : _e.length)) && [...record.addedNodes, ...record.removedNodes].some((node) => {
+            var _a2;
+            return node.id || ((_a2 = node.querySelector) == null ? void 0 : _a2.call(node, "[id]"));
+          })) queue();
+        }
         const structural = needsDiscovery(record, state);
         if (structural) state.scan = true;
         const stylesheetChange = record.type === "childList" && [...record.addedNodes, ...record.removedNodes].some(hasStylesheet);
-        if (stylesheetChange || ((_b = target.closest) == null ? void 0 : _b.call(target, "head, style")) || target.localName === "link") {
+        if (stylesheetChange || ((_f = target.closest) == null ? void 0 : _f.call(target, "head, style")) || target.localName === "link") {
           state.all = true;
           invalidateDescendants(state);
         } else if (record.type === "attributes") invalidateDescendants(state, target);
@@ -615,11 +2033,11 @@
     const nextRings = /* @__PURE__ */ new Set();
     const automaticCounts = /* @__PURE__ */ new Map();
     for (const ring of state.scope.querySelectorAll(".gravity-spot > *")) {
-      const number = orbitNumber(ring);
-      if (number === void 0) continue;
+      const number3 = orbitNumber(ring);
+      if (number3 === void 0) continue;
       let automatic = automaticCounts.get(ring.parentElement) || 0;
       if (ring.classList.contains("orbit")) automaticCounts.set(ring.parentElement, ++automatic);
-      const resolved = number === null ? automatic : number;
+      const resolved = number3 === null ? automatic : number3;
       ring.setAttribute("data-orbit-ring", "");
       setLayoutProperty(ring, "--o-layout-number", resolved === 0 ? 1e-5 : resolved);
       nextRings.add(ring);
@@ -642,6 +2060,7 @@
     state.scan = false;
   }
   function flush(state) {
+    var _a;
     if (state.disposed) return;
     if (state.scope.host && !state.scope.host.isConnected) {
       dispose(state);
@@ -650,7 +2069,8 @@
     state.observer.disconnect();
     const drawn = [];
     try {
-      if (state.scan) discover(state);
+      const scan = state.scan;
+      if (scan) discover(state);
       const dirty = state.all ? /* @__PURE__ */ new Set([...state.rings, ...state.visuals]) : state.dirty;
       const visuals = /* @__PURE__ */ new Set();
       const rings = [];
@@ -662,6 +2082,13 @@
           for (const visual of target.querySelectorAll(VISUALS)) visuals.add(visual);
         } else if (state.visuals.has(target)) visuals.add(target);
       }
+      updatePaths(state, rings);
+      updateFit(state, rings);
+      updateForces(state, rings);
+      updateTime(state, rings);
+      if (scan || ((_a = state.focus) == null ? void 0 : _a.size)) updateFocus(state);
+      if (scan || state.links) updateLinks(state);
+      syncControls(state, scan);
       let debug = false;
       for (const ring of rings) if (diagnose(ring)) debug = true;
       for (const visual of state.visuals) if (visuals.has(visual) && visual.update) {
@@ -706,8 +2133,8 @@
     if (!state) return Promise.resolve();
     pruneDisconnected(state.registry);
     const pending = [...state.registry.states].filter((current) => current === state || current.scope.host && composedContains(root, current.scope.host));
-    return Promise.all(pending.map((current) => new Promise((resolve) => {
-      current.waiters.push(resolve);
+    return Promise.all(pending.map((current) => new Promise((resolve2) => {
+      current.waiters.push(resolve2);
       current.queue();
     }))).then(() => {
     });
@@ -839,16 +2266,16 @@
       };
     }
     calculateCommonArcParameters(arcAngle, radius, arcHeightPercentage, orbitNumber2, shape, strokeWidth, arcHeight, gap = 0) {
-      const offset = Math.PI / 2;
+      const offset2 = Math.PI / 2;
       const fangle = Math.max(0, Math.min(360, arcAngle)) * Math.PI / 180;
       const bigRadius = radius + arcHeightPercentage;
       const smallRadius = Math.max(1e-3, radius - arcHeightPercentage);
       const bigGap = Math.min(fangle * 0.49, (gap + strokeWidth * 1.25) / orbitNumber2 / bigRadius);
       const smallGap = Math.min(fangle * 0.49, (gap + strokeWidth * 1.25) / orbitNumber2 / smallRadius);
-      const upperAngleStart = bigGap - offset;
-      const upperAngleEnd = fangle - bigGap - offset;
-      const innerAngleStart = smallGap - offset;
-      const innerAngleEnd = fangle - smallGap - offset;
+      const upperAngleStart = bigGap - offset2;
+      const upperAngleEnd = fangle - bigGap - offset2;
+      const innerAngleStart = smallGap - offset2;
+      const innerAngleEnd = fangle - smallGap - offset2;
       const upperArcStart = this.arcPoint(bigRadius, upperAngleStart);
       const upperArcEnd = this.arcPoint(bigRadius, upperAngleEnd);
       const innerArcStart = this.arcPoint(smallRadius, innerAngleStart);
@@ -996,8 +2423,8 @@
         hit.removeAttribute("d");
         return;
       }
-      const radians = (degrees) => (degrees - 90) * Math.PI / 180;
-      setAttributeIfChanged(hit, "d", this.linePath(attrs.realRadius, radians(from), radians(Math.min(to, from + 360))));
+      const radians2 = (degrees2) => (degrees2 - 90) * Math.PI / 180;
+      setAttributeIfChanged(hit, "d", this.linePath(attrs.realRadius, radians2(from), radians2(Math.min(to, from + 360))));
       setLayoutProperty(hit, "stroke-width", `${attrs.arcHeight + attrs.strokeWidth + 2 * extra}px`);
     }
     /**
@@ -1012,8 +2439,8 @@
       if (!svg || !(scale > 0)) return;
       const outer = ((attrs.realRadius + attrs.arcHeightPercentage) * scale + attrs.strokeWidth) * (attrs.reach || 1) + extra;
       const pad = Math.max(0, Math.ceil(outer - attrs.orbitRadius));
-      const units = pad / scale;
-      setAttributeIfChanged(svg, "viewBox", `${-units} ${-units} ${100 + 2 * units} ${100 + 2 * units}`);
+      const units2 = pad / scale;
+      setAttributeIfChanged(svg, "viewBox", `${-units2} ${-units2} ${100 + 2 * units2} ${100 + 2 * units2}`);
       setLayoutProperty(svg, "inset", `${-pad}px`);
     }
   };
@@ -1388,12 +2815,12 @@
     measureTextAngle(svgFontSize, radius, gap) {
       const text = (this.textContent || "").trim();
       if (!text || !(radius > 0)) return 0;
-      const measure3 = this.shadowRoot.querySelector("#measure");
-      measure3.style.fontSize = svgFontSize;
-      measure3.textContent = text;
+      const measure4 = this.shadowRoot.querySelector("#measure");
+      measure4.style.fontSize = svgFontSize;
+      measure4.textContent = text;
       let length = 0;
       try {
-        length = measure3.getComputedTextLength() + parseFloat(this.ownerDocument.defaultView.getComputedStyle(measure3).fontSize);
+        length = measure4.getComputedTextLength() + parseFloat(this.ownerDocument.defaultView.getComputedStyle(measure4).fontSize);
       } catch (e) {
       }
       if (!(length > 0)) return 0;
@@ -1443,309 +2870,6 @@
       return this.resolveAngle(cssExpression);
     }
   };
-
-  // src/js/orbit-geometry.js
-  function polar(x, y) {
-    const radius = Math.hypot(x, y);
-    const angle = radius === 0 ? 0 : (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
-    return { angle, radius, x, y };
-  }
-  function probeFor(doc, transform) {
-    const probe = doc.createElement("span");
-    probe.setAttribute("data-orbit-measure", "");
-    probe.style.cssText = `all:initial!important;position:absolute!important;left:50%!important;top:50%!important;
-    width:0!important;height:0!important;visibility:hidden!important;pointer-events:none!important;
-    transform:${transform}!important`;
-    return probe;
-  }
-  var zoomedMatrices = /* @__PURE__ */ new WeakMap();
-  function translationScale(mark, view) {
-    const zoom = mark.currentCSSZoom;
-    if (!zoom || zoom === 1) return 1;
-    const doc = mark.ownerDocument;
-    if (!zoomedMatrices.has(doc)) {
-      const probe = probeFor(doc, "translateX(1px)");
-      mark.append(probe);
-      try {
-        const matrix = new view.DOMMatrixReadOnly(view.getComputedStyle(probe).transform);
-        zoomedMatrices.set(doc, matrix.m41 !== 1);
-      } finally {
-        probe.remove();
-      }
-    }
-    return zoomedMatrices.get(doc) ? zoom : 1;
-  }
-  function position(mark) {
-    var _a;
-    const view = (_a = mark == null ? void 0 : mark.ownerDocument) == null ? void 0 : _a.defaultView;
-    if (!view || !mark.isConnected || !mark.matches(".satellite, .vector")) return null;
-    const transform = view.getComputedStyle(mark).transform;
-    if (!transform || transform === "none") return null;
-    const { m41: x, m42: y, m43: z } = new view.DOMMatrixReadOnly(transform);
-    const scale = translationScale(mark, view);
-    return { ...polar(x / scale, y / scale), z: z / scale };
-  }
-  function pointer(element, event, options) {
-    var _a, _b;
-    if ((options == null ? void 0 : options.space) === "local") return (_b = (_a = plane(element, options.z)) == null ? void 0 : _a.pointer(event)) != null ? _b : null;
-    const box = element.getBoundingClientRect();
-    return polar(event.clientX - (box.left + box.width / 2), event.clientY - (box.top + box.height / 2));
-  }
-  function project(element, { x, y, z = 0 }) {
-    var _a, _b;
-    return (_b = (_a = plane(element, z)) == null ? void 0 : _a.project({ x, y })) != null ? _b : null;
-  }
-  function measure2(element, z, half) {
-    const doc = element.ownerDocument;
-    const style = doc.defaultView.getComputedStyle(element);
-    const dx = (parseFloat(style.borderRightWidth) - parseFloat(style.borderLeftWidth)) / 2;
-    const dy = (parseFloat(style.borderBottomWidth) - parseFloat(style.borderTopWidth)) / 2;
-    const probes = [[-half, -half], [half, -half], [-half, half], [half, half]].map(([x, y]) => probeFor(doc, `translate3d(${x + dx}px,${y + dy}px,${z}px)`));
-    try {
-      element.append(...probes);
-      if (probes[0].offsetParent !== element) return null;
-      return probes.map((probe) => probe.getBoundingClientRect());
-    } finally {
-      for (const probe of probes) probe.remove();
-    }
-  }
-  var difference = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
-  var cross = (a, b) => a.x * b.y - a.y * b.x;
-  function plane(element, z = 0) {
-    var _a;
-    if (!(element == null ? void 0 : element.isConnected) || !((_a = element.ownerDocument) == null ? void 0 : _a.defaultView) || !Number.isFinite(z)) return null;
-    const half = Math.max(32, Math.min(element.clientWidth, element.clientHeight) * 0.45);
-    const corners = measure2(element, z, half);
-    if (!corners) return null;
-    return mapping(...corners, half);
-  }
-  function mapping(origin, east, south, far, half) {
-    const right = difference(east, origin);
-    const down = difference(south, origin);
-    const diagonal = difference(far, origin);
-    const area = cross(right, down);
-    if (Math.abs(area) <= 0.04 * Math.max(Math.hypot(right.x, right.y), Math.hypot(down.x, down.y))) return null;
-    const a = cross(diagonal, down) / area;
-    const b = cross(right, diagonal) / area;
-    const scale = a + b - 1;
-    if (!(a > 0 && b > 0 && scale > 0)) return null;
-    return Object.freeze({
-      project({ x, y }) {
-        const u = 0.5 + x / (2 * half);
-        const v = 0.5 + y / (2 * half);
-        const w = scale + (1 - b) * u + (1 - a) * v;
-        if (!(w > 0 && Number.isFinite(w))) return null;
-        return {
-          clientX: origin.x + (a * u * right.x + b * v * down.x) / w,
-          clientY: origin.y + (a * u * right.y + b * v * down.y) / w
-        };
-      },
-      pointer({ clientX, clientY }) {
-        const offset = { x: clientX - origin.x, y: clientY - origin.y };
-        const u = cross(offset, down) / (a * area);
-        const v = cross(right, offset) / (b * area);
-        const w = 1 - (1 - b) * u - (1 - a) * v;
-        if (!(w > 0 && Number.isFinite(w))) return null;
-        const x = half * (2 * scale * u / w - 1);
-        const y = half * (2 * scale * v / w - 1);
-        return polar(Math.abs(x) < 1e-9 ? 0 : x, Math.abs(y) < 1e-9 ? 0 : y);
-      }
-    });
-  }
-  function angleDelta(from, to) {
-    return ((to - from) % 360 + 540) % 360 - 180;
-  }
-  function lerpAngle(from, to, t) {
-    return from + angleDelta(from, to) * t;
-  }
-
-  // src/js/orbit-camera.js
-  var CAMERA = Symbol.for("zumer.orbit.camera.v1");
-  var defaults = { yaw: 0, pitch: 0, zoom: 1, perspective: 900 };
-  var limits = { pitch: [-89, 89], zoom: [0.1, 10], perspective: [1, 1e5] };
-  var controls = [
-    "a[href]",
-    "button",
-    "input",
-    "select",
-    "textarea",
-    "label",
-    "summary",
-    "[tabindex]",
-    "[interactive]",
-    "[contenteditable]:not([contenteditable=false])",
-    "[draggable=true]",
-    "[role=button]",
-    "[role=slider]"
-  ].join(",");
-  function onControl(event, box) {
-    var _a;
-    for (const node of event.composedPath()) {
-      if (node === box) break;
-      if ((_a = node.matches) == null ? void 0 : _a.call(node, controls)) return true;
-    }
-    return false;
-  }
-  function bindControls(box, state, set, reset) {
-    const view = box.ownerDocument.defaultView;
-    const controller = new view.AbortController();
-    const { signal } = controller;
-    const added = [];
-    const provide = (name, value) => {
-      if (box.hasAttribute(name)) return;
-      box.setAttribute(name, value);
-      added.push(name);
-    };
-    provide("data-orbit-interactive", "");
-    provide("tabindex", "0");
-    provide("role", "group");
-    if (!box.hasAttribute("aria-labelledby")) provide("aria-label", "3D view");
-    if (!box.hasAttribute("aria-describedby")) {
-      provide("aria-description", "Use the arrow keys to rotate, plus and minus to zoom, and Home to reset.");
-    }
-    const touch = box.style.getPropertyValue("touch-action");
-    const priority = box.style.getPropertyPriority("touch-action");
-    box.style.setProperty("touch-action", "pinch-zoom");
-    let endDrag;
-    box.addEventListener("pointerdown", (event) => {
-      if (endDrag || event.defaultPrevented || event.button !== 0 || onControl(event, box)) return;
-      box.focus({ preventScroll: true });
-      const { pointerId, clientX, clientY } = event;
-      const { yaw, pitch } = state;
-      const { width, height } = box.getBoundingClientRect();
-      const step = 180 / (Math.min(width, height) || 360);
-      const drag = new view.AbortController();
-      const watch = { signal: drag.signal, capture: true };
-      let moving = false;
-      endDrag = () => {
-        drag.abort();
-        endDrag = null;
-        if (box.hasPointerCapture(pointerId)) box.releasePointerCapture(pointerId);
-      };
-      const finish = (e) => {
-        if (e.pointerId === pointerId) endDrag();
-      };
-      view.addEventListener("pointermove", (e) => {
-        if (e.pointerId !== pointerId) return;
-        const dx = e.clientX - clientX, dy = e.clientY - clientY;
-        if (!moving) {
-          if (Math.hypot(dx, dy) < 3) return;
-          moving = true;
-          try {
-            box.setPointerCapture(pointerId);
-          } catch (e2) {
-          }
-        }
-        set({ yaw: yaw + dx * step, pitch: pitch - dy * step });
-      }, watch);
-      view.addEventListener("pointerup", finish, watch);
-      view.addEventListener("pointercancel", finish, watch);
-      view.addEventListener("blur", endDrag, { signal: drag.signal });
-      box.addEventListener("lostpointercapture", (e) => {
-        if (e.target === box) finish(e);
-      }, watch);
-      box.addEventListener("selectstart", (e) => e.preventDefault(), watch);
-    }, { signal });
-    box.addEventListener("keydown", (event) => {
-      if (event.target !== box || event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
-      switch (event.key) {
-        case "ArrowLeft":
-          set({ yaw: state.yaw - 5 });
-          break;
-        case "ArrowRight":
-          set({ yaw: state.yaw + 5 });
-          break;
-        case "ArrowDown":
-          set({ pitch: state.pitch - 5 });
-          break;
-        case "ArrowUp":
-          set({ pitch: state.pitch + 5 });
-          break;
-        case "+":
-        case "=":
-          set({ zoom: state.zoom * 1.1 });
-          break;
-        case "-":
-          set({ zoom: state.zoom / 1.1 });
-          break;
-        case "Home":
-          reset();
-          break;
-        default:
-          return;
-      }
-      event.preventDefault();
-    }, { signal });
-    box.addEventListener("wheel", (event) => {
-      if (!event.ctrlKey || !event.deltaY || event.defaultPrevented || !box.matches(":focus") || onControl(event, box)) return;
-      event.preventDefault();
-      set({ zoom: event.deltaY < 0 ? state.zoom * 1.1 : state.zoom / 1.1 });
-    }, { signal, passive: false });
-    return () => {
-      endDrag == null ? void 0 : endDrag();
-      controller.abort();
-      for (const name of added) box.removeAttribute(name);
-      box.style.setProperty("touch-action", touch, priority);
-    };
-  }
-  function camera(bigbang, options = {}) {
-    var _a, _b;
-    const view = (_a = bigbang == null ? void 0 : bigbang.ownerDocument) == null ? void 0 : _a.defaultView;
-    const box = view && bigbang.style ? bigbang : null;
-    (_b = box == null ? void 0 : box[CAMERA]) == null ? void 0 : _b.destroy();
-    const addClass = box && !box.classList.contains("orbit-camera");
-    if (addClass) box.classList.add("orbit-camera");
-    const computed = box && view.getComputedStyle(box);
-    const previous = [];
-    const state = {};
-    let destroyed = false;
-    function set(partial) {
-      var _a2;
-      if (destroyed) return;
-      let changed = false;
-      for (const key of Object.keys(defaults)) {
-        let value = partial[key];
-        if (!Number.isFinite(value)) continue;
-        if (limits[key]) value = Math.min(limits[key][1], Math.max(limits[key][0], value));
-        if (state[key] === value) continue;
-        state[key] = value;
-        const unit = key === "yaw" || key === "pitch" ? "deg" : "";
-        box == null ? void 0 : box.style.setProperty("--o-" + key, value + unit);
-        changed = true;
-      }
-      if (changed && initialized) (_a2 = options.onChange) == null ? void 0 : _a2.call(options, { ...state });
-    }
-    const start = {};
-    for (const [key, fallback] of Object.entries(defaults)) {
-      const property = "--o-" + key;
-      if (box) previous.push([property, box.style.getPropertyValue(property), box.style.getPropertyPriority(property)]);
-      const type = key === "yaw" || key === "pitch" ? "angle" : "number";
-      start[key] = Number.isFinite(options[key]) ? options[key] : cssNumber(box, computed == null ? void 0 : computed.getPropertyValue(property), fallback, type);
-    }
-    let initialized = false;
-    set(start);
-    initialized = true;
-    const reset = () => set(start);
-    const unbind = box && options.interactive !== false ? bindControls(box, state, set, reset) : null;
-    const handle = {
-      get state() {
-        return { ...state };
-      },
-      set,
-      reset,
-      destroy() {
-        if (destroyed) return;
-        destroyed = true;
-        unbind == null ? void 0 : unbind();
-        if (!box) return;
-        for (const args of previous) box.style.setProperty(...args);
-        if (addClass) box.classList.remove("orbit-camera");
-        delete box[CAMERA];
-      }
-    };
-    if (box) box[CAMERA] = handle;
-    return handle;
-  }
 
   // src/js/orbit-resize.js
   var resizing = /* @__PURE__ */ new WeakMap();

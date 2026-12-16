@@ -88,7 +88,7 @@ function firstOverlap(items, intersects) {
 function checkDepth(ring) {
   const spot = ring.parentElement;
   const depth = spot.classList.contains('depth');
-  const shape = ring.matches('.sphere') ? '.sphere' : ring.matches('.helix') ? '.helix' : '';
+  const shape = ring.matches('.sphere:not([o-layout]),[o-layout=sphere]') ? '.sphere' : ring.matches('.helix:not([o-layout]),[o-layout=helix]') ? '.helix' : '';
   if (shape && !depth) {
     warnOnce(ring, 'shape-depth', `${shape} on .${lane(ring)} needs a .gravity-spot.depth parent. Add .depth to the gravity spot.`);
   }
