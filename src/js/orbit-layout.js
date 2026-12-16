@@ -256,11 +256,11 @@ function hasStylesheet(node) {
     !!node.querySelector('style, link[rel~="stylesheet"]'));
 }
 
-// The inline properties the drawing reads: Orbit's own, and the font (arc
-// text is measured). Sizes reach the ResizeObserver on their own.
+// Inherited direction and writing mode can swap logical padding or margins
+// without resizing a border box. Arc text also depends on the font.
 // Moving the camera changes only the projection. Keep drag events out of
 // discovery, slot numbering and SVG redraws, including in shadow trees.
-const READ_INLINE = /^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective)$)|font|letter-spacing|word-spacing)/;
+const READ_INLINE = /^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective)$)|font|letter-spacing|word-spacing|direction$|writing-mode$)/;
 
 function readDeclarations(text) {
   const declarations = new Map();
@@ -288,7 +288,7 @@ function inlineStyleChanged(before, after) {
 // an ancestor, leaves the drawing alone.
 function attributeMatters(record, target) {
   const name = record.attributeName;
-  if (name === 'class' || name === 'id' || name.startsWith('o-') || name === 'data-depth') return true;
+  if (name === 'class' || name === 'id' || name === 'dir' || name.startsWith('o-') || name === 'data-depth') return true;
   if (name === 'style') {
     const after = target.getAttribute('style');
     if (target.matches('[o-layout="orbit"], [o-layout="orbit"] > *') && record.oldValue !== after) return true;
