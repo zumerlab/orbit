@@ -57,4 +57,13 @@ Run `npm run test:demos` separately in a second terminal with the docs server ru
 
 ## Release
 
-`npm run compile` writes the CSS, JavaScript, types and editor data to `dist/`. `npm run build` also creates the npm tarball. Maintainers bump the version and changelog with `npm run bump`.
+Orbit compiles its CSS, JavaScript, types and editor data into `dist/`. Run `npm run compile` to build those files alone. The `prepack` hook runs that compilation automatically for both `npm pack` and `npm publish`.
+
+Start on a clean `main` with the latest tags and run the tests.
+
+1. `npm run bump:dry` previews the version change.
+2. `npm run bump` runs the interactive version prompt. `npm version` creates the local version commit and tag, then `postversion` updates `CHANGELOG.md`. Review the entry before continuing.
+3. `npm run release` commits only `CHANGELOG.md` and pushes the branch and annotated tags to GitHub.
+4. `npm publish --access public` publishes the package to npm as a separate step.
+
+To inspect the package before publishing, use `npm pack --dry-run`. To save a tarball locally, use `npm run build`. Both run `prepack`.
