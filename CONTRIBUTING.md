@@ -28,7 +28,7 @@ npm run docs
 | `src/types/` | TypeScript declarations, copied to `dist/`. Update them with any public API change. |
 | `src/elements.mjs` | Attributes and CSS properties of the custom elements. The build turns it into `custom-elements.json` and the VS Code data file. |
 | `docs/` | The documentation site (plain HTML, GitHub Pages). `docs/demos/` has the full-page examples. `npm run docs:sync` copies the build into `docs/orbit/`. |
-| [`docs/layouts.html`](docs/layouts.html) | Editable comparison of one color picker in Flexbox, Grid and Orbit. |
+| [`docs/layouts.html`](docs/layouts.html) | A weekly schedule that switches between three layouts and a comparison of three color pickers. |
 | [`docs/craft/declarative.html`](docs/craft/declarative.html) | Editable examples for layout switches, fitting, forces, time, the [3D camera](docs/craft/declarative.html#camera), paths and links. |
 | `test/` | Package, browser, shadow DOM, layout, spatial and demo tests. |
 
@@ -51,7 +51,7 @@ BROWSERS=chromium,firefox,webkit npm test
 
 `npm test` compiles first and uses Chromium unless `BROWSERS` is set. For a focused run after compiling, use `npm run test:package`, `npm run test:browser`, `npm run test:shadow`, `npm run test:layout` or `npm run test:spatial`. The spatial suite checks 3D geometry, projection and camera input.
 
-Run `npm run test:declarative` after compiling to check all seven declarative features. To check just the camera attributes, run `node test/declarative-camera.mjs`. Use `BROWSERS=chromium,firefox,webkit` for cross-browser checks.
+Run `npm run test:declarative` after compiling to check the declarative features. Run `node test/flow.mjs` for ordinary containers and `node test/radial-comparison.mjs` for the [CSS comparison](proposals/radial-layout/README.md). To check just the camera attributes, run `node test/declarative-camera.mjs`. Use `BROWSERS=chromium,firefox,webkit` for cross-browser checks.
 
 Run `npm run test:demos` separately in a second terminal with the docs server running. It checks the gallery, inspectors, benchmark, observatory, layout comparison and declarative examples in Chromium. If you change the server port, set the same `PORT` for the tests.
 

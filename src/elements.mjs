@@ -4,7 +4,7 @@
 const shapes = ['none', 'rounded', 'circle', 'circle-a', 'circle-b', 'bullet', 'arrow', 'slash', 'backslash', 'zigzag'];
 
 const layouts = [
-  'ring', 'grid', 'list', 'fit', 'force', 'sphere', 'helix', 'spiral',
+  'orbit', 'flex', 'ring', 'grid', 'list', 'fit', 'force', 'sphere', 'helix', 'spiral',
   'logarithmic', 'superellipse', 'torus', 'fibonacci', 'bezier', 'path',
 ];
 
@@ -109,7 +109,7 @@ export function vscodeHtmlData() {
     globalAttributes: [
       { name: 'o-repeat', description: 'Total number of .vector, .satellite or .side elements to create on a ring, including this one. Integer from 1 to 10000.' },
       { name: 'o-weight', description: 'Relative size of the gap after a .satellite or .vector. Positive number, default 1.' },
-      { name: 'o-layout', description: 'Place the satellites of this ring. Default ring.', values: layouts.map(name => ({ name })) },
+      { name: 'o-layout', description: 'Use orbit, flex or grid on an ordinary container. On a gravity spot lane, choose how to place its satellites (default ring).', values: layouts.map(name => ({ name })) },
       { name: 'o-columns', description: 'Positive number of columns for a grid. Defaults to the square root of the satellite count, rounded up.' },
       { name: 'o-transition', description: 'Animate changes in satellite position. Use a CSS duration such as 300ms or 1s. Default 500ms when present.' },
       { name: 'o-fit-gap', description: 'Minimum space in CSS pixels between items on a fit ring. Defaults to --o-fit-gap or 8px.' },

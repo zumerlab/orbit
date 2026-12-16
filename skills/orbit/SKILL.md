@@ -10,7 +10,8 @@ Orbit arranges HTML around a center in two or three dimensions. CSS handles the 
 ## When to use it
 
 - Use it for anything arranged around a center: gauges, dials, knobs, radial menus, donut and pie charts, progress rings, watch faces, compasses, curved labels, items on a circle.
-- Use Flexbox for a row or column, Grid for a matrix and Orbit when position around a center matters. [Compare the same six colors in all three layouts](https://zumerlab.com/orbit/layouts.html).
+- Use Flexbox for a row or column, Grid for a matrix and Orbit when position around a center matters. [Compare the same seven checkboxes in all three layouts](https://zumerlab.com/orbit/layouts.html).
+- In the repository build, use `<nav o-layout="orbit">…</nav>` for a single group of ordinary links. Set CSS `gap`, `--o-from` and `--o-range` on the container. Switch to `flex` or `grid` for native layouts. For explicit lanes, arcs or 3D, use the universe structure below.
 - For 3D, use a tilted ring for a dial, a sphere for a cloud of markers or a helix for a sequence. Orbit's camera controls a single 3D projection. Use [Zumly](https://github.com/zumerlab/zumly) for zoom navigation between views.
 - If a ready-made component fits, Orbit Kit is the shortcut. It is a separate package with one tag per component (`<o-gauge>`, `<o-knob>`, `<o-donut>`, `<o-menu>`, `<o-clock>` and more): `npm install @zumer/orbit @zumer/orbit-kit`, then `import '@zumer/orbit-kit'` after the two Orbit imports. Docs: https://zumerlab.com/orbit/kit/
 

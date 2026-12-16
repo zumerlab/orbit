@@ -10,7 +10,7 @@ Source: https://zumerlab.com/orbit/
 
 # HTML on circles.
 
-Flexbox follows a line. Grid organizes rows and columns. Orbit arranges HTML around a center. Build a dial, a radial menu or a [3D scene](https://zumerlab.com/orbit/demos/observatory.html) with CSS and a small JavaScript runtime.
+Flexbox follows a line. Grid organizes rows and columns. Orbit arranges HTML around a center. Try [`o-layout="orbit"`](https://zumerlab.com/orbit/layouts.html#container) on a group of links, or build a dial or a [3D scene](https://zumerlab.com/orbit/demos/observatory.html) with CSS and the Orbit runtime.
 
 [Compare layouts](https://zumerlab.com/orbit/layouts.html)
 [See examples](https://zumerlab.com/orbit/examples/index.html)
@@ -423,9 +423,170 @@ Source: https://zumerlab.com/orbit/layouts.html
 
 # Flexbox, Grid and Orbit
 
-Six colors can form a toolbar, a palette or a wheel. The best layout depends on what you want people to see.
+A line shows order. A grid aligns rows and columns. A circle shows why Sunday and Monday are neighbors.
 
-Pick a color in any example to follow it across all three. Open **HTML** or **CSS** to try a change.
+Pick a few days and switch layouts. The same seven checkboxes stay in the page. Open **HTML** to see the one attribute that changes.
+
+```html
+<main class="stage">
+  <nav aria-label="Layout">
+    <button o-bind="week:o-layout" value="flex">Flexbox</button>
+    <button o-bind="week:o-layout" value="grid">Grid</button>
+    <button o-bind="week:o-layout" value="orbit">Orbit</button>
+  </nav>
+
+  <section aria-label="Weekly schedule">
+    <div id="week" o-layout="orbit">
+      <label><input type="checkbox" checked>Mon</label>
+      <label><input type="checkbox">Tue</label>
+      <label><input type="checkbox" checked>Wed</label>
+      <label><input type="checkbox">Thu</label>
+      <label><input type="checkbox" checked>Fri</label>
+      <label><input type="checkbox" checked>Sat</label>
+      <label><input type="checkbox">Sun</label>
+    </div>
+    <output>Days per week</output>
+  </section>
+</main>
+```
+
+```css
+/* One square, three ways to arrange the same seven labels. */
+section {
+  --tile: clamp(46px, 20vw, 62px);
+  width: min(100%, 296px);
+  display: grid;
+  place-items: center;
+  counter-reset: days;
+}
+#week {
+  width: 100%;
+  aspect-ratio: 1;
+  gap: 6px;
+  place-content: center;
+  flex-wrap: wrap;
+  grid-template-columns: repeat(3, auto);
+}
+[o-layout="grid"] label:last-child { grid-column: 2; }
+[data-orbit-flow] {
+  --track: calc(100% - var(--tile) / 2 - 1px);
+  background: radial-gradient(circle closest-side, transparent calc(var(--track) - 1px),
+    #78baffb3 var(--track), transparent calc(var(--track) + 1px));
+}
+
+/* Count the checked inputs, even after a layout change. */
+input:checked { counter-increment: days; }
+output {
+  display: grid;
+  justify-items: center;
+  color: #a5bdd4;
+  font-size: 12px;
+  pointer-events: none;
+}
+output::before { content: counter(days); color: #ecf8ff; font: 600 36px/1.1 system-ui; }
+#week, output { grid-area: 1 / 1; }
+#week:not([data-orbit-flow]) + output {
+  grid-auto-flow: column;
+  gap: 6px;
+  align-items: baseline;
+  align-self: start;
+}
+#week:not([data-orbit-flow]) + output::before { font-size: 18px; }
+[o-layout="grid"] + output { display: flex; }
+[o-layout="flex"] + output { padding-top: 12%; }
+
+/* Controls */
+.stage {
+  height: 100vh;
+  grid-template-rows: auto 1fr;
+  padding: 12px;
+  background: radial-gradient(ellipse at 50% 56%, #19365788, transparent 68%),
+    radial-gradient(#4d739c44 .8px, transparent 1px) center / 22px 22px, #09111e;
+}
+nav {
+  display: flex;
+  width: min(100%, 324px);
+  padding: 3px;
+  border: 1px solid #30445f;
+  border-radius: 14px;
+  background: #08101e;
+}
+button { flex: 1; min-height: 40px; padding: 0; border: 0; border-radius: 10px; color: #afc5dd; background: none; }
+button[aria-pressed="true"] { color: #051a2c; background: #93dafa; font-weight: 650; }
+label {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 5px;
+  width: var(--tile);
+  height: var(--tile);
+  border: 1px solid #3a526c;
+  border-radius: 28%;
+  color: #c0d2e7;
+  background: linear-gradient(#203149, #152237);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+label:has(:checked) {
+  color: #052a31;
+  border-color: #aaffef;
+  background: linear-gradient(#9bf6e4, #55dacb);
+  box-shadow: 0 3px 16px #53ecc630;
+}
+input {
+  appearance: none;
+  margin: 0;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1px solid #8097b5;
+  cursor: pointer;
+}
+input:checked { border-color: #064e56; background: #064e56; }
+input:checked::before { content: "✓"; display: block; text-align: center; font: bold 12px/15px system-ui; color: white; }
+@media (forced-colors: active) { input { appearance: auto; } }
+label:hover, label:focus-within { outline: 2px solid #c0f7ff; outline-offset: 2px; }
+```
+
+Pick your repeat days, then try Flexbox and Grid. Only the layout changes. The seven checkboxes keep their values and tab order.
+
+## One container, three layouts
+
+Put `o-layout="orbit"` on a regular container. Its direct children become the items. Set the available size and gap with CSS. Orbit measures the boxes, including the labels and padding, and places the first item at twelve o’clock.
+
+```
+<nav o-layout="orbit" aria-label="Sections">
+  <a href="#news">News</a>
+  <a href="#events">Events</a>
+  <a href="#people">People</a>
+  <a href="#places">Places</a>
+</nav>
+```
+
+```
+nav {
+  width: min(100%, 20rem);
+  gap: .75rem;
+  flex-wrap: wrap;
+  grid-template-columns: repeat(2, 1fr);
+}
+```
+
+Choose `flex` for native Flexbox or `grid` for native Grid. The browser applies your usual alignment, wrapping and track rules. Use `orbit` when the distance or direction from a shared center carries information.
+
+- Try `--o-from: -90deg` and `--o-range: 180deg` for an upper semicircle with an item at each end. Set `--o-direction: -1` to reverse the sweep.
+- Reserve the middle for one child with `class="at-center"`. Remove an item or give it `display: none` to close its slot. `visibility: hidden` reserves space.
+- Orbit tries equal angles, adjusts spacing around larger items, then tries inner rings. If the boxes still collide, a wrapping row keeps the controls accessible. That row also works before the runtime loads.
+
+Use ordinary HTML elements with measurable sizes. Orbit owns their position and CSS `translate` while the wheel fits. Their own `transform` stays available. Allow room for focus outlines, shadows and transforms beyond the measured boxes. Keep meaningful DOM order for keyboards and screen readers.
+
+The runtime sets `data-orbit-flow` on the container while radial placement is active. The schedule uses this to draw its track. For several independently sized rings, arcs or a camera, use the [universe structure](https://zumerlab.com/orbit/universe.html). Inside a gravity spot, a ring with `o-layout="grid"` uses the [satellite grid preset](https://zumerlab.com/orbit/craft/declarative.html#layouts).
+
+## One palette, three uses
+
+Pick a color in any example to follow it across all three. Here the wheel uses multiple rings so it can include tick marks and a central reading.
 
 ```html
 <div class="stage">
@@ -649,7 +810,7 @@ Rose sits at 350° on the hue circle. Its neighbor Gold sits at 50°, just 60° 
 
 For a toolbar, the sequence of controls may be enough. To compare names or codes across many rows, aligned columns make scanning easier. A ring works well for a short cycle, a compass or controls that share a focal point. As the ring fills, check that labels still have room.
 
-**Flexbox and Grid are CSS standards.** Orbit is a library with a [stylesheet and a JavaScript runtime](https://zumerlab.com/orbit/install.html). The shared editor loads Orbit for all three previews. Only the wheel uses it to position the controls.
+**Flexbox and Grid are CSS standards.** Orbit is a library with a [stylesheet and a JavaScript runtime](https://zumerlab.com/orbit/install.html). The editor loads Orbit for every preview. In the palette examples, the wheel uses Orbit for placement and the other two use native CSS.
 
 ## Combine the layouts
 
@@ -4049,6 +4210,8 @@ Source: https://zumerlab.com/orbit/craft/declarative.html
 Keep the elements. Change the rules that place them.
 
 Every example on this page uses HTML, CSS and the Orbit runtime. Open the HTML tab to find the layout, the controls and the relationships between elements. Try changing an attribute and use **Copy page** to take your version with you.
+
+For everyday HTML controls, try [one container with Flexbox, Grid and Orbit](https://zumerlab.com/orbit/layouts.html). The examples below use the ring structure for more control over individual layers.
 
 ## Change a layout and keep its state
 

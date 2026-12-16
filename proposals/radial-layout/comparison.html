@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radial spacing when a button disappears</title>
+  <link rel="stylesheet" href="../../docs/orbit/orbit.min.css">
+  <script defer src="../../docs/orbit/orbit.min.js"></script>
+  <style>
+    body {
+      max-width: 44rem;
+      margin: 6vh auto;
+      padding: 0 1rem;
+      color: #18253c;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    h1 { font-size: 1.6rem; line-height: 1.2; }
+    h2 { font-size: 1.1rem; margin: 0; }
+    label { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; }
+    input { width: 1.25rem; height: 1.25rem; accent-color: #114fc7; }
+    :focus-visible { outline: .2rem solid #114fc7; outline-offset: .2rem; }
+    .comparison {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+      gap: 1rem;
+      margin-block: 1.5rem;
+    }
+    section { padding: 1rem; text-align: center; border-radius: 1rem; background: #f2f5fa; }
+    .stage {
+      position: relative;
+      aspect-ratio: 1;
+      max-width: 18rem;
+      margin: .75rem auto;
+    }
+    /* Reserve half a button and a 1px inset around both circles. */
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: calc(1.375rem + 1px);
+      border-radius: 50%;
+      outline: 1px solid #8394ad;
+    }
+    .stage button {
+      border: 0;
+      border-radius: 50%;
+      width: 2.75rem;
+      height: 2.75rem;
+      font: inherit;
+      font-weight: 650;
+      background: #213a60;
+      color: white;
+    }
+    .stage button:nth-child(2) { background: #ae3a16; }
+    .stage button:active { background: #114fc7; }
+
+    /* Count element siblings, starting A at the top. */
+    .native { display: none; }
+    @supports (order: sibling-index()) and (order: sibling-count()) and (top: calc(1px * sin(1turn) * cos(1turn))) {
+      .native { display: block; }
+      #unsupported { display: none; }
+      #css > button {
+        position: absolute;
+        --radius: calc(50% - 1.375rem - 1px);
+        --angle: calc(1turn * (sibling-index() - 1) / sibling-count());
+        left: calc(50% + var(--radius) * sin(var(--angle)));
+        top: calc(50% - var(--radius) * cos(var(--angle)));
+        translate: -50% -50%;
+      }
+    }
+
+    /* The same rule hides B in both groups. The DOM never changes. */
+    .three { display: none; }
+    main:has(#hide-b:checked) .stage button:nth-child(2),
+    main:has(#hide-b:checked) .four { display: none; }
+    main:has(#hide-b:checked) .three { display: inline; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Which buttons share the circle?</h1>
+    <p>Both groups start with four buttons spaced 90° apart. Hide B with
+      <code>display: none</code> and compare the gap between A and C.</p>
+    <label><input type="checkbox" id="hide-b"> Hide button B in both groups</label>
+    <div class="comparison">
+      <section aria-labelledby="css-title">
+        <h2 id="css-title">CSS sibling functions</h2>
+        <p id="unsupported">This browser lacks CSS sibling counting or trigonometry.
+          The CSS example needs <code>sibling-index()</code>, <code>sibling-count()</code>,
+          <code>sin()</code> and <code>cos()</code>.</p>
+        <div class="native">
+          <div class="stage" id="css">
+            <button>A</button>
+            <button>B</button>
+            <button>C</button>
+            <button>D</button>
+          </div>
+          <span class="four">4 equal gaps of 90°</span>
+          <span class="three">180° from A to C, then 90° twice</span>
+        </div>
+      </section>
+      <section aria-labelledby="orbit-title">
+        <h2 id="orbit-title">Orbit runtime</h2>
+        <div class="stage" id="orbit" o-layout="orbit">
+          <button>A</button>
+          <button>B</button>
+          <button>C</button>
+          <button>D</button>
+        </div>
+        <span class="four">4 equal gaps of 90°</span>
+        <span class="three">3 equal gaps of 120°</span>
+      </section>
+    </div>
+    <p>CSS sibling functions count elements, so B still takes a slot in this formula.
+      Orbit uses JavaScript to count the buttons that generate boxes.
+      Could a native radial layout distribute those boxes automatically?</p>
+  </main>
+</body>
+</html>

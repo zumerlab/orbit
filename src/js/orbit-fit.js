@@ -12,9 +12,15 @@ function write(element, key, value) {
   else setLayoutProperty(element, name, value);
 }
 
-function place(item, point) {
+function place(item, point, origin) {
   write(item, 'angle', point && point.angle + 'deg');
   write(item, 'radius', point && point.radius + 'px');
+  // A direct child may also position its own children. Keep its local
+  // origin separate from the coordinates it receives from the outer ring.
+  if (origin || !point) {
+    write(item, 'cx', origin?.x);
+    write(item, 'cy', origin?.y);
+  }
 }
 
 function flow(ring, enabled) {
@@ -24,29 +30,38 @@ function flow(ring, enabled) {
 // The first pass finds how many items fit. Then spread that prefix around the
 // available arc, giving wide items more angle. At each trial check the actual
 // rectangles, including the seam and every previously completed row.
-function packRow(items, placed, radius, { from, direction, range, gap }) {
+function packRow(items, placed, radius, { from, direction, range, gap, gapY, direct, center }) {
   const start = placed.length;
   const step = Math.max(.5, 1 / (Math.max(radius, 1) * RAD));
-  function trial(limit, scale) {
+  function trial(limit, scale, even = false) {
     placed.length = start;
     let arc = 0;
     for (let i = start; i < limit; i++) {
       const { w, h } = items[i];
-      if (i > start) arc += (items[i - 1].w + w + gap) * scale;
-      const end = range === 360 && i > start ? range - (w + items[start].w + gap) * scale : range;
+      if (even) arc = (i - start) * scale;
+      else if (i > start) arc += (items[i - 1].w + w + gap) * scale;
+      const end = !even && range === 360 && i > start ? range - (w + items[start].w + gap) * scale : range;
       while (arc <= end + 1e-6) {
         const angle = from + direction * arc;
         const x = radius * Math.sin(angle * RAD);
         const y = -radius * Math.cos(angle * RAD);
-        if (!placed.some(p => Math.abs(p.x - x) < w + p.w + gap && Math.abs(p.y - y) < h + p.h + gap)) {
+        const overlaps = p => Math.abs(p.x - x) < w + p.w + gap && Math.abs(p.y - y) < h + p.h + gapY;
+        if (!(center && overlaps(center)) && !placed.some(overlaps)) {
           placed.push({ angle, radius, x, y, w, h });
           break;
         }
+        if (even) return placed.length;
         arc += step;
       }
       if (placed.length <= i) break;
     }
     return placed.length;
+  }
+  // Prefer identical angular intervals, even for unequal controls. If their
+  // boxes collide, share the same packing pass as a classic auto-fit ring.
+  if (direct) {
+    const steps = items.length - start - (range < 360 ? 1 : 0);
+    if (trial(items.length, range / Math.max(1, steps), true) === items.length) return;
   }
   const limit = trial(items.length, 0);
   if (limit <= start + 1) return;
@@ -62,45 +77,80 @@ function packRow(items, placed, radius, { from, direction, range, gap }) {
   trial(limit, lo);
 }
 
-function layout(ring, { items: members, box }, view) {
+function gapSize(value, extent) {
+  const size = parseFloat(value) || 0;
+  return value.endsWith('%') ? size * extent / 100 : size;
+}
+
+function layout(ring, { items: members, box, direct }, view) {
   const input = ring.getAttribute('o-fit-gap')?.trim();
   const explicit = input && Number.isFinite(+input) && +input >= 0;
   write(ring, 'gap', explicit ? +input + 'px' : null);
   const style = view.getComputedStyle(ring);
+  // Absolute coordinates start at the padding edge. Inset the available
+  // area by the authored padding, including asymmetric logical padding.
+  const left = direct ? parseFloat(style.paddingLeft) : 0;
+  const top = direct ? parseFloat(style.paddingTop) : 0;
+  const boxWidth = box?.clientWidth ?? view.innerWidth;
+  const boxHeight = box?.clientHeight ?? view.innerHeight;
+  const width = boxWidth - left - (direct ? parseFloat(style.paddingRight) : 0);
+  const height = boxHeight - top - (direct ? parseFloat(style.paddingBottom) : 0);
   const options = {
+    direct,
     from: cssNumber(ring, style.getPropertyValue('--o-from'), 0, 'angle'),
     direction: cssNumber(ring, style.getPropertyValue('--o-direction'), 1) < 0 ? -1 : 1,
     range: Math.max(0, Math.min(360, cssNumber(ring, style.getPropertyValue('--o-range'), 360, 'angle'))),
-    gap: parseFloat(style.columnGap) || 0
+    gap: gapSize(style.columnGap, width),
+    gapY: gapSize(direct ? style.rowGap : style.columnGap, height)
   };
-  const width = box?.clientWidth ?? view.innerWidth;
-  const height = box?.clientHeight ?? view.innerHeight;
   const items = [];
   let radius = Math.floor(Math.min(ring.offsetWidth, ring.offsetHeight) / 2);
-  let area = 0, rowHeight = 0;
+  let area = 0, rowHeight = 0, invalid = false;
   for (const element of members) {
     // offset sizes ignore ancestor transforms. Round outwards for fractional text metrics.
-    const w = element.offsetWidth, h = element.offsetHeight;
+    // Inline SVG roots have CSS boxes but no offsetWidth or offsetHeight.
+    const rect = element.offsetWidth == null ? element.getBoundingClientRect() : null;
+    const w = rect ? rect.width : element.offsetWidth, h = rect ? rect.height : element.offsetHeight;
     if (!w || !h) { place(element, null); continue; }
-    items.push({ element, w: (w + 1) / 2, h: (h + 1) / 2 });
+    const item = { element, w: (w + 1) / 2, h: (h + 1) / 2 };
+    if (direct && element.classList.contains('at-center')) {
+      if (options.center || w > width || h > height) invalid = true;
+      if (options.center) place(options.center.element, null);
+      options.center = { ...item, x: 0, y: 0, radius: 0, angle: 0 };
+      continue;
+    }
+    items.push(item);
     radius = Math.min(radius, (width - w) / 2 - 1, (height - h) / 2 - 1);
     rowHeight = Math.max(rowHeight, h + 1);
     area += w * h;
   }
   const placed = [];
-  if (area <= width * height && items.length) {
+  if (!invalid && area <= width * height && items.length) {
     while (radius >= 0 && placed.length < items.length) {
       const start = placed.length;
       packRow(items, placed, radius, options);
       if (radius === 0) break;
       // Near the sides a wide label may need a little more inset.
-      const inset = placed.length > start ? rowHeight + options.gap : Math.max(4, rowHeight / 4);
+      const inset = placed.length > start ? rowHeight + options.gapY : Math.max(4, rowHeight / 4);
       radius = Math.max(0, radius - inset);
     }
   }
-  const overflow = placed.length !== items.length;
-  flow(ring, overflow);
-  items.forEach(({ element }, i) => place(element, overflow ? null : placed[i]));
+  let overflow = invalid || placed.length !== items.length;
+  let origin;
+  if (direct) {
+    // Intrinsically sized containers can collapse when their children leave
+    // flow. Check once on entry, before ResizeObserver can start a loop.
+    if (!overflow && (items.length || options.center) && !ring.hasAttribute('data-orbit-flow')) {
+      ring.setAttribute('data-orbit-flow', '');
+      overflow = ring.clientWidth < boxWidth || ring.clientHeight < boxHeight;
+    }
+    if (!overflow && (items.length || options.center)) {
+      origin = { x: left + width / 2 + 'px', y: top + height / 2 + 'px' };
+    }
+    ring.toggleAttribute('data-orbit-flow', !!origin);
+    if (options.center) place(options.center.element, overflow ? null : options.center, origin);
+  } else flow(ring, overflow);
+  items.forEach(({ element }, i) => place(element, overflow ? null : placed[i], origin));
 }
 
 // One observer per scope. A rectangular universe can narrow without its
@@ -135,7 +185,8 @@ function release(fit, ring, next) {
   }
   if (!next) {
     fit.members.delete(ring);
-    flow(ring, false);
+    if (old.direct) ring.removeAttribute('data-orbit-flow');
+    else flow(ring, false);
     write(ring, 'gap', null);
   }
 }
@@ -147,8 +198,8 @@ export function disposeFit(state) {
   state.fit = null;
 }
 
-export function updateFit(state, rings) {
-  const active = rings.filter(ring => ring.matches(FIT));
+export function updateFit(state, rings, flows) {
+  const active = rings.filter(ring => ring.matches(FIT)).concat(flows);
   if (!state.fit && !active.length) return;
   state.fit ??= {
     members: new Map(),
@@ -162,17 +213,19 @@ export function updateFit(state, rings) {
     })
   };
   const fit = state.fit;
-  for (const ring of fit.members.keys()) {
-    if (!state.rings.has(ring) || !ring.matches(FIT)) release(fit, ring);
+  for (const [ring, { direct }] of fit.members) {
+    if (direct ? !state.flows.has(ring) : !state.rings.has(ring) || !ring.matches(FIT)) release(fit, ring);
   }
   // Reconcile all controls, including moves between rings, before positioning.
   for (const ring of active) {
-    const box = composedClosest(ring.parentElement, '.bigbang, .satellite');
-    const items = new Set([...ring.children].filter(item => item.matches(ITEM)));
+    const direct = state.flows.has(ring);
+    const box = direct ? ring : composedClosest(ring.parentElement, '.bigbang, .satellite');
+    const items = new Set([...ring.children].filter(item => direct
+      ? !item.matches('script, style, template, [data-orbit-measure]') : item.matches(ITEM)));
     release(fit, ring, { box, items });
     watch(fit, ring, box);
     for (const item of items) watch(fit, ring, item);
-    fit.members.set(ring, { box, items });
+    fit.members.set(ring, { box, items, direct });
   }
   for (const ring of active) layout(ring, fit.members.get(ring), state.view);
   if (!fit.members.size) disposeFit(state);

@@ -62,6 +62,12 @@ Set these on the `.gravity-spot` for the whole system, or on a ring or element f
 | `.shrink-5` … `.shrink-100` (steps of 5) | Moves the ring toward the previous lane by that percentage of a lane. The elements keep their size. |
 | `.gooey-fx`, `.gooey-fx-medium`, `.gooey-fx-max` | Blends touching elements into a blob with an SVG filter. Not supported in Safari. |
 
+## Layout for ordinary children
+
+In the repository build, place `o-layout="orbit"` on a semantic container outside a gravity spot. Each direct HTML child is an item. The first item starts at the top. CSS `gap`, `--o-from`, `--o-range` and `--o-direction` configure spacing and angles. One child may take `.at-center`. Use `display: none` to remove a slot. If items cannot fit, a wrapping flex container keeps them reachable. During radial placement the runtime sets `data-orbit-flow` and uses CSS `translate` on the children.
+
+Switch that same container to `o-layout="flex"` or `o-layout="grid"` with `o-bind` for native Flexbox or Grid. Style tracks and alignment with CSS. On a lane inside a gravity spot, `grid` still means the satellite preset described below.
+
 ## Declarative layouts
 
 See the [editable examples](https://zumerlab.com/orbit/craft/declarative.html). Keep the usual `.bigbang > .gravity-spot > .orbit-N` structure. Choose one `o-layout` per ring. Time, camera and links operate independently of that choice.
