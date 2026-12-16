@@ -433,6 +433,16 @@ function example(fig, n) {
     }
   });
   let timer, paintFrame;
+  // Return to the opener even when the editor is the last control in a
+  // document. In the gallery, leave the surrounding dialog open.
+  area.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+    const opener = bar.querySelector('[data-tab][aria-expanded="true"]');
+    if (!opener) return;
+    event.preventDefault();
+    opener.click();
+    opener.focus();
+  });
   area.addEventListener('input', () => {
     if (!tab) return;
     state[tab] = area.value;
