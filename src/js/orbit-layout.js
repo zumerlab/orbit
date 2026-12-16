@@ -5,7 +5,7 @@ import { composedClosest, orbitNumber, warnOnce } from './orbit-dom.js';
 import { registerProperties } from './orbit-properties.js';
 import { expandRepeats } from './orbit-repeat.js';
 import { checkCollisions } from './orbit-diagnostics.js';
-import { bindControls, syncControls, configureLayout } from './orbit-controls.js';
+import { bindControls, releaseControls, syncControls, configureLayout } from './orbit-controls.js';
 import { updatePaths, disposePaths } from './orbit-paths.js';
 import { updateFit, disposeFit } from './orbit-fit.js';
 import { updateForces, disposeForces } from './orbit-forces.js';
@@ -216,6 +216,7 @@ function dispose(state) {
   state.observer.disconnect();
   state.resize.disconnect();
   for (const remove of state.listeners) remove();
+  releaseControls(state);
   disposePaths(state);
   disposeFit(state);
   disposeForces(state);
@@ -356,6 +357,7 @@ function createState(scope) {
       // Measuring a plane must not schedule another layout or o-rendered event.
       if (record.type === 'childList' && [...record.addedNodes, ...record.removedNodes]
         .every(node => node.hasAttribute?.('data-orbit-measure'))) continue;
+      if (record.attributeName === 'value' && target.matches('button[o-bind], input[o-bind]')) queue();
       if (record.type === 'attributes' && !attributeMatters(record, target)) continue;
       // Controls and connectors can sit beside a universe. They may not
       // contain a dirty ring themselves, but still need a scoped sync.

@@ -4322,6 +4322,8 @@ Use `ring` for angular spacing or put `sphere` or `helix` inside a `.depth` syst
 
 Use `o-bind="target-id:o-attribute"` on a button, input or select. Supply an ID in the same document or shadow root. The target holds the current value. A button writes its `value` on click and shows its selection with `aria-pressed`. Inside a form use `type="button"`. A checked radio, select or slider writes its value as it changes. Use a checkbox to toggle a boolean attribute such as `o-paused`. Each binding addresses one Orbit attribute. No script expressions are evaluated.
 
+If the button’s `value` changes, Orbit updates its pressed state. Removing the binding or its target restores the button’s original `aria-pressed` value, if any.
+
 ## Fit labels to a ring
 
 For menus, tags or filters with different widths, add `.auto-fit` or `o-layout="fit"` to the ring. Give each direct child the `satellite` class. A native control such as `<button class="satellite">Save draft</button>` can contain plain text.
