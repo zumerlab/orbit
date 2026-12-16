@@ -1,0 +1,77 @@
+import { warnOnce } from './orbit-dom.js';
+
+// A binding names an element in this document or shadow root and one Orbit
+// attribute. No selector evaluation, script expressions or arbitrary writes.
+function binding(scope, control) {
+  const ref = control.getAttribute('o-bind')?.trim();
+  const match = ref?.match(/^#?([^:\s]+):(o-[a-z][a-z0-9-]*)$/);
+  if (!match || match[2] === 'o-bind') return null;
+  const target = scope.getElementById(match[1]);
+  return target && { target, name: match[2] };
+}
+
+const controls = 'button[o-bind], select[o-bind], input[o-bind]';
+
+export function bindControls(state, listen) {
+  const send = event => {
+    const control = event.target.closest?.(controls);
+    if (!control || control.matches(':disabled') || control.type === 'file') return;
+    if ((event.type === 'click') !== (control.localName === 'button')) return;
+    if (control.type === 'radio' && !control.checked) return;
+    const ref = binding(state.scope, control);
+    if (!ref) {
+      warnOnce(control, 'o-bind', 'Use o-bind="id:o-attribute" with a target in this document or shadow root.');
+      return;
+    }
+    const { target, name } = ref;
+    if (control.type === 'checkbox') {
+      if (control.checked) {
+        if (target.getAttribute(name) !== '') target.setAttribute(name, '');
+      } else target.removeAttribute(name);
+    } else if (target.getAttribute(name) !== control.value) target.setAttribute(name, control.value);
+  };
+  for (const event of ['click', 'input', 'change']) listen(state.scope, event, send);
+}
+
+// The target remains the source of truth, even after a programmatic change.
+export function syncControls(state, scan) {
+  if (scan) state.bindings = state.scope.querySelectorAll(controls);
+  for (const control of state.bindings) {
+    const ref = binding(state.scope, control);
+    if (!ref || control.type === 'file') continue;
+    const value = ref.target.getAttribute(ref.name);
+    if (control.localName === 'button') {
+      const pressed = String(value === control.value);
+      if (control.getAttribute('aria-pressed') !== pressed) control.setAttribute('aria-pressed', pressed);
+    } else if (control.type === 'checkbox') control.checked = value !== null && !/^(false|0)$/i.test(value.trim());
+    else if (control.type === 'radio') control.checked = value === control.value;
+    else if (value !== null && control.value !== value) control.value = value;
+  }
+}
+
+const modes = new Set(['ring', 'grid', 'list', 'fit', 'force', 'sphere', 'helix', 'spiral',
+  'logarithmic', 'superellipse', 'torus', 'fibonacci', 'bezier', 'path']);
+
+export function configureLayout(ring, marks, write) {
+  const layout = ring.getAttribute('o-layout');
+  if (layout && !modes.has(layout)) warnOnce(ring, 'layout', 'Unknown o-layout="' + layout + '". Try ring, list, grid or sphere.');
+  const transition = ring.getAttribute('o-transition');
+  if (transition !== null) {
+    const time = /^(?:\d*\.)?\d+(?:ms|s)$/.test(transition) ? transition : '500ms';
+    write(ring, '--o-layout-duration', time);
+  } else if (ring.style.getPropertyValue('--o-layout-duration')) ring.style.removeProperty('--o-layout-duration');
+  if (layout === 'grid' || layout === 'list') {
+    marks = marks.filter(mark => !mark.matches('.at-center, .at-value'));
+    const n = Math.max(1, marks.length);
+    const requested = Number(ring.getAttribute('o-columns'));
+    const columns = layout === 'list' ? 1 : Number.isInteger(requested) && requested > 0 ?
+      Math.min(n, requested) : Math.ceil(Math.sqrt(n));
+    const rows = Math.ceil(n / columns);
+    marks.forEach((mark, i) => {
+      const row = Math.floor(i / columns);
+      const width = Math.min(columns, n - row * columns);
+      write(mark, '--o-layout-x', (2 * (i % columns) + 1 - width) / columns);
+      write(mark, '--o-layout-y', (2 * row + 1 - rows) / rows);
+    });
+  }
+}

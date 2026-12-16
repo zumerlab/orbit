@@ -1,0 +1,169 @@
+import { warnOnce } from './orbit-dom.js';
+import { cssNumber } from './orbit-layout.js';
+
+const TIMED = '[o-period], [o-sync]';
+const ANGLE = '--o-layout-time';
+const units = { ms: .001, s: 1, m: 60, h: 3600 };
+
+function invalid(ring, name, expected, fallback) {
+  warnOnce(ring, name, `${name}="${ring.getAttribute(name)}" needs ${expected}.`);
+  return fallback;
+}
+
+function numeric(ring, name, fallback) {
+  if (!ring.hasAttribute(name)) return fallback;
+  const raw = ring.getAttribute(name).trim();
+  const parts = name === 'o-ratio' ? raw.split('/') : [raw];
+  const value = Number(parts[0]) / Number(parts[1] ?? 1);
+  if (parts.length <= 2 && parts[0].trim() && Number.isFinite(value)) return value;
+  return invalid(ring, name, 'a finite number', fallback);
+}
+
+function period(ring) {
+  const raw = ring.getAttribute('o-period').trim();
+  const match = raw.match(/^(\d+\.?\d*|\.\d+)\s*(ms|s|m|h)?$/);
+  const seconds = match && Number(match[1]) * units[match[2] || 's'];
+  if (seconds > 0 && Number.isFinite(seconds) && Number.isFinite(360 / seconds)) return seconds;
+  return invalid(ring, 'o-period', 'a positive duration such as 60s', 0);
+}
+
+// Re-read only changed lanes. Preserve the distance already traveled when a
+// control changes the rate, reverses a ring or stops it halfway through a turn.
+function configure(track) {
+  const { ring } = track;
+  const phase = ring.getAttribute('o-phase');
+  track.phase = phase === null ? 0 : cssNumber(ring, phase, NaN, 'angle');
+  if (!Number.isFinite(track.phase)) track.phase = invalid(ring, 'o-phase', 'an angle such as 30deg', 0);
+  const direction = ring.getAttribute('o-direction')?.trim().toLowerCase() ?? 'cw';
+  track.sign = direction === 'ccw' ? -1 : direction === 'cw' ? 1 : invalid(ring, 'o-direction', 'cw or ccw', 1);
+  track.paused = ring.hasAttribute('o-paused') && !/^(false|0)$/i.test(ring.getAttribute('o-paused').trim());
+  track.sync = ring.getAttribute('o-sync')?.trim().replace(/^#/, '');
+  track.ratio = numeric(ring, 'o-ratio', 1);
+  track.period = track.sync === undefined ? period(ring) : 0;
+  const speed = numeric(ring, 'o-speed', 1);
+  if (track.speed !== speed) track.velocity = speed;
+  track.speed = speed;
+  track.acceleration = numeric(ring, 'o-acceleration', 0);
+}
+
+// Resolve dependencies once per layout, including forward references. The
+// frame loop only needs the resulting list, with every driver before its users.
+function resolve(scope, time) {
+  const order = [];
+  const visiting = new Set();
+  const visited = new Set();
+  function visit(track) {
+    if (visited.has(track)) return track.valid;
+    if (visiting.has(track)) {
+      warnOnce(track.ring, 'sync-loop', 'Circular o-sync references cannot drive a ring.');
+      return false;
+    }
+    visiting.add(track);
+    track.valid = !!track.period;
+    if (track.sync !== undefined) {
+      const target = time.tracks.get(scope.getElementById(track.sync));
+      if (!target) invalid(track.ring, 'o-sync', 'the id of a timed ring in the same root');
+      track.valid = !!target && visit(target);
+      if (track.driver !== target) track.fresh = true;
+      track.driver = target;
+    } else track.driver = null;
+    visiting.delete(track);
+    visited.add(track);
+    order.push(track);
+    return track.valid;
+  }
+  for (const track of time.tracks.values()) visit(track);
+  time.order = order;
+  time.moving = order.some(t => t.period && !t.paused && (t.velocity || t.acceleration));
+}
+
+function advance(state, paint = true) {
+  const time = state.time;
+  const now = state.view.performance.now();
+  const dt = time.running ? (now - time.last) / 1000 : 0;
+  time.last = now;
+  let changed = false;
+  for (const t of time.order) {
+    if (!t.valid) t.travel = 0;
+    else if (t.driver) {
+      // Keep full turns here. A 1/12 follower must not jump back each minute.
+      if (!t.paused || t.fresh) t.travel = t.driver.angle * t.ratio * t.sign;
+    } else if (!t.paused && dt) {
+      // Integrate constant acceleration analytically, irrespective of frame rate.
+      t.travel += t.sign * 360 / t.period * dt * (t.velocity + .5 * t.acceleration * dt);
+      t.velocity += t.acceleration * dt;
+    }
+    t.fresh = false;
+    t.angle = t.phase + t.travel;
+    if (!Number.isFinite(t.angle)) t.angle = 0;
+    if (!paint || t.angle === t.painted || !t.ring.isConnected) continue;
+    t.ring.style.setProperty(ANGLE, t.angle + 'deg');
+    t.painted = t.angle;
+    changed = true;
+  }
+  return changed;
+}
+
+function schedule(state) {
+  const time = state.time;
+  time.running = time.moving && !time.motion.matches && !state.doc.hidden;
+  if (time.running && !time.frame) time.frame = state.view.requestAnimationFrame(time.tick);
+  if (!time.running && time.frame) {
+    state.view.cancelAnimationFrame(time.frame);
+    time.frame = 0;
+  }
+}
+
+function createTime(state) {
+  const motion = state.view.matchMedia('(prefers-reduced-motion: reduce)');
+  const time = { tracks: new Map(), order: [], motion, frame: 0 };
+  time.tick = () => {
+    time.frame = 0;
+    const changed = advance(state);
+    schedule(state);
+    if (changed) state.onTime?.();
+  };
+  const resume = () => {
+    const changed = advance(state);
+    schedule(state);
+    if (changed) state.onTime?.();
+  };
+  state.doc.addEventListener('visibilitychange', resume);
+  motion.addEventListener('change', resume);
+  time.detach = () => {
+    state.doc.removeEventListener('visibilitychange', resume);
+    motion.removeEventListener('change', resume);
+  };
+  return time;
+}
+
+export function disposeTime(state) {
+  const time = state.time;
+  if (!time) return;
+  if (time.frame) state.view.cancelAnimationFrame(time.frame);
+  time.detach();
+  for (const ring of time.tracks.keys()) ring.style.removeProperty(ANGLE);
+  state.time = null;
+}
+
+/** Called after discovery and numbering, independently of SVG rendering. */
+export function updateTime(state, rings) {
+  if (!state.time && !rings.some(ring => ring.matches(TIMED))) return;
+  const time = state.time ||= createTime(state);
+  advance(state, false);
+  for (const ring of time.tracks.keys()) {
+    if (state.rings.has(ring) && ring.matches(TIMED)) continue;
+    time.tracks.delete(ring);
+    ring.style.removeProperty(ANGLE);
+  }
+  for (const ring of rings) {
+    if (!ring.matches(TIMED)) continue;
+    const track = time.tracks.get(ring) || { ring, travel: 0, fresh: true };
+    configure(track);
+    time.tracks.set(ring, track);
+  }
+  if (!time.tracks.size) return disposeTime(state);
+  resolve(state.scope, time);
+  advance(state);
+  schedule(state);
+}

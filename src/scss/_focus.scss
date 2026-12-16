@@ -1,0 +1,18 @@
+// Pan the drawing, leaving controls beside .gravity-spot stationary.
+:where(.bigbang[o-camera]) {
+  --o-layout-focus-x: 0px;
+  --o-layout-focus-y: 0px;
+}
+
+.bigbang[o-camera] > .gravity-spot {
+  translate: var(--o-layout-focus-x) var(--o-layout-focus-y);
+}
+
+// .depth already gets the same transform from the camera in _spatial.
+.bigbang[o-camera].orbit-camera > .gravity-spot:not(.depth) {
+  transform: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
+    rotateX(var(--o-pitch)) rotateY(var(--o-yaw));
+}
+
+[data-orbit-zoom-hidden] { display: none !important; }
+:where(.bigbang[o-camera] :is([o-focus], [o-back], [o-reset])) { cursor: pointer; }

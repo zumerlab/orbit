@@ -1,6 +1,6 @@
 ---
 name: orbit
-description: Builds radial and 3D interfaces with Orbit 2 (@zumer/orbit), a CSS layout system with a small runtime, in plain HTML or any framework. Use when the user asks for a gauge, dial, knob, radial or pie menu, donut chart, progress ring, activity rings, watch or clock face, compass, curved text along a circle, a sphere or helix of HTML elements, a tilted ring, an Orbit camera, or any layout of items around a center, and whenever code mentions @zumer/orbit, bigbang, gravity-spot, orbit-N, satellite, capsule, o-arc, o-progress or dev-orbit. Covers install, the required structure, angle, range and size controls, the o-arc and o-progress elements, tested recipes, common mistakes and the runtime API.
+description: Builds radial and 3D interfaces with Orbit 2 (@zumer/orbit) in plain HTML or any framework. Use for gauges, dials, knobs, radial menus, donut charts, progress rings, watch faces, compasses, curved labels, spheres, helices and items arranged around a center. Covers Orbit layout switches, label fitting, forces, synchronized rings, camera focus, custom paths and links between systems. Use when code mentions @zumer/orbit, bigbang, gravity-spot, orbit-N, satellite, capsule, o-arc, o-progress, o-layout or dev-orbit.
 ---
 
 # Orbit
@@ -53,7 +53,7 @@ The script sets `window.Orbit`; the module exports `Orbit` (plus `OrbitArc`, `Or
 ```
 
 1. Rings are direct children of a `.gravity-spot`, never of another ring, and hold only the five kinds above.
-2. Content goes in a `.capsule` inside a `.satellite`, never directly in the satellite or the ring.
+2. Wrap content in a `.capsule` inside a `.satellite`. A native control can itself be a satellite. In a fit layout, a `button.satellite` can contain plain text.
 3. Centered content is `.orbit-0 > .satellite.at-center > .capsule`; size it with `--o-size-ratio` on `orbit-0` (its diameter in lanes: `12` reaches `orbit-6`).
 4. To nest a system, put a `.gravity-spot` directly inside a `.satellite`. It reaches the satellite's edge and starts from the defaults (nothing is inherited from the outer system).
 
@@ -81,6 +81,37 @@ Rings, satellites and capsules are invisible until you style them with plain CSS
 `--o-range`, `--o-from`, `--o-size-ratio`, `--o-gap` and `--o-max` cascade, so one value on the `.gravity-spot` applies to every ring. A common gauge shape is `range-240 from-240` (gap at the bottom) or `range-270 from-225`; a top half circle is `range-180 from-270`.
 
 More classes and properties (satellite sizes and label placement, capsule orientation, vectors, sides, ellipses, empty core): [references/reference.md](references/reference.md).
+
+## Declarative layouts and controls
+
+Use matching CSS and JavaScript from a build that supports these attributes. Keep the same satellites when switching layouts so focus, form values and DOM order survive. Give the ring a unique ID. A native control with `o-bind="id:o-attribute"` updates that attribute without application JavaScript.
+
+```html
+<button type="button" o-bind="actions:o-layout" value="fit">Circle</button>
+<button type="button" o-bind="actions:o-layout" value="list">List</button>
+<div class="bigbang" style="width: min(100%, 300px)">
+  <div class="gravity-spot">
+    <div class="orbit-9" id="actions" style="--o-size-ratio: 5.4"
+         o-layout="fit" o-fit-gap="12" o-transition="400ms">
+      <button class="satellite" type="button"><span class="capsule">Edit</span></button>
+      <button class="satellite" type="button"><span class="capsule">Save</span></button>
+      <button class="satellite" type="button"><span class="capsule">Export</span></button>
+    </div>
+  </div>
+</div>
+```
+
+Choose the behavior by what the user needs. See [attribute details and examples](references/reference.md#declarative-layouts).
+
+| Goal | Start with |
+| --- | --- |
+| [Switch views](https://zumerlab.com/orbit/craft/declarative.html#layouts) | `o-layout="ring"`, `list` or `grid`. Add `.depth` to the gravity spot for `sphere` and `helix`. |
+| [Fit different label widths](https://zumerlab.com/orbit/craft/declarative.html#fit) | `o-layout="fit"` on a flat ring. Use `o-fit-gap` for clearance. |
+| [Group related marks](https://zumerlab.com/orbit/craft/declarative.html#forces) | `o-layout="force"` on the ring, `o-attract="hub"` on a satellite with a sibling named `id="hub"`. |
+| [Synchronize motion](https://zumerlab.com/orbit/craft/declarative.html#time) | `id="driver" o-period="60s"` on one ring, `o-sync="driver" o-ratio="1/12"` on another. This measures elapsed time. |
+| [Reveal detail on zoom](https://zumerlab.com/orbit/craft/declarative.html#focus) | `o-camera` on the universe, `o-focus="2"` on a satellite button, `o-min-zoom="2"` on the detail. |
+| [Follow a curve](https://zumerlab.com/orbit/craft/declarative.html#paths) | `o-layout="spiral" o-turns="3"` or `o-layout="path" o-path="M0 0 Q50 80 100 0"` on a ring. |
+| [Connect systems](https://zumerlab.com/orbit/craft/declarative.html#links) | `o-center` moves a gravity spot, `o-aim` points a mark and `o-link` joins two targets by ID. |
 
 ## `<o-arc>` and `<o-progress>`
 
@@ -267,7 +298,7 @@ Add `dev-orbit` to the `.bigbang` while building and read the console. Messages 
 
 ## Runtime API
 
-The runtime watches added, removed and reordered elements, changes to `class`, `o-repeat`, `o-weight`, inline `--o-*` properties, the attributes of `<o-arc>` and `<o-progress>`, and container size. Camera changes use CSS transforms and leave the ring layout intact.
+The runtime watches added, removed and reordered elements, changes to `class`, `id`, `o-*` attributes, inline Orbit properties, the attributes of `<o-arc>` and `<o-progress>`, and container size. Leave `--o-layout-*` properties to the runtime. Camera changes use CSS transforms and leave the ring layout intact.
 
 - `Orbit.repeat(fragment)` expands marks synchronously when a detached template needs customization before insertion. Layout expands repeats automatically.
 - `Orbit.pointer(element, event)` returns `{ angle, radius, x, y }` measured from the element’s center. Degrees increase clockwise from north. Distances are in CSS pixels.

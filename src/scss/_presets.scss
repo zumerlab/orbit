@@ -1,0 +1,14 @@
+// Keep the same absolute boxes, tab order and controls through every layout.
+// The normalized coordinates place each mark at the center of a cell.
+:where(.gravity-spot > [o-layout='grid'], .gravity-spot > [o-layout='list']) > .satellite {
+  --o-transform: translate(
+    calc(var(--o-radius) * var(--o-layout-x, 0)),
+    calc(var(--o-radius) * var(--o-layout-y, 0))
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.gravity-spot > [o-transition]) > .satellite {
+    transition: transform var(--o-layout-duration, 500ms) cubic-bezier(.22,.72,.21,1);
+  }
+}
