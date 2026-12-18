@@ -8,6 +8,20 @@
   <title>Orbit · Radial and 3D layouts for HTML</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/">
   <meta name="description" content="Choose Flexbox for a row, Grid for a matrix and Orbit for a center. Build radial menus, dials and interactive 3D layouts with HTML, CSS and the Orbit runtime.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zumerlab.com/orbit/">
+  <meta property="og:title" content="Orbit · Radial and 3D layouts for HTML">
+  <meta property="og:description" content="Switch four links between Flexbox, Grid and Orbit. Edit the HTML, build a dial or explore an interactive solar system.">
+  <meta property="og:image" content="https://zumerlab.com/orbit/assets/orbit-social.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Orbit radial layouts for HTML. Four planets circle the sun in the interactive observatory.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Orbit · Radial and 3D layouts for HTML">
+  <meta name="twitter:description" content="Switch four links between Flexbox, Grid and Orbit. Edit the HTML, build a dial or explore an interactive solar system.">
+  <meta name="twitter:image" content="https://zumerlab.com/orbit/assets/orbit-social.png">
+  <meta name="twitter:image:alt" content="Orbit radial layouts for HTML. Four planets circle the sun in the interactive observatory.">
   <link rel="icon" href="brand/favicon.svg">
   <link rel="preload" href="assets/fonts/roboto.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
@@ -203,7 +217,7 @@
   <p class="lede">Switch between Flexbox, Grid and Orbit. Only the <code>o-layout</code> attribute changes. The links keep their order in the HTML and when you tab through them.</p>
   <figure class="example" data-layout-switch data-title="Four links, three layouts" data-height="320">
     <script type="text/plain" data-html>
-<nav o-layout="orbit" aria-label="Sections">
+<nav o-layout="orbit">
   <a href="#home">Home</a>
   <a href="#work">Work</a>
   <a href="#about">About</a>
@@ -220,11 +234,15 @@ nav {
   grid-template-columns: repeat(2, 1fr);
 }
 nav[o-layout="orbit"] { width: min(100%, 18rem); }
+nav[data-orbit-flow] {
+  background: radial-gradient(circle closest-side,
+    var(--accent) 3px, transparent 4px 71%, #ffffff26 72%, transparent 73%);
+}
 a {
   display: grid;
   place-items: center;
   min-height: 44px;
-  padding-inline: 1rem;
+  padding-inline: clamp(.25rem, 6vw - .75rem, 1rem);
   border: 1px solid var(--accent);
   border-radius: 2rem;
   background: var(--panel);
@@ -233,7 +251,7 @@ a {
 }
 a:is(:hover, :focus-visible) { background: var(--accent); color: var(--bg); }
     </script>
-    <figcaption>Try changing a label or adding a fifth link. Orbit measures the links and wraps them into rows if the circle gets too small. <a href="layouts.html">Compare more layouts</a>.</figcaption>
+    <figcaption>Try adding a fifth link. Edits stay in this browser. Use <strong>Share</strong> to copy a link or <strong>Reset</strong> to start over. <a href="layouts.html">Compare more layouts</a>.</figcaption>
   </figure>
 
   <h2>Build a progress ring</h2>
