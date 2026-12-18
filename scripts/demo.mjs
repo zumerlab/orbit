@@ -79,6 +79,10 @@ const server = createServer(async (req, res) => {
       return fail(404, 'Not found');
     }
     const type = mime[extname(file)] ?? 'application/octet-stream';
+    // Match the public static host for modules and fonts in opaque sandbox frames.
+    if (/^\/(?:kit\/src\/.*\.js|assets\/fonts\/.*\.woff2)$/.test(pathname)) {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+    }
     let body = await readFile(file);
     if (extname(file) === '.html') {
       body = Buffer.from(body.toString('utf8').replaceAll('https://unpkg.com/@zumer/orbit@latest/dist/', '/orbit/'));

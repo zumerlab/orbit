@@ -63,10 +63,10 @@ try {
 
   // Use the grid with a pointer, then the wheel with the keyboard.
   await grid.getByRole('radio', { name: 'Gold' }).check();
-  assert.ok(await wheel.getByRole('radio', { name: 'Gold' }).isChecked());
+  await wheel.locator('input[value="50"]:checked').waitFor({ state: 'attached' });
   await wheel.getByRole('radio', { name: 'Gold' }).press('ArrowRight');
   for (const frame of [flex, grid, wheel]) {
-    assert.ok(await frame.getByRole('radio', { name: 'Leaf' }).isChecked());
+    await frame.locator('input[value="110"]:checked').waitFor({ state: 'attached' });
     assert.match(await frame.locator('output').innerText(), /110°/);
   }
 
@@ -76,16 +76,19 @@ try {
   await examples.nth(1).locator('[data-tab="css"]').click();
   assert.equal(await page.locator('figure.example.open').count(), 1);
   const css = examples.nth(1).locator('textarea');
+  const paletteFrame = await grid.locator('body').elementHandle().then(el => el.ownerFrame());
+  const refreshed = page.waitForEvent('framenavigated', f => f === paletteFrame);
   await css.fill((await css.inputValue()).replace('repeat(3, 1fr)', 'repeat(2, 1fr)'));
-  await page.waitForFunction(() => {
-    const doc = document.querySelector('.comparison iframe[title="Grid swatch palette"]').contentDocument;
-    const grid = doc?.querySelector('.palette');
-    return grid && getComputedStyle(grid).gridTemplateColumns.split(' ').length === 2;
-  });
+  await refreshed;
+  assert.equal(await grid.locator('.palette').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), 2);
+  await grid.locator('input[value="110"]:checked').waitFor({ state: 'attached' });
   assert.ok(await grid.getByRole('radio', { name: 'Leaf' }).isChecked(), 'choice survived edit');
   await page.setViewportSize({ width: 320, height: 760 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   for (const frame of [week, flex, grid, wheel]) {
+    // A sandboxed frame outside the viewport can defer its resize callback.
+    await frame.owner().scrollIntoViewIfNeeded();
+    await frame.locator('body').evaluate(() => Orbit.ready());
     assert.ok(await frame.locator('body').evaluate(el =>
       el.scrollHeight <= innerHeight && el.scrollWidth <= innerWidth));
   }
