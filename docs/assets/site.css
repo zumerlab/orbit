@@ -144,14 +144,32 @@ td:first-child code, td:first-child { white-space: nowrap; }
 .example { margin: 8px 0 28px; border: 1px solid var(--line); overflow: hidden; background: var(--panel); }
 .example > template, .example > script { display: none; }
 .example .preview { display: block; width: 100%; border: 0; background: #0c0f13; }
-.example .bar { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-top: 1px solid var(--line); background: var(--panel-2); }
+.example .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 8px; border-top: 1px solid var(--line); background: var(--panel-2); }
 .example .bar button {
-  font: 13px var(--font); padding: 5px 11px; border-radius: 0;
+  min-height: 34px; font: 13px var(--font); padding: 5px 11px; border-radius: 0;
   border: 0; background: none; color: var(--muted); cursor: pointer;
 }
 .example .bar button:hover { color: var(--text); }
 .example .bar button[aria-expanded="true"] { color: var(--text); background: var(--panel); box-shadow: 0 0 0 1px var(--line-2); }
 .example .bar .spacer { flex: 1; }
+.example .preview[hidden], .example:not(.open) .editor-tools, .example-error:empty { display: none; }
+.example .bar button:disabled { opacity: .55; cursor: default; }
+.example .bar button:focus-visible { outline-offset: -2px; }
+.example .bar :is([data-act="share"], [data-act="run"], [data-act="pen"]) { color: var(--accent-ink); }
+.example .bar .manual-copy { flex-basis: 100%; min-width: 0; min-height: 64px; padding: 8px; color: var(--text); background: var(--bg); font: 14px var(--mono); }
+.example .editor-tools [role="status"] { padding-inline-start: 6px; font-size: 13px; color: var(--soft); }
+.example-error { padding: 10px 16px; background: var(--code-bg); color: #ffb99b; font: 14px/1.5 var(--mono); overflow-wrap: anywhere; }
+.layout-switch { display: flex; justify-content: center; gap: 4px; padding: 14px 8px 0; background: #101820; }
+.layout-switch button { min-height: 42px; border: 1px solid #354150; color: #dbe4ec; padding: 6px clamp(10px, 4vw, 24px); background: #141a20; font: 500 15px var(--font); cursor: pointer; }
+.layout-switch button[aria-pressed="true"] { color: #0c0f13; border-color: var(--accent); background: var(--accent); }
+.layout-switch button:focus-visible { outline-offset: 2px; }
+@media (forced-colors: active) {
+  .layout-switch button[aria-pressed="true"] { outline: 2px solid ButtonText; }
+}
+@media (max-width: 520px) {
+  .example .bar { gap: 0; padding: 4px; }
+  .example .bar button { padding-inline: 7px; min-height: 40px; }
+}
 .example .code { display: none; }
 .example.open .code { display: block; }
 .example .code { position: relative; background: var(--code-bg); border-top: 1px solid var(--line); }
@@ -173,6 +191,23 @@ td:first-child code, td:first-child { white-space: nowrap; }
   .example pre.hl { display: none; }
   .example textarea { color: CanvasText; background: Canvas; caret-color: currentColor; }
   .example textarea::selection { color: HighlightText; background: Highlight; }
+}
+/* Show the result beside the attribute being edited on roomy screens. */
+@media (min-width: 900px) {
+  .example[data-layout-switch].open {
+    display: grid;
+    grid-template-columns: minmax(410px, 1fr) minmax(0, 1.2fr);
+    grid-template-rows: auto 1fr auto auto;
+    background: #0c0f13;
+  }
+  [data-layout-switch].open .layout-switch { padding-bottom: 12px; }
+  [data-layout-switch].open .preview { grid-area: 2 / 1 / 4; align-self: center; }
+  [data-layout-switch].open .code, [data-layout-switch].open .bar { grid-column: 2; border-left: 1px solid var(--line); }
+  [data-layout-switch].open .code textarea { min-height: 100%; }
+  [data-layout-switch].open figcaption { grid-column: 1 / -1; background: var(--panel); }
+}
+@media (max-width: 400px) {
+  [data-layout-switch] .code :is(textarea, pre.hl) { font-size: 12px; padding-inline: 8px; }
 }
 .example figcaption { padding: 10px 14px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
 

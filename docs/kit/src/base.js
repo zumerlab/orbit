@@ -239,7 +239,9 @@ export class OrbitKitElement extends HTMLElementBase {
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
-    if (oldValue !== newValue && this.isConnected) this._render();
+    if (oldValue === newValue) return;
+    if (this.isConnected) this._render();
+    else this._invalidJSON?.delete(name);
   }
 
   disconnectedCallback() {
@@ -268,10 +270,15 @@ export class OrbitKitElement extends HTMLElementBase {
   /** Parse a JSON attribute (array/object) with a fallback; never throws. */
   _json(name, fallback) {
     const raw = this.getAttribute(name);
+    // Unrelated redraws should neither reparse nor repeat a warning.
+    if (this._invalidJSON?.get(name) === raw) return fallback;
+    this._invalidJSON?.delete(name);
     if (raw === null || raw.trim() === '') return fallback;
     try {
       return JSON.parse(raw);
     } catch (err) {
+      this._invalidJSON ??= new Map();
+      this._invalidJSON.set(name, raw);
       console.warn(`<${this.localName}> invalid JSON in "${name}":`, err.message);
       return fallback;
     }

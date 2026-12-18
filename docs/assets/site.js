@@ -333,7 +333,7 @@ const accentCSS = () => {
   return vars ? `\n:root { ${Object.entries(vars).map(([k, v]) => `${k}: ${v};`).join(' ')} }` : '';
 };
 
-function exampleDocument({ html = '', css = '', js = '', kit = false, dev = false, light = false, body = '' }, standalone = false) {
+function exampleDocument({ html = '', css = '', js = '', kit = false, dev = false, light = false, body = '' }, standalone = false, bridge = null) {
   // Copied examples need the same Orbit and Kit builds as the editor, including
   // features that are live on the docs site before the next npm release.
   const build = standalone ? 'https://zumerlab.com/orbit/orbit/' : at('orbit/');
@@ -356,6 +356,7 @@ ${frameCSS.trim()}${accentCSS()}
   <style>
 ${css}
   </style>
+${bridge ? `<script>(${bridge})();<\/script>` : ''}
 </head>
 <body${classes ? ` class="${classes}"` : ''}>
 ${html}
@@ -378,25 +379,247 @@ function exampleState(fig) {
   };
 }
 
-function example(fig, n, state = exampleState(fig)) {
+// Local edits belong to this exact source, including a gallery variant or a
+// clock's time zone. Never restore a draft over a different published example.
+const languages = ['html', 'css', 'js'];
+function draftKey(id, original) {
+  const source = JSON.stringify(original);
+  let hash = 2166136261;
+  for (let i = 0; i < source.length; i++) hash = Math.imul(hash ^ source.charCodeAt(i), 16777619);
+  return 'orbit-draft:' + here + ':' + id + ':' + (hash >>> 0);
+}
+
+function sourceFields(state) {
+  return Object.fromEntries(languages.map(k => [k, state[k] || '']));
+}
+
+// Share only the source and its rendering options. The fragment never goes
+// to a server. Limit both the URL and the expanded text from an unknown link.
+const shareLimit = 256 * 1024;
+async function shareExample(state, height) {
+  if (!languages.some(k => state[k]?.trim())) throw new Error('Add code before sharing.');
+  const { kit, dev, light, body } = state;
+  const json = JSON.stringify({ ...sourceFields(state), kit, dev, light, body, height });
+  const blob = new Blob([json]);
+  if (blob.size > shareLimit) throw new Error('Example too large. Use Copy page instead.');
+  let fragment = 'text=' + encodeURIComponent(json);
+  if (typeof CompressionStream === 'function') {
+    const compressed = blob.stream().pipeThrough(new CompressionStream('deflate'));
+    const bytes = new Uint8Array(await new Response(compressed).arrayBuffer());
+    if (bytes.length < 48000) {
+      const base64 = btoa(String.fromCharCode(...bytes));
+      fragment = 'v1=' + base64.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+    }
+  }
+  if (fragment.length > 64000) throw new Error('Link too long. Use Copy page instead.');
+  return at('playground.html') + '#' + fragment;
+}
+
+async function readSharedExample(hash) {
+  if (hash.length > 64001) throw new Error('Link too long');
+  let json;
+  if (hash.startsWith('#v1=')) {
+    const base64 = hash.slice(4).replaceAll('-', '+').replaceAll('_', '/');
+    const bytes = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+    const reader = stream.getReader(), chunks = [];
+    let length = 0;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      length += value.length;
+      if (length > shareLimit) {
+        await reader.cancel();
+        throw new Error('Example too large');
+      }
+      chunks.push(value);
+    }
+    json = await new Blob(chunks).text();
+  } else if (hash.startsWith('#text=')) {
+    json = decodeURIComponent(hash.slice(6));
+  } else throw new Error('Missing example');
+  const data = JSON.parse(json);
+  if (!languages.every(k => typeof data?.[k] === 'string') || !languages.some(k => data[k].trim())) throw new Error('Invalid example');
+  return {
+    ...sourceFields(data), kit: data.kit === true, dev: data.dev === true, light: data.light === true,
+    body: data.body === 'embed' ? 'embed' : '',
+    height: Number.isInteger(data.height) ? Math.max(120, Math.min(900, data.height)) : 360,
+  };
+}
+
+// Use the same published assets as Copy page. Only submit on a direct click.
+function openPen(state, title) {
+  const base = 'https://zumerlab.com/orbit/';
+  const resources = [base + 'orbit/orbit.min.js'];
+  if (state.dev) resources.push(base + 'orbit/orbit-dev.js');
+  const kitTag = state.kit ? `<script type="module" src="https://zumerlab.com/orbit/kit/src/orbit-kit.js"><\/script>\n` : '';
+  const classes = [state.light && 'light', state.body].filter(Boolean);
+  const form = document.createElement('form');
+  Object.assign(form, { method: 'post', action: 'https://codepen.io/pen/define', target: '_blank', rel: 'noopener noreferrer' });
+  const input = document.createElement('input');
+  input.type = 'hidden';
+  input.name = 'data';
+  input.value = JSON.stringify({
+    title: 'Orbit · ' + title,
+    html: kitTag + state.html, css: frameCSS + accentCSS() + '\n' + state.css,
+    js: (classes.length ? 'document.body.className = ' + JSON.stringify(classes.join(' ')) + ';\n' : '') + state.js,
+    css_external: base + 'assets/fonts.css;' + base + 'orbit/orbit.min.css',
+    js_external: resources.join(';'),
+  });
+  form.append(input);
+  document.body.append(form);
+  form.submit();
+  form.remove();
+}
+
+// Parse in an inert template. A syntax error is different from an empty data set.
+function kitError(source) {
+  const template = document.createElement('template');
+  template.innerHTML = source;
+  for (const el of template.content.querySelectorAll('[data]')) {
+    const raw = el.getAttribute('data');
+    if (!el.localName.startsWith('o-') || !raw.trim()) continue;
+    try { JSON.parse(raw); }
+    catch (error) { return '<' + el.localName + '> invalid JSON in "data": ' + error.message; }
+  }
+  return '';
+}
+
+// Keep editor controls out of copied pages, shared source and Pens.
+// Sandboxed previews have opaque origins. Only exchange the selected mode.
+function layoutPreview() {
+  addEventListener('message', e => {
+    if (e.source !== parent || !['flex', 'grid', 'orbit'].includes(e.data)) return;
+    document.querySelector('nav[o-layout]')?.setAttribute('o-layout', e.data);
+  });
+  document.addEventListener('click', e => {
+    if (e.target.closest('nav[o-layout] a[href^="#"]')) e.preventDefault();
+  });
+}
+
+function layoutSwitch(frame, state, changed) {
+  const group = document.createElement('div');
+  group.className = 'layout-switch';
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', 'Choose a layout');
+  const layout = /(<nav\b[^>]*?\so-layout\s*=\s*["'])(orbit|grid|flex)(?=["'])/i;
+  function reflect() {
+    const mode = state.html.match(layout)?.[2];
+    for (const button of group.children) {
+      button.disabled = !mode;
+      button.setAttribute('aria-pressed', String(mode === button.value));
+    }
+    if (mode) frame.contentWindow?.postMessage(mode, '*');
+  }
+  for (const name of ['Flexbox', 'Grid', 'Orbit']) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.value = name === 'Flexbox' ? 'flex' : name.toLowerCase();
+    b.onclick = () => {
+      state.html = state.html.replace(layout, '$1' + b.value);
+      changed();
+    };
+    group.append(b);
+  }
+  frame.before(group);
+  frame.addEventListener('load', reflect);
+  return reflect;
+}
+
+async function copyExample(button, value, manual) {
+  const label = button.dataset.label ||= button.textContent;
+  button.disabled = true;
+  try {
+    // Safari requires clipboard access before asynchronous compression finishes.
+    if (window.ClipboardItem && navigator.clipboard?.write) {
+      const blob = value.then(text => new Blob([text], { type: 'text/plain' }));
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+    } else await navigator.clipboard.writeText(await value);
+    button.textContent = button.dataset.act === 'share' ? 'Link copied' : 'Copied';
+  } catch {
+    try {
+      manual.value = await value;
+      button.parentNode.append(manual);
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+      button.textContent = 'Copy manually';
+    } catch (error) {
+      button.textContent = error.message;
+    }
+  } finally {
+    button.disabled = false;
+    setTimeout(() => { button.textContent = label; }, 2200);
+  }
+}
+
+function example(fig, n, initial = exampleState(fig)) {
+  const shared = fig.hasAttribute('data-shared');
+  const switches = fig.hasAttribute('data-layout-switch');
+  const original = sourceFields(initial);
+  const state = { ...initial, ...original };
+  const tabs = languages.filter(k => state[k]);
+  const key = shared ? null : draftKey(n, original);
+  if (key) {
+    try {
+      const draft = JSON.parse(localStorage.getItem(key));
+      for (const k of tabs) if (typeof draft?.[k] === 'string') state[k] = draft[k];
+    } catch { /* The reader may have blocked storage. */ }
+  }
   const frame = document.createElement('iframe');
   frame.className = 'preview';
-  frame.title = fig.dataset.title || `Example ${n + 1}`;
+  frame.title = fig.dataset.title || 'Example ' + (n + 1);
   frame.loading = 'lazy';
-  frame.style.height = `${parseInt(fig.dataset.height || '300', 10)}px`;
+  frame.setAttribute('sandbox', 'allow-scripts');
+  const height = parseInt(fig.dataset.height || '300', 10);
+  frame.style.height = height + 'px';
   frame.style.background = state.light ? '#f6f7f9' : '#0c0f13';
-  const render = () => frameReady.then(() => { frame.srcdoc = exampleDocument(state); });
-
-  const tabs = ['html', 'css', 'js'].filter((k) => state[k]);
+  frame.hidden = shared;
   const bar = document.createElement('div');
   bar.className = 'bar';
-  bar.innerHTML = tabs.map((k) => `<button type="button" data-tab="${k}" aria-expanded="false">${k.toUpperCase()}</button>`).join('') +
-    '<span class="spacer"></span><button type="button" data-act="copy">Copy page</button>';
+  if (shared) bar.innerHTML = '<button type="button" data-act="run">Run example</button>';
+  for (const k of tabs) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.tab = k;
+    b.textContent = k.toUpperCase();
+    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-controls', 'example-code-' + n);
+    bar.append(b);
+  }
+  bar.insertAdjacentHTML('beforeend', '<span class="spacer"></span>' +
+    '<button type="button" data-act="copy">Copy page</button>' +
+    '<button type="button" data-act="share">Share</button>');
+  const toggles = bar.querySelectorAll('[data-tab]');
   const code = document.createElement('div');
   code.className = 'code';
-  code.id = `example-code-${n}`;
-  const toggles = bar.querySelectorAll('[data-tab]');
-  for (const toggle of toggles) toggle.setAttribute('aria-controls', code.id);
+  code.id = 'example-code-' + n;
+  const tools = document.createElement('div');
+  tools.className = 'bar editor-tools';
+  tools.innerHTML = '<span role="status"></span><span class="spacer"></span>' +
+    '<button type="button" data-act="reset">Reset</button>' +
+    '<button type="button" data-act="pen">Open in CodePen <span aria-hidden="true">↗&#xfe0e;</span></button>';
+  const status = tools.firstElementChild;
+  const reset = tools.querySelector('[data-act=reset]');
+  const problem = document.createElement('div');
+  problem.className = 'example-error';
+  problem.setAttribute('role', 'status');
+  const manual = document.createElement('textarea');
+  manual.readOnly = true;
+  manual.hidden = true;
+  manual.className = 'manual-copy';
+  manual.setAttribute('aria-label', 'Copy manually');
+  const palette = fig.closest('.comparison') && window.palettePreview;
+  const extra = switches || shared ? layoutPreview : palette;
+  const render = () => {
+    if (state.kit) problem.textContent = kitError(state.html);
+    if (frame.hidden) return;
+    frameReady.then(() => {
+      if (frame.isConnected) frame.srcdoc = exampleDocument(state, false, extra);
+    });
+  };
+
   // The textarea is transparent over a highlighted copy of its text.
   const shade = document.createElement('pre');
   shade.className = 'hl';
@@ -407,37 +630,64 @@ function example(fig, n, state = exampleState(fig)) {
   area.setAttribute('autocomplete', 'off');
   code.append(shade, area);
   const paint = () => {
-    // A trailing newline needs a character after it to take up a line.
     shade.innerHTML = highlight(area.value, tab) + '\n ';
     shade.scrollTop = area.scrollTop;
     shade.scrollLeft = area.scrollLeft;
   };
   area.addEventListener('scroll', () => { shade.scrollTop = area.scrollTop; shade.scrollLeft = area.scrollLeft; });
   let tab = null;
-  bar.addEventListener('click', async (e) => {
+  function openTab(k) {
+    tab = k;
+    fig.classList.toggle('open', !!tab);
+    for (const toggle of toggles) toggle.setAttribute('aria-expanded', String(toggle.dataset.tab === tab));
+    if (!tab) return;
+    area.setAttribute('aria-label', frame.title + ' · ' + tab.toUpperCase());
+    area.value = state[tab];
+    area.style.height = 'auto';
+    area.style.height = Math.min(520, Math.max(180, area.scrollHeight + 4)) + 'px';
+    paint();
+  }
+  let timer, paintFrame, reflect;
+  function changed(save = true) {
+    manual.hidden = true;
+    reflect?.();
+    const dirty = tabs.some(k => state[k] !== original[k]);
+    reset.disabled = !dirty;
+    if (dirty) fig.dataset.edited = 'true';
+    else delete fig.dataset.edited;
+    status.textContent = dirty ? (shared ? 'Edited' : 'Saved locally') : '';
+    if (!save || !key) return;
+    try {
+      if (dirty) localStorage.setItem(key, JSON.stringify(sourceFields(state)));
+      else localStorage.removeItem(key);
+    } catch {
+      status.textContent = dirty ? 'Not saved' : 'Storage unavailable';
+    }
+  }
+  bar.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.act === 'copy') {
-      await frameReady;
-      await navigator.clipboard?.writeText(exampleDocument(state, true));
-      b.textContent = 'Copied';
-      setTimeout(() => { b.textContent = 'Copy page'; }, 1200);
-      return;
-    }
-    const k = b.dataset.tab;
-    const closing = tab === k && fig.classList.contains('open');
-    fig.classList.toggle('open', !closing);
-    tab = closing ? null : k;
-    for (const toggle of toggles) toggle.setAttribute('aria-expanded', String(toggle.dataset.tab === tab));
-    if (tab) {
-      area.setAttribute('aria-label', `${frame.title} · ${tab.toUpperCase()}`);
-      area.value = state[tab];
-      area.style.height = 'auto';
-      area.style.height = `${Math.min(520, Math.max(180, area.scrollHeight + 4))}px`;
-      paint();
+    manual.hidden = true;
+    if (b.dataset.tab) openTab(b.dataset.tab === tab ? null : b.dataset.tab);
+    if (b.dataset.act === 'copy') copyExample(b, frameReady.then(() => exampleDocument(state, true)), manual);
+    if (b.dataset.act === 'share') copyExample(b, shareExample(state, height), manual);
+    if (b.dataset.act === 'run') {
+      frame.hidden = false;
+      b.remove();
+      render();
     }
   });
-  let timer, paintFrame;
+  const pen = tools.querySelector('[data-act=pen]');
+  pen.disabled = true;
+  frameReady.then(() => { pen.disabled = false; });
+  pen.onclick = () => openPen(state, frame.title);
+  reset.onclick = () => {
+    clearTimeout(timer);
+    Object.assign(state, original);
+    if (tab) openTab(tab);
+    changed();
+    render();
+  };
   // Return to the opener even when the editor is the last control in a
   // document. In the gallery, leave the surrounding dialog open.
   area.addEventListener('keydown', event => {
@@ -451,7 +701,7 @@ function example(fig, n, state = exampleState(fig)) {
   area.addEventListener('input', () => {
     if (!tab) return;
     state[tab] = area.value;
-    // Pasting many lines can fire a burst of input events. Highlight once per frame.
+    changed();
     if (!paintFrame) paintFrame = requestAnimationFrame(() => {
       paintFrame = null;
       if (tab && fig.isConnected) paint();
@@ -460,9 +710,13 @@ function example(fig, n, state = exampleState(fig)) {
     timer = setTimeout(render, 300);
   });
   const cap = fig.querySelector('figcaption');
-  fig.insertBefore(frame, cap);
-  fig.insertBefore(bar, cap);
-  fig.insertBefore(code, cap);
+  for (const part of [frame, bar, problem, code, tools]) fig.insertBefore(part, cap);
+  if (switches) reflect = layoutSwitch(frame, state, () => {
+    if (tab === 'html') openTab(tab);
+    changed();
+  });
+  if (shared || switches) openTab(tabs[0]);
+  changed(false);
   render();
 }
 

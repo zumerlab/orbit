@@ -16,8 +16,8 @@ function htmlFiles(dir) {
   });
 }
 
-// 404.html and redirect stubs are not pages of their own.
-const isPage = (file) => !file.endsWith(`${sep}404.html`) && !/http-equiv="refresh"/i.test(readFileSync(file, 'utf8'));
+// Skip the error page, redirects and pages that opt out of indexing.
+const isPage = (file) => !file.endsWith(`${sep}404.html`) && !/(?:http-equiv="refresh"|name="robots" content="noindex")/i.test(readFileSync(file, 'utf8'));
 
 // Same URL form as llms.txt: folders for index pages.
 const urlOf = (file) => SITE + relative(DOCS, file).split(sep).join('/').replace(/(^|\/)index\.html$/, '$1');

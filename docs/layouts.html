@@ -29,6 +29,7 @@
     @container (min-width: 756px) {
       .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
       .comparison .example { display: contents; }
+      .comparison .bar.editor-tools { grid-row: auto; grid-column: 1 / -1; }
       .comparison h2, .comparison .bar, .comparison figcaption { background: var(--panel); border: 1px solid var(--line); }
       .comparison h2 { grid-row: 1; }
       .comparison .preview { grid-row: 2; }
@@ -454,31 +455,38 @@ for (const input of document.querySelectorAll('input')) {
     <nav data-pager></nav>
   </main>
 </div>
+<script>
+  // Installed inside each isolated preview, separate from its editable source.
+  function palettePreview() {
+    document.addEventListener('change', e => {
+      if (e.target.matches('input[name="hue"]')) parent.postMessage({ hue: e.target.value }, '*');
+    });
+    addEventListener('message', e => {
+      if (e.source !== parent) return;
+      for (const option of document.querySelectorAll('input[name="hue"]')) {
+        if (option.value !== e.data?.hue || option.checked) continue;
+        option.checked = true;
+        option.dispatchEvent(new Event('change'));
+      }
+    });
+  }
+</script>
 <script src="assets/site.js" data-root=""></script>
 <script>
-  // Keep these previews in sync, even after an edit reloads one of the frames.
-  // Each example also works independently when copied.
+  // Keep the three color choices in sync, including after an edit.
   const comparison = document.querySelector('.comparison');
   const previews = [...comparison.querySelectorAll('iframe')];
   let selectedHue;
   function syncHue(frame) {
-    const options = frame.contentDocument?.querySelectorAll('input[name="hue"]') || [];
-    for (const option of options) {
-      if (option.value !== selectedHue || option.checked) continue;
-      option.checked = true;
-      option.dispatchEvent(new Event('change'));
-    }
+    if (selectedHue) frame.contentWindow.postMessage({ hue: selectedHue }, '*');
   }
-  for (const frame of previews) {
-    frame.addEventListener('load', () => {
-      syncHue(frame);
-      frame.contentDocument?.addEventListener('change', event => {
-        if (!event.target.matches('input[name="hue"]')) return;
-        selectedHue = event.target.value;
-        previews.forEach(syncHue);
-      });
-    });
-  }
+  for (const frame of previews) frame.addEventListener('load', () => syncHue(frame));
+  window.addEventListener('message', e => {
+    if (!previews.some(frame => frame.contentWindow === e.source)) return;
+    if (typeof e.data?.hue !== 'string' || !/^\d{1,3}$/.test(e.data.hue)) return;
+    selectedHue = e.data.hue;
+    previews.forEach(syncHue);
+  });
 
   // One full-width editor at a time. Closing a tab preserves its edits.
   comparison.addEventListener('click', event => {

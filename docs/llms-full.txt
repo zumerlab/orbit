@@ -10,7 +10,7 @@ Source: https://zumerlab.com/orbit/
 
 # HTML on circles.
 
-Orbit arranges HTML around a center. Try [`o-layout="orbit"`](https://zumerlab.com/orbit/layouts.html#container) on a group of links, or build a dial or a [3D scene](https://zumerlab.com/orbit/examples/index.html#observatory) with CSS and the Orbit runtime.
+Orbit arranges HTML around a center. Try `o-layout="orbit"` on a group of links, or build a dial or a [3D scene](https://zumerlab.com/orbit/examples/index.html#observatory) with CSS and the Orbit runtime.
 
 [Compare layouts](https://zumerlab.com/orbit/layouts.html)
 [See examples](https://zumerlab.com/orbit/examples/index.html)
@@ -18,9 +18,52 @@ Orbit arranges HTML around a center. Try [`o-layout="orbit"`](https://zumerlab.c
 
 `npm install @zumer/orbit`
 
-## A small solar system
+## Four links, three layouts
 
-In the example below, the progress ring sits on the tenth of twelve lanes. Change `orbit-10` to `orbit-6` to move the ring halfway between the center and the edge.
+Switch between Flexbox, Grid and Orbit. Only the `o-layout` attribute changes. The links keep their order in the HTML and when you tab through them.
+
+```html
+<nav o-layout="orbit">
+  <a href="#home">Home</a>
+  <a href="#work">Work</a>
+  <a href="#about">About</a>
+  <a href="#contact">Contact</a>
+</nav>
+```
+
+```css
+body { display: grid; place-items: center; padding: 12px; }
+nav {
+  width: min(100%, 24rem);
+  gap: .5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  grid-template-columns: repeat(2, 1fr);
+}
+nav[o-layout="orbit"] { width: min(100%, 18rem); }
+nav[data-orbit-flow] {
+  background: radial-gradient(circle closest-side,
+    var(--accent) 3px, transparent 4px 71%, #ffffff26 72%, transparent 73%);
+}
+a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: clamp(.25rem, 6vw - .75rem, 1rem);
+  border: 1px solid var(--accent);
+  border-radius: 2rem;
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
+a:is(:hover, :focus-visible) { background: var(--accent); color: var(--bg); }
+```
+
+Try adding a fifth link. Edits stay in this browser. Use **Share** to copy a link or **Reset** to start over. [Compare more layouts](https://zumerlab.com/orbit/layouts.html).
+
+## Build a progress ring
+
+Use explicit rings when you need to choose a radius or draw an arc. This progress ring sits on the tenth of twelve lanes. Change `orbit-10` to `orbit-6` to move the ring halfway between the center and the edge.
 
 - `.bigbang` The universe. Its box is the only size you set.
 - `.gravity-spot` The center. Its gravity reaches the edge of the universe.
@@ -70,7 +113,7 @@ document.querySelector('input').addEventListener('input', (e) => {
 });
 ```
 
-A whole Orbit: a progress ring and a label. Nothing in it has a size in pixels, so the same markup works as a badge or a full-screen dial. Move the slider, or open the code and change it.
+Move the slider to update the ring and its label. Both scale with the size of the universe.
 
 ## Guides and examples
 
@@ -8300,7 +8343,9 @@ Source: https://zumerlab.com/orbit/kit/status.html
 body { display: grid; place-items: center; height: 100vh; }
 ```
 
-Each item is an `<o-arc>` with a `value`, so the segments stack around the ring. The middle counts the problems; point at a segment or focus it and the middle shows that item instead.
+If `data` contains invalid JSON, the preview falls back to “no items”. The editor shows the parse error next to the code. Fix the JSON to restore the chart, or choose **Reset** to restore the example.
+
+Each item is an `<o-arc>` with a `value`, so the segments stack around the ring. The middle counts the problems. Point at a segment or focus it and the middle shows that item instead.
 
 ## Layers
 

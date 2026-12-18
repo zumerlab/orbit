@@ -314,6 +314,7 @@ function drawingTemplate(model, period) {
       const fig = $('figure', source);
       if (!fig) return;
       const reset = () => {
+        $('button[data-act=reset]', fig)?.click();
         $('.edited', source)?.remove();
         fig.remove();
         if (source.open) openSource();
