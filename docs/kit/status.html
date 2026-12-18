@@ -34,7 +34,8 @@
 body { display: grid; place-items: center; height: 100vh; }
   </script>
 </figure>
-<p>Each item is an <code>&lt;o-arc&gt;</code> with a <code>value</code>, so the segments stack around the ring. The middle counts the problems; point at a segment or focus it and the middle shows that item instead.</p>
+<p>If <code>data</code> contains invalid JSON, the preview falls back to “no items”. The editor shows the parse error next to the code. Fix the JSON to restore the chart, or choose <strong>Reset</strong> to restore the example.</p>
+<p>Each item is an <code>&lt;o-arc&gt;</code> with a <code>value</code>, so the segments stack around the ring. The middle counts the problems. Point at a segment or focus it and the middle shows that item instead.</p>
 
 <h2>Layers</h2>
 <p>Items with <code>children</code> become an inner ring of groups, each as wide as its children on the outer ring. A group without its own <code>status</code> takes the worst one of its children.</p>
