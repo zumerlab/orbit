@@ -15,17 +15,23 @@
   <style>
     .home { max-width: 1120px; margin: 0 auto; padding: 32px 24px 96px; }
     /* The stage on the right: the demos themselves, one after another. */
-    .showcase { position: relative; width: min(100%, 460px); margin: 0 auto; }
-    .showcase .screen { position: relative; aspect-ratio: 1; overflow: hidden; background: radial-gradient(120% 80% at 30% 0%, #151b23 0%, #0c0f13 60%); box-shadow: 0 30px 80px -40px #000a, inset 0 0 0 1px #222a33; }
+    .showcase { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; width: min(100%, 460px); margin: 0 auto; }
+    .showcase .screen { position: relative; order: -1; width: 100%; aspect-ratio: 1; overflow: hidden; background: radial-gradient(120% 80% at 30% 0%, #151b23 0%, #0c0f13 60%); box-shadow: 0 30px 80px -40px #000a, inset 0 0 0 1px #222a33; }
     .showcase iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; color-scheme: dark; opacity: 0; pointer-events: none; transition: opacity .6s; }
     /* Only the visible demo takes the pointer; the others wait underneath. */
     .showcase iframe.on { opacity: 1; pointer-events: auto; z-index: 1; }
-    .showcase .bar { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-size: 14px; }
-    .showcase .bar a { color: var(--text); text-decoration: none; font-weight: 600; }
-    .showcase .bar a span { color: var(--muted); font-weight: 400; }
-    .showcase .dots { display: flex; gap: 6px; margin-left: auto; }
-    .showcase .dots button { width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 0; background: var(--line-2); cursor: pointer; }
-    .showcase .dots button[aria-current="true"] { background: var(--accent); }
+    .showcase .bar { display: contents; }
+    .showcase .bar a { flex: 1 0 min(100%, 11em); color: var(--text); text-decoration: none; font-size: 14px; line-height: 1.4; font-weight: 600; }
+    .showcase .bar a span { display: block; color: var(--muted); font-weight: 400; }
+    .showcase .dots { display: flex; margin-left: auto; }
+    .showcase .dots button { display: grid; place-items: center; width: 24px; height: 36px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+    .showcase .dots button::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); }
+    .showcase .dots button[aria-current="true"]::before { background: var(--accent-ink); }
+    .showcase .rotation { order: 1; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); cursor: pointer; }
+    .showcase .rotation:hover { background: var(--panel-2); color: var(--accent-ink); }
+    @media (prefers-reduced-motion: reduce) {
+      .showcase iframe { transition: none; }
+    }
 
     .home .terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 24px 0 8px; padding: 0; list-style: none; }
     .terms li { margin: 0; padding: 16px 18px; border: 1px solid var(--line); background: var(--panel); }
@@ -89,6 +95,7 @@
     /* Everything the page's columns say is said again by the view. */
     .home[data-view="orbit"] :is(.hero > div:first-child, .hero-stage, .showcase) { display: contents; }
     .home[data-view="orbit"] :is(.hero .lede, .hero .actions, .hero .install-line, .showcase .bar) { display: none; }
+    .home[data-view="orbit"] .rotation { position: absolute; z-index: 3; left: calc(var(--rx) + var(--r) - 40px); top: var(--ry); }
     .orbit-view .sys-l { position: absolute; left: var(--lx); top: var(--ly); width: var(--l); }
     .orbit-view .sys-r { position: absolute; left: var(--rx); top: var(--ry); width: var(--r); }
     /* The screen stays where it is in the document and becomes the second
@@ -106,6 +113,7 @@
       .orbit-view .sys-l { margin-top: calc(var(--l) * .13); }
       .orbit-view .sys-r { margin-bottom: var(--foot); }
       .home[data-view="orbit"] .showcase .screen { left: calc((100cqw - var(--r)) / 2); top: auto; bottom: calc(48px + var(--foot)); }
+      .home[data-view="orbit"] .rotation { left: calc(50cqw + var(--r) / 2 - 40px); top: auto; bottom: calc(48px + var(--foot) + var(--r) - 40px); }
       .home[data-view="orbit"] .showcase iframe { width: 100%; height: 100%; scale: none; }
     }
 
@@ -171,7 +179,7 @@
   <section class="hero">
     <div>
       <h1>HTML on circles.</h1>
-      <p class="lede">Orbit arranges HTML around a center. Try <a href="layouts.html#container"><code>o-layout="orbit"</code></a> on a group of links, or build a dial or a <a href="examples/index.html#observatory">3D scene</a> with CSS and the Orbit runtime.</p>
+      <p class="lede">Orbit arranges HTML around a center. Try <a href="#first-layout"><code>o-layout="orbit"</code></a> on a group of links, or build a dial or a <a href="examples/index.html#observatory">3D scene</a> with CSS and the Orbit runtime.</p>
       <div class="actions">
         <a class="button primary" href="layouts.html">Compare layouts</a>
         <a class="button" href="examples/index.html">See examples</a>
@@ -181,15 +189,55 @@
     </div>
 
     <div class="hero-stage">
-      <div class="showcase" id="showcase" aria-roledescription="carousel" aria-label="Examples">
-        <div class="screen"></div>
+      <div class="showcase" id="showcase" role="group" aria-roledescription="carousel" aria-label="Examples">
+        <button class="rotation" type="button" aria-label="Pause slideshow" aria-controls="showcase-screen">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path/></svg>
+        </button>
+        <div class="screen" id="showcase-screen"></div>
         <div class="bar"><a href="#" id="showcase-link"></a><div class="dots" role="group" aria-label="Choose an example"></div></div>
       </div>
     </div>
   </section>
 
-  <h2>A small solar system</h2>
-  <p class="lede">In the example below, the progress ring sits on the tenth of twelve lanes. Change <code>orbit-10</code> to <code>orbit-6</code> to move the ring halfway between the center and the edge.</p>
+  <h2 id="first-layout">Four links, three layouts</h2>
+  <p class="lede">Switch between Flexbox, Grid and Orbit. Only the <code>o-layout</code> attribute changes. The links keep their order in the HTML and when you tab through them.</p>
+  <figure class="example" data-layout-switch data-title="Four links, three layouts" data-height="320">
+    <script type="text/plain" data-html>
+<nav o-layout="orbit" aria-label="Sections">
+  <a href="#home">Home</a>
+  <a href="#work">Work</a>
+  <a href="#about">About</a>
+  <a href="#contact">Contact</a>
+</nav>
+    </script>
+    <script type="text/plain" data-css>
+body { display: grid; place-items: center; padding: 12px; }
+nav {
+  width: min(100%, 24rem);
+  gap: .5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  grid-template-columns: repeat(2, 1fr);
+}
+nav[o-layout="orbit"] { width: min(100%, 18rem); }
+a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 2rem;
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
+a:is(:hover, :focus-visible) { background: var(--accent); color: var(--bg); }
+    </script>
+    <figcaption>Try changing a label or adding a fifth link. Orbit measures the links and wraps them into rows if the circle gets too small. <a href="layouts.html">Compare more layouts</a>.</figcaption>
+  </figure>
+
+  <h2>Build a progress ring</h2>
+  <p class="lede">Use explicit rings when you need to choose a radius or draw an arc. This progress ring sits on the tenth of twelve lanes. Change <code>orbit-10</code> to <code>orbit-6</code> to move the ring halfway between the center and the edge.</p>
   <ul class="terms">
     <li><code>.bigbang</code><p>The universe. Its box is the only size you set.</p></li>
     <li><code>.gravity-spot</code><p>The center. Its gravity reaches the edge of the universe.</p></li>
@@ -238,7 +286,7 @@ document.querySelector('input').addEventListener('input', (e) => {
   document.querySelector('strong').textContent = e.target.value + '%';
 });
     </script>
-    <figcaption>A whole Orbit: a progress ring and a label. Nothing in it has a size in pixels, so the same markup works as a badge or a full-screen dial. Move the slider, or open the code and change it.</figcaption>
+    <figcaption>Move the slider to update the ring and its label. Both scale with the size of the universe.</figcaption>
   </figure>
 
   <h2>Guides and examples</h2>
@@ -256,8 +304,7 @@ document.querySelector('input').addEventListener('input', (e) => {
 <script src="assets/site.js" data-root=""></script>
 <script>
   // The hero shows the demos themselves (#embed hides their notes), one after
-  // another. It stops on hover or focus, and never moves on its own if the
-  // visitor asked for reduced motion.
+  // another. After an interaction, only the play button can restart the slideshow.
   const shows = [
     ['observatory.html', 'Orbital observatory', 'drag to rotate'],
     ['04-arrow-gauge.html', 'Speedometer', 'zones, ticks and a needle'],
@@ -272,7 +319,24 @@ document.querySelector('input').addEventListener('input', (e) => {
   const box = document.getElementById('showcase'), screen = box.querySelector('.screen');
   const link = document.getElementById('showcase-link'), dots = box.querySelector('.dots');
   const frames = [];
-  let current = -1, timer = 0, held = false;
+  const rotation = box.querySelector('.rotation');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = -1, timer = 0;
+  const rotate = (playing) => {
+    clearInterval(timer);
+    timer = playing ? setInterval(() => show(current + 1), 7000) : 0;
+    rotation.title = playing ? 'Pause slideshow' : 'Play slideshow';
+    rotation.setAttribute('aria-label', rotation.title);
+    rotation.querySelector('path').setAttribute('d', playing ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M3 1l11 7-11 7z');
+  };
+  const stop = () => { if (timer) rotate(false); };
+  // Listen inside the same-origin frames too. Events there do not bubble
+  // to the parent. The play button stays outside these interaction areas.
+  const pauseOnUse = (el) => {
+    for (const type of ['pointerenter', 'pointerdown', 'focusin', 'keydown', 'wheel']) {
+      el.addEventListener(type, stop, { capture: true, passive: true });
+    }
+  };
   // In the Orbit view the screen is a disc, and the demos are told so (class
   // "round", see demos/demo.css).
   const home = document.getElementById('home');
@@ -283,25 +347,25 @@ document.querySelector('input').addEventListener('input', (e) => {
     const f = frames[i] = Object.assign(screen.appendChild(document.createElement('iframe')), {
       src: `demos/${shows[i][0]}#embed`, title: shows[i][1], loading: 'eager', tabIndex: -1,
     });
-    // The demos are on the same site, so we can listen inside them: hovering
-    // holds the rotation, and touching a demo stops it for good.
     f.addEventListener('load', () => {
       const doc = f.contentDocument;
       if (!doc) return;
       round();
-      doc.documentElement.addEventListener('pointerenter', () => hold(true));
-      doc.documentElement.addEventListener('pointerleave', () => hold(false));
-      for (const type of ['pointerdown', 'keydown', 'wheel']) doc.addEventListener(type, stop, { passive: true });
+      pauseOnUse(doc.documentElement);
     });
     return f;
   };
   const show = (i) => {
     current = (i + shows.length) % shows.length;
     frame(current);
-    frames.forEach((f, n) => { if (!f) return; f.classList.toggle('on', n === current); f.tabIndex = n === current ? 0 : -1; });
     frame((current + 1) % shows.length); // load the next one ahead
+    frames.forEach((f, n) => {
+      f.classList.toggle('on', n === current);
+      f.tabIndex = n === current ? 0 : -1;
+      f.inert = n !== current;
+    });
     link.href = `examples/index.html#${shows[current][0].replace(/\.html$/, '')}`;
-    link.innerHTML = `${shows[current][1]} <span>· ${shows[current][2]}</span>`;
+    link.innerHTML = `${shows[current][1]} <span>${shows[current][2]}</span>`;
     [...dots.children].forEach((d, n) => d.setAttribute('aria-current', String(n === current)));
     document.dispatchEvent(new CustomEvent('orbit-demo', { detail: current }));
   };
@@ -312,16 +376,12 @@ document.querySelector('input').addEventListener('input', (e) => {
     b.style.viewTransitionName = `dot${i}`;
     b.onclick = () => { show(i); stop(); };
   });
-  let still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const restart = () => { clearInterval(timer); if (!still && !held) timer = setInterval(() => show(current + 1), 7000); };
-  const stop = () => { still = true; clearInterval(timer); };
-  const hold = (on) => { held = on; restart(); };
-  box.addEventListener('pointerenter', () => hold(true));
-  box.addEventListener('pointerleave', () => hold(false));
-  box.addEventListener('focusin', () => hold(true));
-  box.addEventListener('focusout', () => hold(false));
+  pauseOnUse(screen);
+  pauseOnUse(box.querySelector('.bar'));
+  rotation.addEventListener('click', () => rotate(!timer));
+  reducedMotion.addEventListener('change', stop);
   show(0);
-  restart();
+  rotate(!reducedMotion.matches);
 </script>
 <script>
   // Page or Orbit. The Orbit view shows the same hero as two systems, in the
@@ -330,10 +390,9 @@ document.querySelector('input').addEventListener('input', (e) => {
   // with the examples as dots under it. It is built here, from what the
   // page says, the first time it is asked for; Orbit itself loads then too, so
   // the page does not wait for it. The view is in the URL: ?view=orbit.
-  // (shows, show, stop and current come from the script above.)
+  // The two views share the same frames, rotation control and timer.
   {
     const home = document.getElementById('home'), hero = home.querySelector('.hero');
-    const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const able = CSS.supports('width', 'calc(1px * cos(0deg))') && CSS.supports('container-type', 'size');
     const INSTALL = 'npm install @zumer/orbit';
     // Letters apart on an arc: a space between each pair (a sixth of an em for
@@ -380,6 +439,7 @@ document.querySelector('input').addEventListener('input', (e) => {
       $('.headline o-arc').textContent = track(hero.querySelector('h1').textContent, ' ');
       $('.words p').textContent = hero.querySelector('.lede').textContent;
       // The examples: the same choice as the page's dots.
+      pauseOnUse($('.examples'));
       $$('.examples button').forEach((b, i) => {
         b.setAttribute('aria-label', shows[i][1]);
         b.onclick = () => { show(i); stop(); };
@@ -434,7 +494,7 @@ document.querySelector('input').addEventListener('input', (e) => {
         for (const b of bar.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.viewSet === mode));
         if (on) window.Orbit?.refresh(view);
       };
-      if (animate && document.startViewTransition && !calm.matches) await document.startViewTransition(change).finished.catch(() => {});
+      if (animate && document.startViewTransition && !reducedMotion.matches) await document.startViewTransition(change).finished.catch(() => {});
       else change();
     }
 
