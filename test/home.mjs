@@ -69,11 +69,11 @@ try {
   await expectStill('Speedometer');
 
   // Both views should take the keyboard straight to the first editable layout.
-  const start = page.getByRole('link', { name: 'Get started', exact: true });
+  const compare = page.getByRole('link', { name: 'Compare layouts', exact: true });
   const heading = page.locator('#first-layout');
   for (const mode of ['orbit', 'page']) {
     if (mode === 'page') await page.goto(url);
-    await start.press('Enter');
+    await compare.press('Enter');
     await page.waitForURL('**#first-layout', { timeout: 5000 });
     assert.equal(new URL(page.url()).hash, '#first-layout');
     assert.equal(new URL(page.url()).searchParams.get('view'), mode === 'orbit' ? 'orbit' : null);
