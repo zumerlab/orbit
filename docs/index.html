@@ -195,7 +195,7 @@
       <h1>HTML on circles.</h1>
       <p class="lede">Orbit arranges HTML around a center. Try <a href="#first-layout"><code>o-layout="orbit"</code></a> on a group of links, or build a dial or a <a href="examples/index.html#observatory">3D scene</a> with CSS and the Orbit runtime.</p>
       <div class="actions">
-        <a class="button primary" href="layouts.html">Compare layouts</a>
+        <a class="button primary" href="#first-layout">Get started</a>
         <a class="button" href="examples/index.html">See examples</a>
         <a class="button" data-repo="zumerlab/orbit" href="https://github.com/zumerlab/orbit"><span class="gh"></span>Star on GitHub<b hidden></b></a>
       </div>
@@ -213,7 +213,7 @@
     </div>
   </section>
 
-  <h2 id="first-layout">Four links, three layouts</h2>
+  <h2 id="first-layout" tabindex="-1">Four links, three layouts</h2>
   <p class="lede">Switch between Flexbox, Grid and Orbit. Only the <code>o-layout</code> attribute changes. The links keep their order in the HTML and when you tab through them.</p>
   <figure class="example" data-layout-switch data-title="Four links, three layouts" data-height="320">
     <script type="text/plain" data-html>
@@ -467,8 +467,11 @@ document.querySelector('input').addEventListener('input', (e) => {
       const arcs = $$('.ctas o-arc'), words = $$('.cta-text o-arc');
       links.forEach((a, i) => {
         words[i].textContent = i === 2 ? starText() : a.textContent.trim();
-        arcs[i].onclick = () => { location.href = a.href; };
-        const twin = $('nav').appendChild(Object.assign(document.createElement('a'), { href: a.href, textContent: a.getAttribute('aria-label') || a.textContent.trim() }));
+        // Resolve fragments at activation, after the view switch updates the URL.
+        const twin = $('nav').appendChild(Object.assign(document.createElement('a'), {
+          href: a.getAttribute('href'), textContent: a.getAttribute('aria-label') || a.textContent.trim(),
+        }));
+        arcs[i].onclick = () => twin.click();
         twin.onfocus = () => arcs[i].classList.add('on');
         twin.onblur = () => arcs[i].classList.remove('on');
       });

@@ -12,7 +12,7 @@ Source: https://zumerlab.com/orbit/
 
 Orbit arranges HTML around a center. Try `o-layout="orbit"` on a group of links, or build a dial or a [3D scene](https://zumerlab.com/orbit/examples/index.html#observatory) with CSS and the Orbit runtime.
 
-[Compare layouts](https://zumerlab.com/orbit/layouts.html)
+Get started
 [See examples](https://zumerlab.com/orbit/examples/index.html)
 [Star on GitHub](https://github.com/zumerlab/orbit)
 

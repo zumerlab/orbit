@@ -10,7 +10,8 @@ try {
   await page.route('**/zumerlab.js', route => route.fulfill({ body: '' }));
   await page.route('https://api.github.com/**', route => route.fulfill({ json: {} }));
   await page.clock.install();
-  await page.goto('http://127.0.0.1:' + (process.env.PORT ?? 5174) + '/');
+  const url = 'http://127.0.0.1:' + (process.env.PORT ?? 5174) + '/';
+  await page.goto(url);
   const stage = page.locator('#showcase-screen');
   const active = stage.locator('iframe.on');
   const play = page.getByRole('button', { name: 'Play slideshow' });
@@ -66,8 +67,22 @@ try {
   assert.equal(await active.getAttribute('title'), 'Speedometer');
   await pause.tap();
   await expectStill('Speedometer');
+
+  // Both views should take the keyboard straight to the first editable layout.
+  const start = page.getByRole('link', { name: 'Get started', exact: true });
+  const heading = page.locator('#first-layout');
+  for (const mode of ['orbit', 'page']) {
+    if (mode === 'page') await page.goto(url);
+    await start.press('Enter');
+    await page.waitForURL('**#first-layout', { timeout: 5000 });
+    assert.equal(new URL(page.url()).hash, '#first-layout');
+    assert.equal(new URL(page.url()).searchParams.get('view'), mode === 'orbit' ? 'orbit' : null);
+    assert.ok(await heading.evaluate(el => document.activeElement === el));
+    await page.keyboard.press('Tab');
+    assert.ok(await page.locator('.layout-switch button').first().evaluate(el => document.activeElement === el));
+  }
   assert.deepEqual(errors, []);
-  console.log('Home slideshow passed.');
+  console.log('Home slideshow and first layout navigation passed.');
 } finally {
   await browser.close();
 }
