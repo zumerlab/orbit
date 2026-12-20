@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. 
 
+#### [v3.3.0](https://github.com/zumerlab/orbit/compare/v3.2.0...v3.3.0)
+
+> 20 December 2026
+
+**Features**
+
+- add a cube layout and unfold its columns into a grid [`9f7d8c1`](https://github.com/zumerlab/orbit/commit/9f7d8c1995d186710481813752d9623bb0bfb614)
+
+**Docs**
+
+- simplify drone choreography and share playback controls [`6341707`](https://github.com/zumerlab/orbit/commit/6341707256bea3b2e043d0737c48049896e2f1f8)
+
 #### [v3.2.0](https://github.com/zumerlab/orbit/compare/v3.1.0...v3.2.0)
 
 > 20 December 2026
