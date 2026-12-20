@@ -62,12 +62,14 @@ try {
     assert.equal(attributes.size, editor.globalAttributes.length, 'duplicate editor attribute');
     for (const name of [
       'o-repeat', 'o-weight', 'data-depth', 'o-layout', 'o-columns', 'o-transition', 'o-fit-gap', 'o-bind',
-      'o-turns', 'o-path-ratio', 'o-exponent', 'o-bezier', 'o-path',
-      'o-gravity', 'o-repel', 'o-mass', 'o-attract', 'o-pin', 'o-center', 'o-aim', 'o-link',
+      'o-turns', 'o-path-ratio', 'o-exponent', 'o-bezier', 'o-path', 'o-at',
+      'o-gravity', 'o-repel', 'o-mass', 'o-attract', 'o-pin', 'o-center', 'o-aim', 'o-anchor', 'o-link',
       'o-period', 'o-phase', 'o-direction', 'o-speed', 'o-acceleration', 'o-paused', 'o-sync', 'o-ratio',
       'o-camera', 'o-yaw', 'o-pitch', 'o-zoom', 'o-perspective',
     ]) assert.ok(attributes.get(name)?.description, 'Missing editor description for ' + name);
     const options = name => attributes.get(name).values.map(value => value.name).sort();
+    assert.deepEqual(options('o-anchor'), ['mid']);
+    assert.ok(manifest.modules[0].declarations[0].attributes.some(a => a.name === 'o-repeat'));
     assert.deepEqual(options('o-direction'), ['ccw', 'cw']);
     assert.deepEqual(options('o-layout'), [
       'bezier', 'fibonacci', 'fit', 'flex', 'force', 'grid', 'helix', 'list', 'logarithmic', 'orbit',

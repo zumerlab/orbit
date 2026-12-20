@@ -30,7 +30,10 @@ function plan(scope, nodes) {
     const ids = node.getAttribute('o-' + kind).trim().split(/\s+/);
     const targets = ids.map(id => scope.getElementById(id.replace(/^#/, '')));
     const valid = targets.length === (kind === 'link' ? 2 : 1) && targets.every(Boolean);
-    entries.set(node, { node, kind, targets, valid });
+    // Prepare anchors together before the first layer reads geometry.
+    const startAt = valid && kind === 'aim' && node.hasAttribute('o-anchor')
+      ? arcAnchor(node, targets[0]) : targets[0];
+    entries.set(node, { node, kind, targets, startAt, valid });
   }
 
   const layers = [];
@@ -64,14 +67,36 @@ function center(element) {
   return { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
 }
 
-function measure({ node, kind, targets }, mappings) {
+// The host spans the whole ring. A zero-size point in the same shadow
+// root follows its CSS transforms, even under perspective. Only targeted
+// arcs need a point. Keep the host as the dependency and resize target.
+function arcAnchor(node, target) {
+  if (node.getAttribute('o-anchor') !== 'mid' || target.localName !== 'o-arc') {
+    warnOnce(node, 'anchor', 'Use o-anchor="mid" with o-aim pointing to an <o-arc> ID.');
+    return null;
+  }
+  if (!target._midpoint) return null;
+  let marker = target.shadowRoot.getElementById('orbitMid');
+  if (!marker) {
+    marker = target.ownerDocument.createElement('span');
+    marker.id = 'orbitMid';
+    marker.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none';
+    target.shadowRoot.append(marker);
+  }
+  // The arc's SVG viewBox is 0 0 100 100.
+  marker.style.left = target._midpoint.x + '%';
+  marker.style.top = target._midpoint.y + '%';
+  return marker;
+}
+
+function measure({ node, kind, targets, startAt }, mappings) {
   if (!node.isConnected || !node.getClientRects().length) return null;
   const container = kind === 'link' ? node.offsetParent : node.parentElement;
   if (!container) return null;
   if (!mappings.has(container)) mappings.set(container, plane(container));
   const mapping = mappings.get(container);
   const local = point => point && mapping?.pointer(point);
-  const start = center(targets[0]);
+  const start = center(startAt);
 
   if (kind === 'aim') {
     const point = local(start);

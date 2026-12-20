@@ -11,9 +11,13 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
   const browser = await playwright[name].launch();
   try {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
-    const errors = [];
+    const errors = [], warnings = [];
+    page.on('console', message => {
+      if (message.type() === 'warning' && message.text().includes('o-at ')) warnings.push(message.text());
+    });
     page.on('pageerror', error => errors.push(error.message));
     await page.setContent(`<!doctype html>
+      <input type="range" min="0" max="1" step=".001" o-bind="car:o-at">
       <div class="bigbang" style="width:480px"><div class="gravity-spot depth">
         <div class="orbit-10" id="lane" o-layout="spiral" o-turns="1">
           <div class="satellite orbit-lit" o-repeat="5"></div>
@@ -80,9 +84,49 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
       near(p.x, -200 + Math.min(i, 3) * 400 / 3);
       near(p.y, (i === 4 ? 1 : -1) * 200 / 3);
     }
+    // An independent mark sits between samples and takes no slot of its own.
+    await page.locator('#lane').evaluate(ring => {
+      ring.insertAdjacentHTML('afterbegin', '<div class="satellite" id="car" o-at="0.62"></div>');
+    });
+    const car = page.locator('#car');
+    const position = async () => (await points('#car'))[0];
+    near((await position()).x, (400 * .62 - 150) * 4 / 3);
+    assert.deepEqual(await points(), open);
+    assert.equal(await page.locator('input').inputValue(), '0.62');
+    await page.evaluate(() => {
+      const sample = SVGPathElement.prototype.getPointAtLength;
+      window.calls = 0;
+      SVGPathElement.prototype.getPointAtLength = function (t) {
+        window.calls++;
+        return sample.call(this, t);
+      };
+    });
+    await page.locator('input').fill('0.875');
+    await page.waitForFunction(() => Math.abs(Orbit.position(document.querySelector('#car')).y) < .08);
+    near((await position()).x, 200);
+    assert.equal(await page.evaluate(() => calls), 1, 'moving one marker reuses the other samples');
+    await change('bezier');
+    near((await position()).x, 150);
+    assert.deepEqual(await points(), cubic);
+    await car.evaluate(el => el.removeAttribute('o-at'));
+    near((await position()).x, -200);
+    near((await points())[0].x, -120);
+    for (const bad of ['', '2', '-1', 'NaN']) {
+      await car.evaluate((el, value) => el.setAttribute('o-at', value), bad);
+      near((await position()).x, -200);
+      near((await points())[0].x, -120);
+    }
+    assert.equal(warnings.length, 1);
+    await car.evaluate(el => el.setAttribute('o-at', '1'));
+    near((await position()).x, 200);
     const closed = await change('path', { 'o-path': 'M0 0H100V100H0Z' });
     near(closed.at(-1).x, -200);
     near(closed.at(-1).y, 120); // Closed paths have no duplicate last point.
+    near((await position()).x, -200);
+    near((await position()).y, -200);
+    await car.evaluate(el => el.setAttribute('o-at', '0'));
+    near((await position()).x, -200);
+    near((await position()).y, -200);
     await page.locator('.bigbang').first().evaluate(el => el.style.width = '240px');
     near((await points())[0].x, -100);
     await page.locator('#lane .orbit-lit').first().evaluate(mark => mark.setAttribute('o-repeat', '4'));
@@ -93,6 +137,11 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     const rotated = await change('path', { style: '--o-from:90deg' });
     near(rotated[1].x, 100);
     near(rotated[1].y, 100);
+    near((await position()).x, 100);
+    near((await position()).y, -100);
+    await change('ring');
+    assert.equal(await car.evaluate(el => el.style.getPropertyValue('--o-path-radius')), '');
+    await car.evaluate(el => el.remove());
 
     for (const d of ['M0 0', 'broken', null]) {
       for (const p of await change('path', { 'o-path': d })) near(p.radius, 100);

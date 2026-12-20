@@ -20,7 +20,7 @@ function number(ring, name, fallback, min, max) {
 // dimensions, projection and bearing, even during a resize or animation.
 export function samples(ring, layout, count) {
   const points = [];
-  if (layout === 'path' || layout === 'bezier') return curve(ring, layout, count);
+  if (layout === 'path' || layout === 'bezier') return curve(ring, layout, distances(ring, layout, Array(count).fill(null)));
   if (layout === 'spiral' || layout === 'logarithmic') {
     const turns = number(ring, 'o-turns', 2, 0, 100);
     const log = layout === 'logarithmic';
@@ -58,9 +58,36 @@ function cubic(ring) {
   return `M${values[0]} ${values[1]} C${values.slice(2).join(' ')}`;
 }
 
+function pathFraction(mark) {
+  const raw = mark.getAttribute('o-at');
+  if (raw === null) return null;
+  const t = Number(raw);
+  if (raw.trim() && t >= 0 && t <= 1) return t;
+  warnOnce(mark, 'o-at', 'o-at needs a number from 0 to 1. Using automatic spacing.');
+  return null;
+}
+
+// A placed satellite consumes no slot. Only the remaining marks share the
+// length, including both ends on open paths and the seam once on closed ones.
+function distances(ring, layout, values) {
+  const closed = layout === 'path' && /z$/i.test(ring.getAttribute('o-path')?.trim());
+  const slots = values.filter(t => t === null).length;
+  let i = 0;
+  return values.map(t => {
+    if (t !== null) return t;
+    if (closed) return i++ / slots;
+    return slots === 1 ? .5 : i++ / (slots - 1);
+  });
+}
+
 // The browser parses SVG path data and measures arc length. getBBox needs
 // a connected SVG in all three engines. No probe remains in the document.
-function curve(ring, layout, count) {
+function curve(ring, layout, positions, previous) {
+  // A moving marker only needs one new sample. Keep just the last frame,
+  // so scrubbing a long path cannot grow a cache of historical positions.
+  if (previous?.points === null) return null;
+  const points = positions.map((t, i) => previous?.positions?.[i] === t ? previous.points[i] : null);
+  if (points.every(Boolean)) return points;
   const doc = ring.ownerDocument;
   const d = layout === 'bezier' ? cubic(ring) : ring.getAttribute('o-path')?.trim().replace(/\s+/g, ' ');
   if (!d || !/^[Mm][0-9aAcChHlLmMqQsStTvVzZeE+., -]+$/.test(d)) return null;
@@ -79,15 +106,13 @@ function curve(ring, layout, count) {
     const { x, y, width, height } = path.getBBox();
     const scale = Math.max(width, height) / 2;
     if (!(length > 0 && scale > 0)) return null;
-    const closed = /z$/i.test(d);
-    const points = [];
-    for (let i = 0; i < count; i++) {
-      const t = closed ? i / count : count === 1 ? .5 : i / (count - 1);
-      const point = path.getPointAtLength(t * length);
+    for (let i = 0; i < positions.length; i++) {
+      if (points[i]) continue;
+      const point = path.getPointAtLength(positions[i] * length);
       const dx = (point.x - x - width / 2) / scale;
       const dy = (point.y - y - height / 2) / scale;
       if (!Number.isFinite(dx) || !Number.isFinite(dy)) return null;
-      points.push([Math.atan2(dx, -dy) / radians, Math.hypot(dx, dy)]);
+      points[i] = [Math.atan2(dx, -dy) / radians, Math.hypot(dx, dy)];
     }
     return points;
   } catch {
@@ -144,10 +169,13 @@ export function updatePaths(state, rings) {
     const key = JSON.stringify([layout, marks.length, ...parameters.map(name => ring.getAttribute(name))]);
     // Reuse measurements through camera, style and size changes. A reorder
     // can reuse the points too, but must assign them in the new DOM order.
-    const points = previous?.key === key ? previous.points : marks.length ? samples(ring, layout, marks.length) : [];
+    const cached = previous?.key === key ? previous : null;
+    const positions = layout === 'path' || layout === 'bezier' ? distances(ring, layout, marks.map(pathFraction)) : null;
+    const points = positions ? curve(ring, layout, positions, cached)
+      : cached ? cached.points : samples(ring, layout, marks.length);
     if (previous) release(ring, previous, new Set(marks));
     state.paths ??= new Map();
-    state.paths.set(ring, { key, marks, points });
+    state.paths.set(ring, { key, marks, positions, points });
     if (!points) {
       ring.removeAttribute('data-orbit-path');
       warnOnce(ring, layout, `Invalid or empty ${layout} geometry. Using ordinary ring positions.`);

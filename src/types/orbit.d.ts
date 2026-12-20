@@ -25,6 +25,8 @@ export interface OrbitArcAttributes {
    * A placed arc takes no slot and moves no other arc, so it can sit over a ring that already has arcs.
    */
   start?: Numeric;
+  /** Number of arcs including this one. Omit value and start for equal segments. */
+  'o-repeat'?: Numeric;
   shape?: OrbitShape;
   /**
    * Where curved text sits on the arc. Default `middle`.

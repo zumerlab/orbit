@@ -64,8 +64,8 @@
       if (!source.closest(`[${COPY}]`)) warnOnce(source, "o-repeat", message);
       return 1;
     };
-    if (!source.matches(".vector, .satellite, .side") || !source.parentElement || orbitNumber(source.parentElement) === void 0) {
-      return warn("Put o-repeat on a .vector, .satellite or .side directly inside .orbit or .orbit-N.");
+    if (!source.matches(".vector, .satellite, .side, o-arc") || !source.parentElement || orbitNumber(source.parentElement) === void 0) {
+      return warn("Put o-repeat on a .vector, .satellite, .side or <o-arc> directly inside .orbit or .orbit-N.");
     }
     const count = parseCount(source);
     if (!count) {
@@ -419,7 +419,7 @@
   }
   function samples(ring, layout2, count) {
     const points = [];
-    if (layout2 === "path" || layout2 === "bezier") return curve(ring, layout2, count);
+    if (layout2 === "path" || layout2 === "bezier") return curve(ring, layout2, distances(ring, layout2, Array(count).fill(null)));
     if (layout2 === "spiral" || layout2 === "logarithmic") {
       const turns = number(ring, "o-turns", 2, 0, 100);
       const log = layout2 === "logarithmic";
@@ -453,8 +453,33 @@
     if (values.length !== 8 || !values.every(Number.isFinite)) return "";
     return `M${values[0]} ${values[1]} C${values.slice(2).join(" ")}`;
   }
-  function curve(ring, layout2, count) {
+  function pathFraction(mark) {
+    const raw = mark.getAttribute("o-at");
+    if (raw === null) return null;
+    const t = Number(raw);
+    if (raw.trim() && t >= 0 && t <= 1) return t;
+    warnOnce(mark, "o-at", "o-at needs a number from 0 to 1. Using automatic spacing.");
+    return null;
+  }
+  function distances(ring, layout2, values) {
     var _a;
+    const closed = layout2 === "path" && /z$/i.test((_a = ring.getAttribute("o-path")) == null ? void 0 : _a.trim());
+    const slots = values.filter((t) => t === null).length;
+    let i = 0;
+    return values.map((t) => {
+      if (t !== null) return t;
+      if (closed) return i++ / slots;
+      return slots === 1 ? 0.5 : i++ / (slots - 1);
+    });
+  }
+  function curve(ring, layout2, positions, previous) {
+    var _a;
+    if ((previous == null ? void 0 : previous.points) === null) return null;
+    const points = positions.map((t, i) => {
+      var _a2;
+      return ((_a2 = previous == null ? void 0 : previous.positions) == null ? void 0 : _a2[i]) === t ? previous.points[i] : null;
+    });
+    if (points.every(Boolean)) return points;
     const doc = ring.ownerDocument;
     const d = layout2 === "bezier" ? cubic(ring) : (_a = ring.getAttribute("o-path")) == null ? void 0 : _a.trim().replace(/\s+/g, " ");
     if (!d || !/^[Mm][0-9aAcChHlLmMqQsStTvVzZeE+., -]+$/.test(d)) return null;
@@ -473,15 +498,13 @@
       const { x, y, width, height } = path.getBBox();
       const scale = Math.max(width, height) / 2;
       if (!(length > 0 && scale > 0)) return null;
-      const closed = /z$/i.test(d);
-      const points = [];
-      for (let i = 0; i < count; i++) {
-        const t = closed ? i / count : count === 1 ? 0.5 : i / (count - 1);
-        const point = path.getPointAtLength(t * length);
+      for (let i = 0; i < positions.length; i++) {
+        if (points[i]) continue;
+        const point = path.getPointAtLength(positions[i] * length);
         const dx = (point.x - x - width / 2) / scale;
         const dy = (point.y - y - height / 2) / scale;
         if (!Number.isFinite(dx) || !Number.isFinite(dy)) return null;
-        points.push([Math.atan2(dx, -dy) / radians, Math.hypot(dx, dy)]);
+        points[i] = [Math.atan2(dx, -dy) / radians, Math.hypot(dx, dy)];
       }
       return points;
     } catch (e) {
@@ -528,10 +551,12 @@
       }
       const marks = [...ring.querySelectorAll(":scope > .satellite:not(.at-center, .at-value)")];
       const key = JSON.stringify([layout2, marks.length, ...parameters.map((name) => ring.getAttribute(name))]);
-      const points = (previous == null ? void 0 : previous.key) === key ? previous.points : marks.length ? samples(ring, layout2, marks.length) : [];
+      const cached = (previous == null ? void 0 : previous.key) === key ? previous : null;
+      const positions = layout2 === "path" || layout2 === "bezier" ? distances(ring, layout2, marks.map(pathFraction)) : null;
+      const points = positions ? curve(ring, layout2, positions, cached) : cached ? cached.points : samples(ring, layout2, marks.length);
       if (previous) release(ring, previous, new Set(marks));
       (_b = state.paths) != null ? _b : state.paths = /* @__PURE__ */ new Map();
-      state.paths.set(ring, { key, marks, points });
+      state.paths.set(ring, { key, marks, positions, points });
       if (!points) {
         ring.removeAttribute("data-orbit-path");
         warnOnce(ring, layout2, `Invalid or empty ${layout2} geometry. Using ordinary ring positions.`);
@@ -1509,7 +1534,8 @@
       const ids = node.getAttribute("o-" + kind).trim().split(/\s+/);
       const targets = ids.map((id) => scope.getElementById(id.replace(/^#/, "")));
       const valid = targets.length === (kind === "link" ? 2 : 1) && targets.every(Boolean);
-      entries.set(node, { node, kind, targets, valid });
+      const startAt = valid && kind === "aim" && node.hasAttribute("o-anchor") ? arcAnchor(node, targets[0]) : targets[0];
+      entries.set(node, { node, kind, targets, startAt, valid });
     }
     const layers = [];
     function visit(entry) {
@@ -1541,14 +1567,31 @@
     const rect = element.getBoundingClientRect();
     return { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
   }
-  function measure3({ node, kind, targets }, mappings) {
+  function arcAnchor(node, target) {
+    if (node.getAttribute("o-anchor") !== "mid" || target.localName !== "o-arc") {
+      warnOnce(node, "anchor", 'Use o-anchor="mid" with o-aim pointing to an <o-arc> ID.');
+      return null;
+    }
+    if (!target._midpoint) return null;
+    let marker = target.shadowRoot.getElementById("orbitMid");
+    if (!marker) {
+      marker = target.ownerDocument.createElement("span");
+      marker.id = "orbitMid";
+      marker.style.cssText = "position:absolute;width:0;height:0;pointer-events:none";
+      target.shadowRoot.append(marker);
+    }
+    marker.style.left = target._midpoint.x + "%";
+    marker.style.top = target._midpoint.y + "%";
+    return marker;
+  }
+  function measure3({ node, kind, targets, startAt }, mappings) {
     if (!node.isConnected || !node.getClientRects().length) return null;
     const container = kind === "link" ? node.offsetParent : node.parentElement;
     if (!container) return null;
     if (!mappings.has(container)) mappings.set(container, plane(container));
     const mapping2 = mappings.get(container);
     const local = (point) => point && (mapping2 == null ? void 0 : mapping2.pointer(point));
-    const start = center(targets[0]);
+    const start = center(startAt);
     if (kind === "aim") {
       const point = local(start);
       if (!(point == null ? void 0 : point.radius)) return null;
@@ -2121,14 +2164,16 @@
       updateForces(state, rings);
       updateTime(state, rings);
       if (scan || ((_a = state.cameras) == null ? void 0 : _a.size)) updateCameras(state, scan);
-      if (scan || state.links) updateLinks(state);
       syncControls(state, scan);
       let debug = false;
       for (const ring of rings) if (diagnose(ring)) debug = true;
+      const arcStacks = /* @__PURE__ */ new Map();
       for (const visual of state.visuals) if (visuals.has(visual) && visual.update) {
-        visual.update();
+        if (visual.localName === "o-arc") visual.update(arcStacks);
+        else visual.update();
         drawn.push(visual);
       }
+      if (scan || state.links) updateLinks(state);
       (_c = (_b = state.doc)[DEV]) == null ? void 0 : _c.call(_b, state, { samples, cssNumber, composedClosest, boxIssues, checkCollisions });
       if (debug && !state.inspector) checkCollisions(state.rings);
       state.dirty = /* @__PURE__ */ new Set();
@@ -2729,8 +2774,9 @@
       this.attachShadow({ mode: "open" });
       this.shadowRoot.appendChild(template.content.cloneNode(true));
     }
-    update() {
-      const attrs = this.getAttributes();
+    update(arcStacks) {
+      const attrs = this.getAttributes(arcStacks);
+      this._midpoint = this.id && attrs.arcAngle > 0 && attrs.orbitRadius > 0 ? this.arcPoint(attrs.realRadius, (attrs.arcAngle / 2 - 90) * Math.PI / 180) : null;
       const { fitRange, stacked } = attrs;
       if (stacked) {
         const anchor = attrs.auto && this.hasAttribute("text-anchor") ? { middle: -0.5, end: -1 }[attrs.textAnchor] || 0 : 0;
@@ -2793,7 +2839,8 @@
         }
       });
     }
-    getAttributes() {
+    getAttributes(arcStacks) {
+      var _a;
       const common = super.getCommonAttributes(this);
       const { style } = common;
       const range = Math.max(0, Math.min(360, this.readAngle(style, "--o-range", 360)));
@@ -2810,10 +2857,11 @@
       const placed = this.hasAttribute("start");
       const stacked = auto || valued || placed;
       const max = this.readMax(style);
+      const slot = !auto && !valued ? this.readAngle(style, "--o-angle", 0) : null;
       let arcAngle;
       if (auto) arcAngle = this.measureTextAngle(svgFontSize, common.realRadius, gap);
       else if (valued) arcAngle = super.getProgressAngle(range, this.readValue(), max);
-      else arcAngle = Math.max(0, Math.min(360, this.readAngle(style, "--o-angle", 0)));
+      else arcAngle = Math.max(0, Math.min(360, slot));
       this._autoAngle = auto ? arcAngle : 0;
       let stackOffset = 0;
       if (placed) {
@@ -2823,17 +2871,21 @@
           stackOffset = Math.max(0, stackOffset);
           arcAngle = Math.max(0, end - stackOffset);
         }
-      } else if (stacked) {
-        for (let prev = this.previousElementSibling; prev; prev = prev.previousElementSibling) {
+      } else if (stacked || arcStacks) {
+        const stack = arcStacks == null ? void 0 : arcStacks.get(this.parentNode);
+        let offset = (_a = stack == null ? void 0 : stack.end) != null ? _a : 0;
+        for (let prev = this.previousElementSibling; prev && prev !== (stack == null ? void 0 : stack.last); prev = prev.previousElementSibling) {
           if (prev.localName !== "o-arc" || prev.hasAttribute("start")) continue;
           const previousStyle = this.ownerDocument.defaultView.getComputedStyle(prev);
-          if (prev.getAttribute("range") === "auto") stackOffset += prev._autoAngle || 0;
+          if (prev.getAttribute("range") === "auto") offset += prev._autoAngle || 0;
           else if (prev.hasAttribute("value")) {
             const prevMax = this.readMax.call(prev, previousStyle);
             const prevRange = cssNumber(prev, previousStyle.getPropertyValue("--o-range"), range, "angle");
-            stackOffset += super.getProgressAngle(prevRange, Number(prev.getAttribute("value")), prevMax);
-          } else stackOffset += cssNumber(prev, previousStyle.getPropertyValue("--o-angle"), 0, "angle");
+            offset += super.getProgressAngle(prevRange, Number(prev.getAttribute("value")), prevMax);
+          } else offset += cssNumber(prev, previousStyle.getPropertyValue("--o-angle"), 0, "angle");
         }
+        if (stacked) stackOffset = offset;
+        arcStacks == null ? void 0 : arcStacks.set(this.parentNode, { last: this, end: offset + (slot != null ? slot : arcAngle) });
       }
       const reach = this.classList.contains("ripple") ? Math.max(1, this.readNumber(style, "--o-ripple-scale", 1.14)) : 1;
       return { ...common, gap, max, arcAngle, stackOffset, flip, flipAuto, fitRange, length, fontSize, svgFontSize, textAnchor, auto, placed, stacked, reach };

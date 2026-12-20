@@ -103,8 +103,12 @@ export class OrbitArc extends OrbitBase {
     this.shadowRoot.appendChild(template.content.cloneNode(true));
   }
 
-  update() {
-    const attrs = this.getAttributes();
+  update(arcStacks) {
+    const attrs = this.getAttributes(arcStacks);
+    // Center of the painted band in the SVG's own coordinate space.
+    this._midpoint = this.id && attrs.arcAngle > 0 && attrs.orbitRadius > 0
+      ? this.arcPoint(attrs.realRadius, (attrs.arcAngle / 2 - 90) * Math.PI / 180)
+      : null;
     const { fitRange, stacked } = attrs;
     if (stacked) {
       // An auto arc with an explicit text-anchor is anchored at its angle:
@@ -182,7 +186,7 @@ export class OrbitArc extends OrbitBase {
     });
   }
 
-  getAttributes() {
+  getAttributes(arcStacks) {
     const common = super.getCommonAttributes(this);
     const { style } = common;
     const range = Math.max(0, Math.min(360, this.readAngle(style, '--o-range', 360)));
@@ -202,10 +206,11 @@ export class OrbitArc extends OrbitBase {
     const placed = this.hasAttribute('start');
     const stacked = auto || valued || placed;
     const max = this.readMax(style);
+    const slot = !auto && !valued ? this.readAngle(style, '--o-angle', 0) : null;
     let arcAngle;
     if (auto) arcAngle = this.measureTextAngle(svgFontSize, common.realRadius, gap);
     else if (valued) arcAngle = super.getProgressAngle(range, this.readValue(), max);
-    else arcAngle = Math.max(0, Math.min(360, this.readAngle(style, '--o-angle', 0)));
+    else arcAngle = Math.max(0, Math.min(360, slot));
     this._autoAngle = auto ? arcAngle : 0;
     let stackOffset = 0;
     if (placed) {
@@ -218,20 +223,24 @@ export class OrbitArc extends OrbitBase {
         stackOffset = Math.max(0, stackOffset);
         arcAngle = Math.max(0, end - stackOffset);
       }
-    } else if (stacked) {
-      // Ignore unrelated siblings and placed arcs. Recompute from data so
-      // reorders/removals and a zero first segment cannot leave stale offsets
-      // on following arcs.
-      for (let prev = this.previousElementSibling; prev; prev = prev.previousElementSibling) {
+    } else if (stacked || arcStacks) {
+      // Each flush visits arcs in DOM order. Keep one running total per
+      // parent, skipping placed arcs and counting plain arcs by their slot.
+      // Only partial redraws or a manual update() need to measure a prefix.
+      const stack = arcStacks?.get(this.parentNode);
+      let offset = stack?.end ?? 0;
+      for (let prev = this.previousElementSibling; prev && prev !== stack?.last; prev = prev.previousElementSibling) {
         if (prev.localName !== 'o-arc' || prev.hasAttribute('start')) continue;
         const previousStyle = this.ownerDocument.defaultView.getComputedStyle(prev);
-        if (prev.getAttribute('range') === 'auto') stackOffset += prev._autoAngle || 0;
+        if (prev.getAttribute('range') === 'auto') offset += prev._autoAngle || 0;
         else if (prev.hasAttribute('value')) {
           const prevMax = this.readMax.call(prev, previousStyle);
           const prevRange = cssNumber(prev, previousStyle.getPropertyValue('--o-range'), range, 'angle');
-          stackOffset += super.getProgressAngle(prevRange, Number(prev.getAttribute('value')), prevMax);
-        } else stackOffset += cssNumber(prev, previousStyle.getPropertyValue('--o-angle'), 0, 'angle');
+          offset += super.getProgressAngle(prevRange, Number(prev.getAttribute('value')), prevMax);
+        } else offset += cssNumber(prev, previousStyle.getPropertyValue('--o-angle'), 0, 'angle');
       }
+      if (stacked) stackOffset = offset;
+      arcStacks?.set(this.parentNode, { last: this, end: offset + (slot ?? arcAngle) });
     }
     // How far a ripple grows past the band, so the canvas covers it.
     const reach = this.classList.contains('ripple') ? Math.max(1, this.readNumber(style, '--o-ripple-scale', 1.14)) : 1;

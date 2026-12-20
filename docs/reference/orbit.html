@@ -286,7 +286,8 @@ Orbit.ready().then(() => {
   </script>
   <figcaption>Try the same technique on the bars of <a href="../examples/index.html#spectrum/source/bass">Spectrum · Bass</a>, or <a href="../demos/inspector.html#bass">inspect the bars</a> one at a time.</figcaption>
 </figure>
-<p>Repetition works on <code>.vector</code>, <code>.satellite</code> and <code>.side</code> directly inside a ring. Use an integer from 1 to 10,000. For nested repeats the counts along a branch can multiply to at most 10,000. Invalid counts leave one original and log a warning.</p>
+<p>Repetition works on <code>.vector</code>, <code>.satellite</code>, <code>.side</code> and <code>&lt;o-arc&gt;</code> directly inside a ring. Use an integer from 1 to 10,000. For nested repeats the counts along a branch can multiply to at most 10,000. Invalid counts leave one original and log a warning.</p>
+<p>For <a href="arc.html">eight equal segments</a>, put <code>&lt;o-arc o-repeat="8"&gt;&lt;/o-arc&gt;</code> on its own ring. Omit <code>value</code> and <code>start</code>. Repeating the same <code>start</code> puts every copy at the same angle.</p>
 <p>Copies are real DOM nodes. Orbit copies the markup at creation time, omits IDs and keeps existing copies when the count changes. Use classes to style the group and listen for events on the ring. If a framework owns each item’s state, render its list directly. To work with the copies before insertion, call <a href="../craft/runtime.html"><code>Orbit.repeat(fragment)</code></a>.</p>
 
 <h3 id="index">Style by position</h3>

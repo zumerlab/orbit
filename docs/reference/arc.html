@@ -30,7 +30,9 @@
         <o-arc range="auto" text-anchor="middle">Segments</o-arc>
       </div>
       <!-- No value: eight arcs split the ring evenly. -->
-      <div class="orbit-9 segments" id="segments" style="--o-size-ratio: 1.5"></div>
+      <div class="orbit-9 segments" style="--o-size-ratio: 1.5">
+        <o-arc interactive o-repeat="8"></o-arc>
+      </div>
       <!-- With value: arcs stack one after another, a donut. -->
       <div class="orbit-5 donut" style="--o-size-ratio: 3">
         <o-arc value="45"></o-arc>
@@ -54,9 +56,6 @@
 .donut o-arc:nth-child(2) { --o-fill: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
 .donut o-arc:nth-child(3) { --o-fill: color-mix(in srgb, var(--accent) 25%, var(--bg)); }
   </script>
-  <script type="text/plain" data-js>
-document.getElementById('segments').innerHTML = '<o-arc interactive></o-arc>'.repeat(8);
-  </script>
   <figcaption>A label that fits its text, eight equal segments (hover them), and a donut of 45, 30 and 25.</figcaption>
 </figure>
 <p>Arcs go straight into a ring, next to satellites or vectors if you like. They are drawn by the runtime, so they need the Orbit script.</p>
@@ -66,6 +65,7 @@ document.getElementById('segments').innerHTML = '<o-arc interactive></o-arc>'.re
 <thead><tr><th>Attribute</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>value</code></td><td></td><td>Share of the ring's range, out of <code>max</code>. Without it, arcs split the range equally. See <a href="#split-or-stack">Split or stack</a>.</td></tr>
+<tr><td><code>o-repeat</code></td><td><code>1</code></td><td><a href="orbit.html#repeat">Repeat the arc</a> directly inside its ring. For equal segments omit <code>value</code> and <code>start</code>.</td></tr>
 <tr><td><code>max</code></td><td><code>100</code></td><td>The value that fills the whole range. Without it, <code>--o-max</code> of the ring or system.</td></tr>
 <tr><td><code>start</code></td><td></td><td>Where the arc begins, on the same scale as <code>value</code>. A placed arc takes no slot and moves no other arc. See <a href="#placed">Placed arcs</a>.</td></tr>
 <tr><td><code>range</code></td><td></td><td><code>auto</code> makes the arc as long as its text. See <a href="#fit-the-text">Arcs that fit their text</a>.</td></tr>
@@ -102,17 +102,17 @@ document.getElementById('segments').innerHTML = '<o-arc interactive></o-arc>'.re
   <div class="bigbang">
     <div class="gravity-spot">
       <div class="orbit-7 slices" style="--o-size-ratio: 5; --o-gap: 0">
-        <o-arc value="50" style="--o-fill: var(--accent)"></o-arc>
-        <o-arc value="25" style="--o-fill: var(--blue)"></o-arc>
-        <o-arc value="15" style="--o-fill: var(--violet)"></o-arc>
+        <o-arc id="slice-a" value="50" style="--o-fill: var(--accent)"></o-arc>
+        <o-arc id="slice-b" value="25" style="--o-fill: var(--blue)"></o-arc>
+        <o-arc id="slice-c" value="15" style="--o-fill: var(--violet)"></o-arc>
         <o-arc value="5" style="--o-fill: var(--amber)"></o-arc>
         <o-arc value="5" style="--o-fill: var(--coral)"></o-arc>
       </div>
       <!-- Labels at the middle angle of the three big slices. -->
       <div class="orbit-7">
-        <div class="satellite angle-90"><div class="capsule">50</div></div>
-        <div class="satellite angle-225"><div class="capsule">25</div></div>
-        <div class="satellite angle-297"><div class="capsule">15</div></div>
+        <div class="satellite" o-aim="slice-a" o-anchor="mid"><div class="capsule">50</div></div>
+        <div class="satellite" o-aim="slice-b" o-anchor="mid"><div class="capsule">25</div></div>
+        <div class="satellite" o-aim="slice-c" o-anchor="mid"><div class="capsule">15</div></div>
       </div>
     </div>
   </div>
@@ -127,8 +127,10 @@ document.getElementById('segments').innerHTML = '<o-arc interactive></o-arc>'.re
   font-variant-numeric: tabular-nums;
 }
   </script>
-  <figcaption>Five arcs with values 50, 25, 15, 5 and 5, and three satellites at the middle angle of the big ones.</figcaption>
+  <figcaption>The labels follow the three largest slices. Move the labels to <code>orbit-6</code> to change their radius while keeping them aligned.</figcaption>
 </figure>
+
+<p>Give each slice an ID. On the label’s satellite, <a href="../craft/declarative.html#arc-midpoint"><code>o-aim="slice-a" o-anchor="mid"</code></a> tracks the middle of that slice. Orbit handles the angle. Your application supplies the label text.</p>
 
 <h2>Color</h2>
 <p><code>--o-fill</code> colors the band, and <code>--o-stroke</code> and <code>--o-stroke-width</code> its outline. They change with a short transition, so a hover state is one rule. Hover needs <code>interactive</code>: arcs ignore the pointer until you ask.</p>
@@ -137,28 +139,26 @@ document.getElementById('segments').innerHTML = '<o-arc interactive></o-arc>'.re
 <main class="stage">
   <div class="bigbang">
     <div class="gravity-spot">
-      <div class="orbit-8" id="ring" style="--o-size-ratio: 2"></div>
+      <div class="orbit-8" style="--o-size-ratio: 2">
+        <o-arc interactive o-repeat="8"></o-arc>
+      </div>
     </div>
   </div>
 </main>
   </script>
   <script type="text/plain" data-css>
 o-arc { cursor: pointer; }
-o-arc.outlined {
+o-arc:nth-child(odd) {
   --o-fill: color-mix(in srgb, var(--accent) 14%, transparent);
   --o-stroke: var(--accent);
   --o-stroke-width: 2;
 }
-o-arc.plain {
+o-arc:nth-child(even) {
   --o-fill: var(--line);
 }
 /* One rule per state: the colors change with a short transition. */
-o-arc.outlined:hover { --o-fill: var(--accent); }
-o-arc.plain:hover { --o-fill: var(--amber); }
-  </script>
-  <script type="text/plain" data-js>
-document.getElementById('ring').innerHTML =
-  '<o-arc interactive class="outlined"></o-arc><o-arc interactive class="plain"></o-arc>'.repeat(4);
+o-arc:nth-child(odd):hover { --o-fill: var(--accent); }
+o-arc:nth-child(even):hover { --o-fill: var(--amber); }
   </script>
   <figcaption>Hover the segments.</figcaption>
 </figure>
@@ -195,7 +195,7 @@ const shapes = ['none', 'circle', 'circle-b', 'bullet', 'arrow', 'slash', 'backs
 document.getElementById('grid').innerHTML = shapes.map(shape => `
   <div class="cell">
     <div class="bigbang"><div class="gravity-spot"><div class="orbit-9">
-      ${`<o-arc shape="${shape}"></o-arc>`.repeat(3)}
+      <o-arc shape="${shape}" o-repeat="3"></o-arc>
     </div></div></div>
     <code>${shape}</code>
   </div>`).join('');

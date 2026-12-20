@@ -637,8 +637,24 @@ body {
 <tr><td><code>path</code></td><td><code>o-path="M0 0 H100 V60 Z"</code> takes SVG path data. Use a final <code>Z</code> to close the outline without repeating the first point.</td></tr>
 <tr><td><code>torus</code></td><td>The points wrap around a tube. Its radius is <code>o-path-ratio</code> times the ring radius (0 to 0.5, default 0.28). Add <code>.depth</code> to the gravity spot for the third dimension.</td></tr>
 </tbody></table></div>
-<p>Orbit centers the bounds of a Bézier or SVG path and fits the longer side to the ring diameter. The browser measures the curve so the points sit at equal distances along it. Open curves include both endpoints. One point sits halfway along an open curve. Invalid or empty curves fall back to the ordinary ring.</p>
-<p>These layouts position direct satellites in DOM order. The <code>.at-center</code> and <code>.at-value</code> helpers keep their own positions. Vectors, sides, arcs and progress stay on the original ring. Use <code>--o-from</code> to rotate the result or <code>.ccw</code> to mirror it. The shape supplies its own spacing and ignores <code>o-weight</code> and <code>--o-range</code>. Use <code>o-layout="ring"</code> to return to angular spacing.</p>
+<p>Orbit centers the bounds of a Bézier or SVG path and fits the longer side to the ring diameter. By default the browser measures the curve so the points sit at equal distances along it. Open curves include both endpoints. One point sits halfway along an open curve. Invalid or empty curves fall back to the ordinary ring.</p>
+<p>These layouts position direct satellites in DOM order by default. The <code>.at-center</code> and <code>.at-value</code> helpers keep their own positions. Vectors, sides, arcs and progress stay on the original ring. Use <code>--o-from</code> to rotate the result or <code>.ccw</code> to mirror it. The shape supplies its own spacing and ignores <code>o-weight</code> and <code>--o-range</code>. Use <code>o-layout="ring"</code> to return to angular spacing.</p>
+
+<h3 id="distance">Place a marker by distance</h3>
+<p>On a <code>path</code> or <code>bezier</code> ring, put <code>o-at="0.62"</code> on a satellite to place it 62% of the way along the curve. The slider moves the train while the nine stops keep their spacing.</p>
+<pre><code class="language-html">&lt;div class="bigbang" style="width: min(100%, 320px)" aria-hidden="true"&gt;
+  &lt;div class="gravity-spot"&gt;
+    &lt;div class="orbit-10" o-layout="path" o-path="M0 60 Q50 -40 100 60"&gt;
+      &lt;i class="satellite" o-repeat="9" style="background: gray"&gt;&lt;/i&gt;
+      &lt;i class="satellite" id="train" o-at="0.62"
+         style="background: royalblue; --o-size-ratio: 2"&gt;&lt;/i&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;label&gt;Distance along the line
+  &lt;input type="range" min="0" max="1" step="0.01" value="0.62" o-bind="train:o-at"&gt;
+&lt;/label&gt;</code></pre>
+<p><code>0</code> is the start and <code>1</code> is the end. They coincide on a closed path. Only satellites without a valid <code>o-at</code> share the automatic positions. An empty or invalid value logs a warning and restores automatic spacing.</p>
 
 <h2 id="links">Connect systems</h2>
 <p>Give a target an <code>id</code> and refer to it from another system. The relay below carries a little moon. The amber receiver turns to face the relay even though the two planets live in separate <code>.bigbang</code> elements. Pause the relay and move the phase slider to try a specific bearing.</p>
@@ -740,6 +756,18 @@ input { width: min(22vw, 126px); }
 <li><code>o-link="relay receiver"</code> on an empty element draws a straight line between two rendered centers. Put the element in a positioned wrapper around both systems. Style the line with <code>background</code>, <code>height</code> and <code>box-shadow</code>. Place it before the systems to paint it underneath.</li>
 </ul>
 <p>Use unique IDs, with or without a leading <code>#</code>, in the same document or shadow root. Keep references one-way. Missing targets or circular references leave the spot or mark in its original position and the line at zero width. Orbit updates the geometry on motion, scroll and resize. If another part of your page shifts a target without resizing it, call <code>Orbit.refresh()</code>.</p>
+
+<h3 id="arc-midpoint">Follow the middle of an arc</h3>
+<p>By default <code>o-aim</code> points to the center of an element’s box. An arc’s box covers its entire ring. Add <code>o-anchor="mid"</code> to the satellite or vector to aim at the middle of the visible band. Put these rings inside the same <code>.gravity-spot</code>.</p>
+<pre><code class="language-html">&lt;div class="orbit-8"&gt;
+  &lt;o-arc id="gate" value="25"&gt;&lt;/o-arc&gt;
+&lt;/div&gt;
+&lt;div class="orbit-10"&gt;
+  &lt;div class="satellite" o-aim="gate" o-anchor="mid"&gt;
+    &lt;span class="capsule"&gt;A&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<p>The arc spans 90°, so the label sits at 45°. Change <code>value</code> to <code>50</code> and the label moves to 90° on its own ring. If the arc disappears or has zero length, the mark returns to its usual position. <a href="../reference/arc.html#split-or-stack">Edit a labeled donut</a>.</p>
 
     </article>
     <nav data-pager></nav>

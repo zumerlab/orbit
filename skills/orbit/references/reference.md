@@ -65,7 +65,7 @@ Set these on the `.gravity-spot` for the whole system, or on a ring or element f
 | `.range-0` … `.range-360`, `.from-0` … `.from-360` | Whole-degree classes for `--o-range` and `--o-from`. |
 | `.fit-range` | First and last element on the two ends of a partial range. |
 | `.ccw` | Counterclockwise. |
-| `o-repeat="60"` | On a vector, satellite or side directly in the ring. Counts the original. Range 1–10,000, including the product along nested branches. Copies omit IDs. |
+| `o-repeat="60"` | On a vector, satellite, side or arc directly in the ring. Counts the original. Range 1–10,000, including the product along nested branches. Copies omit IDs. |
 | `o-weight="2"` | Positive weight of the gap after a satellite or vector. Default 1. With `.fit-range`, the last gap drops out. |
 | `--o-index`, `--o-count`, `--o-fraction` | Runtime outputs per kind on a ring, including manually authored marks. Zero-based index, group size and index divided by (count − 1). A single mark has fraction 0. Placed arcs form their own group. |
 | `.shrink-5` … `.shrink-100` (steps of 5) | Moves the ring toward the previous lane by that percentage of a lane. The elements keep their size. |
@@ -146,7 +146,7 @@ Use unitless numbers for camera attributes and CSS angles for `--o-yaw` and `--o
 
 ### Paths
 
-Path layouts place direct satellites in DOM order. Arcs, progress bands, vectors and sides stay on the ring. Keep `.at-center` and `.at-value` for independent placement. Use `--o-from` to rotate and `.ccw` to mirror. The path determines spacing and ignores `o-weight` and `--o-range`.
+Path layouts place direct satellites in DOM order by default. Arcs, progress bands, vectors and sides stay on the ring. Keep `.at-center` and `.at-value` for independent placement. Use `--o-from` to rotate and `.ccw` to mirror. The path determines spacing and ignores `o-weight` and `--o-range`.
 
 | Ring's `o-layout` | Parameters |
 | --- | --- |
@@ -159,12 +159,15 @@ Path layouts place direct satellites in DOM order. Arcs, progress bands, vectors
 
 Orbit fits the longer dimension of an SVG or Bézier curve to the ring diameter and samples equal distances along it. Invalid curves fall back to the ring.
 
+On `path` and `bezier`, set `o-at` on a satellite to place it by distance along the curve. The fraction runs from `0` at the start to `1` at the end. On a closed path these positions coincide. The remaining satellites share the full curve evenly. An empty or invalid value warns and returns the satellite to automatic spacing. To move `<i id="train" class="satellite" o-at="0.62"></i>`, use `<label>Distance <input type="range" min="0" max="1" step="0.01" value="0.62" o-bind="train:o-at"></label>`. See [Place a marker by distance](https://zumerlab.com/orbit/craft/declarative.html#distance).
+
 ### Links
 
 Use unique IDs in one document or shadow root. Targets can live in different universes. Keep dependencies acyclic.
 
 - `o-center="relay"` on a gravity spot moves its origin to the rendered center of `#relay`.
 - `o-aim="relay"` on a satellite or vector sets its bearing toward the target, preserving its radius on a circle or ellipse.
+- For an arc target such as `<o-arc id="gate" value="25"></o-arc>`, add `o-aim="gate" o-anchor="mid"` to the satellite or vector. It follows the midpoint as the arc changes. A missing or zero-length arc leaves the mark at its ordinary position.
 - Place `<span o-link="relay receiver" aria-hidden="true"></span>` before the universes in a shared positioned wrapper. Style the line with `height` and `background`. Call `Orbit.refresh()` after unrelated page changes that shift the endpoints without resizing them.
 
 ## Spatial layouts
@@ -260,6 +263,7 @@ A `.side` is a straight line between neighbors on a ring. N sides on a ring clos
 | --- | --- | --- |
 | `value` | | Share of the ring's range, out of `max`. Without it, arcs split the range equally. `value="0"` draws nothing and takes no room. |
 | `max` | `100` | The value that fills the range. Without it, `--o-max` of the ring or system. |
+| `o-repeat="12"` | | Draw 12 equal segments on a separate ring. Omit `value` and `start`. Repeating the same `start` puts all copies at that position. |
 | `start` | | Where the arc begins, on the same scale as `value`. A placed arc takes no slot. On a full ring it wraps around. |
 | `range` | | `auto` makes the arc as long as its text. |
 | `shape` | `none` | `circle` (or `circle-a`), `circle-b`, `bullet`, `arrow`, `slash`, `backslash`, `rounded`, `zigzag`. |

@@ -54,6 +54,44 @@ for (const name of browsers) {
     await settle();
     assert.equal(await page.locator('#first').evaluate(el => el.getAttributes().stackOffset), 0, 'removed siblings leave no offset');
 
+    // Count style reads instead of timing the machine. A full refresh should
+    // never reread each earlier segment for every arc that follows it.
+    await fixture(ring('<o-arc value="1" max="48"></o-arc>'.repeat(48)));
+    const batch = await page.locator('#ring').evaluate(el => {
+      const original = window.getComputedStyle;
+      let reads = 0;
+      window.getComputedStyle = function (element, ...args) {
+        if (element.localName === 'o-arc') reads++;
+        return original.call(window, element, ...args);
+      };
+      try {
+        Orbit.refresh(el);
+        return { reads, start: parseFloat(el.lastElementChild.style.getPropertyValue('--o-arc-start')) };
+      } finally {
+        window.getComputedStyle = original;
+      }
+    });
+    assert.equal(batch.start, 352.5);
+    assert(batch.reads <= 3 * 48, `48 stacked arcs needed ${batch.reads} style reads`);
+
+    await fixture(ring('<o-arc style="--o-angle:17deg"></o-arc><o-arc range="auto" text-anchor="middle">A</o-arc>' +
+      '<o-arc start="3" value="25"></o-arc><o-progress value="80"></o-progress>' +
+      '<o-arc value="1" max="4" style="--o-range:180deg"></o-arc><o-arc value="0"></o-arc>'));
+    const mixed = await page.locator('#ring').evaluate(el => {
+      const last = el.lastElementChild;
+      const start = () => parseFloat(last.style.getPropertyValue('--o-arc-start'));
+      const auto = el.querySelector('[range="auto"]').getAttributes().arcAngle;
+      const initial = start();
+      last.previousElementSibling.value = 2;
+      last.update(); // Synchronous call before Orbit has updated the previous sibling.
+      const manual = start();
+      Orbit.refresh(el);
+      return { auto, initial, manual, refreshed: start() };
+    });
+    assert(mixed.auto > 0 && Math.abs(mixed.initial - (17 + mixed.auto + 45)) < 1e-6, 'plain and auto slots count, overlays do not');
+    assert(Math.abs(mixed.manual - mixed.initial - 45) < 1e-6, 'manual update reads the current prefix');
+    assert(Math.abs(mixed.refreshed - mixed.manual) < 1e-6, 'a new flush starts with an empty stack');
+
     await fixture(ring('<o-arc id="custom" value="20" style="--o-angle-composite:17deg"></o-arc><o-progress id="progress" value="50"></o-progress>'));
     assert.equal(await page.locator('#custom').evaluate(el => getComputedStyle(el).getPropertyValue('--o-angle-composite').trim()), '17deg', 'author angles survive layout');
     const initialPath = await page.locator('#progress').evaluate(el => el.shadowRoot.querySelector('.progress-bar').getAttribute('d'));

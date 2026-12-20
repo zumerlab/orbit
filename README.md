@@ -151,7 +151,7 @@ Orbit 3 can draw all 60 minute ticks from one vector. Try this inside a gravity 
 .tick:nth-child(5n + 1) { --o-size-ratio: 2; }
 ```
 
-`o-repeat` counts the original and works on vectors, satellites and sides. Each kind on a ring gets a zero-based `--o-index`, its own `--o-count`, and `--o-fraction` from 0 to 1. A single mark has fraction 0. On satellites and vectors, `o-weight="2"` doubles the gap **after** a mark relative to a gap of weight 1. The last gap drops out with `.fit-range`.
+`o-repeat` counts the original and works on vectors, satellites, sides and arcs. For a ring of 12 equal segments, use `<o-arc o-repeat="12"></o-arc>` on its own lane. Each kind on a ring gets a zero-based `--o-index`, its own `--o-count`, and `--o-fraction` from 0 to 1. A single mark has fraction 0. On satellites and vectors, `o-weight="2"` doubles the gap **after** a mark relative to a gap of weight 1. The last gap drops out with `.fit-range`.
 
 [Edit the examples](https://zumerlab.com/orbit/reference/orbit.html#repeat) · [Inspect the Bass spectrum](https://zumerlab.com/orbit/demos/inspector.html#bass) · [Benchmark 100, 500 and 2,000 vectors](https://zumerlab.com/orbit/demos/benchmark.html)
 
@@ -226,11 +226,13 @@ Without `value`, sibling arcs split the ring between them: that is a segmented r
 
 ```html
 <div class="orbit-10" style="--o-size-ratio: 3">
-  <o-arc value="45" style="--o-fill: #3da9fc"></o-arc>
+  <o-arc id="north" value="45" style="--o-fill: #3da9fc"></o-arc>
   <o-arc value="30" style="--o-fill: #ef4565"></o-arc>
   <o-arc value="25" style="--o-fill: #90b4ce"></o-arc>
 </div>
 ```
+
+To align an HTML label with the first slice, give its satellite `o-aim="north" o-anchor="mid"`. The label keeps its own radius and follows the [middle of the arc](docs/reference/arc.html#split-or-stack) as the values change.
 
 Text inside an arc is drawn along it. With `range="auto"` the arc is as long as its text, and consecutive auto arcs follow each other, which makes curved menus easy. `text-anchor="middle"` centers an auto arc on its angle:
 
@@ -294,6 +296,7 @@ The [seven editable examples](docs/craft/declarative.html) use HTML, CSS and the
 | Synchronize rings | Set `id="seconds" o-period="60s"` on a driver and `o-sync="seconds" o-ratio="1/60"` on a follower for a one-hour cycle. |
 | [Adjust the 3D camera](docs/craft/declarative.html#camera) | Put `o-camera` on the universe. Try `o-yaw="-30" o-pitch="18" o-zoom="1.1" o-perspective="900"`. |
 | Follow a curve | Use `spiral`, `logarithmic`, `fibonacci`, `superellipse`, `torus`, `bezier` or `path`. Pass SVG path data via `o-path`. |
+| [Move a marker along a route](docs/craft/declarative.html#distance) | Set `o-at="0.62"` on a satellite to place it 62% of the way along a `path` or `bezier` curve. The other marks keep their spacing. |
 | Connect systems | Give the ends IDs. Use `o-center` on a gravity spot, `o-aim` on a mark and `o-link="alpha beta"` on a connector. |
 
 ## Depth
@@ -378,7 +381,7 @@ For many points on one plane, reuse `Orbit.plane(dial, z)` until the view scroll
 
 For shadow DOM, include the stylesheet inside each shadow root. Arcs and progress elements register their shadow root automatically. In a shadow tree without either element, call `Orbit.refresh(shadowRoot)` after each mount, for example in `connectedCallback()`. Disconnecting the host releases its observers and camera controls. The custom properties Orbit registers with `@property` do not register from a stylesheet inside a shadow root, so the runtime registers them itself; without the runtime, load `@zumer/orbit/properties` (`dist/orbit-properties.css`) in the page.
 
-The runtime redraws for added, removed and reordered elements, changes to `class`, `o-repeat`, `o-weight`, inline `--o-*` and font properties, the attributes of `<o-arc>` and `<o-progress>`, and containers that change size. Moving the pointer or focus over a ring leaves the drawing alone. Hover styles are plain CSS.
+The runtime redraws for added, removed and reordered elements, changes to `class`, `id`, `o-*` attributes, inline `--o-*` and font properties, the attributes of `<o-arc>` and `<o-progress>`, and containers that change size. Moving the pointer or focus over a ring leaves the drawing alone. Hover styles are plain CSS.
 
 Override Orbit through the documented custom properties. The runtime manages `data-orbit-ring`, `--o-layout-*`, `--o-arc-start` and `--o-arc-anchor` itself.
 

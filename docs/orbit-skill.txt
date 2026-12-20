@@ -123,7 +123,7 @@ Rings, satellites and capsules are invisible until you style them with plain CSS
 | `.at-top`, `.at-bottom`, `.at-top-left` … | bigbang | Puts the center on an edge or corner of the box (half and quarter dials). |
 | `--o-force` | gravity-spot | Reach. Leave it alone; set a length (`300px`) only for a fixed size, or `100cqw` to reach the width of a wide box. |
 | `.dev-orbit` | ordinary container or bigbang | Outlines boxes. On explicit rings, checks structure and 3D controls, plus collisions in flat layouts. |
-| `o-repeat="60"` | vector, satellite, side | Creates 60 marks including the original. Each kind on a ring gets numeric `--o-index` (from 0), `--o-count` and `--o-fraction` (0 to 1). |
+| `o-repeat="60"` | vector, satellite, side, arc | Creates 60 marks including the original. Each kind on a ring gets numeric `--o-index` (from 0), `--o-count` and `--o-fraction` (0 to 1). |
 | `o-weight="2"` | satellite, vector | The gap after this mark weighs twice as much as the default gap. |
 
 `--o-range`, `--o-from`, `--o-size-ratio`, `--o-gap` and `--o-max` cascade, so one value on the `.gravity-spot` applies to every ring. A common gauge shape is `range-240 from-240` (gap at the bottom) or `range-270 from-225`; a top half circle is `range-180 from-270`.
@@ -169,6 +169,8 @@ Choose the behavior by what the user needs. See [attribute details and examples]
 | [Synchronize motion](https://zumerlab.com/orbit/craft/declarative.html#time) | `id="driver" o-period="60s"` on one ring, `o-sync="driver" o-ratio="1/12"` on another. This measures elapsed time. |
 | [Adjust the 3D camera](https://zumerlab.com/orbit/craft/declarative.html#camera) | Put `o-camera` on the bigbang. Set `o-yaw` and `o-pitch` in degrees, `o-zoom` as optical scale and `o-perspective` in CSS pixels. |
 | [Follow a curve](https://zumerlab.com/orbit/craft/declarative.html#paths) | `o-layout="spiral" o-turns="3"` or `o-layout="path" o-path="M0 0 Q50 80 100 0"` on a ring. |
+| [Place a marker](#paths) | Give a satellite `o-at="0.62"` to put it 62% along a `path` or `bezier` without shifting the other marks. |
+| [Label an arc](#links) | Give the arc an ID such as `gate`. Put `o-aim="gate" o-anchor="mid"` on a satellite or vector to follow the arc’s midpoint. |
 | [Connect systems](https://zumerlab.com/orbit/craft/declarative.html#links) | `o-center` moves a gravity spot, `o-aim` points a mark and `o-link` joins two targets by ID. |
 
 ## `<o-arc>` and `<o-progress>`
@@ -177,7 +179,7 @@ Both go straight into a ring and need the runtime. Both are decorative by defaul
 
 `<o-arc>`: a piece of the lane.
 
-- No `value`: sibling arcs split the ring's range equally (segments, pies).
+- Sibling arcs without `value` split the range equally. Use `<o-arc o-repeat="12"></o-arc>` on its own ring for 12 equal segments.
 - `value` (out of `max`, default `100`): each arc takes its share and starts where the previous one ended (donut). Values are not normalized: make them add up to `max`.
 - `start`: places the arc at a point on the same scale as `value`; a placed arc takes no slot.
 - Text inside the element runs along the arc. `text-anchor="start|middle|end"`, `range="auto"` (arc as long as its text), `fit-range` (stretch text to the arc), `flip` (reads upright on the lower half), `flip="auto"` (flips only while on the lower half).
@@ -464,7 +466,7 @@ Set these on the `.gravity-spot` for the whole system, or on a ring or element f
 | `.range-0` … `.range-360`, `.from-0` … `.from-360` | Whole-degree classes for `--o-range` and `--o-from`. |
 | `.fit-range` | First and last element on the two ends of a partial range. |
 | `.ccw` | Counterclockwise. |
-| `o-repeat="60"` | On a vector, satellite or side directly in the ring. Counts the original. Range 1–10,000, including the product along nested branches. Copies omit IDs. |
+| `o-repeat="60"` | On a vector, satellite, side or arc directly in the ring. Counts the original. Range 1–10,000, including the product along nested branches. Copies omit IDs. |
 | `o-weight="2"` | Positive weight of the gap after a satellite or vector. Default 1. With `.fit-range`, the last gap drops out. |
 | `--o-index`, `--o-count`, `--o-fraction` | Runtime outputs per kind on a ring, including manually authored marks. Zero-based index, group size and index divided by (count − 1). A single mark has fraction 0. Placed arcs form their own group. |
 | `.shrink-5` … `.shrink-100` (steps of 5) | Moves the ring toward the previous lane by that percentage of a lane. The elements keep their size. |
@@ -545,7 +547,7 @@ Use unitless numbers for camera attributes and CSS angles for `--o-yaw` and `--o
 
 ### Paths
 
-Path layouts place direct satellites in DOM order. Arcs, progress bands, vectors and sides stay on the ring. Keep `.at-center` and `.at-value` for independent placement. Use `--o-from` to rotate and `.ccw` to mirror. The path determines spacing and ignores `o-weight` and `--o-range`.
+Path layouts place direct satellites in DOM order by default. Arcs, progress bands, vectors and sides stay on the ring. Keep `.at-center` and `.at-value` for independent placement. Use `--o-from` to rotate and `.ccw` to mirror. The path determines spacing and ignores `o-weight` and `--o-range`.
 
 | Ring's `o-layout` | Parameters |
 | --- | --- |
@@ -558,12 +560,15 @@ Path layouts place direct satellites in DOM order. Arcs, progress bands, vectors
 
 Orbit fits the longer dimension of an SVG or Bézier curve to the ring diameter and samples equal distances along it. Invalid curves fall back to the ring.
 
+On `path` and `bezier`, set `o-at` on a satellite to place it by distance along the curve. The fraction runs from `0` at the start to `1` at the end. On a closed path these positions coincide. The remaining satellites share the full curve evenly. An empty or invalid value warns and returns the satellite to automatic spacing. To move `<i id="train" class="satellite" o-at="0.62"></i>`, use `<label>Distance <input type="range" min="0" max="1" step="0.01" value="0.62" o-bind="train:o-at"></label>`. See [Place a marker by distance](https://zumerlab.com/orbit/craft/declarative.html#distance).
+
 ### Links
 
 Use unique IDs in one document or shadow root. Targets can live in different universes. Keep dependencies acyclic.
 
 - `o-center="relay"` on a gravity spot moves its origin to the rendered center of `#relay`.
 - `o-aim="relay"` on a satellite or vector sets its bearing toward the target, preserving its radius on a circle or ellipse.
+- For an arc target such as `<o-arc id="gate" value="25"></o-arc>`, add `o-aim="gate" o-anchor="mid"` to the satellite or vector. It follows the midpoint as the arc changes. A missing or zero-length arc leaves the mark at its ordinary position.
 - Place `<span o-link="relay receiver" aria-hidden="true"></span>` before the universes in a shared positioned wrapper. Style the line with `height` and `background`. Call `Orbit.refresh()` after unrelated page changes that shift the endpoints without resizing them.
 
 ## Spatial layouts
@@ -659,6 +664,7 @@ A `.side` is a straight line between neighbors on a ring. N sides on a ring clos
 | --- | --- | --- |
 | `value` | | Share of the ring's range, out of `max`. Without it, arcs split the range equally. `value="0"` draws nothing and takes no room. |
 | `max` | `100` | The value that fills the range. Without it, `--o-max` of the ring or system. |
+| `o-repeat="12"` | | Draw 12 equal segments on a separate ring. Omit `value` and `start`. Repeating the same `start` puts all copies at that position. |
 | `start` | | Where the arc begins, on the same scale as `value`. A placed arc takes no slot. On a full ring it wraps around. |
 | `range` | | `auto` makes the arc as long as its text. |
 | `shape` | `none` | `circle` (or `circle-a`), `circle-b`, `bullet`, `arrow`, `slash`, `backslash`, `rounded`, `zigzag`. |

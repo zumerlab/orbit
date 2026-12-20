@@ -500,16 +500,19 @@ function flush(state) {
     // Keep idle redraws local. A plain ring should never have to scan the
     // whole document to check whether a camera or a connector was added.
     if (scan || state.cameras?.size) updateCameras(state, scan);
-    if (scan || state.links) updateLinks(state);
     syncControls(state, scan);
     // Batch the ring writes above before diagnostics read the layout.
     let debug = false;
     for (const ring of rings) if (diagnose(ring)) debug = true;
     // DOM order matters for cumulative arcs, including reorders and removals.
+    const arcStacks = new Map();
     for (const visual of state.visuals) if (visuals.has(visual) && visual.update) {
-      visual.update();
+      if (visual.localName === 'o-arc') visual.update(arcStacks);
+      else visual.update();
       drawn.push(visual);
     }
+    // Resolve bearings only after this batch has drawn the new arc midpoints.
+    if (scan || state.links) updateLinks(state);
     // The optional inspector shares the final geometry and collision pass.
     // It never participates in placing children or scheduling layout.
     state.doc[DEV]?.(state, { samples, cssNumber, composedClosest, boxIssues, checkCollisions });

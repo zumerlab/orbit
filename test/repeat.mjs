@@ -21,6 +21,7 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(value => 
         <div class="satellite" o-repeat="4"><div class="capsule" id="label">N</div></div>
       </div>
       <div class="orbit"><div class="side" o-repeat="6"></div></div>
+      <div class="orbit-8 range-180" id="segments"><o-arc id="segment" o-repeat="4">A</o-arc></div>
     </div></div>`);
     await page.addStyleTag({ content: css });
     await page.addScriptTag({ content: js });
@@ -30,8 +31,8 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(value => 
     assert.equal(await count('.vector'), 72, 'includes the source and exceeds the static fallback');
     assert.equal(await count('.satellite .capsule'), 4, 'copies carry their content');
     assert.equal(await count('.side'), 6, 'sides work on an automatically numbered ring');
-    assert.equal(await count('[o-repeat]'), 3, 'copies do not start their own groups');
-    assert.equal(await count('#tick, #label'), 2, 'root and descendant IDs stay unique');
+    assert.equal(await count('[o-repeat]'), 4, 'copies do not start their own groups');
+    assert.equal(await count('#tick, #label, #segment'), 3, 'root and descendant IDs stay unique');
     assert.equal(await page.locator('.vector').last().evaluate(node => node.style.getPropertyValue('--o-layout-index')), '71');
 
     await page.evaluate(() => {
@@ -66,6 +67,34 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(value => 
     await page.evaluate(() => source.setAttribute('o-repeat', '3'));
     await ready();
     assert.equal(await count('.vector'), 3, 'adding the attribute to an existing item triggers expansion');
+
+    // Each custom element must draw its own SVG and share the authored range.
+    const segments = page.locator('#segments > o-arc');
+    const checkSegments = async total => {
+      await ready();
+      const cells = await segments.evaluateAll(arcs => arcs.map(arc => ({
+        angle: arc.getAttributes().arcAngle,
+        turn: parseFloat(getComputedStyle(arc).rotate),
+        label: arc.shadowRoot.querySelector('textPath').textContent,
+        painted: !!arc.shadowRoot.querySelector('#orbitShape').getAttribute('d'),
+      })));
+      assert.equal(cells.length, total);
+      cells.forEach((cell, i) => assert.deepEqual(cell, {
+        angle: 180 / total, turn: i * 180 / total, label: 'A', painted: true,
+      }));
+    };
+    await checkSegments(4);
+    await segments.first().evaluate(arc => arc.setAttribute('o-repeat', '6'));
+    await checkSegments(6);
+    await segments.first().evaluate(arc => arc.setAttribute('o-repeat', '2'));
+    await checkSegments(2);
+    await segments.first().evaluate(arc => arc.removeAttribute('o-repeat'));
+    await checkSegments(1);
+    await segments.first().evaluate(arc => arc.setAttribute('o-repeat', '3'));
+    await checkSegments(3);
+    await segments.first().evaluate(arc => arc.remove());
+    await ready();
+    assert.equal(await segments.count(), 0, 'removing the source clears its repeated arcs');
 
     const nested = await page.evaluate(() => {
       const template = document.createElement('template');
@@ -104,7 +133,7 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(value => 
       const template = document.createElement('template');
       template.innerHTML = `<div class="orbit-4">
         ${['', '0', '-1', '2.5', '3x', '10001'].map(n => `<i class="vector" o-repeat="${n}"></i>`).join('')}
-        <o-arc o-repeat="2"></o-arc>
+        <o-progress o-repeat="2"></o-progress>
       </div><i class="side" o-repeat="3"></i>`;
       Orbit.repeat(template.content);
       Orbit.repeat(template.content);

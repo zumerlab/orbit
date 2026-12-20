@@ -16,9 +16,9 @@ function countFor(source) {
     if (!source.closest(`[${COPY}]`)) warnOnce(source, 'o-repeat', message);
     return 1;
   };
-  if (!source.matches('.vector, .satellite, .side') || !source.parentElement ||
+  if (!source.matches('.vector, .satellite, .side, o-arc') || !source.parentElement ||
       orbitNumber(source.parentElement) === undefined) {
-    return warn('Put o-repeat on a .vector, .satellite or .side directly inside .orbit or .orbit-N.');
+    return warn('Put o-repeat on a .vector, .satellite, .side or <o-arc> directly inside .orbit or .orbit-N.');
   }
   const count = parseCount(source);
   if (!count) {

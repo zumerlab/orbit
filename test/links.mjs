@@ -146,6 +146,67 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     });
     await ready();
     assert.equal(await page.locator('[data-orbit-aimed], [style*="--o-layout-aim"], [style*="--o-layout-center-"], [style*="--o-layout-link-"]').count(), 0);
+    // A sector's midpoint moves independently of its full-ring host box.
+    await page.evaluate(() => {
+      document.body.innerHTML = `<div class="bigbang" style="width:384px">
+        <div class="gravity-spot">
+          <div class="orbit-7" id="slices">
+            <o-arc value="25" id="first"></o-arc><o-arc value="50" id="second"></o-arc>
+          </div>
+          <div class="orbit-10">
+            <button id="share" class="satellite" o-aim="first" o-anchor="mid">Share</button>
+            <i id="arrow" class="vector" o-aim="#second" o-anchor="mid"></i>
+          </div>
+        </div>
+      </div>`;
+    });
+    const angle = id => page.locator('#' + id).evaluate(el => Orbit.position(el).angle);
+    const share = page.locator('#share');
+    await ready();
+    await share.focus();
+    near(await angle('share'), 45);
+    near(await angle('arrow'), 180);
+    await page.locator('#first').evaluate(el => { el.value = 50; });
+    await ready();
+    near(await angle('share'), 90);
+    near(await angle('arrow'), 270);
+    assert.equal(await share.evaluate(el => el === document.activeElement), true);
+    // The stack, the authored start and the CSS rotation all affect the bearing.
+    await page.locator('#slices').evaluate(el => {
+      el.prepend(el.lastElementChild);
+      el.style.rotate = '12deg';
+      el.firstElementChild.setAttribute('start', '10');
+    });
+    await ready();
+    near(await angle('share'), 102);
+    near(await angle('arrow'), 138);
+    await page.locator('#second').evaluate(el => el.removeAttribute('start'));
+    await ready();
+    near(await angle('share'), 282);
+    near(await angle('arrow'), 102);
+    await page.locator('#first').evaluate(el => { el.value = 0; });
+    await ready();
+    assert.equal(await share.getAttribute('data-orbit-aimed'), null);
+    await share.evaluate(el => el.setAttribute('o-aim', 'second'));
+    await ready();
+    near(await angle('share'), 102);
+    // On a fractional radius a browser can snap the rotated box to a
+    // subpixel. Compare with its painted arc rather than the nominal angle.
+    const miss = await share.evaluate(async el => {
+      el.closest('.bigbang').style.width = '320px';
+      await Orbit.ready();
+      const path = document.getElementById('second').shadowRoot.querySelector('#orbitPath');
+      const point = path.getPointAtLength(path.getTotalLength() / 2).matrixTransform(path.getScreenCTM());
+      const box = el.parentElement.getBoundingClientRect();
+      const x = point.x - box.left - box.width / 2, y = point.y - box.top - box.height / 2;
+      const mark = Orbit.position(el);
+      return Math.abs(x * mark.y - y * mark.x) / mark.radius;
+    });
+    assert(miss < .1, 'bearing missed the visible midpoint by ' + miss + 'px');
+    await page.locator('#second').evaluate(el => el.remove());
+    await ready();
+    assert.equal(await share.getAttribute('data-orbit-aimed'), null);
+    assert.equal(await share.evaluate(el => el.style.getPropertyValue('--o-layout-aim')), '');
     assert.deepEqual(errors, []);
     console.log(name + ': moving centers, bearings and connectors passed');
   } finally {

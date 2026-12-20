@@ -2387,7 +2387,9 @@ Orbit.ready().then(() => {
 
 Try the same technique on the bars of [Spectrum · Bass](https://zumerlab.com/orbit/examples/index.html#spectrum/source/bass), or [inspect the bars](https://zumerlab.com/orbit/demos/inspector.html#bass) one at a time.
 
-Repetition works on `.vector`, `.satellite` and `.side` directly inside a ring. Use an integer from 1 to 10,000. For nested repeats the counts along a branch can multiply to at most 10,000. Invalid counts leave one original and log a warning.
+Repetition works on `.vector`, `.satellite`, `.side` and `<o-arc>` directly inside a ring. Use an integer from 1 to 10,000. For nested repeats the counts along a branch can multiply to at most 10,000. Invalid counts leave one original and log a warning.
+
+For [eight equal segments](https://zumerlab.com/orbit/reference/arc.html), put `<o-arc o-repeat="8"></o-arc>` on its own ring. Omit `value` and `start`. Repeating the same `start` puts every copy at the same angle.
 
 Copies are real DOM nodes. Orbit copies the markup at creation time, omits IDs and keeps existing copies when the count changes. Use classes to style the group and listen for events on the ring. If a framework owns each item’s state, render its list directly. To work with the copies before insertion, call [`Orbit.repeat(fragment)`](https://zumerlab.com/orbit/craft/runtime.html).
 
@@ -2606,7 +2608,7 @@ Source: https://zumerlab.com/orbit/reference/satellite.html
 
 # Satellites
 
-Satellites travel the orbits. A `.satellite` sits on a ring and carries your content in a `.capsule`; Orbit spreads all the satellites of a ring evenly around it.
+Satellites travel the orbits. A `.satellite` sits on a ring and carries your content in a `.capsule`; by default, Orbit spreads the satellites evenly around the ring.
 
 ```html
 <main class="stage">
@@ -2924,13 +2926,15 @@ Put a `.gravity-spot` directly inside a satellite and it reaches the satellite's
 
 ## Reference
 
-| Class or property | Default | What it does |
+| Class, property or attribute | Default | What it does |
 | `--o-size-ratio` | `1` | Diameter, in lanes. |
 | `.shrink-5` … `.shrink-100` | | Smaller than a lane: `shrink-N` is 1 − N/100 lanes. |
 | `.grow-1x` … `.grow-12x`, `.grow-0.1x` … | | Bigger: `grow-Nx` is 2N lanes. |
 | `.box`, `.rounded-box`, `.circle` | round | Shape. |
 | `.inner-orbit`, `.outer-orbit`, `.quarter-inner-orbit`, `.quarter-outer-orbit` | | Moves it in or out from its lane. |
 | `--o-alignment` | `0px` | Any offset from the lane; positive is inward. |
+| `o-aim="gate"` | | Track a target by ID. Add [`o-anchor="mid"`](https://zumerlab.com/orbit/craft/declarative.html#arc-midpoint) to follow an arc’s midpoint. |
+| `o-at="0.62"` | | Place the satellite [62% along a path or Bézier curve](https://zumerlab.com/orbit/craft/declarative.html#distance). |
 | `.angle-0` … `.angle-360` | | An exact angle, clockwise from the top. |
 | `.spin-lock` | | Turns with its angle instead of staying upright. |
 | `.at-center` | | In `orbit-0`: the satellite sits at the center. |
@@ -3219,13 +3223,14 @@ On `orbit-8`: `outer-orbit` at 0°, default at 90°, `inner-orbit` at 180°. On 
 
 ## Reference
 
-| Class or property | Default | What it does |
+| Class, property or attribute | Default | What it does |
 | `--o-size-ratio` | `1` | Length, in lanes. |
 | `height`, `background` | `1px`, `currentcolor` | Thickness and color. |
 | `.shrink-5` … `.shrink-100` | | Shorter: `shrink-N` is 1 − N/100 lanes. |
 | `.grow-1x` … `.grow-12x`, `.grow-0.1x` … | | Longer: `grow-Nx` is 2N lanes. |
 | `.inner-orbit`, `.outer-orbit`, `.quarter-inner-orbit`, `.quarter-outer-orbit` | | Moves it in or out from its lane. |
 | `--o-alignment` | `1px` | Any offset from the lane; positive is inward. |
+| `o-aim="gate"` | | Track a target by ID. Add [`o-anchor="mid"`](https://zumerlab.com/orbit/craft/declarative.html#arc-midpoint) to follow an arc’s midpoint. |
 | `.angle-0` … `.angle-360` | | An exact angle, clockwise from the top. |
 
 ---
@@ -3363,7 +3368,9 @@ Source: https://zumerlab.com/orbit/reference/arc.html
         <o-arc range="auto" text-anchor="middle">Segments</o-arc>
       </div>
       <!-- No value: eight arcs split the ring evenly. -->
-      <div class="orbit-9 segments" id="segments" style="--o-size-ratio: 1.5"></div>
+      <div class="orbit-9 segments" style="--o-size-ratio: 1.5">
+        <o-arc interactive o-repeat="8"></o-arc>
+      </div>
       <!-- With value: arcs stack one after another, a donut. -->
       <div class="orbit-5 donut" style="--o-size-ratio: 3">
         <o-arc value="45"></o-arc>
@@ -3389,10 +3396,6 @@ Source: https://zumerlab.com/orbit/reference/arc.html
 .donut o-arc:nth-child(3) { --o-fill: color-mix(in srgb, var(--accent) 25%, var(--bg)); }
 ```
 
-```js
-document.getElementById('segments').innerHTML = '<o-arc interactive></o-arc>'.repeat(8);
-```
-
 A label that fits its text, eight equal segments (hover them), and a donut of 45, 30 and 25.
 
 Arcs go straight into a ring, next to satellites or vectors if you like. They are drawn by the runtime, so they need the Orbit script.
@@ -3401,6 +3404,7 @@ Arcs go straight into a ring, next to satellites or vectors if you like. They ar
 
 | Attribute | Default | What it does |
 | `value` | | Share of the ring's range, out of `max`. Without it, arcs split the range equally. See Split or stack. |
+| `o-repeat` | `1` | [Repeat the arc](https://zumerlab.com/orbit/reference/orbit.html#repeat) directly inside its ring. For equal segments omit `value` and `start`. |
 | `max` | `100` | The value that fills the whole range. Without it, `--o-max` of the ring or system. |
 | `start` | | Where the arc begins, on the same scale as `value`. A placed arc takes no slot and moves no other arc. See Placed arcs. |
 | `range` | | `auto` makes the arc as long as its text. See Arcs that fit their text. |
@@ -3432,17 +3436,17 @@ Without `value`, sibling arcs share the ring equally: a segmented ring, or a pie
   <div class="bigbang">
     <div class="gravity-spot">
       <div class="orbit-7 slices" style="--o-size-ratio: 5; --o-gap: 0">
-        <o-arc value="50" style="--o-fill: var(--accent)"></o-arc>
-        <o-arc value="25" style="--o-fill: var(--blue)"></o-arc>
-        <o-arc value="15" style="--o-fill: var(--violet)"></o-arc>
+        <o-arc id="slice-a" value="50" style="--o-fill: var(--accent)"></o-arc>
+        <o-arc id="slice-b" value="25" style="--o-fill: var(--blue)"></o-arc>
+        <o-arc id="slice-c" value="15" style="--o-fill: var(--violet)"></o-arc>
         <o-arc value="5" style="--o-fill: var(--amber)"></o-arc>
         <o-arc value="5" style="--o-fill: var(--coral)"></o-arc>
       </div>
       <!-- Labels at the middle angle of the three big slices. -->
       <div class="orbit-7">
-        <div class="satellite angle-90"><div class="capsule">50</div></div>
-        <div class="satellite angle-225"><div class="capsule">25</div></div>
-        <div class="satellite angle-297"><div class="capsule">15</div></div>
+        <div class="satellite" o-aim="slice-a" o-anchor="mid"><div class="capsule">50</div></div>
+        <div class="satellite" o-aim="slice-b" o-anchor="mid"><div class="capsule">25</div></div>
+        <div class="satellite" o-aim="slice-c" o-anchor="mid"><div class="capsule">15</div></div>
       </div>
     </div>
   </div>
@@ -3459,7 +3463,9 @@ Without `value`, sibling arcs share the ring equally: a segmented ring, or a pie
 }
 ```
 
-Five arcs with values 50, 25, 15, 5 and 5, and three satellites at the middle angle of the big ones.
+The labels follow the three largest slices. Move the labels to `orbit-6` to change their radius while keeping them aligned.
+
+Give each slice an ID. On the label’s satellite, [`o-aim="slice-a" o-anchor="mid"`](https://zumerlab.com/orbit/craft/declarative.html#arc-midpoint) tracks the middle of that slice. Orbit handles the angle. Your application supplies the label text.
 
 ## Color
 
@@ -3469,7 +3475,9 @@ Five arcs with values 50, 25, 15, 5 and 5, and three satellites at the middle an
 <main class="stage">
   <div class="bigbang">
     <div class="gravity-spot">
-      <div class="orbit-8" id="ring" style="--o-size-ratio: 2"></div>
+      <div class="orbit-8" style="--o-size-ratio: 2">
+        <o-arc interactive o-repeat="8"></o-arc>
+      </div>
     </div>
   </div>
 </main>
@@ -3477,22 +3485,17 @@ Five arcs with values 50, 25, 15, 5 and 5, and three satellites at the middle an
 
 ```css
 o-arc { cursor: pointer; }
-o-arc.outlined {
+o-arc:nth-child(odd) {
   --o-fill: color-mix(in srgb, var(--accent) 14%, transparent);
   --o-stroke: var(--accent);
   --o-stroke-width: 2;
 }
-o-arc.plain {
+o-arc:nth-child(even) {
   --o-fill: var(--line);
 }
 /* One rule per state: the colors change with a short transition. */
-o-arc.outlined:hover { --o-fill: var(--accent); }
-o-arc.plain:hover { --o-fill: var(--amber); }
-```
-
-```js
-document.getElementById('ring').innerHTML =
-  '<o-arc interactive class="outlined"></o-arc><o-arc interactive class="plain"></o-arc>'.repeat(4);
+o-arc:nth-child(odd):hover { --o-fill: var(--accent); }
+o-arc:nth-child(even):hover { --o-fill: var(--amber); }
 ```
 
 Hover the segments.
@@ -3532,7 +3535,7 @@ const shapes = ['none', 'circle', 'circle-b', 'bullet', 'arrow', 'slash', 'backs
 document.getElementById('grid').innerHTML = shapes.map(shape => `
   <div class="cell">
     <div class="bigbang"><div class="gravity-spot"><div class="orbit-9">
-      ${`<o-arc shape="${shape}"></o-arc>`.repeat(3)}
+      <o-arc shape="${shape}" o-repeat="3"></o-arc>
     </div></div></div>
     <code>${shape}</code>
   </div>`).join('');
@@ -5006,9 +5009,30 @@ Change the shape or the bead count. Drag to turn the scene, or use the arrow key
 | `path` | `o-path="M0 0 H100 V60 Z"` takes SVG path data. Use a final `Z` to close the outline without repeating the first point. |
 | `torus` | The points wrap around a tube. Its radius is `o-path-ratio` times the ring radius (0 to 0.5, default 0.28). Add `.depth` to the gravity spot for the third dimension. |
 
-Orbit centers the bounds of a Bézier or SVG path and fits the longer side to the ring diameter. The browser measures the curve so the points sit at equal distances along it. Open curves include both endpoints. One point sits halfway along an open curve. Invalid or empty curves fall back to the ordinary ring.
+Orbit centers the bounds of a Bézier or SVG path and fits the longer side to the ring diameter. By default the browser measures the curve so the points sit at equal distances along it. Open curves include both endpoints. One point sits halfway along an open curve. Invalid or empty curves fall back to the ordinary ring.
 
-These layouts position direct satellites in DOM order. The `.at-center` and `.at-value` helpers keep their own positions. Vectors, sides, arcs and progress stay on the original ring. Use `--o-from` to rotate the result or `.ccw` to mirror it. The shape supplies its own spacing and ignores `o-weight` and `--o-range`. Use `o-layout="ring"` to return to angular spacing.
+These layouts position direct satellites in DOM order by default. The `.at-center` and `.at-value` helpers keep their own positions. Vectors, sides, arcs and progress stay on the original ring. Use `--o-from` to rotate the result or `.ccw` to mirror it. The shape supplies its own spacing and ignores `o-weight` and `--o-range`. Use `o-layout="ring"` to return to angular spacing.
+
+### Place a marker by distance
+
+On a `path` or `bezier` ring, put `o-at="0.62"` on a satellite to place it 62% of the way along the curve. The slider moves the train while the nine stops keep their spacing.
+
+```html
+<div class="bigbang" style="width: min(100%, 320px)" aria-hidden="true">
+  <div class="gravity-spot">
+    <div class="orbit-10" o-layout="path" o-path="M0 60 Q50 -40 100 60">
+      <i class="satellite" o-repeat="9" style="background: gray"></i>
+      <i class="satellite" id="train" o-at="0.62"
+         style="background: royalblue; --o-size-ratio: 2"></i>
+    </div>
+  </div>
+</div>
+<label>Distance along the line
+  <input type="range" min="0" max="1" step="0.01" value="0.62" o-bind="train:o-at">
+</label>
+```
+
+`0` is the start and `1` is the end. They coincide on a closed path. Only satellites without a valid `o-at` share the automatic positions. An empty or invalid value logs a warning and restores automatic spacing.
 
 ## Connect systems
 
@@ -5112,6 +5136,23 @@ Pause the relay and drag Phase. The small moon travels with the relay while the 
 - `o-link="relay receiver"` on an empty element draws a straight line between two rendered centers. Put the element in a positioned wrapper around both systems. Style the line with `background`, `height` and `box-shadow`. Place it before the systems to paint it underneath.
 
 Use unique IDs, with or without a leading `#`, in the same document or shadow root. Keep references one-way. Missing targets or circular references leave the spot or mark in its original position and the line at zero width. Orbit updates the geometry on motion, scroll and resize. If another part of your page shifts a target without resizing it, call `Orbit.refresh()`.
+
+### Follow the middle of an arc
+
+By default `o-aim` points to the center of an element’s box. An arc’s box covers its entire ring. Add `o-anchor="mid"` to the satellite or vector to aim at the middle of the visible band. Put these rings inside the same `.gravity-spot`.
+
+```html
+<div class="orbit-8">
+  <o-arc id="gate" value="25"></o-arc>
+</div>
+<div class="orbit-10">
+  <div class="satellite" o-aim="gate" o-anchor="mid">
+    <span class="capsule">A</span>
+  </div>
+</div>
+```
+
+The arc spans 90°, so the label sits at 45°. Change `value` to `50` and the label moves to 90° on its own ring. If the arc disappears or has zero length, the mark returns to its usual position. [Edit a labeled donut](https://zumerlab.com/orbit/reference/arc.html#split-or-stack).
 
 ---
 

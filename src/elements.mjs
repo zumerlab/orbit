@@ -30,6 +30,7 @@ export const elements = [
     attributes: {
       ...common,
       value: { type: 'number', description: 'Share of the ring\'s range, relative to max. Without it, sibling arcs split the range equally.' },
+      'o-repeat': { type: 'number', description: 'Total number of arcs to create, including this one. Omit value and start for equal segments.' },
       start: { type: 'number', description: 'Where the arc begins, on the same scale as value. A placed arc takes no slot and moves no other arc: text over a ring that already has arcs, or segments on a timeline.' },
       'text-anchor': { type: "'start' | 'middle' | 'end'", default: 'middle', values: ['start', 'middle', 'end'], description: 'Where curved text sits on the arc. With range="auto", an explicit value anchors the arc at its angle: middle centers it, end ends it there.' },
       flip: { type: "boolean | 'auto'", values: ['auto'], description: 'Reverse the direction of curved text, so it reads upright at the bottom of a ring. flip="auto" does it only for an arc whose middle sits on the lower half, and follows the arc when it moves.' },
@@ -107,7 +108,7 @@ export function vscodeHtmlData() {
   return {
     version: 1.1,
     globalAttributes: [
-      { name: 'o-repeat', description: 'Total number of .vector, .satellite or .side elements to create on a ring, including this one. Integer from 1 to 10000.' },
+      { name: 'o-repeat', description: 'Total number of .vector, .satellite, .side or <o-arc> elements to create on a ring, including this one. Integer from 1 to 10000.' },
       { name: 'o-weight', description: 'Relative size of the gap after a .satellite or .vector. Positive number, default 1.' },
       { name: 'o-layout', description: 'Use orbit, flex or grid on an ordinary container. On a gravity spot lane, choose how to place its satellites (default ring).', values: layouts.map(name => ({ name })) },
       { name: 'o-columns', description: 'Positive number of columns for a grid. Defaults to the square root of the satellite count, rounded up.' },
@@ -119,6 +120,7 @@ export function vscodeHtmlData() {
       { name: 'o-path-ratio', description: 'Starting radius of a spiral or logarithmic layout, or tube radius of a torus, as a fraction of the ring radius.' },
       { name: 'o-exponent', description: 'Superellipse exponent from 0.5 to 16. Use 1 for a diamond, 2 for a circle or 4 for a rounded square.' },
       { name: 'o-bezier', description: 'Four x,y pairs defining the start, two control points and end of a cubic Bézier curve.' },
+      { name: 'o-at', description: 'Position this satellite at a fraction of the path or Bézier length, from 0 to 1. Other satellites keep their spacing.' },
       { name: 'o-path', description: 'SVG path data for a path layout. End with Z to close the curve.' },
 
       { name: 'o-gravity', description: 'Pull force-layout satellites toward the center. Range 0 to 20, default 1.' },
@@ -129,6 +131,7 @@ export function vscodeHtmlData() {
 
       { name: 'o-center', description: 'Center this .gravity-spot on the element with this ID.' },
       { name: 'o-aim', description: 'Aim this satellite or vector at the element with this ID.' },
+      { name: 'o-anchor', values: [{ name: 'mid' }], description: 'Use mid with o-aim to point to the midpoint of an <o-arc>.' },
       { name: 'o-link', description: 'Draw a line between the centers of two elements. Supply two IDs separated by a space.' },
 
       { name: 'o-period', description: 'Time for one turn at normal speed. Use ms, s, m or h. A bare number means seconds.' },

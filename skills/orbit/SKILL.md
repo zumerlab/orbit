@@ -128,7 +128,7 @@ Rings, satellites and capsules are invisible until you style them with plain CSS
 | `.at-top`, `.at-bottom`, `.at-top-left` … | bigbang | Puts the center on an edge or corner of the box (half and quarter dials). |
 | `--o-force` | gravity-spot | Reach. Leave it alone; set a length (`300px`) only for a fixed size, or `100cqw` to reach the width of a wide box. |
 | `.dev-orbit` | ordinary container or bigbang | Outlines boxes. On explicit rings, checks structure and 3D controls, plus collisions in flat layouts. |
-| `o-repeat="60"` | vector, satellite, side | Creates 60 marks including the original. Each kind on a ring gets numeric `--o-index` (from 0), `--o-count` and `--o-fraction` (0 to 1). |
+| `o-repeat="60"` | vector, satellite, side, arc | Creates 60 marks including the original. Each kind on a ring gets numeric `--o-index` (from 0), `--o-count` and `--o-fraction` (0 to 1). |
 | `o-weight="2"` | satellite, vector | The gap after this mark weighs twice as much as the default gap. |
 
 `--o-range`, `--o-from`, `--o-size-ratio`, `--o-gap` and `--o-max` cascade, so one value on the `.gravity-spot` applies to every ring. A common gauge shape is `range-240 from-240` (gap at the bottom) or `range-270 from-225`; a top half circle is `range-180 from-270`.
@@ -174,6 +174,8 @@ Choose the behavior by what the user needs. See [attribute details and examples]
 | [Synchronize motion](https://zumerlab.com/orbit/craft/declarative.html#time) | `id="driver" o-period="60s"` on one ring, `o-sync="driver" o-ratio="1/12"` on another. This measures elapsed time. |
 | [Adjust the 3D camera](https://zumerlab.com/orbit/craft/declarative.html#camera) | Put `o-camera` on the bigbang. Set `o-yaw` and `o-pitch` in degrees, `o-zoom` as optical scale and `o-perspective` in CSS pixels. |
 | [Follow a curve](https://zumerlab.com/orbit/craft/declarative.html#paths) | `o-layout="spiral" o-turns="3"` or `o-layout="path" o-path="M0 0 Q50 80 100 0"` on a ring. |
+| [Place a marker](references/reference.md#paths) | Give a satellite `o-at="0.62"` to put it 62% along a `path` or `bezier` without shifting the other marks. |
+| [Label an arc](references/reference.md#links) | Give the arc an ID such as `gate`. Put `o-aim="gate" o-anchor="mid"` on a satellite or vector to follow the arc’s midpoint. |
 | [Connect systems](https://zumerlab.com/orbit/craft/declarative.html#links) | `o-center` moves a gravity spot, `o-aim` points a mark and `o-link` joins two targets by ID. |
 
 ## `<o-arc>` and `<o-progress>`
@@ -182,7 +184,7 @@ Both go straight into a ring and need the runtime. Both are decorative by defaul
 
 `<o-arc>`: a piece of the lane.
 
-- No `value`: sibling arcs split the ring's range equally (segments, pies).
+- Sibling arcs without `value` split the range equally. Use `<o-arc o-repeat="12"></o-arc>` on its own ring for 12 equal segments.
 - `value` (out of `max`, default `100`): each arc takes its share and starts where the previous one ended (donut). Values are not normalized: make them add up to `max`.
 - `start`: places the arc at a point on the same scale as `value`; a placed arc takes no slot.
 - Text inside the element runs along the arc. `text-anchor="start|middle|end"`, `range="auto"` (arc as long as its text), `fit-range` (stretch text to the arc), `flip` (reads upright on the lower half), `flip="auto"` (flips only while on the lower half).
