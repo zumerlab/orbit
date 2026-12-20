@@ -2,6 +2,39 @@
 
 All notable changes to this project will be documented in this file. 
 
+#### [v3.2.0](https://github.com/zumerlab/orbit/compare/v3.1.0...v3.2.0)
+
+> 20 December 2026
+
+**Features**
+
+- support curve positions, arc midpoint anchors and repeated arc segments [`830d5ec`](https://github.com/zumerlab/orbit/commit/830d5ec267b481bb3de66889b6a2890400c15670)
+- persist live edits and share isolated Orbit examples [`62096a4`](https://github.com/zumerlab/orbit/commit/62096a46c2cf723a3568b012b36f61855a72cee8)
+
+**Docs**
+
+- build spinning wireframe planets in the Orbit observatory [`#68`](https://github.com/zumerlab/orbit/pull/68)
+- restore the Compare layouts label on the homepage [`#67`](https://github.com/zumerlab/orbit/pull/67)
+- link Get started to the first editable layout [`#66`](https://github.com/zumerlab/orbit/pull/66)
+- feature the observatory and organize all 73 examples in one searchable gallery [`d6c107a`](https://github.com/zumerlab/orbit/commit/d6c107a63495ca2ffc811ffa7ac5c8564e402777)
+- unify the example gallery and add interactive Orbit 3 and molecular models [`0de5ad2`](https://github.com/zumerlab/orbit/commit/0de5ad2b005d77768317f373cbfd53a7c9b3d3d9)
+- bring all 69 examples into the demos gallery and preserve shared links [`c1d15d7`](https://github.com/zumerlab/orbit/commit/c1d15d7023287324c3992d8c09ef71c5269ad681)
+- add drone choreography and motion detector examples [`0a750ef`](https://github.com/zumerlab/orbit/commit/0a750ef534c6b9b8dd5c8a555e60ae82e4ebb49e)
+- animate the homepage observatory, enable globe rotation and show radial layout on the social card [`ae5a7cd`](https://github.com/zumerlab/orbit/commit/ae5a7cd9ffb6c5748090dd83d2f210c70784d245)
+- connect the four-link demo, social cards and editor regressions [`0149ad1`](https://github.com/zumerlab/orbit/commit/0149ad1c2cea7c8600d3b43694db2c4031ca4c07)
+- start with four links and let readers control the slideshow [`0c5c90e`](https://github.com/zumerlab/orbit/commit/0c5c90e5a76b39f5e2c76e1aaeb3fa254cfe2d5e)
+- generate the social card from the interactive observatory [`ba95d0b`](https://github.com/zumerlab/orbit/commit/ba95d0b95906a8fbc6c2b6bde9b0d0a789021d0c)
+- open shared examples in a dedicated, unindexed playground [`21e9deb`](https://github.com/zumerlab/orbit/commit/21e9debb36dac73c38a6bfaf817e626cf7209b87)
+- feature a single wireframe globe on the Orbit social card [`aa758de`](https://github.com/zumerlab/orbit/commit/aa758de1811af4dc377fa286845d3fbe98fd6632)
+- double the meridians in the editable wireframe globe [`948e153`](https://github.com/zumerlab/orbit/commit/948e1539381eb517fbe3f40c56fefd0a099e3422)
+- sweep the homepage camera across the orbital planes during playback [`9b73431`](https://github.com/zumerlab/orbit/commit/9b7343122acdd7fb090f011f4e401edd2ccb958e)
+- sync Kit JSON diagnostics and explain how to repair status data [`ff3795b`](https://github.com/zumerlab/orbit/commit/ff3795be15fa90985cf8f23cbd14c2d1d3aa7dc8)
+- tilt the homepage camera up and down as the planets orbit [`2fb1297`](https://github.com/zumerlab/orbit/commit/2fb1297d72264495e64baeff27551ce6186500fa)
+
+**Other**
+
+- Start with four links, make examples shareable and give readers control of the slideshow [`#65`](https://github.com/zumerlab/orbit/pull/65)
+
 #### [v3.1.0](https://github.com/zumerlab/orbit/compare/v3.0.0...v3.1.0)
 
 > 16 December 2026
