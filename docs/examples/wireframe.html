@@ -19,15 +19,18 @@
   <main class="page">
     <article class="prose">
 <h1>3D wireframe globe</h1>
-<p class="lede">Six rings trace a sphere. Switch off the center disk to see what happens when the near and far lines have the same brightness.</p>
+<p class="lede">Six meridian rings and three parallels trace a sphere. Switch off the center disk to see what happens when the near and far lines have the same brightness.</p>
 <figure class="example" data-height="330">
   <script type="text/plain" data-html>
 <div class="stage">
-  <div class="bigbang planet" role="img" aria-label="Wireframe globe with three meridian rings and three parallels">
+  <div class="bigbang planet" role="img" aria-label="Wireframe globe with six meridian rings and three parallels">
     <div class="gravity-spot depth outer-perspective globe">
-      <div class="orbit-12 meridian" style="--o-tilt-z: 30deg"></div>
-      <div class="orbit-12 meridian" style="--o-tilt-z: 90deg"></div>
-      <div class="orbit-12 meridian" style="--o-tilt-z: 150deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 15deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 45deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 75deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 105deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 135deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 165deg"></div>
       <div class="orbit-12 parallel" style="--latitude: 45deg"></div>
       <div class="orbit-12 parallel" style="--latitude: 0deg"></div>
       <div class="orbit-12 parallel" style="--latitude: -45deg"></div>
@@ -78,7 +81,7 @@
   </script>
 </figure>
 <h2>From rings to a sphere</h2>
-<p><strong>Meridians.</strong> Turn each ring upright with <code>--o-tilt-x</code>. Rotate it around the local Z axis with <code>--o-tilt-z</code>. Each full circle connects both poles. Change 30° to 60° to move just one ring.</p>
+<p><strong>Meridians.</strong> Turn each ring upright with <code>--o-tilt-x</code>. Rotate it around the local Z axis with <code>--o-tilt-z</code>. Each full circle traces two opposite meridians, so six rings spaced 30° apart give twelve meridians. Change 15° to 25° to move just one ring.</p>
 <p><strong>Parallels.</strong> Start with the equator at latitude 0°. At latitude φ, the ring radius is R cos(φ) and its center moves R sin(φ) along the polar axis. Try changing 45° to 70°. The ring shrinks as it approaches the pole. Keep <code>--o-depth-compensate</code> at zero so Orbit preserves that radius. Divide the height by 1px because <code>--o-z</code> takes a number of pixels.</p>
 <p><strong>Depth.</strong> The disk stays at the center while the grid tilts. Both share a <code>preserve-3d</code> context. Only the disk’s background is translucent, so the front lines stay bright. In the <a href="../demos/observatory.html">observatory</a>, the same grid spins inside a camera-facing satellite.</p>
 <p>Read more about <a href="../craft/depth.html">depth layers and cameras</a>.</p>

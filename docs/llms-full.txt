@@ -5438,7 +5438,7 @@ document.addEventListener('pointerleave', () => {
 
 ## Draw a wireframe sphere
 
-In the [editable wireframe globe](https://zumerlab.com/orbit/examples/wireframe.html), three upright rings meet at the poles. Three more lie parallel to the equator. Toggle the disk at the center to see how it separates the two halves of each ring.
+In the [editable wireframe globe](https://zumerlab.com/orbit/examples/wireframe.html), six upright rings meet at the poles. Three more lie parallel to the equator. Toggle the disk at the center to see how it separates the two halves of each ring.
 
 ## Perspective from an ancestor
 
@@ -9675,7 +9675,7 @@ Source: https://zumerlab.com/orbit/examples/
 - [Donut chart](https://zumerlab.com/orbit/examples/charts/donut-chart.html): Five arcs with values, and two weeks to switch.
 - [Playground](https://zumerlab.com/orbit/demos/playground.html): Change the geometry and read the resulting HTML.
 -
-- [3D wireframe globe](https://zumerlab.com/orbit/examples/wireframe.html): Build a sphere with six rings and dim the far side with a translucent disk.
+- [3D wireframe globe](https://zumerlab.com/orbit/examples/wireframe.html): Build a sphere with six meridian rings and three parallels and dim the far side with a translucent disk.
 - [Layered status rings](https://zumerlab.com/orbit/examples/layered-status-rings.html): Channels stacked in depth; alerts come to the front.
 - [Knob with progress bar](https://zumerlab.com/orbit/examples/knobs/knob-with-progress-bar.html): A gain knob whose arc grows from the center.
 - [240° gauge](https://zumerlab.com/orbit/examples/gauges/240-degree-gauge.html): A stepped speedometer: bands light up with the speed.
@@ -9886,7 +9886,7 @@ Play advances `--o-from` at a different rate on each ring. Each `orbit-billboard
 
 Focus the sky and use the arrow keys to rotate, + and − to zoom, and Home to reset the camera. Use Previous and Next to select a planet even when it is hidden.
 
-The translucent disk stays inside the camera-facing capsule at Z = 0. It dims only the wires behind it. [Edit a six-ring globe and toggle the disk](https://zumerlab.com/orbit/examples/wireframe.html).
+The translucent disk stays inside the camera-facing capsule at Z = 0. It dims only the wires behind it. [Edit the wireframe globe and toggle the disk](https://zumerlab.com/orbit/examples/wireframe.html).
 
 Enable JavaScript for the camera and planet controls.
 
@@ -12604,15 +12604,18 @@ Source: https://zumerlab.com/orbit/examples/wireframe.html
 
 # 3D wireframe globe
 
-Six rings trace a sphere. Switch off the center disk to see what happens when the near and far lines have the same brightness.
+Six meridian rings and three parallels trace a sphere. Switch off the center disk to see what happens when the near and far lines have the same brightness.
 
 ```html
 <div class="stage">
-  <div class="bigbang planet" role="img" aria-label="Wireframe globe with three meridian rings and three parallels">
+  <div class="bigbang planet" role="img" aria-label="Wireframe globe with six meridian rings and three parallels">
     <div class="gravity-spot depth outer-perspective globe">
-      <div class="orbit-12 meridian" style="--o-tilt-z: 30deg"></div>
-      <div class="orbit-12 meridian" style="--o-tilt-z: 90deg"></div>
-      <div class="orbit-12 meridian" style="--o-tilt-z: 150deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 15deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 45deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 75deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 105deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 135deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 165deg"></div>
       <div class="orbit-12 parallel" style="--latitude: 45deg"></div>
       <div class="orbit-12 parallel" style="--latitude: 0deg"></div>
       <div class="orbit-12 parallel" style="--latitude: -45deg"></div>
@@ -12665,7 +12668,7 @@ Six rings trace a sphere. Switch off the center disk to see what happens when th
 
 ## From rings to a sphere
 
-**Meridians.** Turn each ring upright with `--o-tilt-x`. Rotate it around the local Z axis with `--o-tilt-z`. Each full circle connects both poles. Change 30° to 60° to move just one ring.
+**Meridians.** Turn each ring upright with `--o-tilt-x`. Rotate it around the local Z axis with `--o-tilt-z`. Each full circle traces two opposite meridians, so six rings spaced 30° apart give twelve meridians. Change 15° to 25° to move just one ring.
 
 **Parallels.** Start with the equator at latitude 0°. At latitude φ, the ring radius is R cos(φ) and its center moves R sin(φ) along the polar axis. Try changing 45° to 70°. The ring shrinks as it approaches the pole. Keep `--o-depth-compensate` at zero so Orbit preserves that radius. Divide the height by 1px because `--o-z` takes a number of pixels.
 
