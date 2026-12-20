@@ -27,8 +27,16 @@ try {
     [...new Set(elements.map(el => getComputedStyle(el).animationPlayState))]);
   await sky.locator('#system.running').waitFor();
   assert.deepEqual(await motion(), ['running']);
+  const view = () => sky.locator('#system').evaluate(el =>
+    ['--o-yaw', '--o-pitch'].map(key => parseFloat(el.style.getPropertyValue(key))));
+  const initial = await view();
+  await page.clock.fastForward(500);
+  assert.ok((await view()).every((angle, i) => angle !== initial[i]));
   await pause.click();
   assert.deepEqual(await motion(), ['paused']);
+  const paused = await view();
+  await page.clock.fastForward(500);
+  assert.deepEqual(await view(), paused);
   await play.click();
   assert.deepEqual(await motion(), ['running']);
   assert.ok(await pause.isVisible());
@@ -69,6 +77,7 @@ try {
   await expectStill('Radar');
   await page.reload();
   await expectStill('Orbital observatory');
+  assert.deepEqual(await view(), [0, 0]);
   assert.equal(await sky.locator('#system').evaluate(el => el.classList.contains('running')), false);
   await page.locator('[data-view-set="orbit"]').tap();
   await page.locator('.orbit-view .sys-r').waitFor();

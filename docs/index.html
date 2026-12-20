@@ -341,11 +341,12 @@ document.querySelector('input').addEventListener('input', (e) => {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let current = -1, timer = 0;
   // The embedded observatory hides its own Play button. Use the slideshow
-  // control for both the orbital paths and the planets’ rotation.
+  // control for the camera, orbital paths and planets’ rotation.
   const observatory = shows.findIndex(([file]) => file === 'observatory.html');
   const syncObservatory = () => {
     const system = frames[observatory]?.contentDocument?.getElementById('system');
-    system?.classList.toggle('running', current === observatory && !!timer && !reducedMotion.matches);
+    const playing = current === observatory && !!timer && !reducedMotion.matches;
+    system?.dispatchEvent(new CustomEvent('showcase-playback', { detail: playing }));
   };
   const rotate = (playing) => {
     clearInterval(timer);

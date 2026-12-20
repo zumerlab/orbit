@@ -74,12 +74,32 @@
   }
   select(current);
 
-  // Motion is opt-in. Speed changes preserve the phase of each CSS animation.
+  // Speed changes preserve the phase of each CSS animation.
   const play = byId('play');
   function setPlaying(playing) {
     system.classList.toggle('running', playing);
     play.toggleAttribute('data-playing', playing);
     play.querySelector('span').textContent = playing ? 'Pause' : 'Play';
+  }
+  // The homepage takes a short camera tour. Apply only the change in
+  // angle so pausing and dragging share the same camera without a jump.
+  if (document.documentElement.classList.contains('showcase')) {
+    let frame, previous, phase = 0;
+    function tour(now) {
+      const next = phase + Math.min(100, now - previous) * Math.PI / 4500;
+      const delta = Math.sin(next) - Math.sin(phase);
+      const { yaw, pitch } = camera.state;
+      camera.set({ yaw: yaw + 30 * delta, pitch: pitch + 15 * delta });
+      phase = next;
+      previous = now;
+      frame = requestAnimationFrame(tour);
+    }
+    system.addEventListener('showcase-playback', event => {
+      cancelAnimationFrame(frame);
+      setPlaying(event.detail);
+      previous = performance.now();
+      if (event.detail) frame = requestAnimationFrame(tour);
+    });
   }
   play.onclick = () => setPlaying(!system.classList.contains('running'));
   byId('speed').onchange = event => {
