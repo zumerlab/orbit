@@ -10,16 +10,31 @@ try {
   const page = await browser.newPage({
     deviceScaleFactor: 2, viewport: { width: 1200, height: 630 }, colorScheme: 'dark', reducedMotion: 'reduce',
   });
-  await page.goto(new URL('demos/observatory.html#embed', docs).href);
+  // Render the editable example itself, without its editor or controls.
+  const example = new URL('examples/wireframe.html', docs);
+  const source = await readFile(example, 'utf8');
+  await page.goto(example.href);
+  await page.setContent(`<!doctype html>
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../orbit/orbit.css">
+    <script src="../orbit/orbit.js"></script><body></body>`);
+  await page.evaluate(html => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    document.body.innerHTML = doc.querySelector('[data-html]').textContent;
+    const style = document.createElement('style');
+    style.textContent = doc.querySelector('[data-css]').textContent;
+    document.head.append(style);
+  }, source);
   await page.addStyleTag({ content: `
-    .sky { background:
-      radial-gradient(ellipse at 65% 47%, #0f5ca043, transparent 62%),
-      radial-gradient(ellipse at 89% 96%, #6838bf48, transparent 45%), #070d18; }
-    .sky::before, .sky::after { mask: linear-gradient(90deg, #0001, #000 60%); }
-    #system { left: 247px; top: -38px; }
-    .showcase #system > .depth { --o-force: 95cqmin; }
-    .showcase #system .path o-arc { --o-size-ratio: .125; }
-    .showcase #system .path.active o-arc { --o-fill: #72dfff; }
+    .stage {
+      grid-template-rows: 1fr;
+      justify-items: end;
+      padding: 0 74px;
+      background: radial-gradient(ellipse at 76% 50%, #123453, #070d18 66%);
+    }
+    .stage > .planet { width: 500px; box-shadow: inset 0 0 0 2px #bdeeff; }
+    .globe > .orbit-12 { border: 4px solid #c8f5ff; }
+    .controls { display: none; }
     .promo { position: absolute; inset: 109px auto auto 75px; color: white; }
     .brandline { display: flex; align-items: center; gap: 16px; font: 650 63px/1 var(--font); letter-spacing: -.055em; }
     .brandline svg { margin-left: -5px; width: 73px; height: 73px; color: #53ddff; }
@@ -36,15 +51,6 @@ try {
   ` });
   const mark = await readFile(new URL('brand/orbit-mark-light.svg', docs), 'utf8');
   await page.evaluate(async mark => {
-    const system = document.getElementById('system');
-    Orbit.camera(system, { yaw: -22, pitch: -9, perspective: 1350, interactive: false });
-    system.classList.add('no-labels');
-    // Keep planets legible in thumbnails. Leave room on the projected arc
-    // for the gas giant, seen almost edge-on at this camera angle.
-    system.querySelector('.orbit-9 o-arc').setAttribute('value', '89');
-    for (const planet of system.querySelectorAll('.planet')) {
-      planet.style.setProperty('--o-size-ratio', 1.64 * planet.style.getPropertyValue('--o-size-ratio'));
-    }
     document.body.insertAdjacentHTML('beforeend', `
       <div class="promo">
         <div class="brandline">${mark}Orbit</div>
