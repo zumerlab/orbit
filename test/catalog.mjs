@@ -120,6 +120,32 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
       } else if (title === 'Escapement') {
         await preview.getByLabel('Pause').check();
         await preview.locator('#drive[o-paused]').waitFor({state:'attached'});
+      } else if (title === 'Drone choreography') {
+        await preview.locator('nav button[value="5"]').click();
+        assert.equal(await preview.locator('#fleet i').count(), 216);
+        const first = await preview.locator('#fleet i').first().elementHandle();
+        await preview.locator('nav button[value="11"]').click();
+        assert.equal(await preview.locator('#cue').inputValue(), '11');
+        assert.ok(await first.evaluate(point => point === document.querySelector('#fleet i')));
+        const view = preview.locator('#view');
+        const yaw = () => view.evaluate(el => getComputedStyle(el).getPropertyValue('--o-yaw'));
+        const initial = await yaw();
+        await view.press('ArrowLeft');
+        assert.notEqual(await yaw(), initial);
+        await preview.locator('#reset').click();
+        assert.equal(await yaw(), initial);
+      } else if (title === 'Motion detector') {
+        const cue = preview.locator('#cue');
+        await cue.press('Home');
+        await preview.locator('#field:not([data-active])').waitFor();
+        await cue.evaluate(input => {
+          input.value = '220';
+          input.dispatchEvent(new Event('input'));
+        });
+        await preview.locator('#field[data-active]').waitFor();
+        assert.equal(await preview.locator('#status').textContent(), 'Tracking');
+        await cue.press('End');
+        await preview.locator('#field:not([data-active])').waitFor();
       } else if (title === 'Circuit') {
         await preview.locator('#lap').press('End');
         assert.equal(await preview.locator('footer b').innerText(), '100%');
