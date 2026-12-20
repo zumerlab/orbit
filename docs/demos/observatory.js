@@ -81,15 +81,14 @@
     play.toggleAttribute('data-playing', playing);
     play.querySelector('span').textContent = playing ? 'Pause' : 'Play';
   }
-  // The homepage takes a short camera tour. Apply only the change in
+  // The homepage simulates a vertical drag. Apply only the change in
   // angle so pausing and dragging share the same camera without a jump.
   if (document.documentElement.classList.contains('showcase')) {
     let frame, previous, phase = 0;
     function tour(now) {
-      const next = phase + Math.min(100, now - previous) * Math.PI / 4500;
+      const next = phase + Math.max(0, now - previous) * Math.PI / 3500;
       const delta = Math.sin(next) - Math.sin(phase);
-      const { yaw, pitch } = camera.state;
-      camera.set({ yaw: yaw + 30 * delta, pitch: pitch + 15 * delta });
+      camera.set({ pitch: camera.state.pitch + 30 * delta });
       phase = next;
       previous = now;
       frame = requestAnimationFrame(tour);

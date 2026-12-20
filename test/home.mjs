@@ -31,7 +31,9 @@ try {
     ['--o-yaw', '--o-pitch'].map(key => parseFloat(el.style.getPropertyValue(key))));
   const initial = await view();
   await page.clock.fastForward(500);
-  assert.ok((await view()).every((angle, i) => angle !== initial[i]));
+  const [yaw, pitch] = await view();
+  assert.equal(yaw, initial[0]);
+  assert.ok(pitch > initial[1]);
   await pause.click();
   assert.deepEqual(await motion(), ['paused']);
   const paused = await view();
