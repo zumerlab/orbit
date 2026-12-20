@@ -22,11 +22,20 @@ try {
     assert.ok(await play.isVisible());
   };
 
-  await active.contentFrame().locator('#system').waitFor();
+  const sky = stage.locator('iframe[title="Orbital observatory"]').contentFrame();
+  const motion = () => sky.locator('.path, #system .globe').evaluateAll(elements =>
+    [...new Set(elements.map(el => getComputedStyle(el).animationPlayState))]);
+  await sky.locator('#system.running').waitFor();
+  assert.deepEqual(await motion(), ['running']);
+  await pause.click();
+  assert.deepEqual(await motion(), ['paused']);
+  await play.click();
+  assert.deepEqual(await motion(), ['running']);
   assert.ok(await pause.isVisible());
   await page.clock.fastForward(7500);
   assert.equal(await active.getAttribute('title'), 'Speedometer');
   assert.equal(await stage.locator('iframe:not([inert])').count(), 1);
+  assert.deepEqual(await motion(), ['paused']);
 
   // Leaving the frame must not resume rotation.
   await stage.hover();
@@ -60,6 +69,7 @@ try {
   await expectStill('Radar');
   await page.reload();
   await expectStill('Orbital observatory');
+  assert.equal(await sky.locator('#system').evaluate(el => el.classList.contains('running')), false);
   await page.locator('[data-view-set="orbit"]').tap();
   await page.locator('.orbit-view .sys-r').waitFor();
   await play.tap();

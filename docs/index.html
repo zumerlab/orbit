@@ -11,17 +11,17 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://zumerlab.com/orbit/">
   <meta property="og:title" content="Orbit · Radial and 3D layouts for HTML">
-  <meta property="og:description" content="Switch four links between Flexbox, Grid and Orbit. Edit the HTML, try a dial or build a 3D wireframe globe.">
+  <meta property="og:description" content="Switch four links between Flexbox, Grid and Orbit. Edit the HTML to arrange elements around a shared center.">
   <meta property="og:image" content="https://zumerlab.com/orbit/assets/orbit-social.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Orbit radial layouts for HTML. A single wireframe globe with twelve meridians and three parallels.">
+  <meta property="og:image:alt" content="Orbit radial layouts for HTML. A radial layout with four items on orbit-6 and eight on orbit-12 around a shared center.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Orbit · Radial and 3D layouts for HTML">
-  <meta name="twitter:description" content="Switch four links between Flexbox, Grid and Orbit. Edit the HTML, try a dial or build a 3D wireframe globe.">
+  <meta name="twitter:description" content="Switch four links between Flexbox, Grid and Orbit. Edit the HTML to arrange elements around a shared center.">
   <meta name="twitter:image" content="https://zumerlab.com/orbit/assets/orbit-social.png">
-  <meta name="twitter:image:alt" content="Orbit radial layouts for HTML. A single wireframe globe with twelve meridians and three parallels.">
+  <meta name="twitter:image:alt" content="Orbit radial layouts for HTML. A radial layout with four items on orbit-6 and eight on orbit-12 around a shared center.">
   <link rel="icon" href="brand/favicon.svg">
   <link rel="preload" href="assets/fonts/roboto.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
@@ -340,9 +340,17 @@ document.querySelector('input').addEventListener('input', (e) => {
   const rotation = box.querySelector('.rotation');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let current = -1, timer = 0;
+  // The embedded observatory hides its own Play button. Use the slideshow
+  // control for both the orbital paths and the planets’ rotation.
+  const observatory = shows.findIndex(([file]) => file === 'observatory.html');
+  const syncObservatory = () => {
+    const system = frames[observatory]?.contentDocument?.getElementById('system');
+    system?.classList.toggle('running', current === observatory && !!timer && !reducedMotion.matches);
+  };
   const rotate = (playing) => {
     clearInterval(timer);
     timer = playing ? setInterval(() => show(current + 1), 7000) : 0;
+    syncObservatory();
     rotation.title = playing ? 'Pause slideshow' : 'Play slideshow';
     rotation.setAttribute('aria-label', rotation.title);
     rotation.querySelector('path').setAttribute('d', playing ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M3 1l11 7-11 7z');
@@ -369,6 +377,7 @@ document.querySelector('input').addEventListener('input', (e) => {
       const doc = f.contentDocument;
       if (!doc) return;
       round();
+      syncObservatory();
       pauseOnUse(doc.documentElement);
     });
     return f;
@@ -382,6 +391,7 @@ document.querySelector('input').addEventListener('input', (e) => {
       f.tabIndex = n === current ? 0 : -1;
       f.inert = n !== current;
     });
+    syncObservatory();
     link.href = `examples/index.html#${shows[current][0].replace(/\.html$/, '')}`;
     link.innerHTML = `${shows[current][1]} <span>${shows[current][2]}</span>`;
     [...dots.children].forEach((d, n) => d.setAttribute('aria-current', String(n === current)));

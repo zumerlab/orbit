@@ -10,31 +10,48 @@ try {
   const page = await browser.newPage({
     deviceScaleFactor: 2, viewport: { width: 1200, height: 630 }, colorScheme: 'dark', reducedMotion: 'reduce',
   });
-  // Render the editable example itself, without its editor or controls.
-  const example = new URL('examples/wireframe.html', docs);
+  // Use the twelve lanes and labels from “How Orbit thinks”.
+  const example = new URL('universe.html', docs);
   const source = await readFile(example, 'utf8');
   await page.goto(example.href);
   await page.setContent(`<!doctype html>
-    <link rel="stylesheet" href="../assets/site.css">
-    <link rel="stylesheet" href="../orbit/orbit.css">
-    <script src="../orbit/orbit.js"></script><body></body>`);
+    <link rel="stylesheet" href="./assets/site.css">
+    <link rel="stylesheet" href="./orbit/orbit.css">
+    <script src="./orbit/orbit.js"></script><body></body>`);
   await page.evaluate(html => {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     document.body.innerHTML = doc.querySelector('[data-html]').textContent;
-    const style = document.createElement('style');
-    style.textContent = doc.querySelector('[data-css]').textContent;
-    document.head.append(style);
+    for (const [lane, step, label] of [[6, 90, 270], [12, 45, 90]]) {
+      const ring = document.querySelector('.orbit-' + lane);
+      ring.querySelector('.satellite').className = 'satellite angle-' + label;
+      for (let angle = 0; angle < 360; angle += step) {
+        if (angle === label) continue;
+        ring.insertAdjacentHTML('beforeend', `<div class="satellite angle-${angle}"><div class="capsule tile"></div></div>`);
+      }
+    }
   }, source);
   await page.addStyleTag({ content: `
-    .stage {
-      grid-template-rows: 1fr;
-      justify-items: end;
-      padding: 0 74px;
+    body {
+      display: grid;
+      place-items: center end;
+      height: 100vh;
+      padding-right: 112px;
       background: radial-gradient(ellipse at 76% 50%, #123453, #070d18 66%);
     }
-    .stage > .planet { width: 500px; box-shadow: inset 0 0 0 2px #bdeeff; }
-    .globe > .orbit-12 { border: 4px solid #c8f5ff; }
-    .controls { display: none; }
+    .bigbang { width: 460px; aspect-ratio: 1; }
+    .gravity-spot > div { border: 1px solid #79c9ff38; }
+    .gravity-spot .half, .gravity-spot .edge { border: 3px solid #53ddff; }
+    .gravity-spot::before {
+      content: ''; position: absolute; width: 24px; aspect-ratio: 1;
+      border-radius: 50%; background: white; box-shadow: 0 0 32px #53ddff;
+    }
+    .tile { width: 36px; aspect-ratio: 1; background: #53ddff; border-radius: 9px; }
+    .half .tile { background: white; }
+    .gravity-spot .tag {
+      width: max-content; height: auto; aspect-ratio: auto; padding: 6px 12px; border-radius: 8px; white-space: nowrap;
+      color: #53ddff; background: #0b2037; border: 2px solid currentColor; font: 700 24px/1.2 var(--font);
+    }
+    .gravity-spot .half .tag { color: white; }
     .promo { position: absolute; inset: 109px auto auto 75px; color: white; }
     .brandline { display: flex; align-items: center; gap: 16px; font: 650 63px/1 var(--font); letter-spacing: -.055em; }
     .brandline svg { margin-left: -5px; width: 73px; height: 73px; color: #53ddff; }
@@ -66,6 +83,12 @@ try {
     await document.fonts.ready;
   }, mark);
   await page.locator('.options [data-orbit-flow]').waitFor({ state: 'visible' });
+  for (const [lane, color] of [[6, 'rgb(255, 255, 255)'], [12, 'rgb(83, 221, 255)']]) {
+    const label = page.locator(`.orbit-${lane} .tag`);
+    if (await label.evaluate(el => getComputedStyle(el).color) !== color) {
+      throw new Error(`Unexpected text color on orbit-${lane}`);
+    }
+  }
   await page.screenshot({ scale: 'css', path: fileURLToPath(new URL('assets/orbit-social.png', docs)) });
 } finally {
   await browser.close();

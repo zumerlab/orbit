@@ -9675,7 +9675,7 @@ Source: https://zumerlab.com/orbit/examples/
 - [Donut chart](https://zumerlab.com/orbit/examples/charts/donut-chart.html): Five arcs with values, and two weeks to switch.
 - [Playground](https://zumerlab.com/orbit/demos/playground.html): Change the geometry and read the resulting HTML.
 -
-- [3D wireframe globe](https://zumerlab.com/orbit/examples/wireframe.html): Build a sphere with six meridian rings and three parallels and dim the far side with a translucent disk.
+- [3D wireframe globe](https://zumerlab.com/orbit/examples/wireframe.html): Drag the sphere to rotate its twelve meridians and three parallels. Toggle the translucent disk to dim the far side.
 - [Layered status rings](https://zumerlab.com/orbit/examples/layered-status-rings.html): Channels stacked in depth; alerts come to the front.
 - [Knob with progress bar](https://zumerlab.com/orbit/examples/knobs/knob-with-progress-bar.html): A gain knob whose arc grows from the center.
 - [240° gauge](https://zumerlab.com/orbit/examples/gauges/240-degree-gauge.html): A stepped speedometer: bands light up with the speed.
@@ -12604,24 +12604,30 @@ Source: https://zumerlab.com/orbit/examples/wireframe.html
 
 # 3D wireframe globe
 
-Six meridian rings and three parallels trace a sphere. Switch off the center disk to see what happens when the near and far lines have the same brightness.
+Drag the globe or use the arrow keys to turn it. Use + and − to zoom and Home to reset the view. Toggle the translucent center layer to see which lines pass behind it.
 
 ```html
 <div class="stage">
-  <div class="bigbang planet" role="img" aria-label="Wireframe globe with six meridian rings and three parallels">
-    <div class="gravity-spot depth outer-perspective globe">
-      <div class="orbit-12 meridian" style="--o-tilt-z: 15deg"></div>
-      <div class="orbit-12 meridian" style="--o-tilt-z: 45deg"></div>
-      <div class="orbit-12 meridian" style="--o-tilt-z: 75deg"></div>
-      <div class="orbit-12 meridian" style="--o-tilt-z: 105deg"></div>
-      <div class="orbit-12 meridian" style="--o-tilt-z: 135deg"></div>
-      <div class="orbit-12 meridian" style="--o-tilt-z: 165deg"></div>
-      <div class="orbit-12 parallel" style="--latitude: 45deg"></div>
-      <div class="orbit-12 parallel" style="--latitude: 0deg"></div>
-      <div class="orbit-12 parallel" style="--latitude: -45deg"></div>
+  <div class="bigbang planet" o-camera o-pitch="-27" aria-label="Rotatable wireframe globe">
+    <div class="model">
+      <div class="disk"></div>
+      <div class="gravity-spot depth outer-perspective globe">
+        <div class="orbit-12 meridian" style="--longitude: 15deg"></div>
+        <div class="orbit-12 meridian" style="--longitude: 45deg"></div>
+        <div class="orbit-12 meridian" style="--longitude: 75deg"></div>
+        <div class="orbit-12 meridian" style="--longitude: 105deg"></div>
+        <div class="orbit-12 meridian" style="--longitude: 135deg"></div>
+        <div class="orbit-12 meridian" style="--longitude: 165deg"></div>
+        <div class="orbit-12 parallel" style="--latitude: 45deg"></div>
+        <div class="orbit-12 parallel" style="--latitude: 0deg"></div>
+        <div class="orbit-12 parallel" style="--latitude: -45deg"></div>
+      </div>
     </div>
   </div>
-  <label class="controls"><input type="checkbox" checked> Dim the far side</label>
+  <div class="controls">
+    <span>Drag to rotate</span>
+    <label><input type="checkbox" checked> Dim the far side</label>
+  </div>
 </div>
 ```
 
@@ -12636,33 +12642,66 @@ Six meridian rings and three parallels trace a sphere. Switch off the center dis
   color: white;
 }
 .stage > .planet {
-  position: relative;
   width: min(78vw, 74vh);
   aspect-ratio: 1;
-  transform-style: preserve-3d;
+  perspective: none;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px #fffa;
+  cursor: grab;
+  user-select: none;
 }
-.stage:has(input:checked) .planet::before {
-  content: "";
+.controls { position: relative; z-index: 1; }
+.planet:active { cursor: grabbing; }
+.model {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  scale: var(--o-zoom, 1);
+}
+.disk {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: rgb(14 19 28 / 72%);
+  box-shadow: inset 0 0 0 1px #b8c4d6;
+  pointer-events: none;
 }
+.stage:has(input:checked) .disk { background: rgb(16 22 35 / 68%); }
 .globe {
   --o-depth-compensate: 0;
-  transform: rotateZ(-14deg);
+  --o-depth-duration: 0s;
+  --inclination: calc(90deg + var(--o-pitch, -27deg));
+  transform: rotateZ(-14deg) rotateX(var(--inclination));
 }
-.globe > .orbit-12 { rotate: x 69deg; border: 2px solid white; }
-.globe .meridian { --o-tilt-x: 90deg; }
+.globe > .orbit-12 {
+  border: 3px solid white;
+}
+.globe .meridian {
+  --o-tilt-x: 90deg;
+  --o-tilt-z: calc(var(--longitude) + var(--o-yaw, 0deg));
+}
 .globe .orbit-12.parallel {
   --o-force-ratio: cos(var(--latitude));
   --height: calc(50cqmin * sin(var(--latitude)));
   --o-z: calc(var(--height) / 1px);
 }
+/* WebKit can flatten the disk behind every ring. Shade the far arcs
+   at the same center plane when the depth layers are flattened. */
+@supports (background: -webkit-named-image(i)) {
+  .globe { transform: rotateZ(-14deg); }
+  .globe > .orbit-12 { rotate: x var(--inclination); }
+  .stage:has(input:checked) .disk { background: none; }
+  .meridian {
+    --direction: atan2(calc(sin(var(--o-tilt-z)) * sin(var(--inclination))), calc(-1 * cos(var(--inclination))));
+  }
+  .parallel { --cut: calc(50% - 50% * tan(var(--latitude)) / tan(var(--inclination))); }
+  .stage:has(input:checked) .orbit-12 {
+    mask: linear-gradient(var(--direction, 180deg), #fff5 var(--cut, 50%), white var(--cut, 50%));
+  }
+}
 @supports not (width: calc(1px / 1px * 1px)) {
-  .globe .orbit-12.parallel { --o-z: 0; translate: 0 0 var(--height); }
+  .globe .orbit-12.parallel { transform: translateZ(var(--height)); }
 }
 ```
 
@@ -12672,7 +12711,7 @@ Six meridian rings and three parallels trace a sphere. Switch off the center dis
 
 **Parallels.** Start with the equator at latitude 0°. At latitude φ, the ring radius is R cos(φ) and its center moves R sin(φ) along the polar axis. Try changing 45° to 70°. The ring shrinks as it approaches the pole. Keep `--o-depth-compensate` at zero so Orbit preserves that radius. Divide the height by 1px because `--o-z` takes a number of pixels.
 
-**Depth.** The disk stays at the center while the grid tilts. Both share a `preserve-3d` context. Only the disk’s background is translucent, so the front lines stay bright. In the [observatory](https://zumerlab.com/orbit/demos/observatory.html), the same grid spins inside a camera-facing satellite.
+**Depth.** The `o-camera` attribute handles dragging and keyboard input. Its yaw turns the meridians and its pitch tilts all nine rings. The disk stays at the center facing you. The disk and grid share a `preserve-3d` context. Only the disk’s background is translucent, so the front lines stay bright. In WebKit, which can flatten the layers, a gradient on each ring shades the arcs behind the same plane. In the [observatory](https://zumerlab.com/orbit/demos/observatory.html), the same grid spins inside a camera-facing satellite.
 
 Read more about [depth layers and cameras](https://zumerlab.com/orbit/craft/depth.html).
 
