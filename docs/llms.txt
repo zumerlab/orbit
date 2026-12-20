@@ -99,7 +99,7 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 - [Examples](https://zumerlab.com/orbit/examples/): Browse live Orbit examples, from a 3D observatory to clocks, dashboards, molecular models and charts. Edit their HTML, CSS and JavaScript or copy a page.
 - [Inspector](https://zumerlab.com/orbit/demos/inspector.html): Inspect the angle, radius and layout properties of Orbit satellites and vectors. Change a weight or rotate a ring to see how the layout responds.
 - [3D inspector](https://zumerlab.com/orbit/demos/spatial.html): Rotate three Orbit layouts, select an HTML satellite and compare its local coordinates with its position on screen. Copy the HTML, CSS and camera settings.
-- [Orbital observatory](https://zumerlab.com/orbit/demos/observatory.html): Drag a 3D planetary system, tilt individual orbits and explore how perspective and light affect Orbit satellites.
+- [Orbital observatory](https://zumerlab.com/orbit/demos/observatory.html): Drag a 3D planetary system, tilt individual orbits and explore wireframe planets built from tilted rings.
 - [Layout benchmark](https://zumerlab.com/orbit/demos/benchmark.html): Measure first layout and updates for 100, 500 and 2,000 Orbit vectors in your browser. Compare medians and download raw timings.
 - [Use cases](https://zumerlab.com/orbit/use-cases/): Where Orbit fits: dashboards, IoT and hardware, fitness apps, audio tools and game interfaces.
 
@@ -138,6 +138,7 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 - [Circular timer](https://zumerlab.com/orbit/examples/circular_time.html): A kitchen-style timer in HTML and CSS: turn the wheel to set it, and the numbers, ticks and time sector turn together under a fixed pointer. Built with Orbit.
 - [Donut chart](https://zumerlab.com/orbit/examples/charts/donut-chart.html): A donut chart of five arcs with values, shares printed in the band, a total in the middle and two datasets to switch between.
 - [Playground](https://zumerlab.com/orbit/demos/playground.html)
+- [3D wireframe globe](https://zumerlab.com/orbit/examples/wireframe.html): Build a wireframe globe from tilted Orbit rings. Toggle a translucent disk to compare the front and back of the grid.
 - [Layered status rings](https://zumerlab.com/orbit/examples/layered-status-rings.html): Three channels of a home stacked in depth on one radial object; an alert brings its channel to the front.
 - [Knob with progress bar](https://zumerlab.com/orbit/examples/knobs/knob-with-progress-bar.html): A gain knob from −12 to +12 dB whose arc grows from the center position, left or right, built with a ring whose range follows the value.
 - [240° gauge](https://zumerlab.com/orbit/examples/gauges/240-degree-gauge.html): A stepped speedometer on a 240° arc: fifteen bands that light up with the speed, and curved numbers over them.

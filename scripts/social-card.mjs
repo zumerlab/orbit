@@ -17,7 +17,7 @@ try {
       radial-gradient(ellipse at 89% 96%, #6838bf48, transparent 45%), #070d18; }
     .sky::before, .sky::after { mask: linear-gradient(90deg, #0001, #000 60%); }
     #system { left: 247px; top: -38px; }
-    .showcase #system .depth { --o-force: 95cqmin; }
+    .showcase #system > .depth { --o-force: 95cqmin; }
     .showcase #system .path o-arc { --o-size-ratio: .125; }
     .showcase #system .path.active o-arc { --o-fill: #72dfff; }
     .promo { position: absolute; inset: 109px auto auto 75px; color: white; }
@@ -43,7 +43,7 @@ try {
     // for the gas giant, seen almost edge-on at this camera angle.
     system.querySelector('.orbit-9 o-arc').setAttribute('value', '89');
     for (const planet of system.querySelectorAll('.planet')) {
-      planet.style.setProperty('--o-size-ratio', 1.24 * planet.style.getPropertyValue('--o-size-ratio'));
+      planet.style.setProperty('--o-size-ratio', 1.64 * planet.style.getPropertyValue('--o-size-ratio'));
     }
     document.body.insertAdjacentHTML('beforeend', `
       <div class="promo">

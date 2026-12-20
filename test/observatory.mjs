@@ -55,6 +55,13 @@ try {
   assert.equal(await text('zoom'), '100%');
   assert.deepEqual(await position(selected), start);
 
+  const globe = page.locator('.portrait .globe');
+  assert.equal(await sky.locator('.planet .globe').count(), 4);
+  assert.equal(await globe.locator('.meridian').count(), 4);
+  assert.equal(await globe.locator('.parallel').count(), 5);
+  const rotation = () => globe.evaluate(el => getComputedStyle(el).getPropertyValue('--spin'));
+  const still = await rotation();
+
   // Movement starts only after a request, even with reduced motion enabled.
   await page.selectOption('#speed', '2');
   await page.locator('#play').click();
@@ -64,9 +71,20 @@ try {
   }, start);
   await page.locator('#play').click();
   await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.ready)));
+  assert.equal(await rotation(), still, 'reduced motion keeps the globe still');
   const paused = await position(selected);
   await page.waitForTimeout(150);
   assert.deepEqual(await position(selected), paused);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.locator('#play').click();
+  await page.waitForFunction(initial =>
+    getComputedStyle(document.querySelector('.portrait .globe')).getPropertyValue('--spin') !== initial, still);
+  await page.locator('#play').click();
+  await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.ready)));
+  const stopped = await rotation();
+  await page.waitForTimeout(150);
+  assert.equal(await rotation(), stopped, 'pause also stops the spin');
 
   await page.setViewportSize({ width: 360, height: 780 });
   await page.locator('#labels').uncheck();

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Analytics, cookie consent and events for zumerlab.com -->
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D wireframe globe · Orbit</title>
+  <link rel="canonical" href="https://zumerlab.com/orbit/examples/wireframe.html">
+  <meta name="description" content="Build a wireframe globe from tilted Orbit rings. Toggle a translucent disk to compare the front and back of the grid.">
+  <link rel="icon" href="../brand/favicon.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/accent.js"></script>
+</head>
+<body>
+<header data-site-head></header>
+<div class="site">
+  <nav class="site-nav" data-site-nav></nav>
+  <main class="page">
+    <article class="prose">
+<h1>3D wireframe globe</h1>
+<p class="lede">Six rings trace a sphere. Switch off the center disk to see what happens when the near and far lines have the same brightness.</p>
+<figure class="example" data-height="330">
+  <script type="text/plain" data-html>
+<div class="stage">
+  <div class="bigbang planet" role="img" aria-label="Wireframe globe with three meridian rings and three parallels">
+    <div class="gravity-spot depth outer-perspective globe">
+      <div class="orbit-12 meridian" style="--o-tilt-z: 30deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 90deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 150deg"></div>
+      <div class="orbit-12 parallel" style="--latitude: 45deg"></div>
+      <div class="orbit-12 parallel" style="--latitude: 0deg"></div>
+      <div class="orbit-12 parallel" style="--latitude: -45deg"></div>
+    </div>
+  </div>
+  <label class="controls"><input type="checkbox" checked> Dim the far side</label>
+</div>
+  </script>
+  <script type="text/plain" data-css>
+.stage {
+  display: grid;
+  place-items: center;
+  grid-template-rows: 1fr auto;
+  min-height: 100vh;
+  padding: 12px;
+  background: #101623;
+  color: white;
+}
+.stage > .planet {
+  position: relative;
+  width: min(78vw, 74vh);
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #fffa;
+}
+.stage:has(input:checked) .planet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgb(14 19 28 / 72%);
+}
+.globe {
+  --o-depth-compensate: 0;
+  transform: rotateZ(-14deg);
+}
+.globe > .orbit-12 { rotate: x 69deg; border: 2px solid white; }
+.globe .meridian { --o-tilt-x: 90deg; }
+.globe .orbit-12.parallel {
+  --o-force-ratio: cos(var(--latitude));
+  --height: calc(50cqmin * sin(var(--latitude)));
+  --o-z: calc(var(--height) / 1px);
+}
+@supports not (width: calc(1px / 1px * 1px)) {
+  .globe .orbit-12.parallel { --o-z: 0; translate: 0 0 var(--height); }
+}
+  </script>
+</figure>
+<h2>From rings to a sphere</h2>
+<p><strong>Meridians.</strong> Turn each ring upright with <code>--o-tilt-x</code>. Rotate it around the local Z axis with <code>--o-tilt-z</code>. Each full circle connects both poles. Change 30° to 60° to move just one ring.</p>
+<p><strong>Parallels.</strong> Start with the equator at latitude 0°. At latitude φ, the ring radius is R cos(φ) and its center moves R sin(φ) along the polar axis. Try changing 45° to 70°. The ring shrinks as it approaches the pole. Keep <code>--o-depth-compensate</code> at zero so Orbit preserves that radius. Divide the height by 1px because <code>--o-z</code> takes a number of pixels.</p>
+<p><strong>Depth.</strong> The disk stays at the center while the grid tilts. Both share a <code>preserve-3d</code> context. Only the disk’s background is translucent, so the front lines stay bright. In the <a href="../demos/observatory.html">observatory</a>, the same grid spins inside a camera-facing satellite.</p>
+<p>Read more about <a href="../craft/depth.html">depth layers and cameras</a>.</p>
+    </article>
+    <nav data-pager></nav>
+  </main>
+</div>
+<script src="../assets/site.js" data-root="../"></script>
+</body>
+</html>

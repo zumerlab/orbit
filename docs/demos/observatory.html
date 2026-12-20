@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Orbital observatory · Orbit</title>
-  <meta name="description" content="Drag a 3D planetary system, tilt individual orbits and explore how perspective and light affect Orbit satellites.">
+  <meta name="description" content="Drag a 3D planetary system, tilt individual orbits and explore wireframe planets built from tilted rings.">
   <link rel="canonical" href="https://zumerlab.com/orbit/demos/observatory.html">
   <link rel="icon" href="../brand/favicon.svg">
   <link rel="stylesheet" href="../assets/site.css">
@@ -45,6 +45,21 @@
     </div>
   </div>
 
+  <template id="globe">
+    <span class="gravity-spot depth outer-perspective globe" aria-hidden="true">
+      <!-- Meridians share the polar axis. Parallels sit above and below the equator. -->
+      <span class="orbit-12 meridian" style="--o-tilt-z: 20deg"></span>
+      <span class="orbit-12 meridian" style="--o-tilt-z: 65deg"></span>
+      <span class="orbit-12 meridian" style="--o-tilt-z: 110deg"></span>
+      <span class="orbit-12 meridian" style="--o-tilt-z: 155deg"></span>
+      <span class="orbit-12 parallel" style="--latitude: 60deg"></span>
+      <span class="orbit-12 parallel" style="--latitude: 30deg"></span>
+      <span class="orbit-12 parallel" style="--latitude: 0deg"></span>
+      <span class="orbit-12 parallel" style="--latitude: -30deg"></span>
+      <span class="orbit-12 parallel" style="--latitude: -60deg"></span>
+    </span>
+  </template>
+
   <section class="console" aria-label="Planetary system">
     <div class="sky">
       <div class="view-data">
@@ -67,33 +82,33 @@
           <div class="orbit-4 path" style="--o-tilt-x: 34deg; --o-tilt-y: 8deg; --bearing: 271deg; --period: 16s">
             <o-arc value="92" start="4"></o-arc>
             <div class="vector" o-repeat="24"></div>
-            <button class="satellite orbit-lit planet" style="--o-size-ratio: 1.2; --o-material: #ff8c57; --o-z: 0"
+            <button class="satellite orbit-billboard planet" style="--o-size-ratio: 1.2; --o-z: 0"
                     data-type="Rocky world" aria-pressed="false">
-              <span class="capsule ember"><span class="tag">Ember</span></span>
+              <span class="capsule"><span class="tag">Ember</span></span>
             </button>
           </div>
           <div class="orbit-7 path active" style="--o-tilt-x: 41deg; --o-tilt-y: 21deg; --bearing: 146deg; --period: 28s">
             <o-arc value="92" start="4"></o-arc>
             <div class="vector" o-repeat="36"></div>
-            <button class="satellite orbit-lit planet" style="--o-size-ratio: 1.95; --o-material: #41bdff; --o-z: 0"
+            <button class="satellite orbit-billboard planet" style="--o-size-ratio: 1.95; --o-z: 0"
                     data-type="Ocean world" aria-pressed="true">
-              <span class="capsule nerea"><span class="tag">Nerea</span></span>
+              <span class="capsule"><span class="tag">Nerea</span></span>
             </button>
           </div>
           <div class="orbit-9 path" style="--o-tilt-x: 65deg; --o-tilt-y: -27deg; --bearing: 225deg; --period: 44s">
             <o-arc value="92" start="4"></o-arc>
             <div class="vector" o-repeat="48"></div>
-            <button class="satellite orbit-lit planet" style="--o-size-ratio: 2.35; --o-material: #fbc18b; --o-z: 0"
+            <button class="satellite orbit-billboard planet" style="--o-size-ratio: 2.35; --o-z: 0"
                     data-type="Gas giant" aria-pressed="false">
-              <span class="capsule vesper"><span class="tag">Vesper</span></span>
+              <span class="capsule"><span class="tag">Vesper</span></span>
             </button>
           </div>
           <div class="orbit-12 path" style="--o-tilt-x: 54deg; --o-tilt-y: 8deg; --bearing: 66deg; --period: 62s">
             <o-arc value="96" start="2"></o-arc>
             <div class="vector" o-repeat="60"></div>
-            <button class="satellite orbit-lit planet" style="--o-size-ratio: 1.45; --o-material: #b2a4ff; --o-z: 0"
+            <button class="satellite orbit-billboard planet" style="--o-size-ratio: 1.45; --o-z: 0"
                     data-type="Ice giant" aria-pressed="false">
-              <span class="capsule iris"><span class="tag">Iris</span></span>
+              <span class="capsule"><span class="tag">Iris</span></span>
             </button>
           </div>
         </div>
@@ -126,8 +141,8 @@
         <div class="bigbang portrait" aria-hidden="true">
           <div class="gravity-spot depth">
             <div class="orbit-0" style="--o-size-ratio: 24">
-              <div class="satellite at-center orbit-lit planet">
-                <div class="capsule nerea"></div>
+              <div class="satellite at-center orbit-billboard planet">
+                <div class="capsule"></div>
               </div>
             </div>
           </div>
@@ -163,8 +178,10 @@
   <details class="guide">
     <summary>How the observatory works</summary>
     <p>The four planets are fictional. Each <code>.orbit-N</code> sets a radius around the star. The X and Y sliders tilt that plane with <code>--o-tilt-x</code> and <code>--o-tilt-y</code>. Planet depth offsets only the selected satellite along its local Z axis with <code>--o-z</code>.</p>
-    <p>Play advances <code>--o-from</code> at a different rate on each ring. The <code>orbit-lit</code> satellites face the camera and respond to a common light. Change the view to see which paths pass in front of the star.</p>
+    <p>Each planet contains a second set of rings. Turn a ring upright with <code>--o-tilt-x</code> and rotate it around the poles with <code>--o-tilt-z</code> to draw a meridian. For a parallel at latitude φ, shrink the radius to R cos(φ) and move the ring along the polar axis by R sin(φ) with <code>--o-z</code>.</p>
+    <p>Play advances <code>--o-from</code> at a different rate on each ring. Each <code>orbit-billboard</code> faces the camera while its globe spins around its own tilted axis. The speed control changes only the orbital period. Change the view to see which paths pass in front of the star.</p>
     <p id="keys">Focus the sky and use the arrow keys to rotate, + and − to zoom, and Home to reset the camera. Use Previous and Next to select a planet even when it is hidden.</p>
+    <p>The translucent disk stays inside the camera-facing capsule at Z = 0. It dims only the wires behind it. <a href="../examples/wireframe.html">Edit a six-ring globe and toggle the disk</a>.</p>
     <nav aria-label="Observatory resources">
       <a href="../craft/depth.html">Depth layers</a>
       <a href="observatory.css">Styles</a>

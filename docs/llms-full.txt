@@ -5436,6 +5436,10 @@ document.addEventListener('pointerleave', () => {
 });
 ```
 
+## Draw a wireframe sphere
+
+In the [editable wireframe globe](https://zumerlab.com/orbit/examples/wireframe.html), three upright rings meet at the poles. Three more lie parallel to the equator. Toggle the disk at the center to see how it separates the two halves of each ring.
+
 ## Perspective from an ancestor
 
 By default the `.depth` element owns the perspective. To tilt the whole object, as above, an ancestor has to own it instead: add `outer-perspective` next to `depth`, give the ancestor a `perspective`, and set `--o-perspective` to the same number so layers still keep their apparent size. Elements between that ancestor and `.depth` need `transform-style: preserve-3d`; a `.bigbang` that holds the `.depth` element gets it automatically.
@@ -9671,6 +9675,7 @@ Source: https://zumerlab.com/orbit/examples/
 - [Donut chart](https://zumerlab.com/orbit/examples/charts/donut-chart.html): Five arcs with values, and two weeks to switch.
 - [Playground](https://zumerlab.com/orbit/demos/playground.html): Change the geometry and read the resulting HTML.
 -
+- [3D wireframe globe](https://zumerlab.com/orbit/examples/wireframe.html): Build a sphere with six rings and dim the far side with a translucent disk.
 - [Layered status rings](https://zumerlab.com/orbit/examples/layered-status-rings.html): Channels stacked in depth; alerts come to the front.
 - [Knob with progress bar](https://zumerlab.com/orbit/examples/knobs/knob-with-progress-bar.html): A gain knob whose arc grows from the center.
 - [240° gauge](https://zumerlab.com/orbit/examples/gauges/240-degree-gauge.html): A stepped speedometer: bands light up with the speed.
@@ -9875,9 +9880,13 @@ Planet depth
 How the observatory works
 The four planets are fictional. Each `.orbit-N` sets a radius around the star. The X and Y sliders tilt that plane with `--o-tilt-x` and `--o-tilt-y`. Planet depth offsets only the selected satellite along its local Z axis with `--o-z`.
 
-Play advances `--o-from` at a different rate on each ring. The `orbit-lit` satellites face the camera and respond to a common light. Change the view to see which paths pass in front of the star.
+Each planet contains a second set of rings. Turn a ring upright with `--o-tilt-x` and rotate it around the poles with `--o-tilt-z` to draw a meridian. For a parallel at latitude φ, shrink the radius to R cos(φ) and move the ring along the polar axis by R sin(φ) with `--o-z`.
+
+Play advances `--o-from` at a different rate on each ring. Each `orbit-billboard` faces the camera while its globe spins around its own tilted axis. The speed control changes only the orbital period. Change the view to see which paths pass in front of the star.
 
 Focus the sky and use the arrow keys to rotate, + and − to zoom, and Home to reset the camera. Use Previous and Next to select a planet even when it is hidden.
+
+The translucent disk stays inside the camera-facing capsule at Z = 0. It dims only the wires behind it. [Edit a six-ring globe and toggle the disk](https://zumerlab.com/orbit/examples/wireframe.html).
 
 Enable JavaScript for the camera and planet controls.
 
@@ -12588,6 +12597,81 @@ The track spans 270°. At 50%, the bar covers 135°.
 ```
 
 [The universe model](https://zumerlab.com/orbit/demos/00-universe.html)[Team map](https://zumerlab.com/orbit/demos/07-satellites.html)[Nested systems](https://zumerlab.com/orbit/demos/08-nested-orbits.html)[Donut](https://zumerlab.com/orbit/demos/02-donut-multilayer.html)
+
+---
+
+Source: https://zumerlab.com/orbit/examples/wireframe.html
+
+# 3D wireframe globe
+
+Six rings trace a sphere. Switch off the center disk to see what happens when the near and far lines have the same brightness.
+
+```html
+<div class="stage">
+  <div class="bigbang planet" role="img" aria-label="Wireframe globe with three meridian rings and three parallels">
+    <div class="gravity-spot depth outer-perspective globe">
+      <div class="orbit-12 meridian" style="--o-tilt-z: 30deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 90deg"></div>
+      <div class="orbit-12 meridian" style="--o-tilt-z: 150deg"></div>
+      <div class="orbit-12 parallel" style="--latitude: 45deg"></div>
+      <div class="orbit-12 parallel" style="--latitude: 0deg"></div>
+      <div class="orbit-12 parallel" style="--latitude: -45deg"></div>
+    </div>
+  </div>
+  <label class="controls"><input type="checkbox" checked> Dim the far side</label>
+</div>
+```
+
+```css
+.stage {
+  display: grid;
+  place-items: center;
+  grid-template-rows: 1fr auto;
+  min-height: 100vh;
+  padding: 12px;
+  background: #101623;
+  color: white;
+}
+.stage > .planet {
+  position: relative;
+  width: min(78vw, 74vh);
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #fffa;
+}
+.stage:has(input:checked) .planet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgb(14 19 28 / 72%);
+}
+.globe {
+  --o-depth-compensate: 0;
+  transform: rotateZ(-14deg);
+}
+.globe > .orbit-12 { rotate: x 69deg; border: 2px solid white; }
+.globe .meridian { --o-tilt-x: 90deg; }
+.globe .orbit-12.parallel {
+  --o-force-ratio: cos(var(--latitude));
+  --height: calc(50cqmin * sin(var(--latitude)));
+  --o-z: calc(var(--height) / 1px);
+}
+@supports not (width: calc(1px / 1px * 1px)) {
+  .globe .orbit-12.parallel { --o-z: 0; translate: 0 0 var(--height); }
+}
+```
+
+## From rings to a sphere
+
+**Meridians.** Turn each ring upright with `--o-tilt-x`. Rotate it around the local Z axis with `--o-tilt-z`. Each full circle connects both poles. Change 30° to 60° to move just one ring.
+
+**Parallels.** Start with the equator at latitude 0°. At latitude φ, the ring radius is R cos(φ) and its center moves R sin(φ) along the polar axis. Try changing 45° to 70°. The ring shrinks as it approaches the pole. Keep `--o-depth-compensate` at zero so Orbit preserves that radius. Divide the height by 1px because `--o-z` takes a number of pixels.
+
+**Depth.** The disk stays at the center while the grid tilts. Both share a `preserve-3d` context. Only the disk’s background is translucent, so the front lines stay bright. In the [observatory](https://zumerlab.com/orbit/demos/observatory.html), the same grid spins inside a camera-facing satellite.
+
+Read more about [depth layers and cameras](https://zumerlab.com/orbit/craft/depth.html).
 
 ---
 
