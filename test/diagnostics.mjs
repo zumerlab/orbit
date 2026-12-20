@@ -122,7 +122,7 @@ for (const name of browsers) {
       `<div class="orbit-8 ${cls}" style="${styles}">${label('One')}${label('Two')}</div>`;
     await fixture(system(shape('sphere helix', '--o-tilt-x:15px'), ''));
     assert.deepEqual(warnings, [], 'misplaced shapes are quiet outside developer mode');
-    for (const cls of ['sphere', 'helix']) {
+    for (const cls of ['sphere', 'helix', 'cube']) {
       await fixture(system(shape(cls)));
       assert(warnings.some(message => message.includes('.' + cls) && message.includes('.gravity-spot.depth')));
     }

@@ -94,19 +94,23 @@ export function boxIssues(items, box, report) {
   if (pair) report('overlap', pair);
 }
 
+const spatialShapes = ['sphere', 'helix', 'cube'];
+
 // Check the authored 3D controls, never the camera's current orientation.
 function checkDepth(ring) {
   const spot = ring.parentElement;
   const depth = spot.classList.contains('depth');
-  const shape = ring.matches('.sphere:not([o-layout]),[o-layout=sphere]') ? '.sphere' : ring.matches('.helix:not([o-layout]),[o-layout=helix]') ? '.helix' : '';
-  if (shape && !depth) {
+  const shapes = spatialShapes.filter(name => ring.classList.contains(name));
+  const layout = ring.getAttribute('o-layout');
+  if (!depth && spatialShapes.includes(layout ?? shapes[0])) {
+    const shape = layout ? `o-layout="${layout}"` : '.' + shapes[0];
     warnOnce(ring, 'shape-depth', `${shape} on .${lane(ring)} needs a .gravity-spot.depth parent. Add .depth to the gravity spot.`);
   }
-  if (ring.matches('.sphere.helix')) {
-    warnOnce(ring, 'shape-conflict', `.${lane(ring)} has both .sphere and .helix. Choose one satellite layout per ring.`);
+  if (shapes.length > 1) {
+    warnOnce(ring, 'shape-conflict', `.${lane(ring)} has both .${shapes[0]} and .${shapes[1]}. Choose one satellite layout per ring.`);
   }
-  if (spot.matches('.sphere, .helix') || (depth && ring.querySelector(':scope > .satellite:is(.sphere, .helix)'))) {
-    warnOnce(spot, 'shape-placement', 'Put .sphere or .helix on a ring such as .orbit-8 inside .gravity-spot.depth.');
+  if (spot.matches('.sphere, .helix, .cube') || (depth && ring.querySelector(':scope > .satellite:is(.sphere, .helix, .cube)'))) {
+    warnOnce(spot, 'shape-placement', 'Put .sphere, .helix or .cube on a ring such as .orbit-8 inside .gravity-spot.depth.');
   }
 
   const view = ring.ownerDocument.defaultView;

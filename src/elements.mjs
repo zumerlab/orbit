@@ -4,7 +4,7 @@
 const shapes = ['none', 'rounded', 'circle', 'circle-a', 'circle-b', 'bullet', 'arrow', 'slash', 'backslash', 'zigzag'];
 
 const layouts = [
-  'orbit', 'flex', 'ring', 'grid', 'list', 'fit', 'force', 'sphere', 'helix', 'spiral',
+  'orbit', 'flex', 'ring', 'grid', 'list', 'fit', 'force', 'sphere', 'cube', 'helix', 'spiral',
   'logarithmic', 'superellipse', 'torus', 'fibonacci', 'bezier', 'path',
 ];
 

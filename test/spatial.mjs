@@ -28,6 +28,7 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
             <div class="vector" style="--o-z:-32"></div>
           </div>
           <div class="orbit-4 helix ccw"><div class="satellite"></div></div>
+          <div class="orbit-9" o-layout="cube"><i class="satellite" o-repeat="27"></i></div>
           <div class="orbit-3"><o-arc value="40"></o-arc></div>
         </div>
       </div>
@@ -59,6 +60,15 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
       near((p.angle + .01) % 360, (i * 90) % 360);
     }
     near((await points('.orbit-4 .satellite'))[0].z, 0);
+    const cube = page.locator('.orbit-9');
+    const cells = () => points('.orbit-9 > .satellite');
+    const lattice = await cells();
+    assert.equal(lattice.length, 27);
+    for (const [i, p] of lattice.entries()) {
+      near(p.x, (i % 3 - 1) * 120);
+      near(p.z, (Math.floor(i / 3) % 3 - 1) * 120);
+      near(p.y, (1 - Math.floor(i / 9)) * 120);
+    }
     const lane = await points('.orbit-10 > *');
     assert.deepEqual(lane.map(p => p.z), [20, -110, 0, -32], 'item Z is local to the layer');
     near(lane[1].angle, 216);
@@ -114,8 +124,45 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     near(last.z, 75);
     near(last.radius, 60);
     near(last.angle, 180);
+    near((await cells())[0].x, -60);
+
+    // The swarm uses three formations on the same satellites, without a layout
+    // switch at each keyframe. The attribute still controls the resting pose.
+    await cube.evaluate(ring => {
+      ring.classList.add('cube');
+      ring.setAttribute('o-layout', 'sphere');
+      ring.style.setProperty('--o-cube-step', '10px');
+      ring.firstElementChild.setAttribute('o-repeat', '216');
+    });
+    await ready();
+    const resting = await cells();
+    for (const p of resting) near(Math.hypot(p.x, p.y, p.z), 90);
+    await page.addStyleTag({ content: '.orbit-9 > i { transform: var(--o-sphere) }' });
+    assert.deepEqual(await cells(), resting);
+    await page.addStyleTag({ content: '.orbit-9 > i { transform: var(--o-cube); opacity: var(--o-cube-edge) }' });
+    const drones = await cells();
+    assert.equal(new Set(drones.map(p => [p.x, p.y, p.z].join())).size, 216);
+    near(drones[0].x, -25);
+    near(drones.at(-1).y, -25);
+    assert.equal(await cube.locator('i').evaluateAll(items =>
+      items.filter(item => getComputedStyle(item).opacity === '1').length), 56);
+    // An unfolded column occupies a 3 by 2 patch directly below it.
+    await page.addStyleTag({ content: '.orbit-9 > i { transform: var(--o-cube-grid) }' });
+    const floor = await cells();
+    assert.equal(new Set(floor.map(p => p.x)).size, 18);
+    assert.equal(new Set(floor.map(p => p.z)).size, 12);
+    for (const [i, p] of floor.entries()) {
+      near(p.x, drones[i].x * 3 + (Math.floor(i / 36) % 3 - 1) * 10);
+      near(p.z, drones[i].z * 3 + (Math.floor(i / 108) - .5) * 15);
+      near(p.y, 0);
+    }
+    await cube.evaluate(ring => ring.style.setProperty('--o-cube-grid-size', '90px'));
+    near((await cells())[0].x, floor[0].x / 2);
+    await cube.evaluate(ring => ring.classList.remove('cube'));
+    await ready();
+    assert.equal(await page.locator('[style*="--o-layout-cube-"]').count(), 0);
     assert.deepEqual(errors, []);
-    console.log(name + ': sphere, helix, independent depths, tilt, lighting and camera projection passed');
+    console.log(name + ': sphere, cube, helix, independent depths, tilt, lighting and camera projection passed');
   } finally {
     await browser.close();
   }

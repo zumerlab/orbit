@@ -1630,6 +1630,30 @@ o-progress {
     calc(var(--o-surface-radius) * var(--o-latitude-radius) * cos(var(--o-from) + var(--o-angle-composite))),
     calc(var(--o-surface-radius) * var(--o-latitude-radius) * sin(var(--o-from) + var(--o-angle-composite)))
   );
+  --o-sphere: var(--o-lift) var(--o-transform);
+}
+
+:where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)):where(.cube, [o-layout=cube]) > .satellite:where(:not(.at-center, .at-value)) {
+  --o-cube-x: var(--o-layout-cube-x, 0);
+  --o-cube-z: var(--o-layout-cube-z, 0);
+  --o-cube-level: var(--o-layout-cube-level, 0);
+  --o-cube-edge: var(--o-layout-cube-edge, 0);
+  --o-cube-y: calc((var(--o-layout-cube-side, 1) - 1) / 2 - var(--o-cube-level));
+  --o-cube-cell: var(--o-cube-step, calc(var(--o-diameter) / var(--o-layout-cube-side, 1)));
+  --o-cube-grid: translate3d(
+    calc(var(--o-layout-cube-grid-x, 0) * var(--o-cube-grid-size, var(--o-diameter))),
+    0,
+    calc(var(--o-layout-cube-grid-z, 0) * var(--o-cube-grid-size, var(--o-diameter)))
+  );
+  --o-cube: translate3d(
+    calc(var(--o-cube-x) * var(--o-cube-cell)),
+    calc(var(--o-cube-y) * var(--o-cube-cell)),
+    calc(var(--o-cube-z) * var(--o-cube-cell))
+  );
+}
+
+:where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)):where(.cube:not([o-layout]), [o-layout=cube]) > .satellite:where(:not(.at-center, .at-value)) {
+  --o-transform: var(--o-cube);
 }
 
 :where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)):where(.helix:not([o-layout]), [o-layout=helix]) > .satellite:where(:not(.at-center, .at-value)) {

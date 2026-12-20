@@ -5,7 +5,7 @@ import { composedClosest, orbitNumber, warnOnce } from './orbit-dom.js';
 import { registerProperties } from './orbit-properties.js';
 import { expandRepeats } from './orbit-repeat.js';
 import { boxIssues, checkCollisions } from './orbit-diagnostics.js';
-import { bindControls, releaseControls, syncControls, configureLayout } from './orbit-controls.js';
+import { bindControls, releaseControls, syncControls, configureLayout, releaseCube } from './orbit-controls.js';
 import { updatePaths, disposePaths, samples } from './orbit-paths.js';
 import { updateFit, disposeFit } from './orbit-fit.js';
 import { updateForces, disposeForces } from './orbit-forces.js';
@@ -218,6 +218,7 @@ function releaseRing(state, ring) {
   const owner = layoutOwner(ring);
   if (owner !== state && owner?.rings.has(ring)) return;
   ring.removeAttribute('data-orbit-ring');
+  if (ring.style.getPropertyValue('--o-layout-cube-side')) releaseCube(ring);
   for (const name of ['--o-layout-number', '--o-layout-angle']) ring.style.removeProperty(name);
 }
 

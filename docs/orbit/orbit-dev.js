@@ -1,6 +1,6 @@
 /*
 * orbit
-* v.3.1.0
+* v.3.2.0
 * Author Juan Martin Muda - Zumerlab
 * License MIT
 */
@@ -341,7 +341,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const fit = (_a2 = state.fit) == null ? void 0 : _a2.members.get(ring);
     if (!visible(rect) || rect.right < 0 || rect.bottom < 0 || rect.left > state.view.innerWidth || rect.top > state.view.innerHeight) return;
     const spatial = !direct && !!helpers.composedClosest(ring, ".depth, .orbit-camera");
-    const layout = ring.getAttribute("o-layout") || (fit ? "fit" : ring.matches(".helix") ? "helix" : ring.matches(".sphere") ? "sphere" : "ring");
+    const layout = ring.getAttribute("o-layout") || (fit ? "fit" : ring.matches(".helix") ? "helix" : ring.matches(".sphere") ? "sphere" : ring.matches(".cube") ? "cube" : "ring");
     if (fit == null ? void 0 : fit.reason) {
       layer.box(rect, ink.issue, "fallback");
       layer.label(middle(rect).x, rect.bottom + 5, ["Flexbox fallback", reasons[fit.reason], spacing(fit.space)], ink.issue, "reason");
@@ -371,7 +371,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         "curve",
         true
       );
-    } else if (!fit && !["grid", "list", "force", "sphere", "helix", "torus", "fibonacci"].includes(layout)) {
+    } else if (!fit && !["grid", "list", "force", "sphere", "cube", "helix", "torus", "fibonacci"].includes(layout)) {
       lane(rx, ry);
     }
     const radii = /* @__PURE__ */ new Set();

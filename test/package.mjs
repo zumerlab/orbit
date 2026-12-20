@@ -72,7 +72,7 @@ try {
     assert.ok(manifest.modules[0].declarations[0].attributes.some(a => a.name === 'o-repeat'));
     assert.deepEqual(options('o-direction'), ['ccw', 'cw']);
     assert.deepEqual(options('o-layout'), [
-      'bezier', 'fibonacci', 'fit', 'flex', 'force', 'grid', 'helix', 'list', 'logarithmic', 'orbit',
+      'bezier', 'cube', 'fibonacci', 'fit', 'flex', 'force', 'grid', 'helix', 'list', 'logarithmic', 'orbit',
       'path', 'ring', 'sphere', 'spiral', 'superellipse', 'torus',
     ]);
     for (const name of ['o-paused', 'o-camera']) {

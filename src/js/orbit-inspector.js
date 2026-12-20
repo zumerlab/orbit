@@ -113,7 +113,7 @@ function drawRing(ctx, ring, direct) {
       rect.left > state.view.innerWidth || rect.top > state.view.innerHeight) return;
   const spatial = !direct && !!helpers.composedClosest(ring, '.depth, .orbit-camera');
   const layout = ring.getAttribute('o-layout') || (fit ? 'fit' : ring.matches('.helix') ? 'helix' :
-    ring.matches('.sphere') ? 'sphere' : 'ring');
+    ring.matches('.sphere') ? 'sphere' : ring.matches('.cube') ? 'cube' : 'ring');
   if (fit?.reason) {
     layer.box(rect, ink.issue, 'fallback');
     layer.label(middle(rect).x, rect.bottom + 5, ['Flexbox fallback', reasons[fit.reason], spacing(fit.space)], ink.issue, 'reason');
@@ -140,7 +140,7 @@ function drawRing(ctx, ring, direct) {
     const points = trace(helpers.samples, ring, state.paths.get(ring));
     layer.path(line(points.map(([angle, k]) => point(start + direction * angle, rx * k, ry * k)), project),
       ink.lane, 'curve', true);
-  } else if (!fit && !['grid', 'list', 'force', 'sphere', 'helix', 'torus', 'fibonacci'].includes(layout)) {
+  } else if (!fit && !['grid', 'list', 'force', 'sphere', 'cube', 'helix', 'torus', 'fibonacci'].includes(layout)) {
     lane(rx, ry);
   }
   const radii = new Set();

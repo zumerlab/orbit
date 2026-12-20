@@ -91,8 +91,15 @@ export function syncControls(state, scan, source) {
   }
 }
 
-const modes = new Set(['ring', 'grid', 'list', 'fit', 'force', 'sphere', 'helix', 'spiral',
+const modes = new Set(['ring', 'grid', 'list', 'fit', 'force', 'sphere', 'cube', 'helix', 'spiral',
   'logarithmic', 'superellipse', 'torus', 'fibonacci', 'bezier', 'path']);
+
+export function releaseCube(ring) {
+  ring.style.removeProperty('--o-layout-cube-side');
+  for (const mark of ring.children) {
+    for (const axis of ['x', 'z', 'level', 'edge', 'grid-x', 'grid-z']) mark.style.removeProperty('--o-layout-cube-' + axis);
+  }
+}
 
 export function configureLayout(ring, marks, write) {
   const layout = ring.getAttribute('o-layout');
@@ -102,6 +109,29 @@ export function configureLayout(ring, marks, write) {
     const time = /^(?:\d*\.)?\d+(?:ms|s)$/.test(transition) ? transition : '500ms';
     write(ring, '--o-layout-duration', time);
   } else if (ring.style.getPropertyValue('--o-layout-duration')) ring.style.removeProperty('--o-layout-duration');
+  if (layout === 'cube' || ring.classList.contains('cube')) {
+    // Fill X, then Z, then rise one level. Keep cell units independent of
+    // the ring size so CSS can resize or animate the same points.
+    const cells = marks.filter(mark => !mark.matches('.at-center, .at-value'));
+    const side = Math.ceil(Math.cbrt(cells.length || 1));
+    const center = (side - 1) / 2;
+    // Unfold each vertical stack into its own patch of the XZ plane.
+    const columns = Math.ceil(Math.sqrt(side));
+    const rows = Math.ceil(side / columns);
+    write(ring, '--o-layout-cube-side', side);
+    cells.forEach((mark, i) => {
+      const x = i % side - center;
+      const z = Math.floor(i / side) % side - center;
+      const level = Math.floor(i / (side * side));
+      const faces = [x, z, center - level].filter(v => Math.abs(v) === center).length;
+      write(mark, '--o-layout-cube-x', x);
+      write(mark, '--o-layout-cube-z', z);
+      write(mark, '--o-layout-cube-level', level);
+      write(mark, '--o-layout-cube-grid-x', (x + (level % columns + .5) / columns - .5) / side);
+      write(mark, '--o-layout-cube-grid-z', (z + (Math.floor(level / columns) + .5) / rows - .5) / side);
+      write(mark, '--o-layout-cube-edge', faces >= 2 ? 1 : 0);
+    });
+  } else if (ring.style.getPropertyValue('--o-layout-cube-side')) releaseCube(ring);
   if (layout === 'grid' || layout === 'list') {
     marks = marks.filter(mark => !mark.matches('.at-center, .at-value'));
     const n = Math.max(1, marks.length);

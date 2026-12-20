@@ -1,6 +1,6 @@
 /*
 * orbit
-* v.3.1.0
+* v.3.2.0
 * Author Juan Martin Muda - Zumerlab
 * License MIT
 */
@@ -209,18 +209,21 @@
     const pair = firstOverlap(items, overlaps);
     if (pair) report("overlap", pair);
   }
+  var spatialShapes = ["sphere", "helix", "cube"];
   function checkDepth(ring) {
     const spot = ring.parentElement;
     const depth = spot.classList.contains("depth");
-    const shape = ring.matches(".sphere:not([o-layout]),[o-layout=sphere]") ? ".sphere" : ring.matches(".helix:not([o-layout]),[o-layout=helix]") ? ".helix" : "";
-    if (shape && !depth) {
+    const shapes = spatialShapes.filter((name) => ring.classList.contains(name));
+    const layout2 = ring.getAttribute("o-layout");
+    if (!depth && spatialShapes.includes(layout2 != null ? layout2 : shapes[0])) {
+      const shape = layout2 ? `o-layout="${layout2}"` : "." + shapes[0];
       warnOnce(ring, "shape-depth", `${shape} on .${lane(ring)} needs a .gravity-spot.depth parent. Add .depth to the gravity spot.`);
     }
-    if (ring.matches(".sphere.helix")) {
-      warnOnce(ring, "shape-conflict", `.${lane(ring)} has both .sphere and .helix. Choose one satellite layout per ring.`);
+    if (shapes.length > 1) {
+      warnOnce(ring, "shape-conflict", `.${lane(ring)} has both .${shapes[0]} and .${shapes[1]}. Choose one satellite layout per ring.`);
     }
-    if (spot.matches(".sphere, .helix") || depth && ring.querySelector(":scope > .satellite:is(.sphere, .helix)")) {
-      warnOnce(spot, "shape-placement", "Put .sphere or .helix on a ring such as .orbit-8 inside .gravity-spot.depth.");
+    if (spot.matches(".sphere, .helix, .cube") || depth && ring.querySelector(":scope > .satellite:is(.sphere, .helix, .cube)")) {
+      warnOnce(spot, "shape-placement", "Put .sphere, .helix or .cube on a ring such as .orbit-8 inside .gravity-spot.depth.");
     }
     const view = ring.ownerDocument.defaultView;
     const style = view.getComputedStyle(ring);
@@ -371,6 +374,7 @@
     "fit",
     "force",
     "sphere",
+    "cube",
     "helix",
     "spiral",
     "logarithmic",
@@ -380,6 +384,12 @@
     "bezier",
     "path"
   ]);
+  function releaseCube(ring) {
+    ring.style.removeProperty("--o-layout-cube-side");
+    for (const mark of ring.children) {
+      for (const axis of ["x", "z", "level", "edge", "grid-x", "grid-z"]) mark.style.removeProperty("--o-layout-cube-" + axis);
+    }
+  }
   function configureLayout(ring, marks, write3) {
     const layout2 = ring.getAttribute("o-layout");
     if (layout2 && !modes.has(layout2)) warnOnce(ring, "layout", 'Unknown o-layout="' + layout2 + '". Try ring, list, grid or sphere.');
@@ -388,6 +398,26 @@
       const time = /^(?:\d*\.)?\d+(?:ms|s)$/.test(transition) ? transition : "500ms";
       write3(ring, "--o-layout-duration", time);
     } else if (ring.style.getPropertyValue("--o-layout-duration")) ring.style.removeProperty("--o-layout-duration");
+    if (layout2 === "cube" || ring.classList.contains("cube")) {
+      const cells = marks.filter((mark) => !mark.matches(".at-center, .at-value"));
+      const side = Math.ceil(Math.cbrt(cells.length || 1));
+      const center2 = (side - 1) / 2;
+      const columns = Math.ceil(Math.sqrt(side));
+      const rows = Math.ceil(side / columns);
+      write3(ring, "--o-layout-cube-side", side);
+      cells.forEach((mark, i) => {
+        const x = i % side - center2;
+        const z = Math.floor(i / side) % side - center2;
+        const level = Math.floor(i / (side * side));
+        const faces = [x, z, center2 - level].filter((v) => Math.abs(v) === center2).length;
+        write3(mark, "--o-layout-cube-x", x);
+        write3(mark, "--o-layout-cube-z", z);
+        write3(mark, "--o-layout-cube-level", level);
+        write3(mark, "--o-layout-cube-grid-x", (x + (level % columns + 0.5) / columns - 0.5) / side);
+        write3(mark, "--o-layout-cube-grid-z", (z + (Math.floor(level / columns) + 0.5) / rows - 0.5) / side);
+        write3(mark, "--o-layout-cube-edge", faces >= 2 ? 1 : 0);
+      });
+    } else if (ring.style.getPropertyValue("--o-layout-cube-side")) releaseCube(ring);
     if (layout2 === "grid" || layout2 === "list") {
       marks = marks.filter((mark) => !mark.matches(".at-center, .at-value"));
       const n = Math.max(1, marks.length);
@@ -1898,6 +1928,7 @@
     const owner = layoutOwner(ring);
     if (owner !== state && (owner == null ? void 0 : owner.rings.has(ring))) return;
     ring.removeAttribute("data-orbit-ring");
+    if (ring.style.getPropertyValue("--o-layout-cube-side")) releaseCube(ring);
     for (const name of ["--o-layout-number", "--o-layout-angle"]) ring.style.removeProperty(name);
   }
   function dispose(state) {

@@ -12,7 +12,7 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
     page.on('pageerror', error => errors.push(error.message));
     await page.setContent(`<!doctype html><button id="grid" o-bind="items:o-layout" value="grid"><b>Grid</b></button>
       <select id="layout" o-bind="#items:o-layout">
-        <option>list</option><option>grid</option><option>ring</option><option>sphere</option><option>helix</option>
+        <option>list</option><option>grid</option><option>ring</option><option>sphere</option><option>cube</option><option>helix</option>
       </select>
       <input id="columns" type="range" min="1" max="6" o-bind="items:o-columns">
       <input id="pause" type="checkbox" o-bind="items:o-paused">
@@ -44,7 +44,7 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
     await settle();
     assert.equal(await ring.getAttribute('o-columns'), '6');
     assert.deepEqual(await positions(), [-160,-80,0,80,160].map(x => [x,0,0]));
-    for (const shape of ['helix','sphere','ring']) {
+    for (const shape of ['helix','sphere','cube','ring']) {
       await page.selectOption('#layout', shape);
       await settle();
       const points = await positions();
