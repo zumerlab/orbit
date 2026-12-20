@@ -4481,7 +4481,7 @@ Switch a few letters on. Change the layout and drag the empty space to rotate it
 
 Set `o-layout` on the ring. A `list` is one column. A `grid` defaults to the square root of the number of satellites rounded up. Set `o-columns="3"` to pick the column count. Each mark sits in the center of its cell. The final row is centered. These two presets use equal cells within the ring’s diameter.
 
-Use `ring` for angular spacing or put `sphere` or `helix` inside a `.depth` system. `o-layout` takes precedence over the corresponding shape class. Add `o-transition="640ms"` to animate the satellite transforms. The default duration for an empty attribute is 500ms. The transition respects reduced motion. For continuous simulations, leave the transition off so the marks follow the solver at each step.
+Use `ring` for angular spacing or put `sphere`, [`cube`](https://zumerlab.com/orbit/examples/spatial/swarm.html) or `helix` inside a `.depth` system. `o-layout` takes precedence over the corresponding shape class. Add `o-transition="640ms"` to animate the satellite transforms. The default duration for an empty attribute is 500ms. The transition respects reduced motion. For continuous simulations, leave the transition off so the marks follow the solver at each step.
 
 ### Connect native controls
 
@@ -5272,11 +5272,12 @@ camera.destroy() // remove controls and restore the original inline styles on un
 | Any layer | Set `--o-tilt-x`, `--o-tilt-y` and `--o-tilt-z` to CSS angles. Each layer turns around its own center. |
 | Satellite or vector | Set `--o-z: 30` to lift a mark 30 CSS pixels from its ring, or use `data-depth="1"` to move it one step back. This offset follows the tilt. |
 | `.sphere` ring | Distributes satellites over a sphere. Each point gets an equal-area band and advances by the golden angle, about 137.5°. The ring radius sets the sphere radius. |
+| [`o-layout="cube"` ring](https://zumerlab.com/orbit/examples/spatial/swarm.html) | Fills a cubic grid from the bottom up. For example, 27 satellites fill a 3 × 3 × 3 cube. The spacing defaults to the ring diameter divided by the number of cells per side. Set `--o-cube-step` to a length to change it. |
 | [`.helix` ring](https://zumerlab.com/orbit/demos/spatial.html#helix) | Distributes satellites from end to end around the local z axis. `--o-turns` defaults to 2. `--o-rise` is a length per turn, by default 75% of the radius. |
 | `.orbit-billboard` satellite | Keeps a label facing the viewer as its ring and the camera turn. |
 | `.orbit-lit` satellite | Faces the viewer and shades `--o-material` with a highlight and a shadow. Adjust the light direction with `--o-light-x`, `--o-light-y` and `--o-light-z`. These are local CSS effects. They approximate reflections and do not cast shadows on other objects. |
 
-Sphere and helix use satellite order. Use `o-weight` on an ordinary ring when you want unequal angular gaps. All three layouts accept `--o-from` and `.ccw`.
+Sphere and helix use satellite order. Use `o-weight` on an ordinary ring when you want unequal angular gaps. The ring, sphere and helix accept `--o-from` and `.ccw`.
 
 ## Read a tilted dial
 
@@ -10016,20 +10017,20 @@ Watch 216 lights launch in six groups. Drag the view, scrub the timeline or sele
        aria-label="Formation preview. Drag to orbit, scroll to zoom, press Home to reset.">
     <div class="gravity-spot depth">
       <div class="orbit-8" id="deck" aria-hidden="true"></div>
-      <div class="orbit-7" id="fleet" o-layout="sphere">
+      <div class="orbit-7 cube" id="fleet" o-layout="sphere">
         <i class="satellite orbit-billboard" o-repeat="216"></i>
       </div>
     </div>
   </div>
 
-  <header class="controls">
+  <header class="controls playback">
     <span>216 drones</span>
     <button id="reset" title="Reset camera">Reset view</button>
   </header>
-  <footer class="controls">
+  <footer class="controls timeline">
     <button id="play">Play</button>
-    <output for="cue">00.0</output>
     <input id="cue" type="range" min="0" max="16" step=".01" value="0" aria-label="Time in seconds">
+    <output for="cue">00.0</output>
     <nav aria-label="Jump to a formation">
       <button value="0">Floor</button>
       <button value="5">Cube</button>
@@ -10041,8 +10042,52 @@ Watch 216 lights launch in six groups. Drag the view, scrub the timeline or sele
 ```
 
 ```css
-body { background: #101214; --signal: #c4fa66; color: #f6f8f4; }
-main { position: relative; height: 100vh; display: grid; grid-template-rows: 1fr auto; }
+/* One flight, four poses */
+#fleet {
+  --o-cube-step: 8.6cqmin;
+  --o-cube-grid-size: 63cqmin;
+  --center: var(--projection,) translateY(-9.5cqmin);
+}
+#fleet i {
+  --rise: calc(24cqmin - var(--o-cube-level) * 3.9cqmin);
+  --pad: var(--projection,) translateY(var(--floor)) var(--o-cube-grid) var(--o-face);
+  --lift: var(--projection,) translateY(var(--rise)) var(--o-cube-grid) var(--o-face);
+  --cube: var(--center) var(--o-cube) var(--o-face);
+  --sphere: var(--center) translateY(2cqmin) rotateX(-90deg) var(--o-sphere) rotateX(90deg) var(--o-face);
+  animation: flight 16s cubic-bezier(.46, 0, .32, 1) both paused;
+  animation-delay: calc(-1s * var(--time, 0));
+  animation-duration: 16s !important;
+}
+
+@keyframes flight {
+  0%, 5%, 99%, 100% { transform: var(--pad); }
+  15%               { transform: var(--lift); }
+  28%, 43%, 87%     { transform: var(--cube); color: var(--rim); opacity: var(--cube-light); }
+  61%, 76%          { transform: var(--sphere); opacity: var(--sphere-light); }
+}
+
+/* Light falls off with distance from the viewer. */
+#fleet i {
+  --bearing: calc(var(--o-yaw) + var(--o-tilt-y));
+  --front: cos(var(--bearing));
+  --side: sin(var(--bearing));
+  --cube-light: calc(.54 + .38 * var(--o-cube-edge) + .3 / 3.5 *
+    (var(--o-cube-z) * var(--front) - var(--o-cube-x) * var(--side)));
+  --sphere-light: calc(.66 - .43 * var(--o-latitude-radius) *
+    (var(--o-dir-y) * var(--front) + var(--o-dir-x) * var(--side)));
+  --rim: color-mix(in srgb, var(--signal) calc(var(--o-cube-edge) * 100%), #ebf2f8);
+  width: clamp(4px, 1.28cqmin, 8px);
+  height: auto;
+  aspect-ratio: 1;
+  background: currentColor;
+  color: #eef5f7;
+  box-shadow: 0 0 3px #dcefff35;
+}
+#fleet i:nth-child(n+181) { color: var(--signal); }
+
+/* Stage */
+body { background: #101214; --signal: #c4fa66; }
+main { position: relative; height: 100vh; display: grid; grid-template-rows: 1fr auto; justify-items: center; }
 #view { height: 100%; aspect-ratio: auto; overflow: clip; }
 .depth {
   --floor: 27cqmin;
@@ -10064,42 +10109,9 @@ main { position: relative; height: 100vh; display: grid; grid-template-rows: 1fr
 }
 #deck::after { rotate: 180deg; }
 
-/* Each 3 × 2 group of launch positions becomes one column of the cube. */
-#fleet i {
-  --column: calc(mod(var(--o-index), 6) - 2.5);
-  --row: calc(mod(round(down, var(--o-index) / 6), 6) - 2.5);
-  --level: round(down, var(--o-index) / 36);
-  --x: calc((var(--column) * 3 + mod(var(--level), 3) - 1) * 3.5cqmin);
-  --z: calc((var(--row) * 2 + round(down, var(--level) / 3) - .5) * 5.25cqmin);
-  --pad: translate3d(var(--x), var(--floor), var(--z));
-  --box: translate3d(calc(var(--column) * 8.6cqmin), calc(12cqmin - var(--level) * 8.6cqmin), calc(var(--row) * 8.6cqmin));
-  /* The points on two or more boundary planes outline the twelve edges. */
-  --a: abs(var(--column));
-  --b: abs(var(--row));
-  --c: abs(var(--level) - 2.5);
-  --edge: max(0, max(var(--a) + var(--b), var(--b) + var(--c), var(--a) + var(--c)) - 4);
-  --rim: color-mix(in srgb, var(--signal) calc(var(--edge) * 100%), #ebf2f8);
-  /* Light falls off with distance from the viewer. */
-  --bearing: calc(var(--o-yaw) + var(--o-tilt-y));
-  --cube-depth: calc((var(--row) * cos(var(--bearing)) - var(--column) * sin(var(--bearing))) / 3.5);
-  --sphere-depth: calc(-1 * var(--o-latitude-radius) * (var(--o-dir-y) * cos(var(--bearing)) + var(--o-dir-x) * sin(var(--bearing))));
-  width: clamp(4px, 1.28cqmin, 8px); height: auto; aspect-ratio: 1;
-  background: currentColor; color: #eef5f7;
-  box-shadow: 0 0 3px #dcefff35;
-  animation: sequence 16s cubic-bezier(.46, 0, .32, 1) both paused;
-  animation-delay: calc(-1s * var(--time, 0));
-  animation-duration: 16s !important;
-}
-/* The last 36 lights form the upper cap of the sphere. */
-#fleet i:nth-child(n+181) { color: var(--signal); }
-@keyframes sequence {
-  0%, 5% { transform: var(--projection,) var(--pad) var(--o-face); }
-  15% { transform: var(--projection,) translate3d(var(--x), calc(24cqmin - 3.9cqmin * var(--level)), var(--z)) var(--o-face); }
-  28%, 43% { transform: var(--projection,) var(--box) var(--o-face); color: var(--rim); opacity: calc(.54 + .3 * var(--cube-depth) + .38 * var(--edge)); }
-  61%, 76% { transform: var(--projection,) translateY(-7.5cqmin) rotateX(-90deg) var(--o-lift) var(--o-transform) rotateX(90deg) var(--o-face); opacity: calc(.66 + .43 * var(--sphere-depth)); }
-  87% { transform: var(--projection,) var(--box) var(--o-face); color: var(--rim); opacity: calc(.54 + .3 * var(--cube-depth) + .38 * var(--edge)); }
-  99%, 100% { transform: var(--projection,) var(--pad) var(--o-face); }
-}
+header.playback { position: absolute; top: 14px; justify-self: center; justify-content: space-between; pointer-events: none; }
+header span::before { content: "■"; color: var(--signal); margin-right: .7em; }
+:focus-visible { outline-color: var(--signal); }
 
 /* On software WebKit compositors, keep the camera and each dot on the
    same transform so a flattened intermediate layer cannot drop its Z. */
@@ -10112,33 +10124,6 @@ main { position: relative; height: 100vh; display: grid; grid-template-rows: 1fr
       rotateX(var(--o-pitch)) rotateY(calc(var(--o-yaw) + var(--o-tilt-y)));
   }
   #view #deck { translate: none; transform: var(--projection) translateY(var(--floor)) rotateX(90deg); }
-}
-
-.controls { width: min(92%, 700px); justify-self: center; font: 500 12px var(--mono, monospace); letter-spacing: .06em; color: #b3bcbe; text-transform: uppercase; }
-header.controls { position: absolute; top: 14px; justify-content: space-between; pointer-events: none; }
-header span { color: #e7efef; }
-header span::before { content: ""; display: inline-block; width: .55em; aspect-ratio: 1; background: var(--signal); margin: 0 .7em .1em 0; }
-button { font: inherit; text-transform: inherit; letter-spacing: inherit; background: transparent; border: 0; padding: 8px 0; color: inherit; pointer-events: auto; }
-button:hover { color: white; background: transparent; }
-button:focus-visible, input:focus-visible { outline-color: var(--signal); }
-footer.controls { display: grid; grid-template-columns: auto 1fr auto; gap: 0 20px; padding: 14px 0 8px; border-top: 1px solid #383d40; }
-#play { grid-row: 1; width: 76px; height: 40px; padding: 0; border: 1px solid #676c6e; color: #f5f2e7; }
-#play:hover { border-color: white; }
-.controls output { font: inherit; color: white; grid-column: 3; }
-#cue { width: 100%; min-width: 0; height: 40px; grid-area: 1 / 2; margin: 0; accent-color: #f5f2e7; cursor: ew-resize; }
-@media (forced-colors: none) {
-  #cue { appearance: none; background: transparent; }
-  #cue::-webkit-slider-runnable-track { height: 2px; background: #676c6e; }
-  #cue::-moz-range-track { height: 2px; background: #676c6e; }
-  #cue::-webkit-slider-thumb { appearance: none; margin-top: -9px; width: 5px; height: 20px; background: var(--signal); }
-  #cue::-moz-range-thumb { border: 0; border-radius: 0; width: 5px; height: 20px; background: var(--signal); }
-}
-nav { display: flex; grid-column: 2; justify-content: space-between; }
-nav [aria-pressed=true] { color: var(--signal); }
-@media (max-width: 530px) {
-  footer.controls { gap: 4px 10px; padding-bottom: 10px; }
-  nav { grid-column: 1 / -1; }
-  .controls { padding-inline: 6px; }
 }
 ```
 
@@ -10189,9 +10174,9 @@ if (!reduced.matches && !preview) run(true);
 
 ## How it works
 
-Each group of six lights starts on its own rectangle. The lights rise to six heights and line up over the center of the rectangle. Six rows and six columns give a cube with 216 points.
+For a cube alone, set `o-layout="cube"` on the ring. With 216 satellites, Orbit places six lights along each axis. In this show, the ring pairs `class="orbit-7 cube"` with `o-layout="sphere"`. The same lights move between the two formations.
 
-The index supplied by `o-repeat` determines the launch pad and height. The final pose uses the spherical distribution of `o-layout="sphere"`. The brighter points outline the cube’s edges. The same satellites face the camera through `orbit-billboard`. The timeline sets one CSS variable for the entire group.
+Watch one column as it lands. Its six lights spread into a 3 × 2 rectangle. Orbit supplies that arrangement as `--o-cube-grid`. The first two poses share this grid. Only the height changes. Try changing `--o-cube-grid-size` to narrow the launch area, or edit the percentages in `@keyframes flight` to change the timing.
 
 [Examples](https://zumerlab.com/orbit/examples/index.html) · [Controlling the camera](https://zumerlab.com/orbit/craft/declarative.html#camera)
 
@@ -10230,7 +10215,7 @@ Drag anywhere to place the moving point. The detector locks on when the point en
       <div class="orbit-1 reticle"><o-arc o-repeat="4"></o-arc></div>
     </div>
   </div>
-  <div class="controls">
+  <div class="controls timeline">
     <button id="play">Play</button>
     <input type="range" id="cue" min="0" max="1000" value="220" aria-label="Position along route">
     <output id="status" for="cue">Standby</output>
@@ -10268,24 +10253,12 @@ body { background: var(--ground); color: var(--paper); }
 .reticle { --o-gap: 18; --o-size-ratio: .2; --o-from: 45deg; }
 .reticle o-arc { --o-fill: var(--lime); --o-stroke: none; --o-stroke-width: 0; }
 #field:not([data-active]) :is([o-link], .reticle) { visibility: hidden; }
-.controls { width: min(92%, 700px); display: grid; grid-template-columns: auto 1fr auto; gap: 4%; padding: 14px 0; border-top: 1px solid #383d40; }
-.controls :is(button,output) { color: var(--paper); font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-#play { width: 76px; height: 40px; padding: 0; background: transparent; border: 1px solid #676c6e; }
-#play:hover { border-color: var(--paper); }
-#cue { min-width: 0; width: 100%; height: 40px; margin: 0; cursor: ew-resize; accent-color: var(--paper); }
-@media (forced-colors: none) {
-  #cue { appearance: none; background: transparent; }
-  #cue::-webkit-slider-runnable-track { height: 2px; background: #676c6e; }
-  #cue::-moz-range-track { height: 2px; background: #676c6e; }
-  #cue::-webkit-slider-thumb { appearance: none; margin-top: -9px; width: 5px; height: 20px; background: var(--paper); }
-  #cue::-moz-range-thumb { border: 0; border-radius: 0; width: 5px; height: 20px; background: var(--paper); }
-}
 #status { min-width: 10ch; text-align: right; }
 [data-active] + .controls #status { color: var(--lime); }
 :focus-visible { outline-color: var(--lime); }
 @media (max-width: 520px) {
   .stage { grid-template-rows: auto auto; align-content: center; gap: 20px; }
-  .controls { width: 88%; }
+  .controls.timeline { width: 88%; }
 }
 ```
 

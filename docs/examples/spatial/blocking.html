@@ -48,7 +48,7 @@
       <div class="orbit-1 reticle"><o-arc o-repeat="4"></o-arc></div>
     </div>
   </div>
-  <div class="controls">
+  <div class="controls timeline">
     <button id="play">Play</button>
     <input type="range" id="cue" min="0" max="1000" value="220" aria-label="Position along route">
     <output id="status" for="cue">Standby</output>
@@ -85,24 +85,12 @@ body { background: var(--ground); color: var(--paper); }
 .reticle { --o-gap: 18; --o-size-ratio: .2; --o-from: 45deg; }
 .reticle o-arc { --o-fill: var(--lime); --o-stroke: none; --o-stroke-width: 0; }
 #field:not([data-active]) :is([o-link], .reticle) { visibility: hidden; }
-.controls { width: min(92%, 700px); display: grid; grid-template-columns: auto 1fr auto; gap: 4%; padding: 14px 0; border-top: 1px solid #383d40; }
-.controls :is(button,output) { color: var(--paper); font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-#play { width: 76px; height: 40px; padding: 0; background: transparent; border: 1px solid #676c6e; }
-#play:hover { border-color: var(--paper); }
-#cue { min-width: 0; width: 100%; height: 40px; margin: 0; cursor: ew-resize; accent-color: var(--paper); }
-@media (forced-colors: none) {
-  #cue { appearance: none; background: transparent; }
-  #cue::-webkit-slider-runnable-track { height: 2px; background: #676c6e; }
-  #cue::-moz-range-track { height: 2px; background: #676c6e; }
-  #cue::-webkit-slider-thumb { appearance: none; margin-top: -9px; width: 5px; height: 20px; background: var(--paper); }
-  #cue::-moz-range-thumb { border: 0; border-radius: 0; width: 5px; height: 20px; background: var(--paper); }
-}
 #status { min-width: 10ch; text-align: right; }
 [data-active] + .controls #status { color: var(--lime); }
 :focus-visible { outline-color: var(--lime); }
 @media (max-width: 520px) {
   .stage { grid-template-rows: auto auto; align-content: center; gap: 20px; }
-  .controls { width: 88%; }
+  .controls.timeline { width: 88%; }
 }
   </script>
   <script type="text/plain" data-js>

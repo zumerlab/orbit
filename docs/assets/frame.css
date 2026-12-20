@@ -71,6 +71,68 @@ button {
 button:hover { background: color-mix(in srgb, var(--panel) 70%, var(--text) 12%); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
+/* Playback controls shared by the spatial examples. */
+.controls.playback, .controls.timeline {
+  width: min(92%, 700px);
+  color: var(--paper, #f5f2e7);
+  font: 500 12px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+:is(.playback, .timeline) button, .timeline output {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+:is(.playback, .timeline) button {
+  padding: 8px 0;
+  background: transparent;
+  border: 0;
+  color: #b3bcbe;
+  pointer-events: auto;
+}
+:is(.playback, .timeline) button:hover { color: white; }
+.timeline button[aria-pressed=true] { color: var(--signal, var(--accent)); }
+.timeline {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 4%;
+  padding: 14px 0;
+  border-top: 1px solid #383d40;
+}
+.timeline > button {
+  width: 76px;
+  height: 40px;
+  padding: 0;
+  color: inherit;
+  border: 1px solid #676c6e;
+}
+.timeline > button:hover { border-color: currentColor; }
+.timeline input[type=range] {
+  min-width: 0;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  cursor: ew-resize;
+  accent-color: currentColor;
+}
+@media (forced-colors: none) {
+  .timeline input[type=range] { appearance: none; background: transparent; }
+  .timeline input::-webkit-slider-runnable-track { height: 2px; background: #676c6e; }
+  .timeline input::-moz-range-track { height: 2px; background: #676c6e; }
+  .timeline input::-webkit-slider-thumb { appearance: none; margin-top: -9px; width: 5px; height: 20px; background: var(--signal, var(--paper, var(--accent))); }
+  .timeline input::-moz-range-thumb { border: 0; border-radius: 0; width: 5px; height: 20px; background: var(--signal, var(--paper, var(--accent))); }
+}
+
+/* Optional cues aligned with the scrubber. */
+.timeline:has(nav) { gap: 0 20px; padding-bottom: 8px; }
+.timeline nav { display: flex; grid-column: 2; justify-content: space-between; }
+@media (max-width: 530px) {
+  .timeline:has(nav) { gap: 4px 10px; padding: 14px 6px 10px; }
+  .timeline nav { grid-column: 1 / -1; }
+}
+
 /* A number with a caption under it, for the middle of a dial. */
 .readout { display: grid; justify-items: center; gap: 2px; white-space: nowrap; text-align: center; }
 .readout strong { font-size: clamp(18px, 9cqmin, 44px); font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; }

@@ -120,11 +120,12 @@ camera.destroy() // remove controls and restore the original inline styles on un
 <tr><td>Any layer</td><td>Set <code>--o-tilt-x</code>, <code>--o-tilt-y</code> and <code>--o-tilt-z</code> to CSS angles. Each layer turns around its own center.</td></tr>
 <tr><td>Satellite or vector</td><td>Set <code>--o-z: 30</code> to lift a mark 30 CSS pixels from its ring, or use <code>data-depth="1"</code> to move it one step back. This offset follows the tilt.</td></tr>
 <tr><td><code>.sphere</code> ring</td><td>Distributes satellites over a sphere. Each point gets an equal-area band and advances by the golden angle, about 137.5°. The ring radius sets the sphere radius.</td></tr>
+<tr><td><a href="../examples/spatial/swarm.html"><code>o-layout="cube"</code> ring</a></td><td>Fills a cubic grid from the bottom up. For example, 27 satellites fill a 3 × 3 × 3 cube. The spacing defaults to the ring diameter divided by the number of cells per side. Set <code>--o-cube-step</code> to a length to change it.</td></tr>
 <tr><td><a href="../demos/spatial.html#helix"><code>.helix</code> ring</a></td><td>Distributes satellites from end to end around the local z axis. <code>--o-turns</code> defaults to 2. <code>--o-rise</code> is a length per turn, by default 75% of the radius.</td></tr>
 <tr><td><code>.orbit-billboard</code> satellite</td><td>Keeps a label facing the viewer as its ring and the camera turn.</td></tr>
 <tr><td><code>.orbit-lit</code> satellite</td><td>Faces the viewer and shades <code>--o-material</code> with a highlight and a shadow. Adjust the light direction with <code>--o-light-x</code>, <code>--o-light-y</code> and <code>--o-light-z</code>. These are local CSS effects. They approximate reflections and do not cast shadows on other objects.</td></tr>
 </tbody></table></div>
-<p>Sphere and helix use satellite order. Use <code>o-weight</code> on an ordinary ring when you want unequal angular gaps. All three layouts accept <code>--o-from</code> and <code>.ccw</code>.</p>
+<p>Sphere and helix use satellite order. Use <code>o-weight</code> on an ordinary ring when you want unequal angular gaps. The ring, sphere and helix accept <code>--o-from</code> and <code>.ccw</code>.</p>
 
 <h2 id="local">Read a tilted dial</h2>
 <p>Click a mark or move the slider. The amber mark has a weight of 3, so the next mark is 90° away. The angle on screen changes with the camera. The angle on the dial stays the same.</p>

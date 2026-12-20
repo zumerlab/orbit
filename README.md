@@ -290,7 +290,7 @@ The [seven editable examples](docs/craft/declarative.html) use HTML, CSS and the
 
 | Goal | Declare |
 | --- | --- |
-| Change the arrangement | Set `o-layout` to `list`, `grid`, `ring`, `sphere` or `helix`. Use `o-columns` to size the grid. |
+| Change the arrangement | Set `o-layout` to `list`, `grid`, `ring`, `sphere`, `cube` or `helix`. Use `o-columns` to size the grid. |
 | Fit a menu | Put `auto-fit` on a ring with satellite buttons. Set the minimum gap with `o-fit-gap`. Crowded labels wrap inward, then fall back to a scrollable list. |
 | Attract particles | Use `o-layout="force"` with `o-gravity` and `o-repel`. Use `o-pin`, `o-mass` and `o-attract` on individual satellites. |
 | Synchronize rings | Set `id="seconds" o-period="60s"` on a driver and `o-sync="seconds" o-ratio="1/60"` on a follower for a one-hour cycle. |
@@ -348,7 +348,7 @@ camera.set({ zoom: 1.1 })
 // Run camera.destroy() when the view unmounts.
 ```
 
-Use `.sphere` for even coverage or `.helix` for a sequence with `--o-turns` and `--o-rise` per turn. A billboard faces the viewer. The `.orbit-lit` class adds CSS shading and a reflected highlight. Drag the scene, use the arrow keys, zoom with + and − or press Home to reset.
+Use `o-layout="cube"` for a cubic grid. With `o-repeat="27"`, each side has three points. Use `.sphere` for even coverage or `.helix` for a sequence with `--o-turns` and `--o-rise` per turn. A billboard faces the viewer. The `.orbit-lit` class adds CSS shading and a reflected highlight. Drag the scene, use the arrow keys, zoom with + and − or press Home to reset.
 
 Try the [observatory](https://zumerlab.com/orbit/demos/observatory.html), the [3D inspector](https://zumerlab.com/orbit/demos/spatial.html) and a [tilted dial](https://zumerlab.com/orbit/craft/depth.html#local). For features ahead of the npm release, use the build in this checkout with `npm ci` and `npm run docs`.
 

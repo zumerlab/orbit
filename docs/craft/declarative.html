@@ -129,7 +129,7 @@ button[aria-pressed="true"] { background: #b0f6db; color: #0b2933; }
 </figure>
 <h3>One ring, several arrangements</h3>
 <p>Set <code>o-layout</code> on the ring. A <code>list</code> is one column. A <code>grid</code> defaults to the square root of the number of satellites rounded up. Set <code>o-columns="3"</code> to pick the column count. Each mark sits in the center of its cell. The final row is centered. These two presets use equal cells within the ring’s diameter.</p>
-<p>Use <code>ring</code> for angular spacing or put <code>sphere</code> or <code>helix</code> inside a <code>.depth</code> system. <code>o-layout</code> takes precedence over the corresponding shape class. Add <code>o-transition="640ms"</code> to animate the satellite transforms. The default duration for an empty attribute is 500ms. The transition respects reduced motion. For continuous simulations, leave the transition off so the marks follow the solver at each step.</p>
+<p>Use <code>ring</code> for angular spacing or put <code>sphere</code>, <a href="../examples/spatial/swarm.html"><code>cube</code></a> or <code>helix</code> inside a <code>.depth</code> system. <code>o-layout</code> takes precedence over the corresponding shape class. Add <code>o-transition="640ms"</code> to animate the satellite transforms. The default duration for an empty attribute is 500ms. The transition respects reduced motion. For continuous simulations, leave the transition off so the marks follow the solver at each step.</p>
 <h3 id="controls">Connect native controls</h3>
 <pre><code class="language-html">&lt;button type="button" o-bind="sky:o-layout" value="sphere"&gt;Sphere&lt;/button&gt;
 &lt;button type="button" o-bind="sky:o-layout" value="ring"&gt;Ring&lt;/button&gt;

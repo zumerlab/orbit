@@ -87,7 +87,7 @@ See the [editable examples](https://zumerlab.com/orbit/craft/declarative.html). 
 
 ### Layouts and bindings
 
-- Set `o-layout="ring"` for angular spacing, `list` for one column or `grid` for a matrix. Set `o-columns="3"` to override the grid's default of `ceil(sqrt(count))`. Use `sphere` or `helix` under `.gravity-spot.depth` for 3D. Change the attribute to reposition the same satellites.
+- Set `o-layout="ring"` for angular spacing, `list` for one column or `grid` for a matrix. Set `o-columns="3"` to override the grid's default of `ceil(sqrt(count))`. Use `sphere`, `cube` or `helix` under `.gravity-spot.depth` for 3D. Change the attribute to reposition the same satellites.
 - Add `o-transition="400ms"` to animate satellite transforms. The bare attribute uses 500 ms. Reduced motion skips the transition.
 - Bind a button, select or input with `o-bind="pads:o-layout"`. The target must have `id="pads"` in the same document or shadow root. A button sends its value on click and reflects selection with `aria-pressed`. A checkbox toggles attribute presence. Other inputs send their value on input or change. Only `o-*` attributes other than `o-bind` are writable.
 
@@ -178,13 +178,18 @@ Use `.bigbang.orbit-camera > .gravity-spot.depth > .orbit-N` for a shared viewpo
 | --- | --- | --- |
 | Ring | `--o-tilt-x`, `--o-tilt-y`, `--o-tilt-z` | CSS angles such as `35deg`. Tilt the entire ring, including arcs, vectors and satellites. |
 | Ring | `.sphere` | Distribute satellites over a sphere with the ring's radius, using a golden-angle step. |
+| Ring | `o-layout="cube"` or `.cube` | Fill the smallest cubic grid that fits the satellites. X fills first, then Z, then levels from bottom to top. Extra cells stay empty. Spacing defaults to the ring diameter divided by the number of cells per side. Override it with a length in `--o-cube-step`. |
 | Ring | `.helix` | Place satellites from end to end. `--o-turns` defaults to 2. `--o-rise` is a length per turn, by default 75% of the ring radius. |
 | Ring, satellite or vector | `data-depth="0"` … `"8"` | Each step moves back by 110 CSS pixels by default. Set `--o-depth-step` on the gravity spot to change it. |
 | Ring, satellite or vector | `--o-z` | Override the step with a unitless pixel offset. Positive moves toward the viewer. A mark's offset is relative to its ring or curved surface. |
 | Satellite | `.orbit-billboard` | Cancel camera and ring rotations so the capsule faces the viewer. |
 | Satellite | `.orbit-lit` | Face the viewer and shade a round marker. Set its color with `--o-material` and the light direction with `--o-light-x`, `--o-light-y` and `--o-light-z`. |
 
-Choose one of `.sphere` and `.helix` per ring. Both use runtime numbering and leave `.at-center` and `.at-value` in place. In developer mode, Orbit warns about misplaced depth controls and invalid angles. It skips screen-space collisions in projected systems because separate depths can coincide on screen.
+Use one spatial layout per ring. The layouts leave `.at-center` and `.at-value` in place. In developer mode, Orbit warns about misplaced depth controls and invalid angles. It skips screen-space collisions in projected systems because separate depths can coincide on screen.
+
+For CSS keyframes, put `class="orbit-7 cube" o-layout="sphere"` on one ring. The attribute sets the resting layout. The satellites also expose `--o-cube` alongside `--o-sphere` as transforms. Append `var(--o-face,)` to keep billboards facing the camera. The cube provides centered cell coordinates `--o-cube-x`, `--o-cube-y`, `--o-cube-z`, the zero-based `--o-cube-level` and `--o-cube-edge` (1 on edges and corners, 0 elsewhere).
+
+Use `var(--o-cube-grid)` to spread each vertical stack into a small grid on the XZ plane. For example, each stack of six occupies a 3 × 2 patch, giving 18 columns and 12 rows for 216 satellites. The square spans the ring diameter by default. Set `--o-cube-grid-size` to change its width and depth together.
 
 ## Camera and coordinates
 

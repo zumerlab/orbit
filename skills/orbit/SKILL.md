@@ -168,7 +168,7 @@ Choose the behavior by what the user needs. See [attribute details and examples]
 
 | Goal | Start with |
 | --- | --- |
-| [Switch layouts](https://zumerlab.com/orbit/craft/declarative.html#layouts) | `o-layout="ring"`, `list` or `grid`. Add `.depth` to the gravity spot for `sphere` and `helix`. |
+| [Switch layouts](https://zumerlab.com/orbit/craft/declarative.html#layouts) | `o-layout="ring"`, `list` or `grid`. Add `.depth` to the gravity spot for `sphere`, `cube` and `helix`. |
 | [Fit different label widths](https://zumerlab.com/orbit/craft/declarative.html#fit) | `o-layout="fit"` on a flat ring. Use `o-fit-gap` for clearance. |
 | [Group related marks](https://zumerlab.com/orbit/craft/declarative.html#forces) | `o-layout="force"` on the ring, `o-attract="hub"` on a satellite with a sibling named `id="hub"`. |
 | [Synchronize motion](https://zumerlab.com/orbit/craft/declarative.html#time) | `id="driver" o-period="60s"` on one ring, `o-sync="driver" o-ratio="1/12"` on another. This measures elapsed time. |
@@ -321,7 +321,7 @@ Curved text (titles along a ring, labels that read upright at the bottom) is in 
 
 ## Spatial layouts
 
-For a sphere or helix, put a ring inside `.gravity-spot.depth`. Start with the [declarative camera](references/reference.md#camera). Drag or use arrow keys to rotate, +/− for optical zoom and Home to reset. Use `.orbit-billboard` for labels that face the viewer.
+For a sphere, cube or helix, put a ring inside `.gravity-spot.depth`. Start with the [declarative camera](references/reference.md#camera). Drag or use arrow keys to rotate, +/− for optical zoom and Home to reset. Use `.orbit-billboard` for labels that face the viewer.
 
 ```html
 <div class="bigbang" id="coil" o-camera o-yaw="20" o-pitch="10"
@@ -333,6 +333,8 @@ For a sphere or helix, put a ring inside `.gravity-spot.depth`. Start with the [
   </div>
 </div>
 ```
+
+For a cubic grid, use `o-layout="cube"` with `o-repeat="27"` for three points per side. Set `--o-cube-step` for custom spacing. The [drone example](https://zumerlab.com/orbit/examples/spatial/swarm.html) animates one set of satellites between `var(--o-cube-grid)` on the ground, `var(--o-cube)` and `var(--o-sphere)`.
 
 For custom imperative control, omit `o-camera`, use `Orbit.camera(element, options)` and call `camera.destroy()` at teardown. See [projection](references/reference.md#camera-and-coordinates) and the [3D inspector](https://zumerlab.com/orbit/demos/spatial.html).
 
@@ -360,7 +362,7 @@ Add `dev-orbit` to the ordinary container or `.bigbang` while building. For the 
 | Non-numeric `value`, or `max` ≤ 0 | Nothing drawn; the console names the attribute | Fix the attribute. |
 | Text longer than its arc | Clipped; `<o-arc> text "…" overflows its arc` | Shorten, widen the range, `range="auto"` or `fit-range`. |
 | Expecting clicks or `:hover` on an arc | Nothing | Add `interactive`. |
-| A sphere or helix looks flat | Its ring lacks a depth context or the view looks down the axis. | Put the ring directly in `.gravity-spot.depth` and tilt it. |
+| A sphere, cube or helix looks flat | Its ring lacks a depth context or the view looks down the axis. | Put the ring directly in `.gravity-spot.depth` and tilt it. |
 | A tilted dial tracks the wrong pointer angle | Screen and ring coordinates differ. | Use `Orbit.pointer(ring, event, { space: 'local' })` and handle `null` when edge-on. |
 
 ## Runtime API
