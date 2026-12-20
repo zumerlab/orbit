@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Analytics, cookie consent and events for zumerlab.com -->
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motion detector · Orbit</title>
+  <link rel="canonical" href="https://zumerlab.com/orbit/examples/spatial/blocking.html">
+  <meta name="description" content="Move a point into a sensor’s field of view and watch the detector track its position until it leaves.">
+  <link rel="icon" href="../../brand/favicon.svg">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/accent.js"></script>
+</head>
+<body>
+<header data-site-head></header>
+<div class="site">
+  <nav class="site-nav" data-site-nav></nav>
+  <main class="page">
+    <article class="prose">
+<h1>Motion detector</h1>
+<p class="lede">Drag anywhere to place the moving point. The detector locks on when the point enters its field and releases it at the edge. Press Play to return to the route.</p>
+<figure class="example" data-height="640" data-title="Motion detector">
+  <script type="text/plain" data-html>
+<main class="stage">
+  <div class="bigbang" id="field" aria-hidden="true">
+    <i id="detector"></i>
+    <div class="gravity-spot" o-center="detector" id="sector">
+      <div class="orbit-6"><o-arc class="area"></o-arc></div>
+      <div class="orbit-4"><o-arc></o-arc></div>
+      <div class="orbit-8"><o-arc></o-arc></div>
+      <div class="orbit-12 fit-range" id="limit">
+        <i class="vector" o-repeat="25"></i>
+      </div>
+      <div class="orbit-0">
+        <i class="vector at-center" id="tracker" o-aim="target"></i>
+      </div>
+    </div>
+    <i o-link="detector target"></i>
+    <div class="gravity-spot route">
+      <div class="orbit-12" o-layout="path"
+           o-path="M22 0 C-33 34 77 66 22 100">
+        <i class="satellite dot" o-repeat="56"></i>
+        <i class="satellite" id="target" o-at=".406"></i>
+      </div>
+    </div>
+    <div class="gravity-spot" o-center="target">
+      <div class="orbit-1 reticle"><o-arc o-repeat="4"></o-arc></div>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="play">Play</button>
+    <input type="range" id="cue" min="0" max="1000" value="220" aria-label="Position along route">
+    <output id="status" for="cue">Standby</output>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+:root { --paper: #f5f2e7; --lime: #c4fa66; --ground: #101214; }
+body { background: var(--ground); color: var(--paper); }
+.stage { height: 100vh; grid-template: minmax(0,1fr) auto / 100%; padding: 0; overflow: clip; }
+#field { --signal: var(--paper); width: min(100%, 114vh); aspect-ratio: 1.28; touch-action: none; cursor: crosshair; user-select: none; }
+#field[data-active] { --signal: var(--lime); }
+#detector {
+  position: absolute; left: 16%; top: 50%; translate: -50% -50%; border-radius: 50%;
+  width: 9cqi; aspect-ratio: 1; border: max(1px,.25cqi) solid var(--signal);
+  background: var(--ground);
+}
+#sector { --o-force: 120cqi; --o-from: 58deg; --o-range: 64deg; --o-gap: 0; }
+#sector o-arc { --o-size-ratio: .035; --o-fill: var(--signal); --o-stroke: none; opacity: .22; }
+#sector .area { --o-size-ratio: 12; --o-fill: #f5f2e70a; --o-stroke: var(--signal); opacity: .55; }
+[data-active] #sector .area { --o-fill: #c4fa6614; opacity: .9; }
+#limit .vector { --o-size-ratio: .2; --o-alignment: -1.25cqi; background: var(--signal); }
+#limit .vector:nth-child(6n+1) { --o-size-ratio: .48; --o-alignment: -1.95cqi; height: 2px; }
+#tracker { width: 6cqi; height: 6cqi; border-radius: 50%; background: var(--signal); z-index: 3; }
+#tracker::before { content: ""; position: absolute; left: 37%; width: 56%; height: 34%; border-radius: 1cqi; background: var(--ground); }
+#tracker::after { content: ""; position: absolute; left: 140%; width: 2cqi; height: 3.5cqi; background: var(--signal); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+#field:not([data-active]) #tracker { transform: none; }
+[o-link] { height: max(1px,.25cqi); background: var(--lime); }
+[o-link]::before { content: ""; position: absolute; width: 100%; aspect-ratio: 6; translate: 0 -50%; background: #c4fa6626; clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+.route { --o-force: 64cqi; translate: 4cqi 0; }
+.dot { width: max(1.5px,.38cqi); height: max(1.5px,.38cqi); background: #a9aeac; }
+#target { width: 3.6cqi; height: 3.6cqi; background: var(--signal); cursor: grab; box-shadow: 0 0 0 .6cqi var(--ground); }
+#field:active, #field:active #target { cursor: grabbing; }
+.reticle { --o-gap: 18; --o-size-ratio: .2; --o-from: 45deg; }
+.reticle o-arc { --o-fill: var(--lime); --o-stroke: none; --o-stroke-width: 0; }
+#field:not([data-active]) :is([o-link], .reticle) { visibility: hidden; }
+.controls { width: min(92%, 700px); display: grid; grid-template-columns: auto 1fr auto; gap: 4%; padding: 14px 0; border-top: 1px solid #383d40; }
+.controls :is(button,output) { color: var(--paper); font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+#play { width: 76px; height: 40px; padding: 0; background: transparent; border: 1px solid #676c6e; }
+#play:hover { border-color: var(--paper); }
+#cue { min-width: 0; width: 100%; height: 40px; margin: 0; cursor: ew-resize; accent-color: var(--paper); }
+@media (forced-colors: none) {
+  #cue { appearance: none; background: transparent; }
+  #cue::-webkit-slider-runnable-track { height: 2px; background: #676c6e; }
+  #cue::-moz-range-track { height: 2px; background: #676c6e; }
+  #cue::-webkit-slider-thumb { appearance: none; margin-top: -9px; width: 5px; height: 20px; background: var(--paper); }
+  #cue::-moz-range-thumb { border: 0; border-radius: 0; width: 5px; height: 20px; background: var(--paper); }
+}
+#status { min-width: 10ch; text-align: right; }
+[data-active] + .controls #status { color: var(--lime); }
+:focus-visible { outline-color: var(--lime); }
+@media (max-width: 520px) {
+  .stage { grid-template-rows: auto auto; align-content: center; gap: 20px; }
+  .controls { width: 88%; }
+}
+  </script>
+  <script type="text/plain" data-js>
+const field = document.querySelector('#field');
+const detector = document.querySelector('#detector');
+const target = document.querySelector('#target');
+const limit = document.querySelector('#limit');
+const play = document.querySelector('#play');
+const cue = document.querySelector('#cue');
+const status = document.querySelector('#status');
+const preview = getComputedStyle(play.parentElement).display === 'none';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let frame, start;
+
+function detect() {
+  const box = target.getBoundingClientRect();
+  const point = Orbit.pointer(detector, { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 });
+  const style = getComputedStyle(limit);
+  const from = parseFloat(style.getPropertyValue('--o-from'));
+  const span = parseFloat(style.getPropertyValue('--o-range'));
+  const angle = Math.abs(Orbit.angleDelta(from + span / 2, point.angle));
+  const inside = angle <= span / 2 && point.radius <= limit.getBoundingClientRect().width / 2;
+  if (inside === field.hasAttribute('data-active')) return;
+  field.toggleAttribute('data-active', inside);
+  status.value = inside ? 'Tracking' : 'Standby';
+}
+
+function seek() {
+  if (target.style.transform) target.style.removeProperty('transform');
+  // Ease into both ends of the path, then reverse.
+  const phase = cue.valueAsNumber / 1000;
+  target.setAttribute('o-at', (1 - Math.cos(2 * Math.PI * phase)) / 2);
+  Orbit.ready().then(detect);
+}
+function tick(now) {
+  cue.value = (now - start) / 10 % 1000;
+  seek();
+  frame = requestAnimationFrame(tick);
+}
+function stop() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  play.textContent = 'Play';
+}
+function run() {
+  start = performance.now() - cue.valueAsNumber * 10;
+  play.textContent = 'Pause';
+  frame = requestAnimationFrame(tick);
+}
+function move(event) {
+  const box = field.getBoundingClientRect();
+  const unit = box.width / 100;
+  const p = Orbit.pointer(target.parentElement, {
+    clientX: Math.max(box.left + 4 * unit, Math.min(box.right - 4 * unit, event.clientX)),
+    clientY: Math.max(box.top + 4 * unit, Math.min(box.bottom - 4 * unit, event.clientY))
+  });
+  target.style.transform = 'translate(' + p.x / unit + 'cqi,' + p.y / unit + 'cqi)';
+  detect();
+}
+field.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  stop();
+  field.setPointerCapture(event.pointerId);
+  move(event);
+};
+field.onpointermove = event => { if (field.hasPointerCapture(event.pointerId)) move(event); };
+play.onclick = () => frame ? stop() : run();
+cue.oninput = () => { stop(); seek(); };
+reduced.onchange = stop;
+seek();
+if (!reduced.matches && !preview) run();
+  </script>
+</figure>
+<h2>How it works</h2>
+<p>The dotted path and the moving point share one ring. Updating <code>o-at</code> moves only the point. <code>Orbit.pointer()</code> measures its bearing and distance from the detector. The field covers 32° on either side of the horizontal axis.</p>
+<p>Two systems use <code>o-center</code> to follow the detector and the target. While the point is in range, <code>o-aim</code> turns the sensor and <code>o-link</code> draws the line between them.</p>
+<p><a href="../index.html">Examples</a> · <a href="../../craft/declarative.html">Declarative layouts</a></p>
+    </article>
+    <nav data-pager></nav>
+  </main>
+</div>
+<script src="../../assets/site.js" data-root="../../"></script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drone choreography · Orbit</title>
+  <link rel="canonical" href="https://zumerlab.com/orbit/examples/spatial/swarm.html">
+  <meta name="description" content="Rehearse a 3D light show with 216 drones. Pause the flight and turn the camera to inspect the cube and sphere formations.">
+  <link rel="icon" href="../../brand/favicon.svg">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/accent.js"></script>
+</head>
+<body>
+<header data-site-head></header>
+<div class="site">
+  <nav class="site-nav" data-site-nav></nav>
+  <main class="page">
+    <article class="prose">
+<h1>Drone choreography</h1>
+<p class="lede">Watch 216 lights launch in six groups. Drag the view, scrub the timeline or select a cue to inspect the spacing from any angle.</p>
+<figure class="example" data-height="640" data-title="Drone choreography">
+  <script type="text/plain" data-html>
+<main>
+  <div class="bigbang" id="view" o-camera o-pitch="-20" o-yaw="-24" o-perspective="2300"
+       aria-label="Formation preview. Drag to orbit, scroll to zoom, press Home to reset.">
+    <div class="gravity-spot depth">
+      <div class="orbit-8" id="deck" aria-hidden="true"></div>
+      <div class="orbit-7" id="fleet" o-layout="sphere">
+        <i class="satellite orbit-billboard" o-repeat="216"></i>
+      </div>
+    </div>
+  </div>
+
+  <header class="controls">
+    <span>216 drones</span>
+    <button id="reset" title="Reset camera">Reset view</button>
+  </header>
+  <footer class="controls">
+    <button id="play">Play</button>
+    <output for="cue">00.0</output>
+    <input id="cue" type="range" min="0" max="16" step=".01" value="0" aria-label="Time in seconds">
+    <nav aria-label="Jump to a formation">
+      <button value="0">Floor</button>
+      <button value="5">Cube</button>
+      <button value="11">Sphere</button>
+      <button value="16">Land</button>
+    </nav>
+  </footer>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+body { background: #101214; --signal: #c4fa66; color: #f6f8f4; }
+main { position: relative; height: 100vh; display: grid; grid-template-rows: 1fr auto; }
+#view { height: 100%; aspect-ratio: auto; overflow: clip; }
+.depth {
+  --floor: 27cqmin;
+  --o-depth-duration: 0s;
+  --o-tilt-y: calc(15deg * cos(var(--time, 0) * 22.5deg) - 5deg);
+}
+#deck {
+  --o-tilt-x: 90deg;
+  translate: 0 var(--floor);
+  border: 1px solid #42484d;
+  border-radius: 0;
+  background:
+    linear-gradient(#7a868829 1px, transparent 1px) 50% 50% / 100% 16.667%,
+    linear-gradient(90deg, #7a868829 1px, transparent 1px) 50% 50% / 16.667% 100%;
+}
+#deck::before, #deck::after {
+  content: ""; position: absolute; inset: -1px;
+  border: 2px solid #949fa4; clip-path: polygon(0 0, 6% 0, 6% 6%, 94% 6%, 94% 0, 100% 0, 100% 6%, 0 6%);
+}
+#deck::after { rotate: 180deg; }
+
+/* Each 3 × 2 group of launch positions becomes one column of the cube. */
+#fleet i {
+  --column: calc(mod(var(--o-index), 6) - 2.5);
+  --row: calc(mod(round(down, var(--o-index) / 6), 6) - 2.5);
+  --level: round(down, var(--o-index) / 36);
+  --x: calc((var(--column) * 3 + mod(var(--level), 3) - 1) * 3.5cqmin);
+  --z: calc((var(--row) * 2 + round(down, var(--level) / 3) - .5) * 5.25cqmin);
+  --pad: translate3d(var(--x), var(--floor), var(--z));
+  --box: translate3d(calc(var(--column) * 8.6cqmin), calc(12cqmin - var(--level) * 8.6cqmin), calc(var(--row) * 8.6cqmin));
+  /* The points on two or more boundary planes outline the twelve edges. */
+  --a: abs(var(--column));
+  --b: abs(var(--row));
+  --c: abs(var(--level) - 2.5);
+  --edge: max(0, max(var(--a) + var(--b), var(--b) + var(--c), var(--a) + var(--c)) - 4);
+  --rim: color-mix(in srgb, var(--signal) calc(var(--edge) * 100%), #ebf2f8);
+  /* Light falls off with distance from the viewer. */
+  --bearing: calc(var(--o-yaw) + var(--o-tilt-y));
+  --cube-depth: calc((var(--row) * cos(var(--bearing)) - var(--column) * sin(var(--bearing))) / 3.5);
+  --sphere-depth: calc(-1 * var(--o-latitude-radius) * (var(--o-dir-y) * cos(var(--bearing)) + var(--o-dir-x) * sin(var(--bearing))));
+  width: clamp(4px, 1.28cqmin, 8px); height: auto; aspect-ratio: 1;
+  background: currentColor; color: #eef5f7;
+  box-shadow: 0 0 3px #dcefff35;
+  animation: sequence 16s cubic-bezier(.46, 0, .32, 1) both paused;
+  animation-delay: calc(-1s * var(--time, 0));
+  animation-duration: 16s !important;
+}
+/* The last 36 lights form the upper cap of the sphere. */
+#fleet i:nth-child(n+181) { color: var(--signal); }
+@keyframes sequence {
+  0%, 5% { transform: var(--projection,) var(--pad) var(--o-face); }
+  15% { transform: var(--projection,) translate3d(var(--x), calc(24cqmin - 3.9cqmin * var(--level)), var(--z)) var(--o-face); }
+  28%, 43% { transform: var(--projection,) var(--box) var(--o-face); color: var(--rim); opacity: calc(.54 + .3 * var(--cube-depth) + .38 * var(--edge)); }
+  61%, 76% { transform: var(--projection,) translateY(-7.5cqmin) rotateX(-90deg) var(--o-lift) var(--o-transform) rotateX(90deg) var(--o-face); opacity: calc(.66 + .43 * var(--sphere-depth)); }
+  87% { transform: var(--projection,) var(--box) var(--o-face); color: var(--rim); opacity: calc(.54 + .3 * var(--cube-depth) + .38 * var(--edge)); }
+  99%, 100% { transform: var(--projection,) var(--pad) var(--o-face); }
+}
+
+/* On software WebKit compositors, keep the camera and each dot on the
+   same transform so a flattened intermediate layer cannot drop its Z. */
+@supports (-webkit-nbsp-mode: space) {
+  #view { perspective: none; }
+  #view > .depth, #view #fleet { transform: none; }
+  .depth {
+    --projection: perspective(calc(var(--o-perspective) * 1px))
+      scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
+      rotateX(var(--o-pitch)) rotateY(calc(var(--o-yaw) + var(--o-tilt-y)));
+  }
+  #view #deck { translate: none; transform: var(--projection) translateY(var(--floor)) rotateX(90deg); }
+}
+
+.controls { width: min(92%, 700px); justify-self: center; font: 500 12px var(--mono, monospace); letter-spacing: .06em; color: #b3bcbe; text-transform: uppercase; }
+header.controls { position: absolute; top: 14px; justify-content: space-between; pointer-events: none; }
+header span { color: #e7efef; }
+header span::before { content: ""; display: inline-block; width: .55em; aspect-ratio: 1; background: var(--signal); margin: 0 .7em .1em 0; }
+button { font: inherit; text-transform: inherit; letter-spacing: inherit; background: transparent; border: 0; padding: 8px 0; color: inherit; pointer-events: auto; }
+button:hover { color: white; background: transparent; }
+button:focus-visible, input:focus-visible { outline-color: var(--signal); }
+footer.controls { display: grid; grid-template-columns: auto 1fr auto; gap: 0 20px; padding: 14px 0 8px; border-top: 1px solid #383d40; }
+#play { grid-row: 1; width: 76px; height: 40px; padding: 0; border: 1px solid #676c6e; color: #f5f2e7; }
+#play:hover { border-color: white; }
+.controls output { font: inherit; color: white; grid-column: 3; }
+#cue { width: 100%; min-width: 0; height: 40px; grid-area: 1 / 2; margin: 0; accent-color: #f5f2e7; cursor: ew-resize; }
+@media (forced-colors: none) {
+  #cue { appearance: none; background: transparent; }
+  #cue::-webkit-slider-runnable-track { height: 2px; background: #676c6e; }
+  #cue::-moz-range-track { height: 2px; background: #676c6e; }
+  #cue::-webkit-slider-thumb { appearance: none; margin-top: -9px; width: 5px; height: 20px; background: var(--signal); }
+  #cue::-moz-range-thumb { border: 0; border-radius: 0; width: 5px; height: 20px; background: var(--signal); }
+}
+nav { display: flex; grid-column: 2; justify-content: space-between; }
+nav [aria-pressed=true] { color: var(--signal); }
+@media (max-width: 530px) {
+  footer.controls { gap: 4px 10px; padding-bottom: 10px; }
+  nav { grid-column: 1 / -1; }
+  .controls { padding-inline: 6px; }
+}
+  </script>
+  <script type="text/plain" data-js>
+const view = document.querySelector('#view');
+const cue = document.querySelector('#cue');
+const play = document.querySelector('#play');
+const clock = document.querySelector('output');
+const poses = document.querySelectorAll('nav button');
+const preview = getComputedStyle(play.parentElement).display === 'none';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let frame, start, active;
+
+// One clock for every light. Pausing never locks the Orbit camera.
+function seek(time) {
+  cue.value = time;
+  view.style.setProperty('--time', time);
+  const label = time.toFixed(1).padStart(4, '0') + ' s';
+  if (clock.value !== label) clock.value = label;
+  const pose = time < 1.3 ? 0 : time < 8.4 ? 5 : time < 13.2 ? 11 : 16;
+  if (pose !== active) {
+    for (const button of poses) button.setAttribute('aria-pressed', +button.value === pose);
+    active = pose;
+  }
+}
+function tick(now) {
+  seek(Math.max(0, now - start) / 1000 % 16);
+  frame = requestAnimationFrame(tick);
+}
+function run(on) {
+  cancelAnimationFrame(frame);
+  play.textContent = on ? 'Pause' : 'Play';
+  start = performance.now() - cue.valueAsNumber * 1000;
+  frame = on ? requestAnimationFrame(tick) : 0;
+}
+play.onclick = () => run(!frame);
+cue.oninput = () => { run(false); seek(cue.valueAsNumber); };
+for (const button of poses) button.onclick = () => { run(false); seek(+button.value); };
+document.querySelector('#reset').onclick = () => {
+  view.focus();
+  view.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
+};
+reduced.onchange = () => run(false);
+document.addEventListener('visibilitychange', () => { if (document.hidden) run(false); });
+seek(reduced.matches || preview ? 5 : 0);
+if (!reduced.matches && !preview) run(true);
+  </script>
+</figure>
+<h2>How it works</h2>
+<p>Each group of six lights starts on its own rectangle. The lights rise to six heights and line up over the center of the rectangle. Six rows and six columns give a cube with 216 points.</p>
+<p>The index supplied by <code>o-repeat</code> determines the launch pad and height. The final pose uses the spherical distribution of <code>o-layout="sphere"</code>. The brighter points outline the cube’s edges. The same satellites face the camera through <code>orbit-billboard</code>. The timeline sets one CSS variable for the entire group.</p>
+<p><a href="../index.html">Examples</a> · <a href="../../craft/declarative.html#camera">Controlling the camera</a></p>
+    </article>
+    <nav data-pager></nav>
+  </main>
+</div>
+<script src="../../assets/site.js" data-root="../../"></script>
+</body>
+</html>

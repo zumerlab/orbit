@@ -105,6 +105,8 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 
 ## Examples
 
+- [Drone choreography](https://zumerlab.com/orbit/examples/spatial/swarm.html): Rehearse a 3D light show with 216 drones. Pause the flight and turn the camera to inspect the cube and sphere formations.
+- [Motion detector](https://zumerlab.com/orbit/examples/spatial/blocking.html): Move a point into a sensor’s field of view and watch the detector track its position until it leaves.
 - [Heliotrope](https://zumerlab.com/orbit/examples/orbit-3/heliotrope.html): Change the seed count or unwind the disk into a spiral.
 - [Molecules in 3D](https://zumerlab.com/orbit/examples/molecular-models.html): Turn a molecule with the mouse or arrow keys. Hide the hydrogen atoms to compare the carbon skeletons, or switch on labels to identify each element.
 - [Escapement](https://zumerlab.com/orbit/examples/orbit-3/escapement.html): Run two hands and a rotor from one time source. Slow the mechanism down or pause it.
