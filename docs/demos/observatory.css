@@ -95,18 +95,16 @@
   position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto;
   user-select: none; outline-offset: -4px;
 }
-#system .depth {
+#system > .depth {
   --o-force: min(81cqw, 110cqh);
   --o-depth-duration: 0s;
-  --o-light-x: -.17;
-  --o-light-y: -.14;
   /* Compose each marker's tilt with the camera before painting it. WebKit can
      otherwise flatten the lanes and turn planets and labels edge-on. */
   transform: none;
   --view: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
     rotateX(var(--o-pitch)) rotateY(var(--o-yaw));
 }
-#system .depth > div {
+#system > .depth > div {
   transform: none;
   --plane: var(--view) rotateY(var(--o-tilt-y, 0deg)) rotateX(var(--o-tilt-x, 0deg));
 }
@@ -159,47 +157,70 @@
     radial-gradient(ellipse 26% 15% at 82% 65%, #fff5b861, transparent),
     repeating-radial-gradient(ellipse at 65% 40%, #ffdc710c 0 2%, #ff6f1512 2.5% 3%);
 }
-/* Keep the lit surface at its Orbit size and give small planets a larger hit area. */
+/* Keep the wireframe at its Orbit size and give small planets a larger hit area. */
 #system button.planet {
   box-sizing: content-box; padding: 16px;
-  background-clip: content-box; background-origin: content-box; box-shadow: none;
+  background: transparent; box-shadow: none;
   appearance: none;
   overflow: visible;
   outline-offset: -7px;
   font-family: var(--font);
 }
+.portrait > .depth { perspective: none; }
 .planet .capsule {
   width: 100%; height: 100%; border-radius: 50%;
-  box-shadow: inset 0 0 5cqw #ffffff40, inset 2cqw 3cqw 5cqw #ffffff2b,
-              0 0 18cqw color-mix(in srgb, var(--o-material) 30%, transparent);
+  transform-style: preserve-3d;
 }
-#system button.planet .capsule { width: calc(100% - 32px); height: calc(100% - 32px); }
+/* The camera-facing disk stays at Z = 0 while the grid spins through it. */
 .planet .capsule::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit;
-  mask: radial-gradient(circle at var(--o-glint-x) var(--o-glint-y), black 10%, #000b 52%, transparent 93%);
+  background: rgb(14 19 28 / 72%);
+  box-shadow: inset 0 0 0 1px #fff9;
+  pointer-events: none;
 }
-.planet .ember::before {
-  background:
-    radial-gradient(circle at 30% 30%, #ae3327 3%, #ffdf95 6%, transparent 9%),
-    radial-gradient(ellipse 18% 21% at 71% 48%, #972b1b90, transparent),
-    radial-gradient(ellipse 36% 18% at 36% 69%, #722622bd, transparent),
-    repeating-linear-gradient(160deg, #ffb98042 0 3%, #e76a5b1e 4% 7%);
+#system button.planet .capsule { width: calc(100% - 32px); height: calc(100% - 32px); }
+/* Spin the entire grid about its local Z axis, inside the fixed axial tilt. */
+@property --spin {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
 }
-.planet .nerea::before {
-  background:
-    radial-gradient(ellipse 38% 13% at 48% 5%, #fff 2%, transparent 85%),
-    radial-gradient(ellipse 15% 13% at 27% 31%, #91edd5, transparent),
-    radial-gradient(ellipse 34% 15% at 69% 76%, #86d8ffde, transparent),
-    repeating-linear-gradient(155deg, transparent 3%, #b3eaff83 8%, transparent 11% 19%),
-    radial-gradient(ellipse at 40% 28%, #44e2ff40 4%, #2056bd6b 48%, #213ad488 65%);
+@keyframes spin { to { --spin: 1turn; } }
+@media (prefers-reduced-motion: no-preference) {
+  .globe { animation: spin 16s linear infinite paused; }
+  .console:has(#system.running) .globe { animation-play-state: running; }
 }
-.planet .vesper::before {
-  background:
-    radial-gradient(ellipse 14% 7% at 36% 66%, #bf5130, #f4ab6a 74%, transparent),
-    repeating-linear-gradient(14deg, #b95631b0 0 3%, #feb37d5c 5%, #fffcdabf 7%, #ffe1b53d 12% 15%, #b4533c65 16%);
+.globe {
+  position: absolute; inset: 0; width: 100%; pointer-events: none;
+  --inclination: 69deg;
+  transform: rotateZ(-14deg) rotateX(var(--inclination)) rotateZ(var(--spin));
+  --o-depth-compensate: 0;
+  --o-depth-duration: 0s;
+  --o-tilt-x: 0deg; --o-tilt-y: 0deg;
 }
-.planet .iris::before {
-  background: repeating-linear-gradient(130deg, #e2cbff3b 0 9%, #a2ddf854 11% 14%, #4b2e9f61 20%);
+.globe > .orbit-12 {
+  --o-force: 100cqw;
+  border: 1px solid #fff;
+  box-sizing: border-box;
+}
+.globe .meridian { --o-tilt-x: 90deg; }
+.globe .orbit-12.parallel {
+  --o-force-ratio: cos(var(--latitude));
+  --height: calc(50cqw * sin(var(--latitude)));
+  --o-z: calc(var(--height) / 1px);
+}
+/* WebKit can flatten nested 3D transforms. Apply the tilt on each ring
+   there, and spin the meridians around the same local axis. */
+@supports (background: -webkit-named-image(i)) {
+  .globe { transform: rotateZ(-14deg); }
+  .globe > .orbit-12 { rotate: x var(--inclination); }
+  .globe > .orbit-12.meridian {
+    transform: rotateZ(calc(var(--o-tilt-z) + var(--spin))) rotateX(var(--o-tilt-x));
+  }
+}
+/* Orbit takes unitless pixels. Older browsers can translate by a length directly. */
+@supports not (width: calc(1px / 1px * 1px)) {
+  .globe .orbit-12.parallel { --o-z: 0; translate: 0 0 var(--height); }
 }
 .tag {
   position: absolute; top: calc(100% + 10px); left: 50%; translate: -50% 0;
@@ -225,7 +246,7 @@
 .step { gap: 7px; }
 .step button { width: auto; padding-inline: 10px; border-radius: 0; }
 .profile { justify-content: flex-start; gap: 22px; margin: 22px 0; }
-.portrait { width: 30%; flex-shrink: 0; }
+.portrait { width: 40%; flex-shrink: 0; }
 .profile h2 { font-weight: 575; letter-spacing: -.04em; font-size: 30px; line-height: 1.18; }
 .profile p { color: var(--steel); margin-top: 4px; }
 .facts { margin: 6px 0 22px; border-block: 1px solid var(--rim); padding: 18px 0; }
@@ -288,7 +309,7 @@
   .tag { font-size: 11px; }
   .path o-arc { --o-size-ratio: .13; }
   .sky { height: clamp(294px, 79vw, 425px); }
-  #system .depth { --o-force: 86cqw; }
+  #system > .depth { --o-force: 86cqw; }
   .portrait { width: 62px; }
   .profile { gap: 18px; margin: 6px 0 15px; }
   .profile h2 { font-size: 24px; }
@@ -318,7 +339,7 @@ body.embed { overflow: auto; background: #10141f; }
   .embed .transport button, .embed .transport select { height: 36px; }
   .embed .console { min-height: calc(100vh - 52px); grid-template-rows: minmax(260px, 1fr) auto; }
   .embed .sky { height: auto; }
-  :where(.embed) #system .depth { --o-force: min(86cqw, 99cqh); }
+  :where(.embed) #system > .depth { --o-force: min(86cqw, 99cqh); }
   .embed .console aside { display: block; padding: 10px 14px; }
   .embed .profile { margin: 6px 0 10px; gap: 12px; }
   .embed .portrait { width: 46px; }
@@ -335,6 +356,6 @@ body.embed { overflow: auto; background: #10141f; }
 .showcase .console aside, .showcase .sky > :not(#system) { display: none; }
 .showcase .observatory .console { display: block; border: 0; border-radius: 0; min-height: 0; }
 .showcase .observatory .sky { height: 100vh; }
-.showcase #system .depth { --o-force: 88cqmin; }
+.showcase #system > .depth { --o-force: 88cqmin; }
 .showcase #system .planet { filter: brightness(1.25); }
 .showcase .path o-arc { --o-size-ratio: .095; --o-fill: #b1d2f8ad; }

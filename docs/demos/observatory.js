@@ -16,6 +16,11 @@
   byId('labels').onchange = event => system.classList.toggle('no-labels', !event.target.checked);
 
   const planets = [...system.querySelectorAll('.planet')];
+  const globe = byId('globe').content;
+  for (const surface of document.querySelectorAll('.planet .capsule')) {
+    surface.append(globe.cloneNode(true));
+  }
+
   const inputs = [...document.querySelectorAll('.sliders input')];
   const target = (planet, input) => input.id === 'z' ? planet : planet.parentElement;
   const variable = input => '--o-' + input.id;
@@ -46,9 +51,6 @@
     byId('lane').textContent = ring.classList[0];
     byId('period').textContent = parseFloat(ring.style.getPropertyValue('--period')) + ' s';
 
-    const closeup = document.querySelector('.portrait .planet');
-    closeup.style.setProperty('--o-material', selected.style.getPropertyValue('--o-material'));
-    closeup.querySelector('.capsule').className = selected.querySelector('.capsule').className;
     for (const input of inputs) {
       input.value = parseFloat(target(selected, input).style.getPropertyValue(variable(input)));
       readSlider(input);

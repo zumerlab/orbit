@@ -318,6 +318,9 @@ document.addEventListener('pointerleave', () => {
   </script>
 </figure>
 
+<h2 id="wireframe">Draw a wireframe sphere</h2>
+<p>In the <a href="../examples/wireframe.html">editable wireframe globe</a>, three upright rings meet at the poles. Three more lie parallel to the equator. Toggle the disk at the center to see how it separates the two halves of each ring.</p>
+
 <h2>Perspective from an ancestor</h2>
 <p>By default the <code>.depth</code> element owns the perspective. To tilt the whole object, as above, an ancestor has to own it instead: add <code>outer-perspective</code> next to <code>depth</code>, give the ancestor a <code>perspective</code>, and set <code>--o-perspective</code> to the same number so layers still keep their apparent size. Elements between that ancestor and <code>.depth</code> need <code>transform-style: preserve-3d</code>; a <code>.bigbang</code> that holds the <code>.depth</code> element gets it automatically.</p>
 <pre><code class="language-html">&lt;div style="perspective: 1000px"&gt;
