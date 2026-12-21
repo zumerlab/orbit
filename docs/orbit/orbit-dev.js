@@ -1,6 +1,6 @@
 /*
 * orbit
-* v.3.3.0
+* v.3.4.0
 * Author Juan Martin Muda - Zumerlab
 * License MIT
 */
@@ -258,12 +258,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   var px = (el, key2) => parseFloat(el.style.getPropertyValue("--o-layout-fit-" + key2));
   var cache = /* @__PURE__ */ new WeakMap();
   function trace(samples, ring, record) {
-    var _a2, _b2;
-    if (((_a2 = cache.get(ring)) == null ? void 0 : _a2.key) !== record.key) {
+    if (cache.get(ring)?.key !== record.key) {
       const layout = ring.getAttribute("o-layout");
       const count = Math.min(4096, Math.max(192, 48 * (+ring.getAttribute("o-turns") || 2)));
       const points = samples(ring, layout, Math.round(count)) || [];
-      if (points.length && (layout === "superellipse" || /z$/i.test((_b2 = ring.getAttribute("o-path")) == null ? void 0 : _b2.trim()))) points.push(points[0]);
+      if (points.length && (layout === "superellipse" || /z$/i.test(ring.getAttribute("o-path")?.trim()))) points.push(points[0]);
       cache.set(ring, { key: record.key, points });
     }
     return cache.get(ring).points;
@@ -305,12 +304,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return distance;
   }
   function readout(layer, item, orbit, items) {
-    var _a2;
     const { ring, mark, rect, origin, fit, direct, index, count, layout } = item;
     const local = direct ? null : orbit.position(mark);
-    const radius = direct ? px(mark, "radius") : local == null ? void 0 : local.radius;
-    const angle = direct ? px(mark, "angle") : local == null ? void 0 : local.angle;
-    const projected = local && (local.z ? orbit.project(ring, local) : (_a2 = item.plane) == null ? void 0 : _a2.project(local));
+    const radius = direct ? px(mark, "radius") : local?.radius;
+    const angle = direct ? px(mark, "angle") : local?.angle;
+    const projected = local && (local.z ? orbit.project(ring, local) : item.plane?.project(local));
     const target = client(projected) || middle(rect);
     const lines = [layout + "   #" + index + "   \xB7   " + count + (count === 1 ? " item" : " items")];
     if (origin && Number.isFinite(radius)) {
@@ -335,20 +333,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     layer.label(target.x, y, lines, ink.active, "readout");
   }
   function drawRing(ctx, ring, direct) {
-    var _a2, _b2;
     const { state, layer, orbit, helpers, items } = ctx;
     const rect = ring.getBoundingClientRect();
-    const fit = (_a2 = state.fit) == null ? void 0 : _a2.members.get(ring);
+    const fit = state.fit?.members.get(ring);
     if (!visible(rect) || rect.right < 0 || rect.bottom < 0 || rect.left > state.view.innerWidth || rect.top > state.view.innerHeight) return;
     const spatial = !direct && !!helpers.composedClosest(ring, ".depth, .orbit-camera, [data-orbit-scene]");
     const layout = ring.getAttribute("o-layout") || (fit ? "fit" : ring.matches(".helix") ? "helix" : ring.matches(".sphere") ? "sphere" : ring.matches(".cube") ? "cube" : "ring");
-    if (fit == null ? void 0 : fit.reason) {
+    if (fit?.reason) {
       layer.box(rect, ink.issue, "fallback");
       layer.label(middle(rect).x, rect.bottom + 5, ["Flexbox fallback", reasons[fit.reason], spacing(fit.space)], ink.issue, "reason");
       return;
     }
     const plane = !direct && orbit.plane(ring);
-    const project = direct ? flowPlane(ring, rect, fit.space) : (p) => client(plane == null ? void 0 : plane.project(p));
+    const project = direct ? flowPlane(ring, rect, fit.space) : (p) => client(plane?.project(p));
     const origin = project({ x: 0, y: 0 });
     const css = state.view.getComputedStyle(ring);
     const property = (key2, fallback, type = "angle") => helpers.cssNumber(ring, css.getPropertyValue("--o-" + key2), fallback, type);
@@ -405,7 +402,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (dots) layer.path(dots, ink.box, "marks");
     if (layout === "helix" && spatial) layer.path(line(centers, (p) => p), ink.lane, "helix", true);
     if (layout === "force") {
-      for (const node of ((_b2 = state.forces.get(ring)) == null ? void 0 : _b2.nodes) || []) {
+      for (const node of state.forces.get(ring)?.nodes || []) {
         if (node.target) layer.path("M" + xy(middle(node.el.getBoundingClientRect())) + "L" + xy(middle(node.target.el.getBoundingClientRect())), ink.lane, "spring", true);
       }
     }
@@ -438,7 +435,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (!frame && !events.signal.aborted) frame = view.requestAnimationFrame(draw);
     }
     function draw() {
-      var _a2, _b2;
       view.cancelAnimationFrame(frame);
       frame = 0;
       items = [];
@@ -458,7 +454,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const selected = pointer ? nearest(items, pointer) : items.findLast((item) => item.mark.contains(focused));
       if (selected) readout(layer, selected, orbit, items);
       layer.paint();
-      for (const anim of animations) if (anim.playState !== "running" || !((_b2 = (_a2 = anim.effect) == null ? void 0 : _a2.target) == null ? void 0 : _b2.isConnected)) animations.delete(anim);
+      for (const anim of animations) if (anim.playState !== "running" || !anim.effect?.target?.isConnected) animations.delete(anim);
       if (animations.size) schedule();
     }
     const move = (event) => {
@@ -524,20 +520,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   // src/orbit-dev.js
   var key = Symbol.for("zumer.orbit.dev.v1");
-  var _a, _b;
   if (typeof document !== "undefined" && !document[key]) {
     document[key] = (state, helpers) => {
-      var _a2, _b2;
       const active = (element) => helpers.composedClosest(element, ".dev-orbit");
       const rings = [...state.rings].filter(active);
       const flows = [...state.flows].filter(active);
       if (!rings.length && !flows.length) {
-        (_a2 = state.inspector) == null ? void 0 : _a2.destroy();
+        state.inspector?.destroy();
         return;
       }
-      (_b2 = state.inspector) != null ? _b2 : state.inspector = createInspector(state, helpers);
+      state.inspector ?? (state.inspector = createInspector(state, helpers));
       state.inspector.update(rings, flows);
     };
-    (_b = (_a = globalThis.Orbit) == null ? void 0 : _a.ready) == null ? void 0 : _b.call(_a);
+    globalThis.Orbit?.ready?.();
   }
 })();

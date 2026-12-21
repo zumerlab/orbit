@@ -1,18 +1,18 @@
 /*
 * orbit
-* v.3.3.0
+* v.3.4.0
 * Author Juan Martin Muda - Zumerlab
 * License MIT
 */
 (() => {
   // src/js/orbit-dom.js
   function orbitNumber(element) {
-    var _a;
     for (const token of element.classList || []) {
       if (/^orbit-\d+$/.test(token)) return Number(token.slice(6));
     }
-    return ((_a = element.classList) == null ? void 0 : _a.contains("orbit")) ? null : void 0;
+    return element.classList?.contains("orbit") ? null : void 0;
   }
+  var HIDDEN = '[hidden]:not([hidden="until-found" i])';
   var WARNED = Symbol.for("zumer.orbit.warned.v1");
   function warnOnce(element, key, message) {
     const seen = element[WARNED] || (element[WARNED] = /* @__PURE__ */ new Set());
@@ -21,11 +21,40 @@
     console.warn(`[orbit] ${message}`);
   }
   function composedClosest(element, selector) {
-    var _a, _b;
-    for (let current = element; current; current = current.parentElement || ((_a = current.getRootNode) == null ? void 0 : _a.call(current).host)) {
-      if ((_b = current.matches) == null ? void 0 : _b.call(current, selector)) return current;
+    for (let current = element; current; current = current.parentElement || current.getRootNode?.().host) {
+      if (current.matches?.(selector)) return current;
     }
     return null;
+  }
+  var SVG = "http://www.w3.org/2000/svg";
+  function svgElement(doc, name, attributes = {}, children = []) {
+    const element = doc.createElementNS(SVG, name);
+    for (const key of Object.keys(attributes)) element.setAttribute(key, attributes[key]);
+    element.append(...children);
+    return element;
+  }
+  var SHEETS = /* @__PURE__ */ new WeakMap();
+  function adoptStyles(root, css) {
+    const doc = root.ownerDocument;
+    try {
+      let known = SHEETS.get(doc);
+      if (!known) SHEETS.set(doc, known = /* @__PURE__ */ new Map());
+      let sheet = known.get(css);
+      if (!sheet) {
+        sheet = new doc.defaultView.CSSStyleSheet();
+        sheet.replaceSync(css);
+        known.set(css, sheet);
+      }
+      if (!root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [sheet, ...root.adoptedStyleSheets];
+      root.querySelector("style[data-orbit-styles]")?.remove();
+      return;
+    } catch (error) {
+    }
+    if (root.querySelector("style[data-orbit-styles]")) return;
+    const style = doc.createElement("style");
+    style.setAttribute("data-orbit-styles", "");
+    style.textContent = css;
+    root.prepend(style);
   }
 
   // src/js/orbit-properties.js
@@ -44,8 +73,8 @@
   ];
   var REGISTERED = Symbol.for("zumer.orbit.properties.v1");
   function registerProperties(view = globalThis) {
-    const css = view == null ? void 0 : view.CSS;
-    if (!(css == null ? void 0 : css.registerProperty) || view[REGISTERED]) return;
+    const css = view?.CSS;
+    if (!css?.registerProperty || view[REGISTERED]) return;
     Object.defineProperty(view, REGISTERED, { value: true, configurable: true });
     for (const property of ORBIT_PROPERTIES) {
       try {
@@ -102,23 +131,21 @@
     return points;
   }
   function cubic(ring) {
-    var _a;
-    const raw = (_a = ring.getAttribute("o-bezier")) != null ? _a : "0 80 25 -120 75 200 100 0";
+    const raw = ring.getAttribute("o-bezier") ?? "0 80 25 -120 75 200 100 0";
     const values = raw.trim().split(/[\s,]+/).map(Number);
     if (values.length !== 8 || !values.every(Number.isFinite)) return "";
     return `M${values[0]} ${values[1]} C${values.slice(2).join(" ")}`;
   }
-  function pathFraction(mark) {
-    const raw = mark.getAttribute("o-at");
+  function pathFraction(mark2) {
+    const raw = mark2.getAttribute("o-at");
     if (raw === null) return null;
     const t = Number(raw);
     if (raw.trim() && t >= 0 && t <= 1) return t;
-    warnOnce(mark, "o-at", "o-at needs a number from 0 to 1. Using automatic spacing.");
+    warnOnce(mark2, "o-at", "o-at needs a number from 0 to 1. Using automatic spacing.");
     return null;
   }
   function distances(ring, layout2, values) {
-    var _a;
-    const closed = layout2 === "path" && /z$/i.test((_a = ring.getAttribute("o-path")) == null ? void 0 : _a.trim());
+    const closed = layout2 === "path" && /z$/i.test(ring.getAttribute("o-path")?.trim());
     const slots2 = values.filter((t) => t === null).length;
     let i = 0;
     return values.map((t) => {
@@ -128,15 +155,11 @@
     });
   }
   function curve(ring, layout2, positions, previous) {
-    var _a;
-    if ((previous == null ? void 0 : previous.points) === null) return null;
-    const points = positions.map((t, i) => {
-      var _a2;
-      return ((_a2 = previous == null ? void 0 : previous.positions) == null ? void 0 : _a2[i]) === t ? previous.points[i] : null;
-    });
+    if (previous?.points === null) return null;
+    const points = positions.map((t, i) => previous?.positions?.[i] === t ? previous.points[i] : null);
     if (points.every(Boolean)) return points;
     const doc = ring.ownerDocument;
-    const d = layout2 === "bezier" ? cubic(ring) : (_a = ring.getAttribute("o-path")) == null ? void 0 : _a.trim().replace(/\s+/g, " ");
+    const d = layout2 === "bezier" ? cubic(ring) : ring.getAttribute("o-path")?.trim().replace(/\s+/g, " ");
     if (!d || !/^[Mm][0-9aAcChHlLmMqQsStTvVzZeE+., -]+$/.test(d)) return null;
     const css = doc.defaultView.CSS;
     if (css.supports("offset-path", 'path("M0 0L1 1")') && !css.supports("offset-path", `path("${d}")`)) return null;
@@ -162,21 +185,21 @@
         points[i] = [Math.atan2(dx, -dy) / radians, Math.hypot(dx, dy)];
       }
       return points;
-    } catch (e) {
+    } catch {
       return null;
     } finally {
       svg.remove();
     }
   }
-  function clear(mark) {
-    for (const key of ["--o-path-angle", "--o-path-radius", "--o-path-z"]) mark.style.removeProperty(key);
+  function clear(mark2) {
+    for (const key of ["--o-path-angle", "--o-path-radius", "--o-path-z"]) mark2.style.removeProperty(key);
   }
   function release(ring, record, keep) {
     if (!keep) ring.removeAttribute("data-orbit-path");
-    for (const mark of record.marks) {
-      if (keep == null ? void 0 : keep.has(mark)) continue;
-      const parent = mark.parentElement;
-      if (parent === ring || !layouts.has(parent == null ? void 0 : parent.getAttribute("o-layout"))) clear(mark);
+    for (const mark2 of record.marks) {
+      if (keep?.has(mark2)) continue;
+      const parent = mark2.parentElement;
+      if (parent === ring || !layouts.has(parent?.getAttribute("o-layout"))) clear(mark2);
     }
   }
   function disposePaths(state) {
@@ -185,7 +208,6 @@
     state.paths.clear();
   }
   function updatePaths(state, rings) {
-    var _a, _b;
     if (state.paths) for (const [ring, record] of state.paths) {
       if (!state.rings.has(ring)) {
         release(ring, record);
@@ -194,7 +216,7 @@
     }
     for (const ring of rings) {
       const layout2 = ring.getAttribute("o-layout");
-      const previous = (_a = state.paths) == null ? void 0 : _a.get(ring);
+      const previous = state.paths?.get(ring);
       if (!layouts.has(layout2) || ring.hasAttribute("data-orbit-poses")) {
         if (previous) {
           release(ring, previous);
@@ -204,13 +226,13 @@
         }
         continue;
       }
-      const marks = [...ring.querySelectorAll(":scope > .satellite:not(.at-center, .at-value)")];
+      const marks = [...ring.querySelectorAll(`:scope > .satellite:not(.at-center, .at-value, ${HIDDEN})`)];
       const key = JSON.stringify([layout2, marks.length, ...parameters.map((name) => ring.getAttribute(name))]);
-      const cached = (previous == null ? void 0 : previous.key) === key ? previous : null;
+      const cached = previous?.key === key ? previous : null;
       const positions = layout2 === "path" || layout2 === "bezier" ? distances(ring, layout2, marks.map(pathFraction)) : null;
       const points = positions ? curve(ring, layout2, positions, cached) : cached ? cached.points : samples(ring, layout2, marks.length);
       if (previous) release(ring, previous, new Set(marks));
-      (_b = state.paths) != null ? _b : state.paths = /* @__PURE__ */ new Map();
+      state.paths ?? (state.paths = /* @__PURE__ */ new Map());
       state.paths.set(ring, { key, marks, positions, points });
       if (!points) {
         ring.removeAttribute("data-orbit-path");
@@ -219,11 +241,11 @@
         continue;
       }
       setAttributeIfChanged(ring, "data-orbit-path", "");
-      marks.forEach((mark, index) => {
+      marks.forEach((mark2, index) => {
         const [angle, radius, z = 0] = points[index];
-        setLayoutProperty(mark, "--o-path-angle", `${angle}deg`);
-        setLayoutProperty(mark, "--o-path-radius", radius);
-        setLayoutProperty(mark, "--o-path-z", z);
+        setLayoutProperty(mark2, "--o-path-angle", `${angle}deg`);
+        setLayoutProperty(mark2, "--o-path-radius", radius);
+        setLayoutProperty(mark2, "--o-path-z", z);
       });
     }
   }
@@ -234,21 +256,19 @@
   var slots = /* @__PURE__ */ new WeakMap();
   var owner = /* @__PURE__ */ new WeakMap();
   function sceneModes(ring) {
-    var _a, _b;
-    const names = ((_a = ring.getAttribute("o-layout")) == null ? void 0 : _a.trim().split(/\s+/)) || [];
+    const names = ring.getAttribute("o-layout")?.trim().split(/\s+/) || [];
     if (!names.length || !names.every((name) => shapes.has(name))) return null;
-    const explicit = (_b = ring.parentElement) == null ? void 0 : _b.classList.contains("gravity-spot");
+    const explicit = ring.parentElement?.classList.contains("gravity-spot");
     if (names.length === 1 && names[0] !== "cartesian") {
       if (explicit || !["sphere", "cube", "helix", "torus"].includes(names[0])) return null;
     }
     return [...new Set(names)];
   }
   function isScene(el) {
-    var _a;
-    return (el == null ? void 0 : el.hasAttribute("o-layout")) && !((_a = el.parentElement) == null ? void 0 : _a.classList.contains("gravity-spot")) && !!sceneModes(el);
+    return el?.hasAttribute("o-layout") && !el.parentElement?.classList.contains("gravity-spot") && !!sceneModes(el);
   }
   function sceneChild(el) {
-    return el.style && !el.matches("script, style, template, link, .at-center, .at-value, [data-orbit-measure], [o-link], [hidden]");
+    return el.style && !el.matches("script, style, template, link, .at-center, .at-value, [data-orbit-measure], [o-link], " + HIDDEN);
   }
   function clear2(point, compact) {
     point.removeAttribute("data-orbit-point");
@@ -263,7 +283,7 @@
     const record = slots.get(ring);
     if (!record) return;
     for (const point of record.points) {
-      if (owner.get(point) === ring && !(keep == null ? void 0 : keep.has(point))) clear2(point, record.compact);
+      if (owner.get(point) === ring && !keep?.has(point)) clear2(point, record.compact);
     }
     if (!keep) {
       ring.removeAttribute("data-orbit-poses");
@@ -272,9 +292,8 @@
     }
   }
   function cartesian(point) {
-    var _a;
-    const raw = (_a = point.getAttribute("o-position")) == null ? void 0 : _a.trim();
-    const xyz = raw == null ? void 0 : raw.split(/\s+/).map(Number);
+    const raw = point.getAttribute("o-position")?.trim();
+    const xyz = raw?.split(/\s+/).map(Number);
     if (raw && (xyz.length === 2 || xyz.length === 3) && xyz.every(Number.isFinite)) return xyz;
     if (raw != null) warnOnce(point, "o-position", 'Use o-position="x y z" with finite coordinates in radii.');
     return [0, 0, 0];
@@ -307,17 +326,21 @@
       const positions = samples(ring, name, count, marks);
       if (!positions) warnOnce(ring, name, "Invalid " + name + " curve. Check the path coordinates.");
       marks.forEach((point, i) => {
-        const [angle, radius, z] = (positions == null ? void 0 : positions[i]) || [0, 0, 0];
+        const [angle, radius, z] = positions?.[i] || [0, 0, 0];
         const a = angle * Math.PI / 180;
         coordinates(point, name, Math.sin(a) * radius, -Math.cos(a) * radius, z);
       });
     }
   }
   var modes = /* @__PURE__ */ new Set([...shapes, "fit", "force"]);
+  function laneLayout(value) {
+    const names = value.split(/\s+/);
+    return names.every((name) => shapes.has(name)) || names.length === 1 && modes.has(value);
+  }
   function releaseCube(ring) {
     ring.style.removeProperty("--o-layout-cube-side");
-    for (const mark of ring.children) {
-      for (const axis of ["x", "z", "level", "edge", "grid-x", "grid-z"]) mark.style.removeProperty("--o-layout-cube-" + axis);
+    for (const mark2 of ring.children) {
+      for (const axis of ["x", "z", "level", "edge", "grid-x", "grid-z"]) mark2.style.removeProperty("--o-layout-cube-" + axis);
     }
   }
   function configureLayout(ring, marks, poses, compact) {
@@ -331,38 +354,38 @@
       setLayoutProperty(ring, "--o-layout-duration", time);
     } else if (ring.style.getPropertyValue("--o-layout-duration")) ring.style.removeProperty("--o-layout-duration");
     if (!poses && (layout2 === "grid" || layout2 === "list" || layout2 === "cube" || ring.classList.contains("cube"))) {
-      marks = marks.filter((mark) => !mark.matches(".at-center, .at-value"));
+      marks = marks.filter((mark2) => !mark2.matches(".at-center, .at-value"));
     }
-    if (layout2 === "cube" || (poses == null ? void 0 : poses.includes("cube")) || ring.classList.contains("cube")) {
+    if (layout2 === "cube" || poses?.includes("cube") || ring.classList.contains("cube")) {
       const side = Math.ceil(Math.cbrt(marks.length || 1));
       const center2 = (side - 1) / 2;
       const columns = Math.ceil(Math.sqrt(side));
       const rows = Math.ceil(side / columns);
       setLayoutProperty(ring, "--o-layout-cube-side", side);
-      marks.forEach((mark, i) => {
+      marks.forEach((mark2, i) => {
         const x = i % side - center2;
         const z = Math.floor(i / side) % side - center2;
         const level = Math.floor(i / (side * side));
         const faces = [x, z, center2 - level].filter((v) => Math.abs(v) === center2).length;
-        setLayoutProperty(mark, "--o-layout-cube-x", x);
-        setLayoutProperty(mark, "--o-layout-cube-z", z);
-        setLayoutProperty(mark, "--o-layout-cube-level", level);
-        setLayoutProperty(mark, "--o-layout-cube-grid-x", (x + (level % columns + 0.5) / columns - 0.5) / side);
-        setLayoutProperty(mark, "--o-layout-cube-grid-z", (z + (Math.floor(level / columns) + 0.5) / rows - 0.5) / side);
-        setLayoutProperty(mark, "--o-layout-cube-edge", faces >= 2 ? 1 : 0);
+        setLayoutProperty(mark2, "--o-layout-cube-x", x);
+        setLayoutProperty(mark2, "--o-layout-cube-z", z);
+        setLayoutProperty(mark2, "--o-layout-cube-level", level);
+        setLayoutProperty(mark2, "--o-layout-cube-grid-x", (x + (level % columns + 0.5) / columns - 0.5) / side);
+        setLayoutProperty(mark2, "--o-layout-cube-grid-z", (z + (Math.floor(level / columns) + 0.5) / rows - 0.5) / side);
+        setLayoutProperty(mark2, "--o-layout-cube-edge", faces >= 2 ? 1 : 0);
       });
     } else if (ring.style.getPropertyValue("--o-layout-cube-side")) releaseCube(ring);
-    if (layout2 === "grid" || layout2 === "list" || (poses == null ? void 0 : poses.includes("grid"))) {
+    if (layout2 === "grid" || layout2 === "list" || poses?.includes("grid")) {
       const n = Math.max(1, marks.length);
       const requested = Number(ring.getAttribute("o-columns"));
       const columns = layout2 === "list" ? 1 : Number.isInteger(requested) && requested > 0 ? Math.min(n, requested) : Math.ceil(Math.sqrt(n));
       const rows = Math.ceil(n / columns);
       const prefix = poses ? "--o-layout-pose-grid-" : "--o-layout-";
-      marks.forEach((mark, i) => {
+      marks.forEach((mark2, i) => {
         const row = Math.floor(i / columns);
         const width = Math.min(columns, n - row * columns);
-        setLayoutProperty(mark, prefix + "x", (2 * (i % columns) + 1 - width) / columns);
-        setLayoutProperty(mark, prefix + "y", (2 * row + 1 - rows) / rows);
+        setLayoutProperty(mark2, prefix + "x", (2 * (i % columns) + 1 - width) / columns);
+        setLayoutProperty(mark2, prefix + "y", (2 * row + 1 - rows) / rows);
       });
     }
   }
@@ -371,9 +394,35 @@
   var COPY = "data-orbit-copy";
   var OWNER = Symbol.for("zumer.orbit.repeat.owner.v1");
   var LIMIT = 1e4;
+  var REFERENCES = [
+    "for",
+    "form",
+    "list",
+    "headers",
+    "popovertarget",
+    "commandfor",
+    "aria-labelledby",
+    "aria-describedby",
+    "aria-controls",
+    "aria-owns",
+    "aria-details",
+    "aria-errormessage",
+    "aria-flowto",
+    "aria-activedescendant",
+    "o-bind",
+    "o-toggle",
+    "o-reset",
+    "o-link",
+    "o-aim",
+    "o-center",
+    "o-attract",
+    "o-sync"
+  ];
+  var REFERRING = REFERENCES.map((name) => `[${name}]`).join(", ");
+  var BOUND = /^(#?)([^:\s]+)(:o-[a-z][a-z0-9-]*)$/;
+  var serials = /* @__PURE__ */ new WeakMap();
   function parseCount(element) {
-    var _a;
-    const value = (_a = element.getAttribute("o-repeat")) == null ? void 0 : _a.trim();
+    const value = element.getAttribute("o-repeat")?.trim();
     const count = Number(value);
     return /^\d+$/.test(value) && count >= 1 && count <= LIMIT ? count : 0;
   }
@@ -392,7 +441,7 @@
     }
     const ancestors = [];
     let parent = source.parentElement;
-    while (parent = parent == null ? void 0 : parent.closest(`[o-repeat], [${COPY}]`)) {
+    while (parent = parent?.closest(`[o-repeat], [${COPY}]`)) {
       const outer = parent[OWNER] || parent;
       ancestors.push(parseCount(outer));
       parent = outer.parentElement;
@@ -401,29 +450,73 @@
     for (const n of ancestors.reverse()) if (n && total * n <= LIMIT) total *= n;
     return total * count <= LIMIT ? count : warn(`Nested o-repeat counts may multiply to at most ${LIMIT}.`);
   }
+  var within = (element) => [element, ...element.querySelectorAll("*")];
+  function rename(value, change) {
+    return value.replace(/\S+/g, (token) => {
+      const bound = token.match(BOUND);
+      if (bound) return bound[1] + change(bound[2]) + bound[3];
+      return token[0] === "#" ? "#" + change(token.slice(1)) : change(token);
+    });
+  }
+  function ownReferences(template) {
+    const ids = new Set(within(template).map((element) => element.id).filter(Boolean));
+    if (!ids.size) return null;
+    const used = /* @__PURE__ */ new Set();
+    const note = (id) => (ids.has(id) && used.add(id), id);
+    for (const element of within(template)) {
+      if (!element.matches(REFERRING)) continue;
+      for (const name of REFERENCES) if (element.hasAttribute(name)) rename(element.getAttribute(name), note);
+    }
+    return used.size ? used : null;
+  }
+  function relink(copy, ids, root) {
+    const doc = copy.ownerDocument;
+    let serial = serials.get(doc) || 1, suffix;
+    do
+      suffix = "-" + ++serial;
+    while ([...ids].some((id) => root.getElementById?.(id + suffix)));
+    serials.set(doc, serial);
+    const change = (id) => ids.has(id) ? id + suffix : id;
+    for (const element of within(copy)) {
+      if (element.id) {
+        if (ids.has(element.id)) element.id += suffix;
+        else element.removeAttribute("id");
+      }
+      if (!element.matches(REFERRING)) continue;
+      for (const name of REFERENCES) {
+        const value = element.getAttribute(name);
+        if (value === null) continue;
+        const next = rename(value, change);
+        if (next !== value) element.setAttribute(name, next);
+      }
+    }
+  }
   function appendCopies(source, after, count) {
-    const template2 = source.cloneNode(true);
-    template2.removeAttribute("o-repeat");
-    template2.setAttribute(COPY, "");
-    for (const old of template2.querySelectorAll(`[${COPY}]`)) old.remove();
-    template2.removeAttribute("id");
-    for (const child of template2.querySelectorAll("[id]")) child.removeAttribute("id");
+    const template = source.cloneNode(true);
+    template.removeAttribute("o-repeat");
+    template.setAttribute(COPY, "");
+    for (const old of template.querySelectorAll(`[${COPY}]`)) old.remove();
+    const ids = ownReferences(template);
+    if (!ids) for (const element of within(template)) element.removeAttribute("id");
     const fragment = source.ownerDocument.createDocumentFragment();
-    const nested = template2.querySelector("[o-repeat]");
+    const nested = template.querySelector("[o-repeat]");
+    const root = source.getRootNode();
     for (let i = 0; i < count; i++) {
-      const copy = i === count - 1 ? template2 : template2.cloneNode(true);
+      const copy = i === count - 1 ? template : template.cloneNode(true);
+      if (ids) relink(copy, ids, root);
       copy[OWNER] = source;
       if (nested) expandRepeats(copy);
       fragment.append(copy);
     }
     after.after(fragment);
   }
-  function expandRepeats(root = globalThis.document) {
+  function expandRepeats(root = globalThis.document, changed) {
     if (!root) return;
     const groups = /* @__PURE__ */ new Map();
     for (const copy of root.querySelectorAll(`[${COPY}]`)) {
       const owner2 = copy[OWNER];
-      if (!(owner2 == null ? void 0 : owner2.hasAttribute("o-repeat")) || owner2.parentNode !== copy.parentNode) {
+      if (!owner2?.hasAttribute("o-repeat") || owner2.parentNode !== copy.parentNode) {
+        changed?.add(copy.parentNode);
         copy.remove();
         continue;
       }
@@ -436,14 +529,21 @@
       let last = source;
       for (const copy of groups.get(source) || []) {
         if (!needed) {
+          changed?.add(copy.parentNode);
           copy.remove();
           continue;
         }
-        if (last.nextElementSibling !== copy) last.after(copy);
+        if (last.nextElementSibling !== copy) {
+          changed?.add(source.parentNode);
+          last.after(copy);
+        }
         last = copy;
         needed--;
       }
-      if (needed) appendCopies(source, last, needed);
+      if (needed) {
+        changed?.add(source.parentNode);
+        appendCopies(source, last, needed);
+      }
     }
   }
 
@@ -522,11 +622,11 @@
       }
     }
   }
-  function boxIssues(items, box, report) {
+  function boxIssues(items, box, report2) {
     const outside = items.find(({ rect }) => rect.left < box.left - 2 || rect.right > box.right + 2 || rect.top < box.top - 2 || rect.bottom > box.bottom + 2);
-    if (outside) report("overflow", [outside]);
+    if (outside) report2("overflow", [outside]);
     const pair = firstOverlap(items, overlaps);
-    if (pair) report("overlap", pair);
+    if (pair) report2("overlap", pair);
   }
   var spatialShapes = ["sphere", "helix", "cube"];
   function checkDepth(ring) {
@@ -570,7 +670,7 @@
       }
     }
   }
-  function checkCollisions(rings, report) {
+  function checkCollisions(rings, report2) {
     const systems = /* @__PURE__ */ new Map();
     for (const ring of rings) {
       if (!ring.isConnected || !composedClosest(ring, ".dev-orbit")) continue;
@@ -587,7 +687,7 @@
       for (const collision of lanes) {
         const discs = crowded(collision);
         if (!discs) continue;
-        report == null ? void 0 : report("satellite-overlap", discs);
+        report2?.("satellite-overlap", discs);
         warnOnce(spot, "satellite-overlap", `Satellites on .${lane(collision)} overlap. Reduce --o-size-ratio, spread the satellites out or move them to a larger ring.`);
         break;
       }
@@ -596,7 +696,7 @@
       for (const ring of lanes) measure(ring, range, labels);
       if (!labels.length) continue;
       boxIssues(labels, universe.getBoundingClientRect(), (kind, entries) => {
-        report == null ? void 0 : report("label-" + kind, entries);
+        report2?.("label-" + kind, entries);
         if (kind === "overflow") {
           warnOnce(spot, "label-overflow", `Label ${describe(entries[0])} overflows its .bigbang. Try a smaller ring, a shorter label or a smaller --o-force.`);
         } else {
@@ -608,15 +708,25 @@
 
   // src/js/orbit-controls.js
   function binding(scope, control) {
-    var _a, _b;
-    const ref = (_b = (_a = control.getAttribute("o-toggle")) != null ? _a : control.getAttribute("o-bind")) == null ? void 0 : _b.trim();
-    const match = ref == null ? void 0 : ref.match(/^#?([^:\s]+):(o-[a-z][a-z0-9-]*)$/);
+    const ref = (control.getAttribute("o-toggle") ?? control.getAttribute("o-bind"))?.trim();
+    const match = ref?.match(/^#?([^:\s]+):(o-[a-z][a-z0-9-]*)$/);
     if (!match || ["o-bind", "o-toggle", "o-reset"].includes(match[2])) return null;
     const target = scope.getElementById(match[1]);
     return target && { target, name: match[2] };
   }
   var controls = "button[o-bind], button[o-toggle], select[o-bind], input[o-bind]";
   var pressed = /* @__PURE__ */ new WeakMap();
+  var editing = /* @__PURE__ */ new WeakMap();
+  var PICKERS = ["range", "checkbox", "radio", "color", "file", "button", "submit", "reset", "image", "hidden"];
+  function typed(control) {
+    return control.localName === "input" && !PICKERS.includes(control.type);
+  }
+  function isEditing(control) {
+    if (!editing.has(control)) return false;
+    if (control.matches(":focus")) return true;
+    editing.delete(control);
+    return false;
+  }
   function releaseButton(state, button) {
     const saved = pressed.get(button);
     if (!saved || saved.scope !== state.scope) return;
@@ -633,7 +743,7 @@
     }
   }
   function progressValue(control, progress) {
-    if (control.type !== "range") return progress != null ? progress : control.value;
+    if (control.type !== "range") return progress ?? control.value;
     const min = Number(control.min || 0);
     const span = Number(control.max || 100) - min;
     if (progress != null) return min + progress * span;
@@ -641,18 +751,17 @@
   }
   function bindControls(state, listen) {
     const send = (event) => {
-      var _a, _b, _c, _d, _e, _f, _g;
-      const control = (_b = (_a = event.target).closest) == null ? void 0 : _b.call(_a, controls + ", button[o-reset]");
+      const control = event.target.closest?.(controls + ", button[o-reset]");
       if (!control || control.matches(":disabled") || control.type === "file") return;
       if (event.type === "click" !== (control.localName === "button")) return;
       if (control.type === "radio" && !control.checked) return;
       if (control.hasAttribute("o-reset")) {
         const id = control.getAttribute("o-reset").trim().replace(/^#/, "");
         const target2 = state.scope.getElementById(id);
-        const camera2 = (_c = state.cameras) == null ? void 0 : _c.get(target2);
-        const track = (_d = state.time) == null ? void 0 : _d.tracks.get(target2);
+        const camera2 = state.cameras?.get(target2);
+        const track = state.time?.tracks.get(target2);
         if (camera2) camera2.handle.reset();
-        else if (track == null ? void 0 : track.period) {
+        else if (track?.period) {
           if (target2.hasAttribute("o-progress")) target2.setAttribute("o-progress", "0");
           else {
             track.seek = true;
@@ -668,9 +777,18 @@
         return;
       }
       const { target, name } = ref;
+      if (typed(control)) {
+        const last = editing.get(control);
+        const blank = control.validity?.badInput || control.type === "number" && !control.value.trim();
+        if (event.type === "change") {
+          editing.delete(control);
+          state.queue();
+        } else if (control.matches(":focus")) editing.set(control, blank ? last : control.value);
+        if (blank || last === control.value) return;
+      }
       if (control.hasAttribute("o-toggle")) {
         const on = target.hasAttribute(name) && !/^(false|0)$/i.test(target.getAttribute(name).trim());
-        const track = (_e = state.time) == null ? void 0 : _e.tracks.get(target);
+        const track = state.time?.tracks.get(target);
         if (track && name === "o-paused") track.manual = on && state.time.motion.matches;
         if (on) target.removeAttribute(name);
         else target.setAttribute(name, "");
@@ -687,20 +805,19 @@
       } else if (target.getAttribute(name) !== control.value) {
         target.setAttribute(name, control.value);
       } else if (control.value.trim()) {
-        (_g = (_f = state.cameras) == null ? void 0 : _f.get(target)) == null ? void 0 : _g.handle.set({ [name.slice(2)]: Number(control.value) });
+        state.cameras?.get(target)?.handle.set({ [name.slice(2)]: Number(control.value) });
       }
     };
     for (const event of ["click", "input", "change"]) listen(state.scope, event, send);
+    listen(state.scope, "focusout", (event) => {
+      if (editing.delete(event.target)) state.queue();
+    });
   }
   function syncControls(state, scan, source, ticking = false) {
-    var _a, _b, _c, _d;
     if (scan) {
       releaseControls(state);
       state.bindings = state.scope.querySelectorAll(controls);
-      state.scrubbers = [...state.bindings].filter((c) => {
-        var _a2;
-        return (_a2 = c.getAttribute("o-bind")) == null ? void 0 : _a2.trim().endsWith(":o-progress");
-      });
+      state.scrubbers = [...state.bindings].filter((c) => c.getAttribute("o-bind")?.trim().endsWith(":o-progress"));
     }
     for (const control of (ticking ? state.scrubbers : state.bindings) || []) {
       const ref = binding(state.scope, control);
@@ -708,17 +825,17 @@
         releaseButton(state, control);
         continue;
       }
-      if (control.type === "file" || source && ref.target !== source) continue;
-      const camera2 = (_b = (_a = state.cameras) == null ? void 0 : _a.get(ref.target)) == null ? void 0 : _b.handle.state;
+      if (control.type === "file" || source && ref.target !== source || isEditing(control)) continue;
+      const camera2 = state.cameras?.get(ref.target)?.handle.state;
       const key = ref.name.slice(2);
-      const progress = key === "progress" ? (_d = (_c = state.time) == null ? void 0 : _c.tracks.get(ref.target)) == null ? void 0 : _d.progress : null;
+      const progress = key === "progress" ? state.time?.tracks.get(ref.target)?.progress : null;
       const value = progress != null ? String(progressValue(control, progress)) : camera2 && Object.hasOwn(camera2, key) ? String(camera2[key]) : ref.target.getAttribute(ref.name);
       if (control.localName === "button") {
         const current = control.getAttribute("aria-pressed");
         const next = String(control.hasAttribute("o-toggle") ? value !== null && !/^(false|0)$/i.test(value.trim()) : value === control.value);
         const saved = pressed.get(control);
         if (!saved || saved.scope !== state.scope || saved.value !== next || current !== next) {
-          const original = (saved == null ? void 0 : saved.value) === current ? saved.original : current;
+          const original = saved?.value === current ? saved.original : current;
           pressed.set(control, { scope: state.scope, original, value: next });
         }
         if (current !== next) control.setAttribute("aria-pressed", next);
@@ -742,8 +859,8 @@
     write(item, "angle", point && point.angle + "deg");
     write(item, "radius", point && point.radius + "px");
     if (origin || !point) {
-      write(item, "cx", origin == null ? void 0 : origin.x);
-      write(item, "cy", origin == null ? void 0 : origin.y);
+      write(item, "cx", origin?.x);
+      write(item, "cy", origin?.y);
     }
   }
   function flow(ring, enabled) {
@@ -832,17 +949,24 @@
     const top = shift(rect.top - bounds.top, rect.height, ring.offsetHeight / bounds.height, ring.clientTop, ring.clientHeight);
     if (left || top) ring.scrollBy({ left, top, behavior: "instant" });
   }
-  function layout(ring, entry, view) {
-    var _a, _b, _c;
+  function measured(element) {
+    if (element.offsetWidth == null) {
+      const rect = element.getBoundingClientRect();
+      return rect.width + " " + rect.height;
+    }
+    return element.offsetWidth + " " + element.offsetHeight + " " + element.clientWidth + " " + element.clientHeight;
+  }
+  function layout(ring, entry, view, sizes) {
     const { items: members, box, direct } = entry;
-    const input = (_a = ring.getAttribute("o-fit-gap")) == null ? void 0 : _a.trim();
+    const input = ring.getAttribute("o-fit-gap")?.trim();
     const explicit = input && Number.isFinite(+input) && +input >= 0;
     write(ring, "gap", explicit ? +input + "px" : null);
     const style = view.getComputedStyle(ring);
     const left = direct ? parseFloat(style.paddingLeft) : 0;
     const top = direct ? parseFloat(style.paddingTop) : 0;
-    const boxWidth = (_b = box == null ? void 0 : box.clientWidth) != null ? _b : view.innerWidth;
-    const boxHeight = (_c = box == null ? void 0 : box.clientHeight) != null ? _c : view.innerHeight;
+    const boxWidth = box?.clientWidth ?? view.innerWidth;
+    const boxHeight = box?.clientHeight ?? view.innerHeight;
+    if (box) sizes.set(box, measured(box));
     let invalid2 = direct && style.position === "static" ? "static" : "";
     const wasRadial = direct && ring.hasAttribute("data-orbit-flow");
     const scrollLeft = direct && !wasRadial ? ring.scrollLeft : 0;
@@ -867,6 +991,7 @@
     for (const element of members) {
       const rect = element.offsetWidth == null ? element.getBoundingClientRect() : null;
       const ew = rect ? rect.width : element.offsetWidth, eh = rect ? rect.height : element.offsetHeight;
+      sizes.set(element, measured(element));
       if (!ew || !eh) {
         place(element, null);
         continue;
@@ -933,21 +1058,20 @@
     }
   }
   function release2(fit, ring, next) {
-    var _a, _b, _c;
     const old = fit.members.get(ring);
     if (!old) return;
-    if (old.box !== (next == null ? void 0 : next.box)) unwatch(fit, ring, old.box);
+    if (old.box !== next?.box) unwatch(fit, ring, old.box);
     for (const item of old.items) {
-      if (next == null ? void 0 : next.items.has(item)) continue;
+      if (next?.items.has(item)) continue;
       unwatch(fit, ring, item);
-      const owner2 = (_a = layoutOwner(item)) == null ? void 0 : _a.fit;
-      if (owner2 !== fit && ((_b = owner2 == null ? void 0 : owner2.members.get(item.parentElement)) == null ? void 0 : _b.items.has(item))) continue;
+      const owner2 = layoutOwner(item)?.fit;
+      if (owner2 !== fit && owner2?.members.get(item.parentElement)?.items.has(item)) continue;
       place(item, null);
     }
     if (!next) {
       fit.members.delete(ring);
-      const owner2 = (_c = layoutOwner(ring)) == null ? void 0 : _c.fit;
-      if (owner2 !== fit && (owner2 == null ? void 0 : owner2.members.has(ring))) return;
+      const owner2 = layoutOwner(ring)?.fit;
+      if (owner2 !== fit && owner2?.members.has(ring)) return;
       if (old.direct) ring.removeAttribute("data-orbit-flow");
       else flow(ring, false);
       write(ring, "gap", null);
@@ -960,21 +1084,21 @@
     state.fit = null;
   }
   function updateFit(state, rings, flows) {
-    var _a;
     const active = rings.filter((ring) => ring.matches(FIT)).concat(flows);
     if (!state.fit && !active.length) return;
-    (_a = state.fit) != null ? _a : state.fit = {
+    state.fit ?? (state.fit = {
       members: /* @__PURE__ */ new Map(),
       targets: /* @__PURE__ */ new Map(),
+      sizes: /* @__PURE__ */ new WeakMap(),
       resize: new state.view.ResizeObserver((entries) => {
-        var _a2;
         const dirty = /* @__PURE__ */ new Set();
         for (const { target } of entries) {
-          for (const ring of ((_a2 = state.fit) == null ? void 0 : _a2.targets.get(target)) || []) dirty.add(ring);
+          if (state.fit?.sizes.get(target) === measured(target)) continue;
+          for (const ring of state.fit?.targets.get(target) || []) dirty.add(ring);
         }
         for (const ring of dirty) state.invalidate(ring);
       })
-    };
+    });
     const fit = state.fit;
     for (const [ring, { direct }] of fit.members) {
       if (direct ? !state.flows.has(ring) : !state.rings.has(ring) || !ring.matches(FIT)) release2(fit, ring);
@@ -982,13 +1106,13 @@
     for (const ring of active) {
       const direct = state.flows.has(ring);
       const box = direct ? ring : composedClosest(ring.parentElement, ".bigbang, .satellite");
-      const items = new Set([...ring.children].filter((item) => direct ? !item.matches("script, style, template, [data-orbit-measure]") : item.matches(ITEM)));
+      const items = new Set([...ring.children].filter((item) => direct ? !item.matches("script, style, template, [data-orbit-measure], [o-link]") : item.matches(ITEM)));
       release2(fit, ring, { box, items });
       watch(fit, ring, box);
       for (const item of items) watch(fit, ring, item);
       fit.members.set(ring, { ...fit.members.get(ring), box, items, direct });
     }
-    for (const ring of active) layout(ring, fit.members.get(ring), state.view);
+    for (const ring of active) layout(ring, fit.members.get(ring), state.view, fit.sizes);
     if (!fit.members.size) disposeFit(state);
   }
 
@@ -999,7 +1123,7 @@
   function parameter(element, name, min = 0) {
     const raw = element.getAttribute(name);
     const value = Number(raw);
-    if (!(raw == null ? void 0 : raw.trim()) || !Number.isFinite(value)) return 1;
+    if (!raw?.trim() || !Number.isFinite(value)) return 1;
     return Math.min(20, Math.max(min, value));
   }
   function contain(node) {
@@ -1015,7 +1139,7 @@
     const radius = Math.max(parseFloat(style.width), parseFloat(style.height)) / diameter || 0;
     const mass = parameter(el, "o-mass", 0.1);
     const pin = el.getAttribute("o-pin");
-    const point = pin == null ? void 0 : pin.trim().split(/[\s,]+/).map(Number);
+    const point = pin?.trim().split(/[\s,]+/).map(Number);
     const angle = index * GOLDEN_ANGLE;
     const r = 0.8 * Math.sqrt((index + 0.5) / count);
     const start = pin !== null && point.length === 2 && point.every(Number.isFinite) ? { x: point[0], y: point[1] } : pin === null && previous;
@@ -1090,10 +1214,9 @@
     return sim.steps < MAX_STEPS && speed > 15e-5;
   }
   function release3(sim, view, keep) {
-    var _a;
     if (sim.frame) view.cancelAnimationFrame(sim.frame);
     for (const { el } of sim.nodes) {
-      if ((keep == null ? void 0 : keep.has(el)) || el.parentElement !== sim.ring && ((_a = el.parentElement) == null ? void 0 : _a.getAttribute("o-layout")) === "force") continue;
+      if (keep?.has(el) || el.parentElement !== sim.ring && el.parentElement?.getAttribute("o-layout") === "force") continue;
       el.style.removeProperty("--o-layout-force-x");
       el.style.removeProperty("--o-layout-force-y");
     }
@@ -1101,22 +1224,20 @@
   function simulate(state, ring, elements, old) {
     const style = state.view.getComputedStyle(ring);
     const diameter = Math.min(parseFloat(style.width), parseFloat(style.height));
-    const previous = new Map(old == null ? void 0 : old.nodes.map((node) => [node.el, node]));
+    const previous = new Map(old?.nodes.map((node) => [node.el, node]));
     const nodes = elements.map((el, i) => body(el, i, elements.length, diameter, previous.get(el)));
     const byId = new Map(nodes.filter((n) => n.el.id).map((n) => [n.el.id, n]));
     for (const node of nodes) node.target = byId.get(node.el.getAttribute("o-attract"));
     const gravity = 0.012 * parameter(ring, "o-gravity");
     const repel = 4e-3 * parameter(ring, "o-repel") / nodes.length;
     if (old && old.gravity === gravity && old.repel === repel && nodes.length === old.nodes.length && nodes.every((node, i) => {
-      var _a, _b;
       const before = old.nodes[i];
-      return before.el === node.el && before.mass === node.mass && before.pin === node.pin && before.radius === node.radius && ((_a = before.target) == null ? void 0 : _a.el) === ((_b = node.target) == null ? void 0 : _b.el);
+      return before.el === node.el && before.mass === node.mass && before.pin === node.pin && before.radius === node.radius && before.target?.el === node.target?.el;
     })) return old;
     if (old) release3(old, state.view, new Set(elements));
     const sim = { ring, nodes, gravity, repel, steps: 0, frame: 0 };
     const reduced = state.view.matchMedia("(prefers-reduced-motion: reduce)");
     function run(timestamp) {
-      var _a;
       sim.frame = 0;
       if (!ring.isConnected || state.disposed || ring.getAttribute("o-layout") !== "force") return;
       const batch = reduced.matches || state.doc.hidden ? MAX_STEPS : 3;
@@ -1129,7 +1250,7 @@
         el.style.setProperty("--o-layout-force-x", x.toFixed(6));
         el.style.setProperty("--o-layout-force-y", y.toFixed(6));
       }
-      if (timestamp !== void 0) (_a = state.onTime) == null ? void 0 : _a.call(state);
+      if (timestamp !== void 0) state.onTime?.();
       if (moving) sim.frame = state.view.requestAnimationFrame(run);
     }
     run();
@@ -1144,7 +1265,7 @@
     }
     for (const ring of rings) {
       if (ring.getAttribute("o-layout") !== "force") continue;
-      const elements = [...ring.children].filter((el) => el.classList.contains("satellite"));
+      const elements = [...ring.querySelectorAll(`:scope > .satellite:not(.at-center, .at-value, ${HIDDEN})`)];
       const old = systems.get(ring);
       if (elements.length > LIMIT2) warnOnce(ring, "force-count", `Force layout supports up to ${LIMIT2} satellites. Using radial positions.`);
       if (!elements.length || elements.length > LIMIT2 || !ring.clientWidth || !ring.clientHeight) {
@@ -1156,9 +1277,8 @@
     }
   }
   function disposeForces(state) {
-    var _a, _b;
-    for (const sim of ((_a = state.forces) == null ? void 0 : _a.values()) || []) release3(sim, state.view);
-    (_b = state.forces) == null ? void 0 : _b.clear();
+    for (const sim of state.forces?.values() || []) release3(sim, state.view);
+    state.forces?.clear();
   }
 
   // src/js/orbit-time.js
@@ -1176,11 +1296,10 @@
     return fallback;
   }
   function numeric(ring, name, fallback) {
-    var _a;
     if (!ring.hasAttribute(name)) return fallback;
     const raw = ring.getAttribute(name).trim();
     const parts = name === "o-ratio" ? raw.split("/") : [raw];
-    const value = Number(parts[0]) / Number((_a = parts[1]) != null ? _a : 1);
+    const value = Number(parts[0]) / Number(parts[1] ?? 1);
     if (parts.length <= 2 && parts[0].trim() && Number.isFinite(value)) return value;
     return invalid(ring, name, "a finite number", fallback);
   }
@@ -1192,15 +1311,14 @@
     return invalid(ring, "o-period", "a positive duration such as 60s", 0);
   }
   function configure(track) {
-    var _a, _b, _c;
     const { ring } = track;
     const phase = ring.getAttribute("o-phase");
     track.phase = phase === null ? 0 : cssNumber(ring, phase, NaN, "angle");
     if (!Number.isFinite(track.phase)) track.phase = invalid(ring, "o-phase", "an angle such as 30deg", 0);
-    const direction = (_b = (_a = ring.getAttribute("o-direction")) == null ? void 0 : _a.trim().toLowerCase()) != null ? _b : "cw";
+    const direction = ring.getAttribute("o-direction")?.trim().toLowerCase() ?? "cw";
     track.sign = direction === "ccw" ? -1 : direction === "cw" ? 1 : invalid(ring, "o-direction", "cw or ccw", 1);
     track.paused = ring.hasAttribute("o-paused") && !/^(false|0)$/i.test(ring.getAttribute("o-paused").trim());
-    track.sync = (_c = ring.getAttribute("o-sync")) == null ? void 0 : _c.trim().replace(/^#/, "");
+    track.sync = ring.getAttribute("o-sync")?.trim().replace(/^#/, "");
     track.ratio = numeric(ring, "o-ratio", 1);
     track.period = track.sync === void 0 ? period(ring) : 0;
     const cue = ring.getAttribute("o-progress");
@@ -1254,7 +1372,6 @@
     time.moving = order.some((t) => t.period && !t.paused && (t.velocity || t.acceleration));
   }
   function advance2(state, paint = true) {
-    var _a;
     const time = state.time;
     const now = state.view.performance.now();
     const dt = time.running ? (now - time.last) / 1e3 : 0;
@@ -1277,12 +1394,11 @@
       if (t.angle !== 360) t.endpoint = false;
       t.progress = t.endpoint ? 1 : (t.angle % 360 + 360) % 360 / 360;
       t.ring.style.setProperty(PROGRESS, String(t.progress));
-      if ((_a = state.scrubbers) == null ? void 0 : _a.length) syncControls(state, false, t.ring, true);
+      if (state.scrubbers?.length) syncControls(state, false, t.ring, true);
       if (t.ring.hasAttribute("o-progress")) {
         const progress = t.progress, duration = t.duration || 0;
         queueMicrotask(() => {
-          var _a2;
-          if (!t.ring.isConnected || ((_a2 = state.time) == null ? void 0 : _a2.tracks.get(t.ring)) !== t) return;
+          if (!t.ring.isConnected || state.time?.tracks.get(t.ring) !== t) return;
           t.ring.dispatchEvent(new state.view.CustomEvent("o-tick", { detail: { progress, duration, seconds: progress * duration } }));
         });
       }
@@ -1303,18 +1419,16 @@
     const motion = state.view.matchMedia("(prefers-reduced-motion: reduce)");
     const time = { tracks: /* @__PURE__ */ new Map(), order: [], motion, frame: 0 };
     time.tick = () => {
-      var _a;
       time.frame = 0;
       const changed = advance2(state);
       schedule(state);
-      if (changed) (_a = state.onTime) == null ? void 0 : _a.call(state);
+      if (changed) state.onTime?.();
     };
     const resume = (event) => {
-      var _a;
       if (event.type === "change") for (const track of time.order) track.manual = false;
       const changed = advance2(state);
       schedule(state);
-      if (changed) (_a = state.onTime) == null ? void 0 : _a.call(state);
+      if (changed) state.onTime?.();
     };
     state.doc.addEventListener("visibilitychange", resume);
     motion.addEventListener("change", resume);
@@ -1374,10 +1488,9 @@
     "[role=slider]"
   ].join(",");
   function onControl(event, box) {
-    var _a;
     for (const node of event.composedPath()) {
       if (node === box) break;
-      if ((_a = node.matches) == null ? void 0 : _a.call(node, controls2)) return true;
+      if (node.matches?.(controls2)) return true;
     }
     return false;
   }
@@ -1410,7 +1523,7 @@
       const { width, height } = box.getBoundingClientRect();
       const step = 180 / (Math.min(width, height) || 360);
       const drag = new view.AbortController();
-      const watch3 = { signal: drag.signal, capture: true };
+      const watch4 = { signal: drag.signal, capture: true };
       let moving = false;
       endDrag = () => {
         drag.abort();
@@ -1428,18 +1541,18 @@
           moving = true;
           try {
             box.setPointerCapture(pointerId);
-          } catch (e2) {
+          } catch {
           }
         }
         set({ yaw: yaw + dx * step, pitch: pitch - dy * step });
-      }, watch3);
-      view.addEventListener("pointerup", finish, watch3);
-      view.addEventListener("pointercancel", finish, watch3);
+      }, watch4);
+      view.addEventListener("pointerup", finish, watch4);
+      view.addEventListener("pointercancel", finish, watch4);
       view.addEventListener("blur", endDrag, { signal: drag.signal });
       box.addEventListener("lostpointercapture", (e) => {
         if (e.target === box) finish(e);
-      }, watch3);
-      box.addEventListener("selectstart", (e) => e.preventDefault(), watch3);
+      }, watch4);
+      box.addEventListener("selectstart", (e) => e.preventDefault(), watch4);
     }, { signal });
     box.addEventListener("keydown", (event) => {
       if (event.composedPath()[0] !== box || event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
@@ -1477,7 +1590,7 @@
       set({ zoom: event.deltaY < 0 ? state.zoom * 1.1 : state.zoom / 1.1 });
     }, { signal, passive: false });
     return () => {
-      endDrag == null ? void 0 : endDrag();
+      endDrag?.();
       controller.abort();
       for (const [name, value] of added) {
         if (box.getAttribute(name) === value) box.removeAttribute(name);
@@ -1491,10 +1604,9 @@
     return createCamera(bigbang, options).handle;
   }
   function createCamera(bigbang, options) {
-    var _a, _b;
-    const view = (_a = bigbang == null ? void 0 : bigbang.ownerDocument) == null ? void 0 : _a.defaultView;
+    const view = bigbang?.ownerDocument?.defaultView;
     const box = view && bigbang.style ? bigbang : null;
-    (_b = box == null ? void 0 : box[CAMERA]) == null ? void 0 : _b.destroy();
+    box?.[CAMERA]?.destroy();
     const addClass = box && !box.classList.contains("orbit-camera");
     if (addClass) box.classList.add("orbit-camera");
     const computed = box && view.getComputedStyle(box);
@@ -1503,7 +1615,6 @@
     const cssValue = (key) => state[key] + (key === "yaw" || key === "pitch" ? "deg" : "");
     let destroyed = false;
     function set(partial) {
-      var _a2;
       if (destroyed) return;
       let changed = false;
       for (const key of Object.keys(defaults)) {
@@ -1512,17 +1623,17 @@
         if (limits[key]) value = Math.min(limits[key][1], Math.max(limits[key][0], value));
         if (state[key] === value) continue;
         state[key] = value;
-        box == null ? void 0 : box.style.setProperty("--o-" + key, cssValue(key));
+        box?.style.setProperty("--o-" + key, cssValue(key));
         changed = true;
       }
-      if (changed && initialized) (_a2 = options.onChange) == null ? void 0 : _a2.call(options, { ...state });
+      if (changed && initialized) options.onChange?.({ ...state });
     }
     const start = {};
     for (const [key, fallback] of Object.entries(defaults)) {
       const property = "--o-" + key;
       if (box) previous.push([key, box.style.getPropertyValue(property), box.style.getPropertyPriority(property)]);
       const type = key === "yaw" || key === "pitch" ? "angle" : "number";
-      start[key] = Number.isFinite(options[key]) ? options[key] : cssNumber(box, computed == null ? void 0 : computed.getPropertyValue(property), fallback, type);
+      start[key] = Number.isFinite(options[key]) ? options[key] : cssNumber(box, computed?.getPropertyValue(property), fallback, type);
     }
     let initialized = false;
     set(start);
@@ -1538,7 +1649,7 @@
       destroy() {
         if (destroyed) return;
         destroyed = true;
-        unbind == null ? void 0 : unbind();
+        unbind?.();
         if (!box) return;
         for (const [key, value, priority] of previous) {
           const property = "--o-" + key;
@@ -1554,11 +1665,10 @@
     return { handle, start };
   }
   function updateCameras(state, scan) {
-    var _a, _b;
     if (scan) {
       const boxes = state.scope.querySelectorAll(":is(.bigbang, [data-orbit-scene])[o-camera]");
       if (!boxes.length) return disposeCameras(state);
-      const cameras = (_a = state.cameras) != null ? _a : state.cameras = /* @__PURE__ */ new Map();
+      const cameras = state.cameras ?? (state.cameras = /* @__PURE__ */ new Map());
       for (const [box, instance] of cameras) {
         if (box.matches(":is(.bigbang, [data-orbit-scene])[o-camera]") && box.getRootNode() === state.scope) continue;
         instance.handle.destroy();
@@ -1575,7 +1685,7 @@
     for (const [box, { handle, start, css }] of state.cameras) {
       const next = {};
       for (const key of Object.keys(defaults)) {
-        const raw = (_b = box.getAttribute("o-" + key)) == null ? void 0 : _b.trim();
+        const raw = box.getAttribute("o-" + key)?.trim();
         const value = raw && Number.isFinite(+raw) ? +raw : css[key];
         if (value !== start[key]) next[key] = start[key] = value;
       }
@@ -1583,8 +1693,7 @@
     }
   }
   function disposeCameras(state) {
-    var _a;
-    for (const { handle } of ((_a = state.cameras) == null ? void 0 : _a.values()) || []) handle.destroy();
+    for (const { handle } of state.cameras?.values() || []) handle.destroy();
     state.cameras = null;
   }
 
@@ -1603,13 +1712,13 @@
     return probe;
   }
   var zoomedMatrices = /* @__PURE__ */ new WeakMap();
-  function translationScale(mark, view) {
-    const zoom = mark.currentCSSZoom;
+  function translationScale(mark2, view) {
+    const zoom = mark2.currentCSSZoom;
     if (!zoom || zoom === 1) return 1;
-    const doc = mark.ownerDocument;
+    const doc = mark2.ownerDocument;
     if (!zoomedMatrices.has(doc)) {
       const probe = probeFor(doc, "translateX(1px)");
-      mark.append(probe);
+      mark2.append(probe);
       try {
         const matrix = new view.DOMMatrixReadOnly(view.getComputedStyle(probe).transform);
         zoomedMatrices.set(doc, matrix.m41 !== 1);
@@ -1619,16 +1728,15 @@
     }
     return zoomedMatrices.get(doc) ? zoom : 1;
   }
-  function position(mark) {
-    var _a;
-    const view = (_a = mark == null ? void 0 : mark.ownerDocument) == null ? void 0 : _a.defaultView;
-    if (!view || !mark.isConnected || !mark.matches(".satellite, .vector, [data-orbit-point]")) return null;
-    const transform = view.getComputedStyle(mark).transform;
+  function position(mark2) {
+    const view = mark2?.ownerDocument?.defaultView;
+    if (!view || !mark2.isConnected || !mark2.matches(".satellite, .vector, [data-orbit-point]")) return null;
+    const transform = view.getComputedStyle(mark2).transform;
     if (!transform || transform === "none") return null;
     let matrix = new view.DOMMatrixReadOnly(transform);
-    const scene = mark.parentElement;
-    if (scene == null ? void 0 : scene.hasAttribute("data-orbit-scene")) {
-      const probe = probeFor(mark.ownerDocument, "var(--o-view)");
+    const scene = mark2.parentElement;
+    if (scene?.hasAttribute("data-orbit-scene")) {
+      const probe = probeFor(mark2.ownerDocument, "var(--o-view)");
       try {
         scene.append(probe);
         const camera2 = new view.DOMMatrixReadOnly(view.getComputedStyle(probe).transform);
@@ -1638,18 +1746,16 @@
       }
     }
     const { m41: x, m42: y, m43: z } = matrix;
-    const scale = translationScale(mark, view);
+    const scale = translationScale(mark2, view);
     return { ...polar(x / scale, y / scale), z: z / scale };
   }
   function pointer(element, event, options) {
-    var _a, _b;
-    if ((options == null ? void 0 : options.space) === "local") return (_b = (_a = plane(element, options.z)) == null ? void 0 : _a.pointer(event)) != null ? _b : null;
+    if (options?.space === "local") return plane(element, options.z)?.pointer(event) ?? null;
     const box = element.getBoundingClientRect();
     return polar(event.clientX - (box.left + box.width / 2), event.clientY - (box.top + box.height / 2));
   }
   function project(element, { x, y, z = 0 }) {
-    var _a, _b;
-    return (_b = (_a = plane(element, z)) == null ? void 0 : _a.project({ x, y })) != null ? _b : null;
+    return plane(element, z)?.project({ x, y }) ?? null;
   }
   function measure2(element, z, half) {
     const doc = element.ownerDocument;
@@ -1669,8 +1775,7 @@
   var difference = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
   var cross = (a, b) => a.x * b.y - a.y * b.x;
   function plane(element, z = 0) {
-    var _a;
-    if (!(element == null ? void 0 : element.isConnected) || !((_a = element.ownerDocument) == null ? void 0 : _a.defaultView) || !Number.isFinite(z)) return null;
+    if (!element?.isConnected || !element.ownerDocument?.defaultView || !Number.isFinite(z)) return null;
     const half = Math.max(32, Math.min(element.clientWidth, element.clientHeight) * 0.45);
     const corners = measure2(element, z, half);
     if (!corners) return null;
@@ -1745,7 +1850,6 @@
     }
     const layers = [];
     function visit(entry) {
-      var _a;
       if (entry.depth !== void 0) return entry.depth;
       if (entry.visiting) {
         warnOnce(entry.node, "link-cycle", "Circular Orbit relationship. Remove one o-center, o-aim or o-link reference.");
@@ -1754,14 +1858,14 @@
       entry.visiting = true;
       let depth = 0;
       for (const endpoint of [entry.node.parentElement, ...entry.targets]) {
-        const dependency = entries.get(endpoint == null ? void 0 : endpoint.closest(LINKS));
+        const dependency = entries.get(endpoint?.closest(LINKS));
         if (!dependency) continue;
         const parent = visit(dependency);
         if (parent < 0) entry.valid = false;
         depth = Math.max(depth, parent + 1);
       }
       entry.depth = entry.valid ? depth : -1;
-      if (entry.valid) ((_a = layers[depth]) != null ? _a : layers[depth] = []).push(entry);
+      if (entry.valid) (layers[depth] ?? (layers[depth] = [])).push(entry);
       else clear3(entry);
       return entry.depth;
     }
@@ -1769,7 +1873,7 @@
     return { entries, layers };
   }
   function center(element) {
-    if (!(element == null ? void 0 : element.getClientRects().length)) return null;
+    if (!element?.getClientRects().length) return null;
     const rect = element.getBoundingClientRect();
     return { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
   }
@@ -1796,11 +1900,11 @@
     if (!container) return null;
     if (!mappings.has(container)) mappings.set(container, plane(container));
     const mapping2 = mappings.get(container);
-    const local = (point) => point && (mapping2 == null ? void 0 : mapping2.pointer(point));
+    const local = (point) => point && mapping2?.pointer(point);
     const start = center(startAt);
     if (kind === "aim") {
       const point = local(start);
-      if (!(point == null ? void 0 : point.radius)) return null;
+      if (!point?.radius) return null;
       const style = node.ownerDocument.defaultView.getComputedStyle(node);
       return [degrees(
         point.x * Number(style.getPropertyValue("--o-ellipse-x") || 1),
@@ -1853,26 +1957,36 @@
   function watch2(state) {
     const { view, scope } = state;
     const controller = new view.AbortController();
-    const links = { controller, frame: 0, watched: /* @__PURE__ */ new Set() };
+    const links = { controller, frame: 0, watched: /* @__PURE__ */ new Set(), times: /* @__PURE__ */ new WeakMap(), animations: 0 };
+    const moving = () => {
+      let moved = false, count = 0;
+      for (const element of links.watched) {
+        for (const animation of element.getAnimations?.() || []) {
+          count++;
+          const time = animation.currentTime;
+          if (links.times.get(animation) === time) continue;
+          links.times.set(animation, time);
+          moved = true;
+        }
+      }
+      if (count !== links.animations) moved = true;
+      links.animations = count;
+      return moved;
+    };
     const queue = () => {
       if (!links.frame) links.frame = view.requestAnimationFrame(() => {
-        var _a;
         links.frame = 0;
         draw(links);
-        if ((_a = links.animations) == null ? void 0 : _a.some((animation) => animation.playState === "running")) queue();
+        if (moving()) queue();
       });
     };
     const motion = () => {
-      links.animations = Array.from(links.watched).flatMap((element) => {
-        var _a;
-        return ((_a = element.getAnimations) == null ? void 0 : _a.call(element)) || [];
-      });
-      if (links.animations.length) queue();
+      if (moving()) queue();
     };
     links.resize = new view.ResizeObserver(queue);
     links.styles = new view.MutationObserver((records) => {
-      const authored = (text) => (text || "").replace(/--o-layout-[\w-]+:[^;]+;?\s*/g, "").trim();
-      if (records.some(({ target, attributeName, oldValue }) => attributeName !== "style" || authored(oldValue) !== authored(target.getAttribute("style")))) queue();
+      const authored2 = (text) => (text || "").replace(/--o-layout-[\w-]+:[^;]+;?\s*/g, "").trim();
+      if (records.some(({ target, attributeName, oldValue }) => attributeName !== "style" || authored2(oldValue) !== authored2(target.getAttribute("style")))) queue();
     });
     links.motion = motion;
     const options = { capture: true, signal: controller.signal };
@@ -1883,6 +1997,9 @@
         if (links.watched.has(event.target)) motion();
       }, options);
     }
+    links.poll = view.setInterval(() => {
+      if (!state.doc.hidden && !links.frame) motion();
+    }, 200);
     state.onTime = () => draw(links);
     return links;
   }
@@ -1890,6 +2007,7 @@
     const links = state.links;
     if (!links) return;
     links.controller.abort();
+    state.view.clearInterval(links.poll);
     links.styles.disconnect();
     links.resize.disconnect();
     state.view.cancelAnimationFrame(links.frame);
@@ -1897,13 +2015,12 @@
     state.links = state.onTime = null;
   }
   function updateLinks(state) {
-    var _a, _b, _c;
     const nodes = state.scope.querySelectorAll(LINKS);
     if (!nodes.length) return disposeLinks(state);
-    const links = (_a = state.links) != null ? _a : state.links = watch2(state);
+    const links = state.links ?? (state.links = watch2(state));
     const { entries, layers } = plan(state.scope, nodes);
-    for (const entry of ((_b = links.entries) == null ? void 0 : _b.values()) || []) {
-      if (((_c = entries.get(entry.node)) == null ? void 0 : _c.kind) !== entry.kind) clear3(entry);
+    for (const entry of links.entries?.values() || []) {
+      if (entries.get(entry.node)?.kind !== entry.kind) clear3(entry);
     }
     links.entries = entries;
     links.layers = layers;
@@ -1928,9 +2045,9 @@
         });
         if (!element.hasAttribute("o-link")) links.resize.observe(element);
       }
-      links.motion();
     }
     draw(links);
+    links.motion();
   }
 
   // src/js/orbit-layout.js
@@ -1940,8 +2057,16 @@
   var PROBE = Symbol.for("zumer.orbit.layout.probe.v1");
   var VISUALS = "o-arc, o-progress";
   var OBSERVE = { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true };
+  var IDLE = {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeOldValue: true,
+    attributeFilter: ["class", "o-layout", "o-repeat", "o-bind", "o-toggle", "o-link", "o-center", "o-aim", "o-camera"]
+  };
   var STRUCTURE = ".gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress, [o-repeat], [data-orbit-copy], [o-bind], [o-toggle], [o-link], [o-center], [o-aim], [o-camera], [o-layout]";
   var KINDS = ".satellite, .vector, .side, o-arc, o-progress";
+  var NATIVE = ["orbit", "flex", "grid"];
   function describe2(element) {
     const classes = [...element.classList].slice(0, 3).map((name) => "." + name).join("");
     return `<${element.localName}${classes ? " " + classes : ""}>`;
@@ -1949,7 +2074,7 @@
   function diagnose(ring) {
     if (ring.hasAttribute("data-orbit-scene")) return false;
     const spot = ring.parentElement;
-    const universe = composedClosest(spot.parentElement, ".bigbang, .satellite");
+    const universe = composedClosest(spot.parentElement || spot.getRootNode().host, ".bigbang, .satellite");
     if (!universe) {
       warnOnce(spot, "universe", 'A .gravity-spot is not inside a .bigbang, so it measures the viewport. Wrap it: <div class="bigbang"><div class="gravity-spot">\u2026</div></div>.');
     } else if (universe.getClientRects().length && (!universe.clientWidth || !universe.clientHeight)) {
@@ -1988,6 +2113,11 @@
     const text = String(value);
     if (element.style.getPropertyValue(name) !== text) element.style.setProperty(name, text);
   }
+  var NUMBER = "(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?(?:deg|g?rad|turn)?(?![\\w%.])";
+  var MATH = "(?:calc|min|max|clamp|round|mod|rem|abs|sign|sin|cos|tan|asin|acos|atan2?|pow|sqrt|hypot|log|exp)\\(";
+  var CONSTANT = "(?:pi|e|infinity|nan|nearest|up|down|to-zero)(?![\\w(-])";
+  var PURE = new RegExp(`^(?:\\s|[-+*/(),]|${NUMBER}|${MATH}|${CONSTANT})+$`, "i");
+  var RESOLVED = /* @__PURE__ */ new Map();
   function cssNumber(element, value, fallback = 0, type = "number") {
     const raw = String(value || "").trim();
     if (!raw) return fallback;
@@ -1996,26 +2126,43 @@
     if (type === "angle" && angle) {
       return Number(angle[1]) * ({ deg: 1, rad: 180 / Math.PI, grad: 0.9, turn: 360 }[angle[2]] || 1);
     }
+    const key = type + " " + raw;
+    const known = RESOLVED.get(key);
+    if (known !== void 0) return known ?? fallback;
+    const resolved = measure4(element, raw, type);
+    if (type !== "length" && PURE.test(raw)) {
+      if (RESOLVED.size >= 2e3) RESOLVED.clear();
+      RESOLVED.set(key, resolved);
+    }
+    return resolved ?? fallback;
+  }
+  function measure4(element, raw, type) {
     const doc = element.ownerDocument;
-    if (!(doc == null ? void 0 : doc.documentElement)) return fallback;
+    if (!doc?.documentElement) return null;
     let probe = doc[PROBE];
     if (!probe) {
       probe = doc.createElement("span");
       probe.setAttribute("data-orbit-measure", "");
       probe.setAttribute("aria-hidden", "true");
       probe.style.cssText = "all:initial!important;position:fixed!important;visibility:hidden!important;pointer-events:none!important;width:0!important;height:0!important;overflow:hidden!important;";
-      doc.documentElement.appendChild(probe);
       Object.defineProperty(doc, PROBE, { value: probe, configurable: true });
     }
+    if (!probe.isConnected) doc.documentElement.appendChild(probe);
     const property = type === "angle" ? "rotate" : type === "length" ? "width" : "scale";
     probe.style.removeProperty(property);
     probe.style.setProperty(property, raw, "important");
-    if (!probe.style.getPropertyValue(property)) return fallback;
+    if (!probe.style.getPropertyValue(property)) return null;
     const computed = doc.defaultView.getComputedStyle(probe).getPropertyValue(property);
     const resolved = parseFloat(computed);
-    return Number.isFinite(resolved) ? resolved : fallback;
+    return Number.isFinite(resolved) ? resolved : null;
+  }
+  var SLOT = ["--o-layout-index", "--o-index", "--o-count", "--o-fraction"];
+  function releaseSlot(item) {
+    if (!item.style?.length) return;
+    for (const name of SLOT) item.style.removeProperty(name);
   }
   function group(element) {
+    if (element.hasAttribute("hidden") && element.matches(HIDDEN)) return null;
     if (element.localName === "o-arc") return element.hasAttribute("start") ? "placed" : "arc";
     if (element.localName === "o-progress") return "progress";
     for (const name of ["satellite", "vector", "side"]) if (element.classList.contains(name)) return name;
@@ -2050,9 +2197,10 @@
     for (const child of ring.children) {
       const kind = compact ? sceneChild(child) ? "satellite" : null : group(child);
       if (kind) groups[kind].push(child);
+      else releaseSlot(child);
     }
     if (poses && !compact) {
-      groups.satellite = groups.satellite.filter((mark) => !mark.matches(".at-center, .at-value"));
+      groups.satellite = groups.satellite.filter((mark2) => !mark2.matches(".at-center, .at-value"));
     }
     configureLayout(ring, groups.satellite, poses, compact);
     const count = Math.max(groups.arc.length, groups.satellite.length, groups.vector.length, 1);
@@ -2072,19 +2220,24 @@
       });
     }
   }
+  function boxSize(element) {
+    return element.offsetWidth === void 0 ? "" : element.offsetWidth + " " + element.offsetHeight;
+  }
+  function watch3(state, element) {
+    state.resize.observe(element);
+    state.fresh.add(element);
+  }
   function isScope(root) {
-    return (root == null ? void 0 : root.nodeType) === 9 || (root == null ? void 0 : root.nodeType) === 11 && !!root.host;
+    return root?.nodeType === 9 || root?.nodeType === 11 && !!root.host;
   }
   function scopeFor(element) {
-    var _a;
     if (isScope(element)) return element;
-    const root = (_a = element == null ? void 0 : element.getRootNode) == null ? void 0 : _a.call(element);
+    const root = element?.getRootNode?.();
     return isScope(root) ? root : null;
   }
   function composedContains(ancestor, node) {
-    var _a, _b;
-    for (let current = node; current; current = (_a = current.getRootNode) == null ? void 0 : _a.call(current).host) {
-      if (ancestor === current || ((_b = ancestor.contains) == null ? void 0 : _b.call(ancestor, current))) return true;
+    for (let current = node; current; current = current.getRootNode?.().host) {
+      if (ancestor === current || ancestor.contains?.(current)) return true;
     }
     return false;
   }
@@ -2108,22 +2261,22 @@
   }
   function releaseRing(state, ring) {
     const owner2 = layoutOwner(ring);
-    if (owner2 !== state && (owner2 == null ? void 0 : owner2.rings.has(ring))) return;
+    if (owner2 !== state && owner2?.rings.has(ring)) return;
     releaseScene(ring);
     ring.style.removeProperty("--o-layout-duration");
     ring.removeAttribute("data-orbit-ring");
     if (ring.style.getPropertyValue("--o-layout-cube-side")) releaseCube(ring);
     for (const name of ["--o-layout-number", "--o-layout-angle"]) ring.style.removeProperty(name);
+    for (const child of ring.children) releaseSlot(child);
   }
   function dispose(state) {
-    var _a;
     if (state.disposed) return;
     state.disposed = true;
     cancel(state);
     settle(state);
     state.observer.disconnect();
     state.resize.disconnect();
-    (_a = state.inspector) == null ? void 0 : _a.destroy();
+    state.inspector?.destroy();
     for (const remove of state.listeners) remove();
     releaseControls(state);
     disposePaths(state);
@@ -2146,6 +2299,7 @@
     }
   }
   function invalidateDescendants(state, target = state.scope) {
+    if (state.registry.states.size < 2) return;
     for (const other of state.registry.states) {
       if (other !== state && other.scope.host && composedContains(target, other.scope.host)) {
         other.all = true;
@@ -2158,10 +2312,39 @@
     if (orbitNumber(node) !== void 0 || node.matches(STRUCTURE)) return true;
     return !!node.querySelector(STRUCTURE);
   }
-  function hasStylesheet(node) {
-    return node.nodeType === 1 && (node.matches('style, link[rel~="stylesheet"]') || !!node.querySelector('style, link[rel~="stylesheet"]'));
+  var NOTABLE = STRUCTURE + ', [class*="orbit-"], style, link';
+  function notable(nodes, found) {
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      if (node.nodeType === 1 && (node.matches(NOTABLE) || node.querySelector(NOTABLE))) found.push(node);
+    }
+    return found;
   }
+  function measuring({ addedNodes, removedNodes }) {
+    for (let i = 0; i < addedNodes.length; i++) if (!addedNodes[i].hasAttribute?.("data-orbit-measure")) return false;
+    for (let i = 0; i < removedNodes.length; i++) if (!removedNodes[i].hasAttribute?.("data-orbit-measure")) return false;
+    return true;
+  }
+  function namesTarget({ addedNodes, removedNodes }) {
+    for (const nodes of [addedNodes, removedNodes]) {
+      for (let i = 0; i < nodes.length; i++) if (nodes[i].id || nodes[i].querySelector?.("[id]")) return true;
+    }
+    return false;
+  }
+  function hasStylesheet(node) {
+    return node.nodeType === 1 && (node.matches('style, link[rel~="stylesheet" i]') || !!node.querySelector('style, link[rel~="stylesheet" i]'));
+  }
+  function stylesheetChanged(record, target, nodes) {
+    if (target.localName === "style") return true;
+    if (nodes) return nodes.some(hasStylesheet);
+    return target.localName === "link" && (record.attributeName === "rel" || target.matches('[rel~="stylesheet" i]'));
+  }
+  var STRUCTURAL = /(?:^|\s)(?:gravity-spot|orbit(?:-\d+)?)(?!\S)/;
+  var structure = (classes) => classes.split(/\s+/).filter((token) => STRUCTURAL.test(token)).sort().join(" ");
+  var CAMERA2 = ["o-yaw", "o-pitch", "o-zoom", "o-perspective"];
   var READ_INLINE = /^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective)$)|font|letter-spacing|word-spacing|direction$|writing-mode$)/;
+  var MAY_READ = /--o-(?!layout-)|font|letter-spacing|word-spacing|direction|writing-mode/;
+  var OWN = /--o-(?:layout-[\w-]+|yaw|pitch|zoom|perspective)\s*:[^;]*;?\s*/g;
   function readDeclarations(text) {
     const declarations = /* @__PURE__ */ new Map();
     for (const part of String(text || "").split(";")) {
@@ -2174,36 +2357,106 @@
   }
   function inlineStyleChanged(before, after) {
     if (before === after) return false;
+    if (!MAY_READ.test(before) && !MAY_READ.test(after)) return false;
     const was = readDeclarations(before), is = readDeclarations(after);
     if (was.size !== is.size) return true;
     for (const [name, value] of was) if (is.get(name) !== value) return true;
     return false;
   }
-  function attributeMatters(record, target) {
-    var _a, _b;
+  var authored = (text) => String(text || "").replace(OWN, "").trim();
+  function attributeMatters(record, target, state) {
     const name = record.attributeName;
     if (name === "class" || name === "id" || name === "dir" || name.startsWith("o-") || name === "data-depth") return true;
     if (name === "style") {
       const after = target.getAttribute("style");
-      if (target.matches('[o-layout="orbit"], [o-layout="orbit"] > *') && record.oldValue !== after) return true;
+      if (record.oldValue === after) return false;
+      if (state.flows.size && (state.flows.has(target) || state.flows.has(target.parentElement)) && authored(record.oldValue) !== authored(after)) return true;
       return inlineStyleChanged(record.oldValue, after);
     }
-    if (name === "hidden") return (_a = target.parentElement) == null ? void 0 : _a.matches('[o-layout="orbit"], [data-orbit-scene]');
-    return !!((_b = target.matches) == null ? void 0 : _b.call(target, VISUALS));
+    if (name === "hidden") return target.parentElement?.matches('[o-layout="orbit"], [data-orbit-scene], [data-orbit-ring]');
+    if (target.localName === "style" || target.localName === "link") return true;
+    return !!target.matches?.(VISUALS);
   }
+  var DISCOVERED = ["o-repeat", "o-bind", "o-toggle", "o-link", "o-camera", "o-center", "o-aim"];
   function needsDiscovery(record, state) {
-    var _a, _b, _c;
-    if (record.attributeName === "o-layout") {
-      return !((_a = record.target.parentElement) == null ? void 0 : _a.classList.contains("gravity-spot")) || !state.rings.has(record.target);
+    const name = record.attributeName, element = record.target;
+    if (name === "o-layout") {
+      return !element.parentElement?.classList.contains("gravity-spot") || !state.rings.has(element);
     }
-    if (record.type === "childList") {
-      if ((_c = (_b = record.nextSibling) == null ? void 0 : _b.hasAttribute) == null ? void 0 : _c.call(_b, "data-orbit-copy")) return true;
-      return [...record.addedNodes, ...record.removedNodes].some(hasLayoutStructure);
+    if (DISCOVERED.includes(name)) return true;
+    if (name !== "class") return false;
+    if (element.hasAttribute("o-repeat") || element.hasAttribute("o-camera") || element.hasAttribute("o-aim")) return true;
+    const before = record.oldValue || "", after = element.getAttribute("class") || "";
+    if (!STRUCTURAL.test(before) && !STRUCTURAL.test(after)) return false;
+    return structure(before) !== structure(after);
+  }
+  function mark(state, target, includeDescendants = true) {
+    const { scope, doc } = state;
+    if (includeDescendants && (target === scope || target === doc.documentElement || target === doc.head)) {
+      state.all = true;
+      return;
     }
-    if (["o-repeat", "o-bind", "o-toggle", "o-link", "o-camera", "o-center", "o-aim"].includes(record.attributeName)) return true;
-    if (record.attributeName !== "class") return false;
-    const element = record.target;
-    return state.rings.has(element) || element.matches("[o-repeat], [o-camera], [o-aim]") || element.classList.contains("gravity-spot") || orbitNumber(element) !== void 0 || (record.oldValue || "").split(/\s+/).some((token) => token === "gravity-spot" || token === "orbit" || /^orbit-\d+$/.test(token));
+    for (let node = target; node && node !== scope; node = node.parentNode) {
+      if (state.rings.has(node) || state.flows.has(node) || state.visuals.has(node)) state.dirty.add(node);
+    }
+    if (!includeDescendants || !state.above.has(target)) return;
+    for (const known of [state.rings, state.flows, state.visuals]) {
+      for (const item of known) if (item !== target && target.contains(item)) state.dirty.add(item);
+    }
+  }
+  function digest(state, records, request) {
+    if (records.some((record) => record.type === "childList")) pruneDisconnected(state.registry);
+    if (state.disposed) return;
+    const styled = /* @__PURE__ */ new Set();
+    let wake = false;
+    for (const record of records) {
+      const name = record.attributeName;
+      if (name === "style") {
+        if (styled.has(record.target)) continue;
+        styled.add(record.target);
+      }
+      const target = record.target.nodeType === 3 ? record.target.parentElement : record.target;
+      if (!target || target.hasAttribute?.("data-orbit-measure")) continue;
+      const children = record.type === "childList";
+      if (children && measuring(record)) continue;
+      if (name === "value" && target.matches("button[o-bind], input[o-bind]")) wake = true;
+      if (name && !attributeMatters(record, target, state)) continue;
+      if (name === "id" || name?.startsWith("o-")) wake = true;
+      if (children && !wake && (state.links || state.bindings?.length) && namesTarget(record)) wake = true;
+      if (name === "o-progress") {
+        const track = state.time?.tracks.get(target);
+        if (track) {
+          track.seek = true;
+          continue;
+        }
+      }
+      if (CAMERA2.includes(name) && state.cameras?.has(target)) continue;
+      const found = children ? notable(record.removedNodes, notable(record.addedNodes, [])) : null;
+      if (stylesheetChanged(record, target, found)) {
+        state.all = true;
+        invalidateDescendants(state);
+      } else if (name) invalidateDescendants(state, target);
+      if (name) {
+        if (needsDiscovery(record, state)) state.scan = true;
+        mark(state, target);
+        continue;
+      }
+      mark(state, target, false);
+      if (!children) continue;
+      if (state.rings.has(target)) {
+        const removed = record.removedNodes;
+        for (let i = 0; i < removed.length; i++) {
+          if (removed[i].nodeType === 1 && !removed[i].parentElement?.hasAttribute("data-orbit-ring")) releaseSlot(removed[i]);
+        }
+      }
+      if (record.nextSibling?.hasAttribute?.("data-orbit-copy")) state.scan = true;
+      for (const node of found) {
+        if (!hasLayoutStructure(node)) continue;
+        state.scan = true;
+        if (node.isConnected) mark(state, node);
+      }
+    }
+    if (wake || state.all || state.dirty.size || state.scan) request?.();
   }
   function createState(scope) {
     const doc = scope.nodeType === 9 ? scope : scope.ownerDocument;
@@ -2224,11 +2477,14 @@
       frame: 0,
       disposed: false,
       listeners: [],
-      waiters: []
+      waiters: [],
+      fresh: /* @__PURE__ */ new Set(),
+      sizes: /* @__PURE__ */ new WeakMap(),
+      above: /* @__PURE__ */ new Set()
     };
     const listen = (target, event, listener, options) => {
-      target == null ? void 0 : target.addEventListener(event, listener, options);
-      state.listeners.push(() => target == null ? void 0 : target.removeEventListener(event, listener, options));
+      target?.addEventListener(event, listener, options);
+      state.listeners.push(() => target?.removeEventListener(event, listener, options));
     };
     bindControls(state, listen);
     const queue = () => {
@@ -2242,54 +2498,18 @@
     state.queue = queue;
     state.flush = () => flush(state);
     state.invalidate = (target = scope, includeDescendants = true) => {
-      var _a, _b, _c;
-      if (includeDescendants && (target === scope || target === doc.documentElement || target === doc.head)) state.all = true;
-      else {
-        for (const ring of state.rings) if (ring === target || ring.contains(target) || includeDescendants && ((_a = target.contains) == null ? void 0 : _a.call(target, ring))) state.dirty.add(ring);
-        for (const flow2 of state.flows) if (flow2 === target || flow2.contains(target) || includeDescendants && ((_b = target.contains) == null ? void 0 : _b.call(target, flow2))) state.dirty.add(flow2);
-        for (const visual of state.visuals) if (visual === target || visual.contains(target) || includeDescendants && ((_c = target.contains) == null ? void 0 : _c.call(target, visual))) state.dirty.add(visual);
-      }
+      mark(state, target, includeDescendants);
       if (state.all || state.dirty.size || state.scan) queue();
     };
-    state.observer = new view.MutationObserver((records) => {
-      var _a, _b, _c, _d, _e;
-      if (records.some((record) => record.type === "childList")) pruneDisconnected(registry);
-      if (state.disposed) return;
-      for (const record of records) {
-        const target = record.target.nodeType === 3 ? record.target.parentElement : record.target;
-        if (!target || ((_a = target.hasAttribute) == null ? void 0 : _a.call(target, "data-orbit-measure"))) continue;
-        if (record.type === "childList" && [...record.addedNodes, ...record.removedNodes].every((node) => {
-          var _a2;
-          return (_a2 = node.hasAttribute) == null ? void 0 : _a2.call(node, "data-orbit-measure");
-        })) continue;
-        if (record.attributeName === "value" && target.matches("button[o-bind], input[o-bind]")) queue();
-        if (record.type === "attributes" && !attributeMatters(record, target)) continue;
-        if (record.attributeName === "id" || ((_b = record.attributeName) == null ? void 0 : _b.startsWith("o-"))) queue();
-        if (record.type === "childList" && (state.links || ((_c = state.bindings) == null ? void 0 : _c.length)) && [...record.addedNodes, ...record.removedNodes].some((node) => {
-          var _a2;
-          return node.id || ((_a2 = node.querySelector) == null ? void 0 : _a2.call(node, "[id]"));
-        })) queue();
-        if (record.attributeName === "o-progress") {
-          const track = (_d = state.time) == null ? void 0 : _d.tracks.get(target);
-          if (track) {
-            track.seek = true;
-            continue;
-          }
-        }
-        const structural = needsDiscovery(record, state);
-        if (structural) state.scan = true;
-        const stylesheetChange = record.type === "childList" && [...record.addedNodes, ...record.removedNodes].some(hasStylesheet);
-        if (stylesheetChange || ((_e = target.closest) == null ? void 0 : _e.call(target, "head, style")) || target.localName === "link") {
-          state.all = true;
-          invalidateDescendants(state);
-        } else if (record.type === "attributes") invalidateDescendants(state, target);
-        state.invalidate(target, record.type === "attributes" || structural);
-      }
-    });
+    state.observer = new view.MutationObserver((records) => digest(state, records, queue));
     state.observer.observe(scope, OBSERVE);
     state.resize = new view.ResizeObserver((entries) => {
-      for (const entry of entries) state.dirty.add(entry.target);
-      queue();
+      for (const { target } of entries) {
+        const drawn = state.sizes.get(target);
+        if (drawn && state.sizes.delete(target) && drawn === boxSize(target)) continue;
+        state.dirty.add(target);
+      }
+      if (state.all || state.dirty.size || state.scan) queue();
     });
     const invalidateAll = () => {
       state.all = true;
@@ -2316,7 +2536,7 @@
   }
   function ensureState(scope) {
     const doc = scope.nodeType === 9 ? scope : scope.ownerDocument;
-    if (!(doc == null ? void 0 : doc.defaultView) || !doc.documentElement || scope.host && !scope.host.isConnected) return null;
+    if (!doc?.defaultView || !doc.documentElement || scope.host && !scope.host.isConnected) return null;
     if (scope[STATE] && scope[STATE].doc !== doc) dispose(scope[STATE]);
     if (scope.host) {
       const parent = scopeFor(scope.host);
@@ -2325,7 +2545,8 @@
     return scope[STATE] || createState(scope);
   }
   function discover(state) {
-    expandRepeats(state.scope);
+    const repeated = /* @__PURE__ */ new Set();
+    expandRepeats(state.scope, repeated);
     const nextRings = /* @__PURE__ */ new Set();
     const automaticCounts = /* @__PURE__ */ new Map();
     for (const ring of state.scope.querySelectorAll(".gravity-spot > *")) {
@@ -2333,44 +2554,80 @@
       if (number2 === void 0) continue;
       let automatic = automaticCounts.get(ring.parentElement) || 0;
       if (ring.classList.contains("orbit")) automaticCounts.set(ring.parentElement, ++automatic);
-      const resolved = number2 === null ? automatic : number2;
-      ring.setAttribute("data-orbit-ring", "");
-      setLayoutProperty(ring, "--o-layout-number", resolved === 0 ? 1e-5 : resolved);
+      const resolved = String((number2 === null ? automatic : number2) || 1e-5);
+      if (!state.rings.has(ring)) {
+        watch3(state, ring);
+        state.dirty.add(ring);
+      } else if (ring.style.getPropertyValue("--o-layout-number") !== resolved) state.dirty.add(ring);
+      setAttributeIfChanged(ring, "data-orbit-ring", "");
+      setLayoutProperty(ring, "--o-layout-number", resolved);
       nextRings.add(ring);
-      state.dirty.add(ring);
-      if (!state.rings.has(ring)) state.resize.observe(ring);
     }
     for (const box of state.scope.querySelectorAll("[o-layout]:not(.gravity-spot > *)")) {
-      if (!isScene(box)) continue;
+      if (!isScene(box)) {
+        const layout2 = box.getAttribute("o-layout").trim();
+        if (!NATIVE.includes(layout2)) {
+          warnOnce(box, "layout:" + layout2, `o-layout="${layout2}" does nothing on ${describe2(box)}. ` + (laneLayout(layout2) ? `It lays out a lane: <div class="gravity-spot"><div class="orbit" o-layout="${layout2}">\u2026</div></div>. ` : "") + "A container on its own takes orbit, flex, grid, sphere, cube, helix, torus or cartesian.");
+        }
+        continue;
+      }
       nextRings.add(box);
+      if (state.rings.has(box)) continue;
+      watch3(state, box);
       state.dirty.add(box);
-      if (!state.rings.has(box)) state.resize.observe(box);
     }
     for (const old of state.rings) if (!nextRings.has(old)) {
       state.resize.unobserve(old);
       releaseRing(state, old);
     }
     state.rings = nextRings;
-    state.flows = new Set(state.scope.querySelectorAll('[o-layout="orbit"]:not(.gravity-spot > *)'));
-    for (const container of state.flows) state.dirty.add(container);
+    const nextFlows = new Set(state.scope.querySelectorAll('[o-layout="orbit"]:not(.gravity-spot > *)'));
+    for (const container of nextFlows) if (!state.flows.has(container)) state.dirty.add(container);
+    state.flows = nextFlows;
     const nextVisuals = new Set(state.scope.querySelectorAll(VISUALS));
     for (const old of state.visuals) if (!nextVisuals.has(old)) state.resize.unobserve(old);
     for (const visual of nextVisuals) if (!state.visuals.has(visual)) {
-      state.resize.observe(visual);
+      watch3(state, visual);
       state.dirty.add(visual);
     }
     state.visuals = nextVisuals;
+    const above = /* @__PURE__ */ new Set();
+    for (const known of [state.rings, state.flows, state.visuals]) {
+      for (const item of known) {
+        for (let node = item.parentNode; node && node !== state.scope && !above.has(node); node = node.parentNode) above.add(node);
+      }
+    }
+    state.above = above;
+    for (const parent of repeated) mark(state, parent);
     state.scan = false;
   }
+  function report(state, error) {
+    if (typeof state.view.reportError === "function") state.view.reportError(error);
+    else state.view.setTimeout(() => {
+      throw error;
+    });
+  }
+  function idle(state) {
+    return !state.rings.size && !state.flows.size && !state.visuals.size && !state.bindings?.length && !state.cameras?.size && !state.links && !state.inspector;
+  }
   function flush(state) {
-    var _a, _b, _c;
     if (state.disposed) return;
     if (state.scope.host && !state.scope.host.isConnected) {
       dispose(state);
       return;
     }
+    const pending = state.observer.takeRecords();
     state.observer.disconnect();
+    if (pending.length) digest(state, pending);
+    if (state.disposed) return;
     const drawn = [];
+    const attempt = (work) => {
+      try {
+        return work();
+      } catch (error) {
+        report(state, error);
+      }
+    };
     try {
       const scan = state.scan;
       if (scan) discover(state);
@@ -2381,44 +2638,49 @@
       for (const target of dirty) {
         if (!target.isConnected) continue;
         if (state.rings.has(target)) {
-          layoutRing(target);
+          attempt(() => layoutRing(target));
           rings.push(target);
           for (const visual of target.querySelectorAll(VISUALS)) visuals.add(visual);
         } else if (state.flows.has(target)) flows.push(target);
         else if (state.visuals.has(target)) visuals.add(target);
       }
-      updatePaths(state, rings);
-      updateFit(state, rings, flows);
-      updateForces(state, rings);
-      updateTime(state, rings);
-      if (scan || ((_a = state.cameras) == null ? void 0 : _a.size)) updateCameras(state, scan);
-      syncControls(state, scan);
+      attempt(() => updatePaths(state, rings));
+      attempt(() => updateFit(state, rings, flows));
+      attempt(() => updateForces(state, rings));
+      attempt(() => updateTime(state, rings));
+      if (scan || state.cameras?.size) attempt(() => updateCameras(state, scan));
+      attempt(() => syncControls(state, scan));
       let debug = false;
-      for (const ring of rings) if (diagnose(ring)) debug = true;
+      for (const ring of rings) if (attempt(() => diagnose(ring))) debug = true;
+      for (const element of state.fresh) state.sizes.set(element, boxSize(element));
       const arcStacks = /* @__PURE__ */ new Map();
       for (const visual of state.visuals) if (visuals.has(visual) && visual.update) {
-        if (visual.localName === "o-arc") visual.update(arcStacks);
-        else visual.update();
-        drawn.push(visual);
+        attempt(() => {
+          if (visual.localName === "o-arc") visual.update(arcStacks);
+          else visual.update();
+          drawn.push(visual);
+        });
       }
-      if (scan || state.links) updateLinks(state);
-      (_c = (_b = state.doc)[DEV]) == null ? void 0 : _c.call(_b, state, { samples, cssNumber, composedClosest, boxIssues, checkCollisions });
-      if (debug && !state.inspector) checkCollisions(state.rings);
+      if (scan || state.links) attempt(() => updateLinks(state));
+      attempt(() => state.doc[DEV]?.(state, { samples, cssNumber, composedClosest, boxIssues, checkCollisions }));
+      if (debug && !state.inspector) attempt(() => checkCollisions(state.rings));
+    } catch (error) {
+      report(state, error);
+    } finally {
       state.dirty = /* @__PURE__ */ new Set();
       state.all = false;
-    } finally {
-      if (!state.disposed) state.observer.observe(state.scope, OBSERVE);
+      state.fresh.clear();
+      if (!state.disposed) state.observer.observe(state.scope, idle(state) ? IDLE : OBSERVE);
     }
     for (const visual of drawn) visual.dispatchEvent(new state.view.Event("o-rendered", { bubbles: true, composed: true }));
     if (!state.frame) settle(state);
   }
   function requestLayout(element = globalThis.document) {
-    var _a;
     const scope = scopeFor(element);
     if (!scope) return;
     const state = ensureState(scope);
     if (!state) return;
-    if (((_a = element == null ? void 0 : element.matches) == null ? void 0 : _a.call(element, VISUALS)) && !state.visuals.has(element)) state.scan = true;
+    if (element?.matches?.(VISUALS) && !state.visuals.has(element)) state.scan = true;
     state.invalidate(element || scope);
   }
   function refreshLayout(root = globalThis.document) {
@@ -2430,7 +2692,8 @@
     for (const current of state.registry.states) {
       if (current !== state && (!current.scope.host || !composedContains(root, current.scope.host))) continue;
       current.scan = true;
-      current.all = true;
+      if (current === state) mark(current, root);
+      else current.all = true;
       cancel(current);
       current.flush();
     }
@@ -2449,12 +2712,25 @@
   }
 
   // src/js/orbit-base.js
+  var QUARTER = 2 / 3.75;
   var OrbitBase = class extends (globalThis.HTMLElement || class {
   }) {
     constructor() {
       super();
     }
+    /**
+     * Build the shadow tree from nodes and a constructed stylesheet. An HTML
+     * string with a <style> element is shorter, but a page with Trusted Types
+     * or a strict Content-Security-Policy blocks it.
+     */
+    buildShadow(styles3, content3) {
+      this._styles = styles3;
+      const root = this.attachShadow({ mode: "open" });
+      adoptStyles(root, styles3);
+      root.append(content3);
+    }
     connectedCallback() {
+      if (this._styles) adoptStyles(this.shadowRoot, this._styles);
       for (const name of ["value", "max"]) {
         if (Object.prototype.hasOwnProperty.call(this, name)) {
           const pending = this[name];
@@ -2509,7 +2785,7 @@
     readMax(style) {
       const raw = this.getAttribute("max");
       if (raw === null) {
-        const css = style == null ? void 0 : style.getPropertyValue("--o-max").trim();
+        const css = style?.getPropertyValue("--o-max").trim();
         if (!css) return 100;
         const max2 = cssNumber(this, css, NaN);
         if (!(max2 > 0)) {
@@ -2526,25 +2802,25 @@
       return max;
     }
     getCommonAttributes(element) {
-      var _a;
       const style = element.ownerDocument.defaultView.getComputedStyle(element);
       const measuredRadius = parseFloat(style.getPropertyValue("r"));
-      const orbitRadius = Math.max(0, Number.isFinite(measuredRadius) ? measuredRadius : (((_a = element.parentElement) == null ? void 0 : _a.clientWidth) || 0) / 2);
+      const orbitRadius = Math.max(0, Number.isFinite(measuredRadius) ? measuredRadius : (element.parentElement?.clientWidth || 0) / 2);
       const orbitNumber2 = Math.max(1e-5, this.readNumber(style, "--o-orbit-number", 1));
+      const lanes = orbitNumber2 + Math.max(0, this.readNumber(style, "--o-initial-orbit", 0));
       const size = Math.max(0, this.readNumber(style, "--o-size-ratio", 1));
       const strokeWidth = Math.max(0, this.readNumber(style, "--o-stroke-width", 1));
       const shape = element.getAttribute("shape") || "none";
-      const arcHeight = Math.max(0, orbitRadius / orbitNumber2 * size - strokeWidth + 0.3);
+      const arcHeight = Math.max(0, orbitRadius / lanes * size - strokeWidth + 0.3);
       const arcHeightPercentage = orbitRadius > 0 ? Math.min(49.999, arcHeight * 25 / orbitRadius) : 0;
       let innerOuter = 0;
       if (element.classList.contains("outer-orbit")) {
         innerOuter = arcHeightPercentage;
       } else if (element.classList.contains("quarter-outer-orbit")) {
-        innerOuter = arcHeightPercentage * -0.5;
+        innerOuter = arcHeightPercentage * QUARTER;
       } else if (element.classList.contains("inner-orbit")) {
         innerOuter = arcHeightPercentage * -1;
       } else if (element.classList.contains("quarter-inner-orbit")) {
-        innerOuter = arcHeightPercentage * 0.5;
+        innerOuter = arcHeightPercentage * -QUARTER;
       }
       const realRadius = 50 + innerOuter;
       return {
@@ -2556,6 +2832,7 @@
         shape,
         arcHeightPercentage,
         orbitNumber: orbitNumber2,
+        lanes,
         size,
         strokeWidth,
         style
@@ -2573,13 +2850,17 @@
         y: 50 + adjustedRadius * Math.sin(adjustedAngle)
       };
     }
-    calculateCommonArcParameters(arcAngle, radius, arcHeightPercentage, orbitNumber2, shape, strokeWidth, arcHeight, gap = 0) {
+    /**
+     * `lanes` is the ring's number plus the empty core: it keeps a gap the same
+     * size in px on every ring of a system.
+     */
+    calculateCommonArcParameters(arcAngle, radius, arcHeightPercentage, lanes, shape, strokeWidth, arcHeight, gap = 0) {
       const offset = Math.PI / 2;
       const fangle = Math.max(0, Math.min(360, arcAngle)) * Math.PI / 180;
       const bigRadius = radius + arcHeightPercentage;
       const smallRadius = Math.max(1e-3, radius - arcHeightPercentage);
-      const bigGap = Math.min(fangle * 0.49, (gap + strokeWidth * 1.25) / orbitNumber2 / bigRadius);
-      const smallGap = Math.min(fangle * 0.49, (gap + strokeWidth * 1.25) / orbitNumber2 / smallRadius);
+      const bigGap = Math.min(fangle * 0.49, (gap + strokeWidth * 1.25) / lanes / bigRadius);
+      const smallGap = Math.min(fangle * 0.49, (gap + strokeWidth * 1.25) / lanes / smallRadius);
       const upperAngleStart = bigGap - offset;
       const upperAngleEnd = fangle - bigGap - offset;
       const innerAngleStart = smallGap - offset;
@@ -2725,8 +3006,8 @@
      * and catches the pointer whatever the fill, so transparent bands work.
      */
     updateHitArea(hit, attrs, from, to) {
-      const extra = Math.max(0, Number(this.getAttribute("hit-width")) || 0);
-      this.fitCanvas(attrs, this.hasAttribute("interactive") ? extra : 0);
+      const extra = this.hitMargin();
+      this.fitCanvas(attrs, extra);
       if (!this.hasAttribute("interactive") || !(to > from) || !(attrs.orbitRadius > 0)) {
         hit.removeAttribute("d");
         return;
@@ -2734,6 +3015,10 @@
       const radians2 = (degrees2) => (degrees2 - 90) * Math.PI / 180;
       setAttributeIfChanged(hit, "d", this.linePath(attrs.realRadius, radians2(from), radians2(Math.min(to, from + 360))));
       setLayoutProperty(hit, "stroke-width", `${attrs.arcHeight + attrs.strokeWidth + 2 * extra}px`);
+    }
+    /** hit-width: the px an interactive element catches the pointer past each side of its band. */
+    hitMargin() {
+      return this.hasAttribute("interactive") ? Math.max(0, Number(this.getAttribute("hit-width")) || 0) : 0;
     }
     /**
      * Grow the SVG canvas past the ring's box so it covers the whole band, its
@@ -2754,89 +3039,87 @@
   };
 
   // src/js/orbit-progress.js
+  var styles = `
+  :host {
+    --o-fill: var(--o-gray-light);
+    --o-stroke: var(--o-fill);
+    --o-stroke-width: 1;
+    --o-back-fill: transparent;
+    --o-back-stroke: none;
+    --o-back-stroke-width: 1;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+  /* Display element by default: never steals clicks (see orbit-arc).
+     Interaction is opt-in via the "interactive" attribute. */
+  svg * {
+    pointer-events: none;
+  }
+  :host([interactive]) svg * {
+    pointer-events: visiblePainted;
+  }
+  /* The touch area covers the whole track, whatever its colors. */
+  .hit {
+    fill: none;
+    stroke: transparent;
+  }
+  :host([interactive]) .hit {
+    pointer-events: stroke;
+  }
+  :host([interactive]) {
+    cursor: pointer;
+  }
+  .progress-bar {
+    fill: var(--o-fill);
+    stroke: var(--o-stroke);
+    stroke-width: var(--o-stroke-width);
+    transition: fill 0.25s, stroke 0.25s;
+    stroke-linejoin: round;
+  }
+  .progress-bg {
+    fill: var(--o-back-fill);
+    stroke: var(--o-back-stroke);
+    stroke-width: var(--o-back-stroke-width);
+  }
+  /* variant="stroke": the thin, legible gauge.
+     The default band is a FILLED donut wedge, so everyone building a
+     thin gauge tripped on --o-fill/--o-back-fill. With this variant the
+     paths are open arcs and the data color lives where you expect it:
+     --o-stroke for the bar, --o-back-stroke for the track. */
+  /* The stroke variant draws a 2px bar over a gray 1px track unless you
+     set your own values on the element. */
+  :host([variant="stroke"]) {
+    --o-stroke-width: 2;
+    --o-back-stroke: var(--o-gray-light);
+  }
+  :host([variant="stroke"]) .progress-bar {
+    fill: none;
+    stroke: var(--o-stroke);
+    stroke-width: var(--o-stroke-width, 2);
+    stroke-linecap: round;
+  }
+  :host([variant="stroke"]) .progress-bg {
+    fill: none;
+    stroke: var(--o-back-stroke, var(--o-gray-light));
+    stroke-width: var(--o-back-stroke-width, 1);
+    stroke-linecap: round;
+  }
+`;
+  function content(doc) {
+    const path = (name, attributes) => svgElement(doc, "path", { class: name, "vector-effect": "non-scaling-stroke", ...attributes });
+    const precise = { "shape-rendering": "geometricPrecision" };
+    return svgElement(doc, "svg", { viewBox: "0 0 100 100" }, [path("hit"), path("progress-bg", precise), path("progress-bar", precise)]);
+  }
   var OrbitProgress = class extends OrbitBase {
     constructor() {
       super();
-      this.attachShadow({ mode: "open" });
-      this.shadowRoot.innerHTML = `
-      <style>
-        :host {
-          --o-fill: var(--o-gray-light);
-          --o-stroke: var(--o-fill);
-          --o-stroke-width: 1;
-          --o-back-fill: transparent;
-          --o-back-stroke: none;
-          --o-back-stroke-width: 1;
-        }
-        svg {
-          position: absolute;
-          inset: 0;
-          width: auto;
-          height: auto;
-          overflow: visible;
-          pointer-events: none;
-        }
-        /* Display element by default: never steals clicks (see orbit-arc).
-           Interaction is opt-in via the "interactive" attribute. */
-        svg * {
-          pointer-events: none;
-        }
-        :host([interactive]) svg * {
-          pointer-events: visiblePainted;
-        }
-        /* The touch area covers the whole track, whatever its colors. */
-        .hit {
-          fill: none;
-          stroke: transparent;
-        }
-        :host([interactive]) .hit {
-          pointer-events: stroke;
-        }
-        :host([interactive]) {
-          cursor: pointer;
-        }
-        .progress-bar {
-          fill: var(--o-fill);
-          stroke: var(--o-stroke);
-          stroke-width: var(--o-stroke-width);
-          transition: fill 0.25s, stroke 0.25s;
-          stroke-linejoin: round;
-        }
-        .progress-bg {
-          fill: var(--o-back-fill);
-          stroke: var(--o-back-stroke);
-          stroke-width: var(--o-back-stroke-width);
-        }
-        /* variant="stroke": the thin, legible gauge.
-           The default band is a FILLED donut wedge, so everyone building a
-           thin gauge tripped on --o-fill/--o-back-fill. With this variant the
-           paths are open arcs and the data color lives where you expect it:
-           --o-stroke for the bar, --o-back-stroke for the track. */
-        /* The stroke variant draws a 2px bar over a gray 1px track unless you
-           set your own values on the element. */
-        :host([variant="stroke"]) {
-          --o-stroke-width: 2;
-          --o-back-stroke: var(--o-gray-light);
-        }
-        :host([variant="stroke"]) .progress-bar {
-          fill: none;
-          stroke: var(--o-stroke);
-          stroke-width: var(--o-stroke-width, 2);
-          stroke-linecap: round;
-        }
-        :host([variant="stroke"]) .progress-bg {
-          fill: none;
-          stroke: var(--o-back-stroke, var(--o-gray-light));
-          stroke-width: var(--o-back-stroke-width, 1);
-          stroke-linecap: round;
-        }
-      </style>
-      <svg viewBox="0 0 100 100">
-        <path class="hit" vector-effect="non-scaling-stroke"></path>
-        <path class="progress-bg" shape-rendering="geometricPrecision" vector-effect="non-scaling-stroke"></path>
-        <path class="progress-bar" shape-rendering="geometricPrecision" vector-effect="non-scaling-stroke"></path>
-      </svg>
-    `;
+      this.buildShadow(styles, content(this.ownerDocument));
     }
     update() {
       const attrs = this.getAttributes();
@@ -2852,9 +3135,8 @@
       if (ring) setLayoutProperty(ring, "--o-value-angle", `${this.getProgressAngle(attrs, false)}deg`);
     }
     disconnectedCallback() {
-      var _a;
       super.disconnectedCallback();
-      (_a = this._valueRing) == null ? void 0 : _a.style.removeProperty("--o-value-angle");
+      this._valueRing?.style.removeProperty("--o-value-angle");
       this._valueRing = null;
     }
     /**
@@ -2886,14 +3168,14 @@
       return full ? range : super.getProgressAngle(range, progress, maxValue);
     }
     calculateArcParameters(attrs, full) {
-      const { shape, realRadius, arcHeightPercentage, orbitNumber: orbitNumber2, strokeWidth, arcHeight } = attrs;
+      const { shape, realRadius, arcHeightPercentage, lanes, strokeWidth, arcHeight } = attrs;
       const arcAngle = this.getProgressAngle(attrs, full);
       if (!(arcAngle > 0) || !(attrs.orbitRadius > 0)) return "";
       const params = super.calculateCommonArcParameters(
         arcAngle,
         realRadius,
         arcHeightPercentage,
-        orbitNumber2,
+        lanes,
         shape,
         strokeWidth,
         arcHeight
@@ -2903,104 +3185,103 @@
   };
 
   // src/js/orbit-arc.js
-  var template = typeof document === "undefined" ? null : document.createElement("template");
-  if (template) template.innerHTML = `
-  <style>
-    :host {
-      --o-fill: var(--o-gray-light);
-      --o-stroke: var(--o-fill);
-      --o-stroke-width: 1;
-      --o-color: currentcolor;
-    }
-    svg {
-      position: absolute;
-      inset: 0;
-      width: auto;
-      height: auto;
-      overflow: visible;
-      pointer-events: none;
-    }
-    /* Arcs are display elements by default: they must NOT steal clicks from
-       satellites/controls nearby (a painted arc used to capture clicks even
-       at opacity 0, and pointer-events:none on the host could not pierce the
-       shadow). Interaction is opt-in via the "interactive" attribute. */
-    svg * {
-      pointer-events: none;
-    }
-    :host([interactive]) svg * {
-      pointer-events: visiblePainted;
-    }
-    /* Text lets the pointer through to the band under it: WebKit fires no
-       click on SVG text inside a shadow root. */
-    :host([interactive]) svg text,
-    :host([interactive]) svg textPath {
-      pointer-events: none;
-    }
-    /* The touch area catches the pointer even where the band is transparent. */
-    #orbitHit {
-      fill: none;
-      stroke: transparent;
-    }
-    :host([interactive]) #orbitHit {
-      pointer-events: stroke;
-    }
-    :host([interactive]) {
-      cursor: pointer;
-    }
-    #orbitShape {
-      fill: var(--o-fill);
-      stroke: var(--o-stroke);
-      stroke-width: var(--o-stroke-width);
-      transition: fill 0.25s, stroke 0.25s;
-    }
-    text {
-      fill: var(--o-color);
-    }
-    /* Guides for text: never painted and never under the pointer. */
-    #orbitPath, #measure {
-      fill: none;
-      stroke: none;
-      pointer-events: none;
-    }
-    /* .ripple: a copy of the band grows out from the center of the ring and
-       fades, over and over. The band itself stays. */
-    #orbitWave {
-      display: none;
-      fill: var(--o-ripple-color, var(--o-fill));
-      stroke: none;
-      pointer-events: none;
-      transform-origin: 50px 50px;
-    }
+  var styles2 = `
+  :host {
+    --o-fill: var(--o-gray-light);
+    --o-stroke: var(--o-fill);
+    --o-stroke-width: 1;
+    --o-color: currentcolor;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+  /* Arcs are display elements by default: they must NOT steal clicks from
+     satellites/controls nearby (a painted arc used to capture clicks even
+     at opacity 0, and pointer-events:none on the host could not pierce the
+     shadow). Interaction is opt-in via the "interactive" attribute. */
+  svg * {
+    pointer-events: none;
+  }
+  :host([interactive]) svg * {
+    pointer-events: visiblePainted;
+  }
+  /* Text lets the pointer through to the band under it: WebKit fires no
+     click on SVG text inside a shadow root. */
+  :host([interactive]) svg text,
+  :host([interactive]) svg textPath {
+    pointer-events: none;
+  }
+  /* The touch area catches the pointer even where the band is transparent. */
+  #orbitHit {
+    fill: none;
+    stroke: transparent;
+  }
+  :host([interactive]) #orbitHit {
+    pointer-events: stroke;
+  }
+  :host([interactive]) {
+    cursor: pointer;
+  }
+  #orbitShape {
+    fill: var(--o-fill);
+    stroke: var(--o-stroke);
+    stroke-width: var(--o-stroke-width);
+    transition: fill 0.25s, stroke 0.25s;
+  }
+  text {
+    fill: var(--o-color);
+  }
+  /* Guides for text: never painted and never under the pointer. */
+  #orbitPath, #measure {
+    fill: none;
+    stroke: none;
+    pointer-events: none;
+  }
+  /* .ripple: a copy of the band grows out from the center of the ring and
+     fades, over and over. The band itself stays. */
+  #orbitWave {
+    display: none;
+    fill: var(--o-ripple-color, var(--o-fill));
+    stroke: none;
+    pointer-events: none;
+    transform-origin: 50px 50px;
+  }
+  :host(.ripple) #orbitWave {
+    display: inline;
+    animation: orbit-ripple var(--o-ripple-duration, 1.6s) ease-out infinite;
+  }
+  @keyframes orbit-ripple {
+    from { transform: scale(1); opacity: .9; }
+    to { transform: scale(var(--o-ripple-scale, 1.14)); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
     :host(.ripple) #orbitWave {
-      display: inline;
-      animation: orbit-ripple var(--o-ripple-duration, 1.6s) ease-out infinite;
+      display: none;
     }
-    @keyframes orbit-ripple {
-      from { transform: scale(1); opacity: .9; }
-      to { transform: scale(var(--o-ripple-scale, 1.14)); opacity: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      :host(.ripple) #orbitWave {
-        display: none;
-      }
-    }
-  </style>
-  <svg viewBox="0 0 100 100">
-    <path id="orbitHit" vector-effect="non-scaling-stroke"></path>
-    <path id="orbitWave" shape-rendering="geometricPrecision"></path>
-    <path id="orbitShape" shape-rendering="geometricPrecision" vector-effect="non-scaling-stroke"></path>
-    <path id="orbitPath" shape-rendering="geometricPrecision" vector-effect="non-scaling-stroke"></path>
-    <text>
-      <textPath href="#orbitPath" alignment-baseline="middle"></textPath>
-    </text>
-    <text id="measure" visibility="hidden" aria-hidden="true"></text>
-  </svg>
+  }
 `;
+  function content2(doc) {
+    const path = (id, attributes) => svgElement(doc, "path", { id, ...attributes });
+    const precise = { "shape-rendering": "geometricPrecision" };
+    const steady = { "vector-effect": "non-scaling-stroke" };
+    return svgElement(doc, "svg", { viewBox: "0 0 100 100" }, [
+      path("orbitHit", steady),
+      path("orbitWave", precise),
+      path("orbitShape", { ...precise, ...steady }),
+      path("orbitPath", { ...precise, ...steady }),
+      svgElement(doc, "text", {}, [svgElement(doc, "textPath", { href: "#orbitPath", "alignment-baseline": "middle" })]),
+      svgElement(doc, "text", { id: "measure", visibility: "hidden", "aria-hidden": "true" })
+    ]);
+  }
   var OrbitArc = class extends OrbitBase {
     constructor() {
       super();
-      this.attachShadow({ mode: "open" });
-      this.shadowRoot.appendChild(template.content.cloneNode(true));
+      this.buildShadow(styles2, content2(this.ownerDocument));
     }
     update(arcStacks) {
       const attrs = this.getAttributes(arcStacks);
@@ -3008,7 +3289,8 @@
       const { fitRange, stacked } = attrs;
       if (stacked) {
         const anchor = attrs.auto && this.hasAttribute("text-anchor") ? { middle: -0.5, end: -1 }[attrs.textAnchor] || 0 : 0;
-        setLayoutProperty(this, "--o-arc-start", `${attrs.stackOffset + anchor * attrs.arcAngle}deg`);
+        const start = attrs.ccw ? -(attrs.stackOffset + (1 + anchor) * attrs.arcAngle) : attrs.stackOffset + anchor * attrs.arcAngle;
+        setLayoutProperty(this, "--o-arc-start", `${start}deg`);
         if (anchor) setLayoutProperty(this, "--o-arc-anchor", `${anchor * attrs.arcAngle}deg`);
         else this.style.removeProperty("--o-arc-anchor");
         setLayoutProperty(this, "--o_stack", attrs.stackOffset + attrs.arcAngle);
@@ -3030,7 +3312,8 @@
       const startOffset = { start: "0%", middle: "50%", end: "100%" }[textAnchor];
       if (startOffset) {
         setAttributeIfChanged(textPath, "startOffset", startOffset);
-        setAttributeIfChanged(textPath, "text-anchor", textAnchor);
+        const anchor = attrs.rtl ? { start: "end", end: "start" }[textAnchor] || textAnchor : textAnchor;
+        setAttributeIfChanged(textPath, "text-anchor", anchor);
       }
       if (fitRange) {
         setAttributeIfChanged(textPath.parentElement, "textLength", orbitPath.getTotalLength());
@@ -3068,7 +3351,6 @@
       });
     }
     getAttributes(arcStacks) {
-      var _a;
       const common = super.getCommonAttributes(this);
       const { style } = common;
       const range = Math.max(0, Math.min(360, this.readAngle(style, "--o-range", 360)));
@@ -3079,6 +3361,8 @@
       const textAnchor = this.getAttribute("text-anchor") || "middle";
       const fontSize = style.fontSize || "16px";
       const gap = Math.max(0, this.readNumber(style, "--o-gap", 1));
+      const ccw = this.readNumber(style, "--o-direction", 1) < 0;
+      const rtl = style.direction === "rtl";
       const svgFontSize = `calc(${fontSize} * (100 / (${length}) * (12 / var(--o-orbit-number)))`;
       const auto = this.getAttribute("range") === "auto";
       const valued = this.hasAttribute("value");
@@ -3086,7 +3370,9 @@
       const stacked = auto || valued || placed;
       const max = this.readMax(style);
       const slot = !auto && !valued ? this.readAngle(style, "--o-angle", 0) : null;
+      const reach = this.classList.contains("ripple") ? Math.max(1, this.readNumber(style, "--o-ripple-scale", 1.14)) : 1;
       let arcAngle;
+      if (auto) this.fitCanvas({ ...common, reach }, this.hitMargin());
       if (auto) arcAngle = this.measureTextAngle(svgFontSize, common.realRadius, gap);
       else if (valued) arcAngle = super.getProgressAngle(range, this.readValue(), max);
       else arcAngle = Math.max(0, Math.min(360, slot));
@@ -3100,10 +3386,10 @@
           arcAngle = Math.max(0, end - stackOffset);
         }
       } else if (stacked || arcStacks) {
-        const stack = arcStacks == null ? void 0 : arcStacks.get(this.parentNode);
-        let offset = (_a = stack == null ? void 0 : stack.end) != null ? _a : 0;
-        for (let prev = this.previousElementSibling; prev && prev !== (stack == null ? void 0 : stack.last); prev = prev.previousElementSibling) {
-          if (prev.localName !== "o-arc" || prev.hasAttribute("start")) continue;
+        const stack = arcStacks?.get(this.parentNode);
+        let offset = stack?.end ?? 0;
+        for (let prev = this.previousElementSibling; prev && prev !== stack?.last; prev = prev.previousElementSibling) {
+          if (prev.localName !== "o-arc" || prev.hasAttribute("start") || prev.matches(HIDDEN)) continue;
           const previousStyle = this.ownerDocument.defaultView.getComputedStyle(prev);
           if (prev.getAttribute("range") === "auto") offset += prev._autoAngle || 0;
           else if (prev.hasAttribute("value")) {
@@ -3113,10 +3399,9 @@
           } else offset += cssNumber(prev, previousStyle.getPropertyValue("--o-angle"), 0, "angle");
         }
         if (stacked) stackOffset = offset;
-        arcStacks == null ? void 0 : arcStacks.set(this.parentNode, { last: this, end: offset + (slot != null ? slot : arcAngle) });
+        arcStacks?.set(this.parentNode, { last: this, end: offset + (this.matches(HIDDEN) ? 0 : slot ?? arcAngle) });
       }
-      const reach = this.classList.contains("ripple") ? Math.max(1, this.readNumber(style, "--o-ripple-scale", 1.14)) : 1;
-      return { ...common, gap, max, arcAngle, stackOffset, flip, flipAuto, fitRange, length, fontSize, svgFontSize, textAnchor, auto, placed, stacked, reach };
+      return { ...common, gap, max, arcAngle, stackOffset, flip, flipAuto, fitRange, length, fontSize, svgFontSize, textAnchor, auto, placed, stacked, reach, ccw, rtl };
     }
     /** The start attribute: where a placed arc begins, on the ring's scale. */
     readStart() {
@@ -3130,25 +3415,25 @@
     measureTextAngle(svgFontSize, radius, gap) {
       const text = (this.textContent || "").trim();
       if (!text || !(radius > 0)) return 0;
-      const measure4 = this.shadowRoot.querySelector("#measure");
-      measure4.style.fontSize = svgFontSize;
-      measure4.textContent = text;
+      const measure5 = this.shadowRoot.querySelector("#measure");
+      measure5.style.fontSize = svgFontSize;
+      measure5.textContent = text;
       let length = 0;
       try {
-        length = measure4.getComputedTextLength() + parseFloat(this.ownerDocument.defaultView.getComputedStyle(measure4).fontSize);
+        length = measure5.getComputedTextLength() + parseFloat(this.ownerDocument.defaultView.getComputedStyle(measure5).fontSize);
       } catch (e) {
       }
       if (!(length > 0)) return 0;
       return Math.min(360, length / radius * 180 / Math.PI + gap);
     }
     calculateArcParameters(attrs) {
-      const { arcAngle, realRadius, arcHeightPercentage, orbitNumber: orbitNumber2, shape, strokeWidth, arcHeight, gap } = attrs;
+      const { arcAngle, realRadius, arcHeightPercentage, lanes, shape, strokeWidth, arcHeight, gap } = attrs;
       if (!(arcAngle > 0) || !(attrs.orbitRadius > 0)) return { dShape: "" };
       const params = super.calculateCommonArcParameters(
         arcAngle,
         realRadius,
         arcHeightPercentage,
-        orbitNumber2,
+        lanes,
         shape,
         strokeWidth,
         arcHeight,
@@ -3197,7 +3482,7 @@
     camera,
     angleDelta,
     lerpAngle,
-    repeat: expandRepeats,
+    repeat: (root) => expandRepeats(root),
     refresh: refreshLayout,
     /** A promise that resolves when pending layouts are drawn. */
     ready: layoutReady,
@@ -3207,28 +3492,29 @@
      * their .bigbang, so they are left alone.
      */
     resize(parentElementSelector) {
-      var _a, _b;
-      const parent = typeof parentElementSelector === "string" ? (_a = globalThis.document) == null ? void 0 : _a.querySelector(parentElementSelector) : parentElementSelector;
-      if (!(parent == null ? void 0 : parent.ownerDocument)) {
+      const parent = typeof parentElementSelector === "string" ? globalThis.document?.querySelector(parentElementSelector) : parentElementSelector;
+      if (!parent?.ownerDocument) {
         console.error("Orbit.resize: element not found:", parentElementSelector);
         return () => {
         };
       }
-      (_b = resizing.get(parent)) == null ? void 0 : _b();
+      resizing.get(parent)?.();
       const view = parent.ownerDocument.defaultView;
       const applyRatio = (width) => {
         if (!(width > 0)) return;
-        let fixed = 0;
+        let fixed = 0, scaled = false;
         for (const element of parent.querySelectorAll(".gravity-spot")) {
           if (!FIXED.test(view.getComputedStyle(element).getPropertyValue("--o-force").trim())) continue;
           fixed++;
           const ratio = String(width / 500);
-          if (element.style.getPropertyValue("--o-force-ratio") !== ratio) element.style.setProperty("--o-force-ratio", ratio);
+          if (element.style.getPropertyValue("--o-force-ratio") === ratio) continue;
+          element.style.setProperty("--o-force-ratio", ratio);
+          scaled = true;
         }
         if (!fixed) {
           warnOnce(parent, "resize", "Orbit.resize() has nothing to do here: every .bigbang already scales with its container. It only scales systems that set a fixed px --o-force.");
         }
-        refreshLayout(parent);
+        if (scaled) refreshLayout(parent);
       };
       const observer = new view.ResizeObserver((entries) => {
         for (const entry of entries) applyRatio(entry.contentRect.width);
