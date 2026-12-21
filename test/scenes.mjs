@@ -94,9 +94,11 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     await ready();
     assert.equal(await range.inputValue(), '16');
     await check(first, -50, -75, 0);
+    // o-reset takes the clock back to the cue it was written with, a quarter in.
     await page.locator('[o-reset="flight"]').click();
     await ready();
-    assert.equal(await range.inputValue(), '0');
+    assert.equal(await range.inputValue(), '4');
+    assert.equal(await page.locator('#flight').getAttribute('o-progress'), '.25');
     const toggle = page.locator('[o-toggle]');
     assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
     await toggle.click();

@@ -61,6 +61,16 @@ function configure(track) {
   const speed = numeric(ring, 'o-speed', 1);
   if (track.speed !== speed) track.velocity = speed;
   track.speed = speed;
+  if (track.rewind) {
+    // Back to the start: at its phase when no cue placed it, at its first speed.
+    if (cue === null) {
+      track.travel = 0;
+      track.endpoint = false;
+      track.painted = undefined;
+    }
+    track.velocity = speed;
+    track.rewind = false;
+  }
   track.acceleration = numeric(ring, 'o-acceleration', 0);
 }
 
@@ -205,10 +215,11 @@ export function updateTime(state, rings) {
     clearClock(ring);
   }
   // A seek changes the clock only, so it need not renumber the scene.
-  for (const track of time.tracks.values()) if (track.seek) configure(track);
+  for (const track of time.tracks.values()) if (track.seek || track.rewind) configure(track);
   for (const ring of rings) {
     if (!ring.matches(TIMED)) continue;
-    const track = time.tracks.get(ring) || { ring, travel: 0, fresh: true };
+    // The cue a lane is written with is part of its start, for o-reset.
+    const track = time.tracks.get(ring) || { ring, travel: 0, fresh: true, origin: ring.getAttribute('o-progress') };
     configure(track);
     time.tracks.set(ring, track);
   }

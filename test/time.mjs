@@ -112,16 +112,21 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     await ready();
     assert.equal(await shadowAngle(), '', 'disconnecting a shadow host disposes its time loop');
 
-    // Rewinding a normal clock must leave automatic rotation enabled.
+    // o-reset takes a clock back to its start: the phase it is written with,
+    // at its first speed. It keeps turning from there.
     await page.evaluate(() => {
-      const button = document.body.appendChild(document.createElement('button'));
-      button.setAttribute('o-reset', 'lead');
-      button.click();
+      for (const id of ['lead', 'runner']) {
+        const button = document.body.appendChild(document.createElement('button'));
+        button.setAttribute('o-reset', id);
+        button.click();
+      }
     });
     await ready();
-    near(await read('lead'), 0);
+    near(await read('lead'), 45);
+    near(await read('runner'), 0);
     await tick(1);
-    near(await read('lead'), -12);
+    near(await read('lead'), 33);
+    near(await read('runner'), -7.5);
     await edit('lead', 'o-progress', '.5');
     near(await page.evaluate(() => +getComputedStyle(document.getElementById('lead')).getPropertyValue('--o-time-progress')), .5);
     near(await read('half'), 0);

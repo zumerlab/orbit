@@ -119,12 +119,11 @@ export function bindControls(state, listen) {
       const track = state.time?.tracks.get(target);
       if (camera) camera.handle.reset();
       else if (track?.period) {
-        // Preserve automatic rotation on lanes that have no progress cue.
-        if (target.hasAttribute('o-progress')) target.setAttribute('o-progress', '0');
-        else {
-          track.seek = true;
-          state.queue();
-        }
+        // Back to the start the lane was written with: its phase, or the cue
+        // it had then. A lane without a cue keeps turning from there.
+        track.rewind = true;
+        if (target.hasAttribute('o-progress')) target.setAttribute('o-progress', track.origin ?? '0');
+        else state.queue();
       } else warnOnce(control, 'o-reset', 'Point o-reset at a camera or timed lane in this root.');
       return;
     }
