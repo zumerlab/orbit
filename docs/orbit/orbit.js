@@ -1498,22 +1498,32 @@
     const view = box.ownerDocument.defaultView;
     const controller = new view.AbortController();
     const { signal } = controller;
-    const added = [];
-    const provide = (name, value) => {
-      if (box.hasAttribute(name)) return;
-      box.setAttribute(name, value);
-      added.push([name, value]);
-    };
-    provide("data-orbit-interactive", "");
-    provide("tabindex", "0");
-    provide("role", "group");
-    if (!box.hasAttribute("aria-labelledby")) provide("aria-label", "3D view");
-    if (!box.hasAttribute("aria-describedby")) {
-      provide("aria-description", "Use the arrow keys to rotate, plus and minus to zoom, and Home to reset.");
-    }
+    const added = /* @__PURE__ */ new Map();
     const touch = box.style.getPropertyValue("touch-action");
     const priority = box.style.getPropertyPriority("touch-action");
-    box.style.setProperty("touch-action", "pinch-zoom");
+    const provide = (check) => {
+      let lacking = false;
+      const give = (name, value) => {
+        if (box.hasAttribute(name)) return;
+        lacking = true;
+        if (check) return;
+        box.setAttribute(name, value);
+        added.set(name, value);
+      };
+      give("data-orbit-interactive", "");
+      give("tabindex", "0");
+      give("role", "group");
+      if (!box.hasAttribute("aria-labelledby")) give("aria-label", "3D view");
+      if (!box.hasAttribute("aria-describedby")) {
+        give("aria-description", "Use the arrow keys to rotate, plus and minus to zoom, and Home to reset.");
+      }
+      if (box.style.getPropertyValue("touch-action") === touch && box.style.getPropertyPriority("touch-action") === priority && (touch !== "pinch-zoom" || priority)) {
+        lacking = true;
+        if (!check) box.style.setProperty("touch-action", "pinch-zoom");
+      }
+      return lacking;
+    };
+    provide();
     let endDrag;
     box.addEventListener("pointerdown", (event) => {
       if (endDrag || event.defaultPrevented || event.button !== 0 || onControl(event, box)) return;
@@ -1589,7 +1599,7 @@
       event.preventDefault();
       set({ zoom: event.deltaY < 0 ? state.zoom * 1.1 : state.zoom / 1.1 });
     }, { signal, passive: false });
-    return () => {
+    const release4 = () => {
       endDrag?.();
       controller.abort();
       for (const [name, value] of added) {
@@ -1599,6 +1609,7 @@
         box.style.setProperty("touch-action", touch, priority);
       }
     };
+    return { provide, release: release4 };
   }
   function camera(bigbang, options = {}) {
     return createCamera(bigbang, options).handle;
@@ -1639,7 +1650,22 @@
     set(start);
     initialized = true;
     const reset = () => set(start);
-    const unbind = box && options.interactive !== false ? bindControls2(box, state, set, reset) : null;
+    const controls3 = box && options.interactive !== false ? bindControls2(box, state, set, reset) : null;
+    function restore(check) {
+      if (destroyed || !box) return false;
+      let lost = false;
+      if (addClass && !box.classList.contains("orbit-camera")) {
+        lost = true;
+        if (!check) box.classList.add("orbit-camera");
+      }
+      for (const [key, value, priority] of previous) {
+        const property = "--o-" + key;
+        if (value === cssValue(key) || box.style.getPropertyValue(property) !== value || box.style.getPropertyPriority(property) !== priority) continue;
+        lost = true;
+        if (!check) box.style.setProperty(property, cssValue(key));
+      }
+      return controls3?.provide(check) || lost;
+    }
     const handle = {
       get state() {
         return { ...state };
@@ -1649,7 +1675,7 @@
       destroy() {
         if (destroyed) return;
         destroyed = true;
-        unbind?.();
+        controls3?.release();
         if (!box) return;
         for (const [key, value, priority] of previous) {
           const property = "--o-" + key;
@@ -1662,7 +1688,7 @@
       }
     };
     if (box) box[CAMERA] = handle;
-    return { handle, start };
+    return { handle, start, restore };
   }
   function updateCameras(state, scan) {
     if (scan) {
@@ -1676,13 +1702,14 @@
       }
       for (const box of boxes) {
         if (cameras.has(box)) continue;
-        const { handle, start } = createCamera(box, {
+        const { handle, start, restore } = createCamera(box, {
           onChange: () => syncControls(state, false, box)
         });
-        cameras.set(box, { handle, start, css: { ...start } });
+        cameras.set(box, { handle, start, restore, css: { ...start } });
       }
     }
-    for (const [box, { handle, start, css }] of state.cameras) {
+    for (const [box, { handle, start, restore, css }] of state.cameras) {
+      restore();
       const next = {};
       for (const key of Object.keys(defaults)) {
         const raw = box.getAttribute("o-" + key)?.trim();
@@ -1691,6 +1718,9 @@
       }
       handle.set(next);
     }
+  }
+  function cameraLost(state, box) {
+    return !!state.cameras?.get(box)?.restore(true);
   }
   function disposeCameras(state) {
     for (const { handle } of state.cameras?.values() || []) handle.destroy();
@@ -2421,6 +2451,7 @@
       const children = record.type === "childList";
       if (children && measuring(record)) continue;
       if (name === "value" && target.matches("button[o-bind], input[o-bind]")) wake = true;
+      if (name && state.cameras?.has(target) && cameraLost(state, target)) wake = true;
       if (name && !attributeMatters(record, target, state)) continue;
       if (name === "id" || name?.startsWith("o-")) wake = true;
       if (children && !wake && (state.links || state.bindings?.length) && namesTarget(record)) wake = true;
