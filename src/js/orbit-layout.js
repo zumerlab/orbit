@@ -119,6 +119,15 @@ export function cssNumber(element, value, fallback = 0, type = 'number') {
   return Number.isFinite(resolved) ? resolved : fallback;
 }
 
+// What a ring writes on each of its children.
+const SLOT = ['--o-layout-index', '--o-index', '--o-count', '--o-fraction'];
+
+/** Take back a child's slot once it is hidden, has left its ring or the ring is no longer one. */
+function releaseSlot(item) {
+  if (!item.style?.length) return;
+  for (const name of SLOT) item.style.removeProperty(name);
+}
+
 function group(element) {
   if (element.hasAttribute('hidden') && element.matches(HIDDEN)) return null;
   // An arc with start is placed on the ring's scale: it takes no slot.
@@ -162,6 +171,7 @@ function layoutRing(ring) {
   for (const child of ring.children) {
     const kind = compact ? (sceneChild(child) ? 'satellite' : null) : group(child);
     if (kind) groups[kind].push(child);
+    else releaseSlot(child);
   }
   if (poses && !compact) {
     groups.satellite = groups.satellite.filter(mark => !mark.matches('.at-center, .at-value'));
@@ -235,6 +245,7 @@ function releaseRing(state, ring) {
   ring.removeAttribute('data-orbit-ring');
   if (ring.style.getPropertyValue('--o-layout-cube-side')) releaseCube(ring);
   for (const name of ['--o-layout-number', '--o-layout-angle']) ring.style.removeProperty(name);
+  for (const child of ring.children) releaseSlot(child);
 }
 
 function dispose(state) {
@@ -401,6 +412,11 @@ function createState(scope) {
         if (track) {
           track.seek = true;
           continue;
+        }
+      }
+      if (record.type === 'childList' && state.rings.has(target)) {
+        for (const node of record.removedNodes) {
+          if (node.nodeType === 1 && !node.parentElement?.hasAttribute('data-orbit-ring')) releaseSlot(node);
         }
       }
       const structural = needsDiscovery(record, state);

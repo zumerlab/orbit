@@ -146,6 +146,29 @@ for (const name of browsers) {
     await ready();
     assert.deepEqual(errors, [], 'no errors while hiding and showing');
 
+    // What a ring writes on a child goes when the child is hidden or leaves,
+    // and when the ring is no longer one.
+    const slot = selector => page.evaluate(selector => {
+      const style = document.querySelector(selector).style;
+      return ['--o-layout-index', '--o-index', '--o-count', '--o-fraction'].map(name => style.getPropertyValue(name)).join(' ');
+    }, selector);
+    assert.equal(await slot('#s3'), '2 2 4 0.6666666666666666');
+    await set('#s3', '');
+    await ready();
+    assert.equal(await slot('#s3'), '   ', 'a hidden child keeps nothing of its slot');
+    await set('#s3', null);
+    await page.evaluate(() => { document.body.append(s4); lines.append(s2); });
+    await ready();
+    assert.equal(await slot('#s4'), '   ', 'a child that leaves its ring keeps nothing of its slot');
+    assert.equal(await slot('#s2'), '0 0 1 0', 'a child that moves to another ring takes a slot there');
+    await page.evaluate(() => { ring.append(s2, s4); ring.className = 'former'; });
+    await ready();
+    assert.deepEqual(await Promise.all(['#s1', '#s2', '#s3', '#s4'].map(slot)), ['   ', '   ', '   ', '   '],
+      'the children of a former ring keep nothing of their slots');
+    await page.evaluate(() => { ring.className = 'orbit-4'; });
+    await ready();
+    assert.deepEqual(await page.evaluate(() => bearings('#ring', '.satellite')), [0, 90, 180, 270]);
+
     // One element that fails to draw leaves the rest of the page drawn, and
     // the batch ends: Orbit.ready() resolves.
     const failed = await page.evaluate(async () => {
@@ -183,7 +206,7 @@ for (const name of browsers) {
     await still.evaluate(install);
     assert.deepEqual(await still.evaluate(() => bearings('#ring', '.satellite')), [0, 120, 240], 'the stylesheet alone skips a hidden satellite');
     assert.deepEqual(await still.evaluate(() => starts('#slots')), [0, 180], 'the stylesheet alone skips a hidden arc');
-    console.log(`${name}: hidden boxes, freed slots and failed draws passed`);
+    console.log(`${name}: hidden boxes, freed and released slots and failed draws passed`);
   } finally {
     await browser.close();
   }
