@@ -164,14 +164,17 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
     warnings.length = 0;
     await fixture('<div class="bigbang"><div class="gravity-spot range-400"><p id="adrift">Adrift</p>' +
       '<div class="orbit-6 from-365"><div class="orbit-2"></div><b>loose</b><div class="satellite spin-lock"><i>turned</i></div>' +
-      '<div class="satellite"><span>fine</span></div><div class="satellite"><div class="orbit-3"></div></div></div></div></div>');
+      '<div class="satellite angle-361"><span>fine</span></div><div class="satellite"><div class="orbit-3"></div></div></div></div></div>' +
+      '<ul o-layout="orbit" class="range-400"><li>first</li><li class="angle-90">second</li></ul>');
     await settle();
     for (const pattern of [/<p> is in a \.gravity-spot but not on a ring/, /\.range-400 on <div \.gravity-spot\.range-400> does nothing: range-N goes from 0 to 360/,
       /\.from-365 on <div \.orbit-6\.from-365> does nothing/, /<div \.orbit-2> is inside another ring/, /<b> is not placed by its ring/,
-      /<i> sits directly in a \.satellite\.spin-lock/, /<div \.orbit-3> is a ring directly in a \.satellite.*wrap its rings: <div class="gravity-spot">/]) {
+      /<i> sits directly in a \.satellite\.spin-lock/, /<div \.orbit-3> is a ring directly in a \.satellite.*wrap its rings: <div class="gravity-spot">/,
+      /\.angle-361 on <div \.satellite\.angle-361> does not place it: angle-N goes from 0 to 360/, /\.range-400 on <ul \.range-400> does nothing: range-N goes from 0 to 360/,
+      /\.angle-90 on <li \.angle-90> does not place it: an o-layout="orbit" container places its items in the order they are written/]) {
       assert(warnings.some(text => pattern.test(text)), `the development build warns: ${pattern}`);
     }
-    assert.equal(warnings.length, 7, 'and about nothing else');
+    assert.equal(warnings.length, 10, 'and about nothing else');
     assert.equal(await host.count(), 0, 'the inspector and the outlines stay with .dev-orbit');
     assert.equal(await page.locator('#adrift').evaluate(el => getComputedStyle(el).outlineStyle), 'none');
     console.log(name + ': optional inspector, geometry, fallback, guides, projection and release passed');
