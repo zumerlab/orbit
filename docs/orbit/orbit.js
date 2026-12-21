@@ -2218,6 +2218,24 @@
     const classes = [...element.classList].slice(0, 3).map((name) => "." + name).join("");
     return `<${element.localName}${classes ? " " + classes : ""}>`;
   }
+  function checkScale(element) {
+    for (const token of element.classList) {
+      const scale = token.match(/^(range|from|angle)-(\d+)$/);
+      if (scale && Number(scale[2]) > 360) {
+        warnOnce(element, "class:" + token, `.${token} on ${describe2(element)} ${scale[1] === "angle" ? "does not place it" : "does nothing"}: ${scale[1]}-N goes from 0 to 360.`);
+      }
+    }
+  }
+  function diagnoseFlow(flow2) {
+    if (!composedClosest(flow2, ".dev-orbit") && !flow2.ownerDocument[DEV]) return;
+    checkScale(flow2);
+    for (const item of flow2.children) {
+      const token = [...item.classList].find((name) => /^angle-\d+$/.test(name));
+      if (token) {
+        warnOnce(item, "flow-angle", `.${token} on ${describe2(item)} does not place it: an o-layout="orbit" container places its items in the order they are written. For an angle of its own, put it on a ring: <div class="orbit-8"><div class="satellite angle-90">\u2026</div></div>.`);
+      }
+    }
+  }
   function diagnose(ring) {
     if (ring.hasAttribute("data-orbit-scene")) return false;
     const spot = ring.parentElement;
@@ -2241,16 +2259,11 @@
       if (orbitNumber(child) !== void 0 || child.matches(".gravity-spot, [o-link], [data-orbit-measure]")) continue;
       warnOnce(child, "spot-child", `${describe2(child)} is in a .gravity-spot but not on a ring, so nothing places it. Put it on one: <div class="orbit-6">\u2026</div>, or on .orbit-0 with .satellite.at-center for the center.`);
     }
-    for (const element of [spot, ring]) {
-      for (const token of element.classList) {
-        const scale = token.match(/^(range|from|angle)-(\d+)$/);
-        if (scale && Number(scale[2]) > 360) {
-          warnOnce(element, "class:" + token, `.${token} on ${describe2(element)} does nothing: ${scale[1]}-N goes from 0 to 360.`);
-        }
-      }
-    }
+    checkScale(spot);
+    checkScale(ring);
     for (const child of ring.children) {
       if (child.hasAttribute("data-orbit-measure") || child.hasAttribute("o-link")) continue;
+      checkScale(child);
       if (orbitNumber(child) !== void 0) {
         warnOnce(child, "nested-ring", `${describe2(child)} is inside another ring. Rings must be direct children of .gravity-spot; to nest a system, put a .gravity-spot directly inside a .satellite.`);
       } else if (!child.matches(KINDS)) {
@@ -2838,6 +2851,7 @@
       attempt(() => syncControls(state, scan));
       let debug = false;
       for (const ring of rings) if (attempt(() => diagnose(ring))) debug = true;
+      for (const flow2 of flows) attempt(() => diagnoseFlow(flow2));
       for (const element of state.fresh) state.sizes.set(element, boxSize(element));
       const arcStacks = /* @__PURE__ */ new Map();
       for (const visual of state.visuals) if (visuals.has(visual) && visual.update) {
