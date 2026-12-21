@@ -500,6 +500,20 @@ for (const name of browsers) {
     await page.evaluate(() => window.Orbit.refresh());
     assert.equal(warnings.length, count, 'each problem is reported once');
 
+    // A renderer that owns the whole document (React on `document`) removes
+    // the node Orbit resolves calc() with. It comes back on the next drawing.
+    await fixture(ring('<o-arc id="measured"></o-arc><o-arc></o-arc>'));
+    const measured = () => page.locator('#measured').evaluate(el => el.shadowRoot.querySelector('#orbitShape').getTotalLength());
+    const half = await measured();
+    assert(half > 100, 'two arcs share the ring');
+    await page.evaluate(() => document.documentElement.replaceChildren(document.head, document.body));
+    assert.equal(await page.locator('html > [data-orbit-measure]').count(), 0, 'the measuring node is gone');
+    await page.locator('#ring').evaluate(el => el.append(document.createElement('o-arc'), document.createElement('o-arc')));
+    await settle();
+    const quarter = await measured();
+    assert(quarter > 50 && quarter < half * .7, `arcs are still measured after the document was re-rendered (${half} → ${quarter})`);
+    assert.equal(await page.locator('html > [data-orbit-measure]').count(), 1, 'one measuring node is back');
+
     assert.deepEqual(errors, [], `${name} has no browser errors`);
     console.log(`${name}: layout, stacking, zero, responsive SVG, CSS overrides, lifecycle, geometry, universe sizing, cascade, directions, values, placed arcs, ripples, outward labels, reset and diagnostics passed`);
   } finally { await browser.close(); }
