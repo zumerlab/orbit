@@ -105,6 +105,10 @@
   --o-orbit-number: var(--o-layout-number, 1);
   --o-static-angle: initial;
   --o-angle: var(--o-layout-angle, var(--o-static-angle, 0deg));
+  /* Where --o-progress falls in the range of this ring, for a mark with
+     .at-value. A ring with an <o-progress> gets the angle from it instead,
+     written inline, so its value attribute counts too. */
+  --o-value-angle: calc(clamp(0, var(--o-progress, 0) / var(--o-max, 100), 1) * var(--o-range, 360deg));
 }
 
 .satellite, .side, .vector, o-arc, o-progress {
@@ -1365,6 +1369,12 @@ o-arc:nth-child(60 of :where(o-arc:not([hidden]))),
   border: none;
 }
 
+/* One element can be both the universe and its gravity spot, for a flat
+   system. It takes the box of a universe. A class of yours still wins. */
+.gravity-spot:where(.bigbang) {
+  width: 100%;
+}
+
 :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24) {
   container-name: orbit;
   --o-base-diameter: calc((var(--o-initial-orbit, 0) + var(--o-orbit-number)) * (var(--o-force) * var(--o-force-ratio)) / (12 + var(--o-initial-orbit, 0)));
@@ -1423,9 +1433,9 @@ o-arc:nth-child(60 of :where(o-arc:not([hidden]))),
 }
 
 /* Sits on the value of the <o-progress> in the same ring, like the knob of a
-   dial. Progress always fills clockwise, so this ignores .ccw. */
+   dial. On a .ccw ring the progress fills counterclockwise, and so does this. */
 .satellite.at-value {
-  --o-angle-composite: calc(var(--o-value-angle) + 270deg);
+  --o-angle-composite: calc((var(--o-value-angle) + var(--o-offset, 270deg)) * var(--o-direction, 1));
 }
 
 .satellite.circle {
@@ -1470,6 +1480,13 @@ o-arc:nth-child(60 of :where(o-arc:not([hidden]))),
   --o-transform: rotate(
     calc(var(--o-from) + var(--o-angle-composite))
   ) ;
+}
+
+/* Points at the value of its ring, like the needle of a gauge: the value of
+   the <o-progress> there, or else --o-progress. On a .ccw ring it counts
+   counterclockwise, as the progress does. */
+.vector.at-value {
+  --o-angle-composite: calc((var(--o-value-angle) + var(--o-offset, 270deg)) * var(--o-direction, 1));
 }
 
 .side {
@@ -1527,6 +1544,23 @@ o-progress {
   aspect-ratio: 1;
   border-radius: 50%;
   pointer-events: none; /* To avoid events conflicts with other elements */
+}
+
+o-progress:where(:not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24) > *)) {
+  --o-from: 0deg;
+  --o-range: 360deg;
+  --o-direction: 1;
+  --o-size-ratio: 1;
+  position: relative;
+  display: inline-grid;
+  place-content: center;
+  place-items: center;
+  vertical-align: middle;
+  width: 5em;
+  rotate: none;
+  isolation: isolate;
+  text-align: center;
+  pointer-events: auto;
 }
 
 .capsule {
@@ -2034,6 +2068,7 @@ o-progress {
   --o-from: 0deg;
   --o-range: 360deg;
   --o-direction: 1;
+  --o-fit-range: 0;
   position: relative;
   display: flex;
   flex-wrap: wrap;
@@ -7519,8 +7554,9 @@ Can be used in parent elements or in each orbiter class
 
 /*
   Labels outside their satellite, away from the center (--o-dir-x/-y). Put
-  the class on a capsule or on an element inside one. 50cqw and 50cqh are half
-  the satellite; --o-outward-gap is the space between it and the label.
+  the class on the content of a satellite: an element directly in it, a capsule
+  or an element inside one. 50cqw and 50cqh are half the satellite;
+  --o-outward-gap is the space between it and the label.
 */
 .outward, .outward-y {
   position: absolute;
@@ -7587,23 +7623,24 @@ Can be used in parent elements or in each orbiter class
 }
 
 @container not style(--o-ellipse-x: 1) {
-  o-arc, o-progress {
+  :where(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)) > :is(o-arc, o-progress) {
     display: none;
   }
 }
 @container not style(--o-ellipse-y: 1) {
-  o-arc, o-progress {
+  :where(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)) > :is(o-arc, o-progress) {
     display: none;
   }
 }
-.dev-orbit:is(.bigbang) > :not(.gravity-spot, [o-link], [data-orbit-measure], :focus-visible), .dev-orbit .bigbang > :not(.gravity-spot, [o-link], [data-orbit-measure], :focus-visible) {
+.dev-orbit:is(.bigbang:not(.gravity-spot)) > :not(.gravity-spot, [o-link], [data-orbit-measure], :focus-visible), .dev-orbit .bigbang:not(.gravity-spot) > :not(.gravity-spot, [o-link], [data-orbit-measure], :focus-visible) {
   outline: 2px dotted #ef542b;
 }
 .dev-orbit:is(.gravity-spot) > :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure], :focus-visible), .dev-orbit .gravity-spot > :not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .gravity-spot, [o-link], [data-orbit-measure], :focus-visible) {
   outline: 2px dotted #ef542b;
 }
 .dev-orbit :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24) > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):not(:focus-visible),
-.dev-orbit :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):not([o-layout=fit], .auto-fit) > .satellite:not(:focus-visible):has(> :not(.gravity-spot, .bigbang, .capsule, [data-orbit-measure], [o-link], [o-bind])) {
+.dev-orbit :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24) > .satellite > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24):not(:focus-visible),
+.dev-orbit :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24) > .satellite.spin-lock:not(:focus-visible):has(> :not(.gravity-spot, .bigbang, .capsule, [data-orbit-measure], [o-link], [o-bind])) {
   outline: 2px dotted #ef542b;
 }
 
@@ -7734,6 +7771,12 @@ Can be used in parent elements or in each orbiter class
 :where(o-progress[variant=stroke]) {
   --o-stroke-width: 2;
   --o-back-stroke: var(--o-gray-light);
+}
+
+/* On its own a progress has no ring under it to show where the band goes: a
+   faint track of the text color does. */
+:where(o-progress:not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24) > *)) {
+  --o-back-fill: color-mix(in srgb, currentcolor 12%, transparent);
 }
 
 :where(o-arc) {
