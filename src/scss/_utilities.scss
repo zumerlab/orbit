@@ -65,20 +65,27 @@ $max-grade: 360;
 [class^="angle-"], [class*=" angle-"] {
   --o-from: 0deg;
 }
+/*
+  angle-N puts an element at N degrees, clockwise from the top. Each kind of
+  element counts its turn from its own zero, so one rule for each N adds N to
+  it. A satellite or a vector starts a quarter turn back. A side is turned and
+  then pushed down its own axis, half a turn from a satellite. An arc or a
+  progress band starts at the top.
+  Every element that can carry the class sets its own zero, so it never comes
+  from an ancestor: a satellite inside a side still starts a quarter turn back.
+*/
+:where([class*="angle-"]) {
+  --o-angle-zero: -90deg;
+}
+.side:where([class*="angle-"]) {
+  --o-angle-zero: 180deg;
+}
+:is(o-arc, o-progress):where([class*="angle-"]) {
+  --o-angle-zero: 0deg;
+}
 @for $i from 0 through $max-grade {
   .angle-#{$i} {
-    --o-angle-composite: calc(#{$i}deg - 90deg); 
-  }
-}
-/* A side is turned and then pushed down its own axis, half a turn from a satellite. */
-@for $i from 0 through $max-grade {
-  .side.angle-#{$i} {
-    --o-angle-composite: calc(#{$i}deg + 180deg);
-  }
-}
-@for $i from 0 through $max-grade {
-  o-arc.angle-#{$i}, o-progress.angle-#{$i} {
-    --o-angle-composite: calc(#{$i}deg); 
+    --o-angle-composite: calc(#{$i}deg + var(--o-angle-zero));
   }
 }
 /* angle-N replaces the turn the runtime gives an arc, which carries the

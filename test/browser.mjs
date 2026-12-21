@@ -370,6 +370,24 @@ for (const name of browsers) {
       assert(dx > 20 && Math.abs(dy) < 3, `${id}: angle-90 points right (got ${dx}, ${dy})`);
     }
 
+    // Each element counts angle-N from its own zero. A satellite in a system
+    // that a side holds is not turned like the side, whatever separates its classes.
+    await fixture('<div class="bigbang" style="width:400px"><div class="gravity-spot"><div class="orbit-10"><div class="side angle-180">' +
+      '<div class="gravity-spot" id="ang-in" style="width:120px;height:120px"><div class="orbit-8"><div class="satellite angle-90" id="ang-in-sat"></div>' +
+      '<div class="satellite\tangle-90" id="ang-in-tab"></div><div class="vector angle-90" id="ang-in-vec"></div></div></div>' +
+      '<div class="capsule angle-90" id="ang-in-cap">c</div></div></div></div></div>');
+    await settle();
+    assert.equal(await page.locator('#ang-in-cap').evaluate(el => getComputedStyle(el).rotate), '0deg', 'a capsule in a side counts angle-90 as a capsule does');
+    for (const id of ['ang-in-sat', 'ang-in-tab', 'ang-in-vec']) {
+      const [dx, dy] = await page.evaluate(([gsId, elId]) => {
+        const c = r => [r.left + r.width / 2, r.top + r.height / 2];
+        const [gx, gy] = c(document.getElementById(gsId).getBoundingClientRect());
+        const [x, y] = c(document.getElementById(elId).getBoundingClientRect());
+        return [Math.round(x - gx), Math.round(y - gy)];
+      }, ['ang-in', id]);
+      assert(dx > 10 && Math.abs(dy) < 3, `${id}: angle-90 points right inside a side (got ${dx}, ${dy})`);
+    }
+
     // Only real angle-N classes reset --o-from.
     await fixture('<div class="bigbang" style="width:300px"><div class="gravity-spot"><div class="orbit-8 from-90"><div class="satellite triangle-icon" id="tri"></div></div></div></div>');
     assert.equal(await page.locator('#tri').evaluate(el => getComputedStyle(el).getPropertyValue('--o-from').trim()), '90deg', 'a class that merely contains "angle-" keeps --o-from');
