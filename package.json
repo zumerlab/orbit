@@ -2,14 +2,17 @@
   "name": "@zumer/orbit",
   "version": "3.4.0",
   "description": "Radial and 3D layouts for HTML with CSS geometry and a small JavaScript runtime",
-  "main": "./dist/orbit.js",
+  "main": "./dist/orbit.cjs",
   "module": "./dist/orbit.mjs",
+  "unpkg": "./dist/orbit.min.js",
+  "jsdelivr": "./dist/orbit.min.js",
   "types": "./dist/orbit.d.ts",
   "customElements": "./dist/custom-elements.json",
   "exports": {
     ".": {
       "types": "./dist/orbit.d.ts",
       "import": "./dist/orbit.mjs",
+      "require": "./dist/orbit.cjs",
       "default": "./dist/orbit.js"
     },
     "./dev": {

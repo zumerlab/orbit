@@ -390,7 +390,7 @@ Try the [observatory](https://zumerlab.com/orbit/demos/observatory.html), the [3
 
 Orbit watches the DOM for you: added, removed and reordered elements, attribute and style changes, and resized containers. Updates are batched into the next animation frame.
 
-The package is safe to import during server rendering; import it in the browser entry too, so it can register the elements and watch the page. It exports `Orbit`, `OrbitArc`, `OrbitProgress` and `registerOrbit`; registration happens on import and calling `registerOrbit()` again is harmless.
+The package is safe to import during server rendering; import it in the browser entry too, so it can register the elements and watch the page. It exports `Orbit`, `OrbitArc`, `OrbitProgress` and `registerOrbit`, to `import` and to `require()` alike; registration happens on import and calling `registerOrbit()` again is harmless.
 
 A few things for when you need them:
 
