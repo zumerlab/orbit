@@ -36,6 +36,30 @@ function describe(element) {
   return `<${element.localName}${classes ? ' ' + classes : ''}>`;
 }
 
+// range-N, from-N and angle-N stop at 360. A class above it has no rule.
+function checkScale(element) {
+  for (const token of element.classList) {
+    const scale = token.match(/^(range|from|angle)-(\d+)$/);
+    if (scale && Number(scale[2]) > 360) {
+      warnOnce(element, 'class:' + token, `.${token} on ${describe(element)} ${scale[1] === 'angle' ? 'does not place it' : 'does nothing'}: ` +
+        `${scale[1]}-N goes from 0 to 360.`);
+    }
+  }
+}
+
+/** A container takes the angle classes of a ring, and places its items in the order they are written. */
+function diagnoseFlow(flow) {
+  if (!composedClosest(flow, '.dev-orbit') && !flow.ownerDocument[DEV]) return;
+  checkScale(flow);
+  for (const item of flow.children) {
+    const token = [...item.classList].find(name => /^angle-\d+$/.test(name));
+    if (token) {
+      warnOnce(item, 'flow-angle', `.${token} on ${describe(item)} does not place it: an o-layout="orbit" container places its items in the order they are written. ` +
+        'For an angle of its own, put it on a ring: <div class="orbit-8"><div class="satellite angle-90">…</div></div>.');
+    }
+  }
+}
+
 /** Explain empty or broken layouts: the usual reasons nothing shows up. */
 function diagnose(ring) {
   if (ring.hasAttribute('data-orbit-scene')) return false;
@@ -71,16 +95,11 @@ function diagnose(ring) {
     warnOnce(child, 'spot-child', `${describe(child)} is in a .gravity-spot but not on a ring, so nothing places it. ` +
       'Put it on one: <div class="orbit-6">…</div>, or on .orbit-0 with .satellite.at-center for the center.');
   }
-  for (const element of [spot, ring]) {
-    for (const token of element.classList) {
-      const scale = token.match(/^(range|from|angle)-(\d+)$/);
-      if (scale && Number(scale[2]) > 360) {
-        warnOnce(element, 'class:' + token, `.${token} on ${describe(element)} does nothing: ${scale[1]}-N goes from 0 to 360.`);
-      }
-    }
-  }
+  checkScale(spot);
+  checkScale(ring);
   for (const child of ring.children) {
     if (child.hasAttribute('data-orbit-measure') || child.hasAttribute('o-link')) continue;
+    checkScale(child);
     if (orbitNumber(child) !== undefined) {
       warnOnce(child, 'nested-ring', `${describe(child)} is inside another ring. Rings must be direct children of .gravity-spot; ` +
         'to nest a system, put a .gravity-spot directly inside a .satellite.');
@@ -809,6 +828,7 @@ function flush(state) {
     // Batch the ring writes above before diagnostics read the layout.
     let debug = false;
     for (const ring of rings) if (attempt(() => diagnose(ring))) debug = true;
+    for (const flow of flows) attempt(() => diagnoseFlow(flow));
     // The browser reports the size of each new element once, after this
     // batch. Keep the size it is drawn at, to tell that report from a change.
     for (const element of state.fresh) state.sizes.set(element, boxSize(element));

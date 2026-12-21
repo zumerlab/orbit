@@ -696,6 +696,24 @@ for (const name of browsers) {
     await page.evaluate(() => window.Orbit.refresh());
     assert.equal(warnings.length, count, 'each problem is reported once');
 
+    // The angle classes have one scale on a ring, its children and a
+    // container. A class above it says so, and so does an angle on an item of
+    // a container, which takes its place from the order of the items.
+    warnings.length = 0;
+    await fixture('<ul o-layout="orbit" class="dev-orbit range-400" style="width:240px;height:240px"><li>A</li><li class="angle-90">B</li><li>C</li></ul>' +
+      '<div class="bigbang dev-orbit" style="width:200px"><div class="gravity-spot"><div class="orbit-6 from-90"><div class="satellite angle-400">A</div>' +
+      '<o-arc value="5" class="from-361"></o-arc></div></div></div>' +
+      '<ul o-layout="orbit" class="from-400" style="width:240px;height:240px"><li class="angle-45">quiet</li></ul>');
+    await settle();
+    for (const pattern of [/\.range-400 on <ul \.dev-orbit\.range-400> does nothing: range-N goes from 0 to 360/,
+      /\.angle-90 on <li \.angle-90> does not place it: an o-layout="orbit" container places its items in the order they are written.*<div class="satellite angle-90">/,
+      /\.angle-400 on <div \.satellite\.angle-400> does not place it: angle-N goes from 0 to 360/, /\.from-361 on <o-arc \.from-361> does nothing: from-N goes from 0 to 360/]) {
+      assert(warnings.some(text => pattern.test(text)), `warns: ${pattern}`);
+    }
+    assert.equal(warnings.length, 4, 'and a container outside .dev-orbit is not checked');
+    await page.evaluate(() => window.Orbit.refresh());
+    assert.equal(warnings.length, 4, 'each of them once');
+
     // An arc outside a ring shows nothing, and says why, anywhere on the page.
     warnings.length = 0;
     await fixture('<div style="width:120px;height:120px;position:relative"><o-arc value="50"></o-arc></div><nav o-layout="orbit" style="width:300px"><a href="#">One</a><o-arc value="50"></o-arc></nav>');

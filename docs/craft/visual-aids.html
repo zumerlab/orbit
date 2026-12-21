@@ -27,8 +27,8 @@ import '@zumer/orbit/dev'</code></pre>
 <p>For a page with classic scripts, load <code>orbit-dev.js</code> alongside the matching runtime from the same build.</p>
 <pre><code>&lt;script defer src="./dist/orbit.js"&gt;&lt;/script&gt;
 &lt;script defer src="./dist/orbit-dev.js"&gt;&lt;/script&gt;</code></pre>
-<p>The class works on <code>o-layout="orbit"</code>, a <code>.bigbang</code> or a wrapper around several systems. Without the extra script you still get dashed CSS outlines, structural hints and console warnings for explicit rings. Both modes keep the original colors, box sizes, controls and tab order.</p>
-<p id="everywhere">With <code>orbit-dev.js</code> loaded, the <a href="#structure">structure checks</a> run on the whole page and need no class: a mistake in the markup of any system is named in the console. The outlines, the collision checks and the inspector stay with <code>dev-orbit</code>.</p>
+<p>The class works on <code>o-layout="orbit"</code>, a <code>.bigbang</code> or a wrapper around several systems. Without the extra script you still get dashed CSS outlines, structural hints and console warnings for explicit rings, and a warning for an angle class that does nothing on a container. Both modes keep the original colors, box sizes, controls and tab order.</p>
+<p id="everywhere">With <code>orbit-dev.js</code> loaded, the <a href="#structure">structure checks</a> run on the whole page and need no class: a mistake in the markup of any system or container is named in the console. The outlines, the collision checks and the inspector stay with <code>dev-orbit</code>.</p>
 
 <h2 id="flow">Inspect ordinary children</h2>
 <p>Hover over a day or tab to it. The gold line measures its radius from the center. The readout gives the zero-based index, angle, usable width and height, and CSS gap. Compare that gap with the measured distance to the nearest item box. Narrow the box until the four items wrap. The red message explains which constraint failed.</p>

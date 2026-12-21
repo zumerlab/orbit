@@ -414,6 +414,8 @@ Add `dev-orbit` to the ordinary container or `.bigbang` while building. For the 
 | Text longer than its arc | Clipped; `<o-arc> text "…" overflows its arc` | Shorten, widen the range, `range="auto"` or `fit-range`. |
 | Expecting clicks or `:hover` on an arc | Nothing | Add `interactive`. |
 | `o-bind` naming something else (`gauge:width`, `gauge:value` on a `div`) | Nothing changes; the console says what a binding can write | Name an `o-*` attribute, a `--o-*` property, or `value` or `max` of an arc or progress. |
+| `.range-400`, `.from-400` or `.angle-400` | Nothing changes; `… does nothing: range-N goes from 0 to 360` | Use a number from 0 to 360. |
+| `.angle-N` on an item of an `o-layout="orbit"` container | Nothing changes; `… does not place it: an o-layout="orbit" container places its items in the order they are written` | Reorder the items, or use a ring: `.orbit-8 > .satellite.angle-90`. |
 | `o-layout="ring"`, `list`, `spiral` or a misspelt name on an ordinary container | Nothing changes; `o-layout="…" does nothing on …` | Put it on a ring in a `.gravity-spot`, or use `orbit`, `flex`, `grid` or a scene layout on the container. |
 | A sphere, cube or helix looks flat | Its ring lacks a depth context or the view looks down the axis. | Put the ring directly in `.gravity-spot.depth` and tilt it. |
 | A tilted dial tracks the wrong pointer angle | Screen and ring coordinates differ. | Use `Orbit.pointer(ring, event, { space: 'local' })` and handle `null` when edge-on. |
@@ -543,7 +545,7 @@ On a mixed ring the side count determines the angular step when there are sides.
 
 ## Layout for ordinary children
 
-In Orbit 3, place `o-layout="orbit"` on a semantic container outside a gravity spot. Each direct HTML child is an item. The first item starts at the top. CSS `gap` sets the spacing. `.from-N`, `.range-N`, `.ccw` and `.fit-range` (or `--o-from`, `--o-range`, `--o-direction: -1` and `--o-fit-range: 1`) set the angles as they do on a ring: a partial range gives each item one step from its start, and `.fit-range` puts the first and the last item on its two ends. One child may take `.at-center`. Use `hidden` or `display: none` to remove a slot. An `[o-link]` line inside the container takes no slot. If items cannot fit, a wrapping flex container keeps them reachable. During radial placement the runtime sets `data-orbit-flow` and uses CSS `translate` on the children.
+In Orbit 3, place `o-layout="orbit"` on a semantic container outside a gravity spot. Each direct HTML child is an item. The first item starts at the top. CSS `gap` sets the spacing. `.from-N`, `.range-N`, `.ccw` and `.fit-range` (or `--o-from`, `--o-range`, `--o-direction: -1` and `--o-fit-range: 1`) set the angles as they do on a ring: a partial range gives each item one step from its start, and `.fit-range` puts the first and the last item on its two ends. Each item takes its place from the order it is written in: `.angle-N` belongs to the elements of a ring. One child may take `.at-center`. Use `hidden` or `display: none` to remove a slot. An `[o-link]` line inside the container takes no slot. If items cannot fit, a wrapping flex container keeps them reachable. During radial placement the runtime sets `data-orbit-flow` and uses CSS `translate` on the children.
 
 Switch that same container to `o-layout="flex"` or `o-layout="grid"` with `o-bind` for native Flexbox or Grid. Style tracks and alignment with CSS. On a lane inside a gravity spot, `grid` still means the satellite preset described below.
 

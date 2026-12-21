@@ -619,7 +619,7 @@ nav {
 
 Choose `flex` for native Flexbox or `grid` for native Grid. The browser applies your usual alignment, wrapping and track rules. Use `orbit` when the distance or direction from a shared center carries information.
 
-- Try `class="range-180 from-270 fit-range"` for an upper semicircle with an item at each end. Without `fit-range` the items take one step each from the start, as on a ring, and the last one stops a step short of the end. Add `ccw` to reverse the sweep. The properties `--o-range`, `--o-from` and `--o-direction` do the same from CSS.
+- Try `class="range-180 from-270 fit-range"` for an upper semicircle with an item at each end. Without `fit-range` the items take one step each from the start, as on a ring, and the last one stops a step short of the end. Add `ccw` to reverse the sweep. The properties `--o-range`, `--o-from` and `--o-direction` do the same from CSS. Each item takes its place from the order it is written in: `angle-N` stays with the elements of a ring.
 - Use logical padding and margins for multilingual menus. Changing `dir` moves the origin with the content box. The sweep stays clockwise by default.
 - Reserve the middle for one child with `class="at-center"`. Remove an item or give it `display: none` to close its slot. `visibility: hidden` reserves space.
 - Orbit tries equal angles, adjusts spacing around larger items, then tries inner rings. If the boxes still collide, a wrapping row keeps the controls accessible. That row also works before the runtime loads.
@@ -994,6 +994,8 @@ Orbit explains common mistakes in the browser console, in messages that start wi
 | Everything thin | Elements are one lane thick. | Raise `--o-size-ratio` on the ring or the system. |
 | An arc that ignores clicks | Arcs are decorative by default. | Add `interactive`, and `hit-width` for a bigger target. |
 | The console says *o-layout="…" does nothing on …* | A lane layout such as `ring`, `list` or `spiral` is on a container outside a `.gravity-spot`, or the name is misspelt. | Put it on a ring, or use `orbit`, `flex`, `grid` or a scene layout on the container. See [Declarative layouts](https://zumerlab.com/orbit/craft/declarative.html). |
+| A class such as `range-400`, `from-400` or `angle-400` that changes nothing | The three scales go from 0 to 360, and a class above that has no rule. | Use a number from 0 to 360. With `dev-orbit` or the development build, the console names the class. |
+| An item of an `o-layout="orbit"` container that ignores `angle-90` | A container places its items in the order they are written. | Reorder the items, turn them all with `from-N`, or use a ring for an element with an angle of its own: `.orbit-8 > .satellite.angle-90`. |
 | An element with `hidden` still leaves a gap | `visibility: hidden` and `hidden="until-found"` keep the slot. | Use plain `hidden`: the element goes and its siblings share the ring. |
 | The console says *Orbit.resize() has nothing to do here* | The system already scales with its `.bigbang`. | Remove the call. See [Runtime and resizing](https://zumerlab.com/orbit/craft/runtime.html). |
 
@@ -5970,9 +5972,9 @@ For a page with classic scripts, load `orbit-dev.js` alongside the matching runt
 <script defer src="./dist/orbit-dev.js"></script>
 ```
 
-The class works on `o-layout="orbit"`, a `.bigbang` or a wrapper around several systems. Without the extra script you still get dashed CSS outlines, structural hints and console warnings for explicit rings. Both modes keep the original colors, box sizes, controls and tab order.
+The class works on `o-layout="orbit"`, a `.bigbang` or a wrapper around several systems. Without the extra script you still get dashed CSS outlines, structural hints and console warnings for explicit rings, and a warning for an angle class that does nothing on a container. Both modes keep the original colors, box sizes, controls and tab order.
 
-With `orbit-dev.js` loaded, the structure checks run on the whole page and need no class: a mistake in the markup of any system is named in the console. The outlines, the collision checks and the inspector stay with `dev-orbit`.
+With `orbit-dev.js` loaded, the structure checks run on the whole page and need no class: a mistake in the markup of any system or container is named in the console. The outlines, the collision checks and the inspector stay with `dev-orbit`.
 
 ## Inspect ordinary children
 
