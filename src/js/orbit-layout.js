@@ -102,9 +102,11 @@ export function cssNumber(element, value, fallback = 0, type = 'number') {
     probe.setAttribute('data-orbit-measure', '');
     probe.setAttribute('aria-hidden', 'true');
     probe.style.cssText = 'all:initial!important;position:fixed!important;visibility:hidden!important;pointer-events:none!important;width:0!important;height:0!important;overflow:hidden!important;';
-    doc.documentElement.appendChild(probe);
     Object.defineProperty(doc, PROBE, { value: probe, configurable: true });
   }
+  // A renderer that owns the whole document (React on `document`) removes the
+  // nodes it did not create. A detached probe resolves nothing, so put it back.
+  if (!probe.isConnected) doc.documentElement.appendChild(probe);
   const property = type === 'angle' ? 'rotate' : type === 'length' ? 'width' : 'scale';
   probe.style.removeProperty(property);
   probe.style.setProperty(property, raw, 'important');
