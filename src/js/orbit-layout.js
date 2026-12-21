@@ -20,6 +20,10 @@ const REGISTRY = Symbol.for('zumer.orbit.layout.registry.v1');
 const PROBE = Symbol.for('zumer.orbit.layout.probe.v1');
 const VISUALS = 'o-arc, o-progress';
 const OBSERVE = { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true };
+// A page with nothing of Orbit's in it is watched only for what could start a
+// layout. Its inline styles and text can change at no cost.
+const IDLE = { subtree: true, childList: true, attributes: true, attributeOldValue: true,
+  attributeFilter: ['class', 'o-layout', 'o-repeat', 'o-bind', 'o-toggle', 'o-link', 'o-center', 'o-aim', 'o-camera'] };
 
 const STRUCTURE = '.gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress, [o-repeat], [data-orbit-copy], ' +
   '[o-bind], [o-toggle], [o-link], [o-center], [o-aim], [o-camera], [o-layout]';
@@ -691,6 +695,12 @@ function report(state, error) {
   else state.view.setTimeout(() => { throw error; });
 }
 
+/** Nothing of Orbit's in this root: no layout, arc, control, camera or line. */
+function idle(state) {
+  return !state.rings.size && !state.flows.size && !state.visuals.size && !state.bindings?.length &&
+    !state.cameras?.size && !state.links && !state.inspector;
+}
+
 function flush(state) {
   if (state.disposed) return;
   if (state.scope.host && !state.scope.host.isConnected) { dispose(state); return; }
@@ -760,7 +770,7 @@ function flush(state) {
     state.dirty = new Set();
     state.all = false;
     state.fresh.clear();
-    if (!state.disposed) state.observer.observe(state.scope, OBSERVE);
+    if (!state.disposed) state.observer.observe(state.scope, idle(state) ? IDLE : OBSERVE);
   }
   // Tell listeners after the whole batch, with observation back on, so they
   // measure final geometry and their own changes are picked up.
