@@ -231,6 +231,28 @@ for (const name of browsers) {
     assert.equal(scaled.ratio, '1', 'Orbit.resize() scales a fixed system with its container');
     assert.deepEqual(scaled.taller, [], 'a container that only grows taller draws nothing');
     assert(scaled.wider >= 6 && scaled.next === '1.2', 'a wider one scales and draws the system');
+
+    // What a clock writes on its lane on every frame is no loss to recover
+    // from: it starts no search for rings and draws nothing. A lane that
+    // something outside strips of its marks is found again, once.
+    const searches = await page.evaluate(async () => {
+      const search = document.querySelectorAll;
+      let rings = 0;
+      document.querySelectorAll = function (selector) {
+        if (selector === '.gravity-spot > *') rings++;
+        return search.call(this, selector);
+      };
+      await Orbit.ready();
+      await frames(8);
+      const ticking = [rings, scene.style.getPropertyValue('--o-layout-time') !== ''];
+      r1.removeAttribute('data-orbit-ring');
+      r1.setAttribute('style', '');
+      await Orbit.ready();
+      await frames(4);
+      delete document.querySelectorAll;
+      return { ticking, stripped: rings, marked: r1.hasAttribute('data-orbit-ring') && r1.style.getPropertyValue('--o-layout-number') !== '' };
+    });
+    assert.deepEqual(searches, { ticking: [0, true], stripped: 1, marked: true });
     await page.close();
 
     // A page with nothing of Orbit's in it is not watched for styles or text.

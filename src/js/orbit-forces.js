@@ -1,4 +1,5 @@
 import { HIDDEN, warnOnce } from './orbit-dom.js';
+import { setLayoutProperty } from './orbit-layout.js';
 
 // Distances are fractions of the ring radius. A fixed time step makes the
 // equilibrium independent of the frame rate and of reduced-motion settings.
@@ -103,6 +104,11 @@ function advance(sim) {
   return sim.steps < MAX_STEPS && speed > .00015;
 }
 
+function place(el, x, y) {
+  setLayoutProperty(el, '--o-layout-force-x', x.toFixed(6));
+  setLayoutProperty(el, '--o-layout-force-y', y.toFixed(6));
+}
+
 function release(sim, view, keep) {
   if (sim.frame) view.cancelAnimationFrame(sim.frame);
   for (const { el } of sim.nodes) {
@@ -127,7 +133,12 @@ function simulate(state, ring, elements, old) {
         const before = old.nodes[i];
         return before.el === node.el && before.mass === node.mass && before.pin === node.pin &&
           before.radius === node.radius && before.target?.el === node.target?.el;
-      })) return old;
+      })) {
+    // A system at rest writes nothing more. Give its places back to an
+    // element that something outside took them from.
+    if (!old.frame) for (const { el, x, y } of old.nodes) place(el, x, y);
+    return old;
+  }
   if (old) release(old, state.view, new Set(elements));
   const sim = { ring, nodes, gravity, repel, steps: 0, frame: 0 };
   const reduced = state.view.matchMedia('(prefers-reduced-motion: reduce)');
@@ -140,10 +151,7 @@ function simulate(state, ring, elements, old) {
       moving = advance(sim);
       if (!moving) break;
     }
-    for (const { el, x, y } of nodes) {
-      el.style.setProperty('--o-layout-force-x', x.toFixed(6));
-      el.style.setProperty('--o-layout-force-y', y.toFixed(6));
-    }
+    for (const { el, x, y } of nodes) place(el, x, y);
     // The scheduler draws links after the first synchronous batch.
     if (timestamp !== undefined) state.onTime?.();
     if (moving) sim.frame = state.view.requestAnimationFrame(run);

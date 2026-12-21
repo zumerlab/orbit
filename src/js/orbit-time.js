@@ -88,8 +88,9 @@ function resolve(scope, time) {
     visiting.delete(track);
     visited.add(track);
     const duration = track.driver ? track.driver.duration : track.period;
-    if (track.duration !== duration) {
+    if (track.duration !== duration || track.unwritten) {
       track.duration = duration;
+      track.unwritten = false;
       track.ring.style.setProperty('--o-layout-duration-time', (duration || 0) + 's');
       track.painted = undefined;
     }
@@ -174,6 +175,14 @@ function createTime(state) {
     motion.removeEventListener('change', resume);
   };
   return time;
+}
+
+/** A lane lost what its clock wrote on it. The next batch writes it all again, where the clock is now. */
+export function repaintTime(state, ring) {
+  const track = state.time?.tracks.get(ring);
+  if (!track) return;
+  track.painted = undefined;
+  track.unwritten = true;
 }
 
 export function disposeTime(state) {

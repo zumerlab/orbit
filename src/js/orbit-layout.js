@@ -10,7 +10,7 @@ import { bindControls, releaseControls, syncControls } from './orbit-controls.js
 import { updatePaths, disposePaths, samples } from './orbit-paths.js';
 import { updateFit, disposeFit } from './orbit-fit.js';
 import { updateForces, disposeForces } from './orbit-forces.js';
-import { updateTime, disposeTime } from './orbit-time.js';
+import { updateTime, disposeTime, repaintTime } from './orbit-time.js';
 import { updateCameras, disposeCameras, cameraLost } from './orbit-camera.js';
 import { updateLinks, disposeLinks } from './orbit-links.js';
 
@@ -433,6 +433,30 @@ function inlineStyleChanged(before, after) {
 
 const authored = text => String(text || '').replace(OWN, '').trim();
 
+// The attributes Orbit puts on the elements of the page to tell its stylesheet
+// what they are.
+const MARKED = /^data-orbit-(?:ring|flow|scene|poses|point|path|aimed)$/;
+const WRITTEN = '--o-layout-';
+
+function written(text) {
+  let count = 0;
+  for (let at = text.indexOf(WRITTEN); at >= 0; at = text.indexOf(WRITTEN, at + WRITTEN.length)) count++;
+  return count;
+}
+
+/**
+ * Did a write from outside take away something Orbit wrote on an element? A
+ * style binding does, and so does a morph that sets the DOM back to its HTML
+ * (htmx, Turbo, LiveView, Livewire): the element stays, without its marks.
+ */
+function lostMark(record, target) {
+  const name = record.attributeName;
+  if (name !== 'style') return record.oldValue !== null && MARKED.test(name) && !target.hasAttribute(name);
+  const before = record.oldValue;
+  if (!before || !before.includes(WRITTEN)) return false;
+  return written(target.getAttribute('style') || '') < written(before);
+}
+
 // Observe selectors, repeats, weights, inline --o-* and font properties,
 // and the attributes of arcs and progress bands.
 // Anything else, like a transform or a custom property of the page written on
@@ -519,6 +543,15 @@ function digest(state, records, request) {
     // A binding or a morph that rewrites a camera's universe takes its view
     // along. The next batch gives it back.
     if (name && state.cameras?.has(target) && cameraLost(state, target)) wake = true;
+    // The same for a ring, a container, a lane with a clock or an item of
+    // theirs: find it again and lay out what holds it.
+    if (name && lostMark(record, target)) {
+      // A ring gets its mark and its number where rings are found.
+      if (name !== 'style' || state.rings.has(target)) state.scan = true;
+      wake = true;
+      mark(state, target);
+      repaintTime(state, target);
+    }
     if (name && !attributeMatters(record, target, state)) continue;
     // Controls and connectors can sit beside a universe. They may not
     // contain a dirty ring themselves, but still need a scoped sync.
