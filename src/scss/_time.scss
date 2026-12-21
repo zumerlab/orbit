@@ -1,5 +1,6 @@
 // Rotate the whole lane, including arcs, without changing its slot geometry.
-// A separate rotate property composes with the depth layer's transform.
+// A depth layer turns around the normal of its tilted plane instead: see
+// _depth.scss.
 :where([data-orbit-ring]:is([o-period], [o-sync])) {
   --o-time-angle: var(--o-layout-time, 0deg);
   rotate: var(--o-time-angle);

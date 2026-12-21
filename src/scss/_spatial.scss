@@ -103,13 +103,16 @@ $lane: ':where(.depth > #{$orbit-selector})';
 
 // Undo the layer and camera rotations in reverse order. Labels and round
 // markers stay readable when a ring is nearly edge-on.
+$face: 'rotateX(calc(-1 * var(--o-tilt-x, 0deg))) rotateY(calc(-1 * var(--o-tilt-y, 0deg))) rotateZ(calc(-1 * var(--o-tilt-z, 0deg))) rotateY(calc(-1 * var(--o-yaw, 0deg))) rotateX(calc(-1 * var(--o-pitch, 0deg)))';
+
 #{$lane} > :where(.satellite.orbit-billboard, .satellite.orbit-lit),
 :where([data-orbit-scene]) > :where([data-orbit-point]) {
-  --o-face: rotateX(calc(-1 * var(--o-tilt-x, 0deg)))
-    rotateY(calc(-1 * var(--o-tilt-y, 0deg)))
-    rotateZ(calc(-1 * var(--o-tilt-z, 0deg)))
-    rotateY(calc(-1 * var(--o-yaw, 0deg)))
-    rotateX(calc(-1 * var(--o-pitch, 0deg)));
+  --o-face: #{$face};
+}
+
+// A turning lane takes its markers around with it: undo that turn first.
+:where(.depth > #{$turning-lane}) > :where(.satellite.orbit-billboard, .satellite.orbit-lit) {
+  --o-face: rotateZ(calc(-1 * var(--o-time-angle, 0deg))) #{$face};
 }
 
 // Lightweight local lighting. Use the spot's direction and altitude to vary
