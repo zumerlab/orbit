@@ -104,6 +104,10 @@ export class OrbitArc extends OrbitBase {
   }
 
   update(arcStacks) {
+    if (!this.lane) {
+      warnOnce(this, 'no-ring', '<o-arc> is drawn on a ring and its parent is not one, so nothing shows. ' +
+        'Put it in a ring: <div class="gravity-spot"><div class="orbit-6"><o-arc>…</o-arc></div></div>.');
+    }
     const attrs = this.getAttributes(arcStacks);
     // Center of the painted band in the SVG's own coordinate space.
     this._midpoint = this.id && attrs.arcAngle > 0 && attrs.orbitRadius > 0
