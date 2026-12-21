@@ -67,6 +67,23 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(value => 
     for (const p of await points('#swarm')) near(p.radius, 80);
     assert.equal(await page.locator('#swarm [style*="--o-layout-force"]').count(), 0);
 
+    // The center, the value marker and a hidden satellite are not bodies.
+    await page.locator('#field').evaluate(field => field.insertAdjacentHTML('beforeend',
+      '<div class="satellite at-center" id="hub"></div><div class="satellite at-value" id="knob"></div><div class="satellite" id="ghost" hidden></div>'));
+    const still = await points('#field');
+    const bodies = await page.locator('#field').evaluate(field => {
+      const origin = field.getBoundingClientRect(), box = field.querySelector('#hub').getBoundingClientRect();
+      return {
+        hub: [box.left + box.width / 2 - origin.left - origin.width / 2, box.top + box.height / 2 - origin.top - origin.height / 2],
+        written: ['hub', 'knob', 'ghost'].map(id => field.querySelector('#' + id).style.getPropertyValue('--o-layout-force-x')),
+      };
+    });
+    near(bodies.hub[0], 0);
+    near(bodies.hub[1], 0);
+    assert.deepEqual(bodies.written, ['', '', ''], 'only the satellites that move get coordinates');
+    assert.equal(still.length, 13);
+    await page.locator('#hub, #knob, #ghost').evaluateAll(items => items.forEach(item => item.remove()));
+
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await change('#swarm', 'o-layout', 'force');
     const start = await points('#swarm');
