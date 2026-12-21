@@ -6,19 +6,23 @@ function visible(element) {
   return style.visibility === 'visible' && style.opacity !== '0';
 }
 
-// Capsules can have empty space on either side, or labels hanging outside
-// them. Measure the text on each line, not the box that holds it.
+// A label is the text a satellite carries, in a capsule or directly in it.
+// Its box can have empty space on either side, or text hanging outside it.
+// Measure the text on each line, not the box that holds it.
 function measure(ring, range, labels) {
   const doc = ring.ownerDocument;
-  for (const capsule of ring.querySelectorAll(':scope > .satellite > .capsule')) {
-    if (capsule.querySelector('.bigbang, .gravity-spot')) continue;
-    const walker = doc.createTreeWalker(capsule, 4 /* SHOW_TEXT */);
+  for (const satellite of ring.querySelectorAll(':scope > .satellite')) {
+    const walker = doc.createTreeWalker(satellite, 4 /* SHOW_TEXT */);
     for (let text = walker.nextNode(); text; text = walker.nextNode()) {
       const parent = text.parentElement;
       if (!text.data.trim() || parent.closest('svg, script, style, [data-orbit-measure]') || !visible(parent)) continue;
+      // A system nested in the satellite checks its own labels, and so does
+      // the capsule that holds one.
+      const nested = parent.closest('.bigbang, .gravity-spot');
+      if (satellite.contains(nested) || parent.closest('.capsule')?.querySelector('.bigbang, .gravity-spot')) continue;
       range.selectNodeContents(text);
       for (const rect of range.getClientRects()) {
-        if (rect.width > 2 && rect.height > 2) labels.push({ rect, text, ring, satellite: capsule.parentElement });
+        if (rect.width > 2 && rect.height > 2) labels.push({ rect, text, ring, satellite });
       }
     }
   }

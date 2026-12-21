@@ -94,6 +94,21 @@ for (const name of browsers) {
     await fixture(system(ring('<div class="satellite"><div class="capsule">X</div><div class="capsule">Y</div></div>')));
     assert.deepEqual(warnings, [], 'layers in the same satellite can coincide');
 
+    // A label needs no capsule: text directly in a satellite is checked too.
+    await fixture(system(ring('<div class="satellite angle-0">North</div><div class="satellite angle-0"><b>West</b></div>')));
+    assert.equal(overlap().length, 1, 'labels directly in their satellites are compared');
+    assert.match(overlap()[0], /Labels "North" on \.orbit-6 and "West" on \.orbit-6 overlap/);
+    await fixture(system(ring('<div class="satellite"><span class="outward">Outside</span></div>', 12)));
+    assert.equal(overflow().length, 1, 'an outward label without a capsule is checked against the bigbang');
+    assert.match(overflow()[0], /Outside.*orbit-12.*bigbang/);
+    await fixture(system(ring(label('Parent', 'angle-0') + '<div class="satellite angle-0"><div class="gravity-spot">' +
+      ring('<div class="satellite">Moon</div>', 0) + '</div></div>')));
+    assert.deepEqual(warnings, [], 'a nested system with labels of its own stays independent');
+    await fixture(system(ring('<div class="satellite angle-0">Planet<div class="gravity-spot">' +
+      ring('<div class="satellite">Planet</div>', 0) + '</div></div>' + '<div class="satellite angle-0">Twin</div>')));
+    assert.equal(overlap().length, 1, 'a label next to a nested system still counts');
+    assert.match(overlap()[0], /Labels "Planet" on \.orbit-6 and "Twin" on \.orbit-6 overlap/);
+
     const disc = (cls, style = '', content = '') =>
       `<div class="satellite ${cls}" style="background:red;--o-size-ratio:1.6;${style}">${content}</div>`;
     const piles = ring(disc('angle-0').repeat(30)) + ring(disc('angle-90').repeat(10), 7);
