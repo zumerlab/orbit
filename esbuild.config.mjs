@@ -18,6 +18,8 @@ const common = {
   sourcemap: false,
   logLevel: 'info',
   banner: { js: banner },
+  platform: 'browser',
+  target: ['es2018'],
 }
 
 function buildCss() {
@@ -37,6 +39,7 @@ function buildCss() {
 }
 
 async function buildJs() {
+  const runtime = { ...common, entryPoints: ['src/orbit.js'] }
   await Promise.all([
     // A side-effect import and a classic script share one SSR-safe entry.
     build({
@@ -46,36 +49,12 @@ async function buildJs() {
       banner: { js: banner + '\n/*! Roboto subset for SVG guides\n' + readFileSync('src/fonts/Roboto-LICENSE', 'utf8') + '*/' },
       outfile: 'dist/orbit-dev.js',
       format: 'iife',
-      platform: 'browser',
-      target: ['es2018'],
     }),
-    build({
-      ...common,
-      entryPoints: ['src/orbit.js'],
-      outfile: 'dist/orbit.js',
-      format: 'iife',
-      platform: 'browser',
-      target: ['es2018'],
-      minify: false,
-    }),
-    build({
-      ...common,
-      entryPoints: ['src/orbit.js'],
-      outfile: 'dist/orbit.min.js',
-      format: 'iife',
-      platform: 'browser',
-      target: ['es2018'],
-      minify: true,
-    }),
-    build({
-      ...common,
-      entryPoints: ['src/orbit.js'],
-      outfile: 'dist/orbit.mjs',
-      format: 'esm',
-      platform: 'browser',
-      target: ['es2018'],
-      minify: false,
-    }),
+    build({ ...runtime, outfile: 'dist/orbit.js', format: 'iife' }),
+    build({ ...runtime, outfile: 'dist/orbit.min.js', format: 'iife', minify: true }),
+    build({ ...runtime, outfile: 'dist/orbit.mjs', format: 'esm' }),
+    // require('@zumer/orbit') gets the same named exports as the import.
+    build({ ...runtime, outfile: 'dist/orbit.cjs', format: 'cjs' }),
   ])
 }
 

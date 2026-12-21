@@ -20,7 +20,7 @@ try {
   for (const file of [
     'package.json', 'README.md', 'LICENSE',
     'dist/orbit.css', 'dist/orbit.min.css', 'dist/orbit-properties.css',
-    'dist/orbit.js', 'dist/orbit.min.js', 'dist/orbit.mjs',
+    'dist/orbit.js', 'dist/orbit.min.js', 'dist/orbit.mjs', 'dist/orbit.cjs',
     'dist/dev.d.ts', 'dist/orbit-dev.js', 'dist/orbit.d.ts', 'dist/react.d.ts', 'dist/style.d.ts',
     'dist/custom-elements.json', 'dist/vscode.html-custom-data.json',
     'skills/orbit/SKILL.md', 'skills/orbit/agents/openai.yaml', 'skills/orbit/references/reference.md',
@@ -29,6 +29,15 @@ try {
   }
 
   execFileSync('tar', ['-xzf', join(scratch, packed.filename), '-C', scratch])
+  // Every entry point the manifest names is in the package: require(), import,
+  // and the file a CDN serves for a URL without a path.
+  const manifest = JSON.parse(readFileSync(join(scratch, 'package', 'package.json'), 'utf8'))
+  for (const field of ['main', 'module', 'unpkg', 'jsdelivr', 'types']) {
+    assert.ok(files.has(manifest[field]?.replace(/^\.\//, '')), `package.json "${field}" names a file that is not published: ${manifest[field]}`)
+  }
+  for (const field of ['unpkg', 'jsdelivr']) {
+    assert.match(manifest[field], /orbit(\.min)?\.js$/, `"${field}" serves the classic script`)
+  }
   for (const file of ['orbit.css', 'orbit.min.css']) {
     const css = readFileSync(join(scratch, 'package', 'dist', file), 'utf8')
     assert.ok(!css.includes('\uFEFF'), `${file} contains a misplaced UTF-8 BOM`)
@@ -82,6 +91,22 @@ try {
     assert.equal(typeof globalThis.customElements, 'undefined');
   `], { cwd: scratch, stdio: 'pipe' })
 
+  // require() gets the same named exports as import, also without a DOM.
+  execFileSync(process.execPath, ['-e', `
+    const assert = require('node:assert/strict');
+    const core = require('@zumer/orbit');
+    for (const name of ['OrbitArc', 'OrbitProgress', 'registerOrbit']) {
+      assert.equal(typeof core[name], 'function', name + ' must reach require()');
+    }
+    for (const name of ['refresh', 'ready', 'resize', 'repeat', 'pointer', 'position', 'camera']) {
+      assert.equal(typeof core.Orbit[name], 'function', 'Orbit.' + name);
+    }
+    core.Orbit.repeat();
+    assert.ok(require.resolve('@zumer/orbit').endsWith('/dist/orbit.cjs'));
+    assert.equal(typeof globalThis.window, 'undefined');
+    assert.equal(typeof globalThis.customElements, 'undefined');
+  `], { cwd: scratch, stdio: 'pipe' })
+
   for (const file of ['orbit.js', 'orbit.min.js', 'orbit-dev.js']) {
     // Classic script bundles also remain harmless if evaluated without a DOM.
     runInNewContext(readFileSync(join(scratch, 'package', 'dist', file), 'utf8'), {}, { filename: file })
@@ -91,7 +116,7 @@ try {
     const bytes = readFileSync(join(scratch, 'package', 'dist', file))
     return `${file}: ${bytes.length} bytes, ${gzipSync(bytes).length} gzip`
   })
-  console.log(`Package smoke passed: published files, ESM exports, SSR imports, classic scripts.\n${sizes.join('\n')}`)
+  console.log(`Package smoke passed: published files, ESM and CommonJS exports, SSR imports, classic scripts.\n${sizes.join('\n')}`)
 } finally {
   rmSync(scratch, { recursive: true, force: true })
 }
