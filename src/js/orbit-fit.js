@@ -30,9 +30,14 @@ function flow(ring, enabled) {
 // The first pass finds how many items fit. Then spread that prefix around the
 // available arc, giving wide items more angle. At each trial check the actual
 // rectangles, including the seam and every previously completed row.
-function packRow(items, placed, radius, { from, direction, range, gap, gapY, direct, center }) {
+function packRow(items, placed, radius, { from, direction, range, gap, gapY, direct, fit, center }) {
   const start = placed.length;
   const step = Math.max(.5, 1 / (Math.max(radius, 1) * RAD));
+  // A container splits its range as a ring does: in one step per item, so the
+  // last one stops a step short of the end, as it must on a full circle. With
+  // .fit-range the first and the last sit on the two ends of a partial range.
+  // A ring that packs by width (.auto-fit) fills the range it has.
+  const open = range === 360 || (direct && !fit);
   function trial(limit, scale, even = false) {
     placed.length = start;
     let arc = 0;
@@ -40,7 +45,7 @@ function packRow(items, placed, radius, { from, direction, range, gap, gapY, dir
       const { w, h } = items[i];
       if (even) arc = (i - start) * scale;
       else if (i > start) arc += (items[i - 1].w + w + gap) * scale;
-      const end = !even && range === 360 && i > start ? range - (w + items[start].w + gap) * scale : range;
+      const end = !even && open && i > start ? range - (w + items[start].w + gap) * scale : range;
       while (arc <= end + 1e-6) {
         const angle = from + direction * arc;
         const x = radius * Math.sin(angle * RAD);
@@ -60,12 +65,12 @@ function packRow(items, placed, radius, { from, direction, range, gap, gapY, dir
   // Prefer identical angular intervals, even for unequal controls. If their
   // boxes collide, share the same packing pass as a classic auto-fit ring.
   if (direct) {
-    const steps = items.length - start - (range < 360 ? 1 : 0);
+    const steps = items.length - start - (open ? 0 : 1);
     if (trial(items.length, range / Math.max(1, steps), true) === items.length) return;
   }
   const limit = trial(items.length, 0);
   if (limit <= start + 1) return;
-  let length = range === 360 ? items[start].w + items[limit - 1].w + gap : 0;
+  let length = open ? items[start].w + items[limit - 1].w + gap : 0;
   for (let i = start + 1; i < limit; i++) length += items[i - 1].w + items[i].w + gap;
   let lo = 0, hi = range / length;
   if (trial(limit, hi) === limit) return;
@@ -172,6 +177,7 @@ function layout(ring, entry, view, sizes) {
     from: cssNumber(ring, style.getPropertyValue('--o-from'), 0, 'angle'),
     direction: cssNumber(ring, style.getPropertyValue('--o-direction'), 1) < 0 ? -1 : 1,
     range: Math.max(0, Math.min(360, cssNumber(ring, style.getPropertyValue('--o-range'), 360, 'angle'))),
+    fit: cssNumber(ring, style.getPropertyValue('--o-fit-range'), 0) > 0,
     gap: gapSize(ring, style.columnGap, width),
     gapY: gapSize(ring, direct ? style.rowGap : style.columnGap, height)
   };
