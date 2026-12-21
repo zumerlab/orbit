@@ -1,5 +1,6 @@
 import { cssNumber } from './orbit-layout.js';
 import { syncControls } from './orbit-controls.js';
+import { warnOnce } from './orbit-dom.js';
 
 const CAMERA = Symbol.for('zumer.orbit.camera.v1');
 const defaults = { yaw: 0, pitch: 0, zoom: 1, perspective: 900 };
@@ -215,6 +216,20 @@ function createCamera(bigbang, options) {
   return { handle, start, restore };
 }
 
+// A camera attribute is a number: degrees for yaw and pitch, which also take
+// a CSS angle (20deg, .05turn), and CSS pixels for the perspective.
+function attributeValue(box, key) {
+  const raw = box.getAttribute('o-' + key)?.trim();
+  if (!raw) return undefined;
+  const angle = key === 'yaw' || key === 'pitch';
+  const value = angle ? cssNumber(box, raw, NaN, 'angle') : Number(key === 'perspective' ? raw.replace(/px$/i, '') : raw);
+  if (Number.isFinite(value)) return value;
+  warnOnce(box, `o-${key}:${raw}`, `o-${key}="${raw}" is not ${angle
+    ? `an angle, so the camera keeps its ${key}. Use degrees or a CSS angle: o-${key}="20", "20deg" or ".05turn".`
+    : `a number, so the camera keeps its ${key}.`}`);
+  return undefined;
+}
+
 // One controller per opted-in universe. The initial CSS values are the
 // fallback when an attribute is removed. Home restores the authored settings.
 export function updateCameras(state, scan) {
@@ -240,8 +255,7 @@ export function updateCameras(state, scan) {
     restore();
     const next = {};
     for (const key of Object.keys(defaults)) {
-      const raw = box.getAttribute('o-' + key)?.trim();
-      const value = raw && Number.isFinite(+raw) ? +raw : css[key];
+      const value = attributeValue(box, key) ?? css[key];
       if (value !== start[key]) next[key] = start[key] = value;
     }
     handle.set(next);

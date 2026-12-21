@@ -9,8 +9,9 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
   const browser = await playwright[name].launch();
   try {
     const page = await browser.newPage();
-    const errors = [];
+    const errors = [], warnings = [];
     page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'warning') warnings.push(message.text()); });
     await page.setContent(`<!doctype html>
       <div class="bigbang" id="scene" style="width:360px; --o-pitch:5deg; --o-yaw:12deg"
            o-camera o-pitch="18" o-perspective="1200" o-zoom="1.1">
@@ -119,6 +120,27 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     assert.equal(await read('pitch'), '5deg');
     assert.equal(await read('yaw'), '-20deg');
     assert.equal(await read('zoom'), '1');
+    assert.deepEqual(warnings, ['[orbit] o-zoom="invalid" is not a number, so the camera keeps its zoom.']);
+    // Yaw and pitch are angles: degrees as a bare number, or any CSS angle.
+    for (const [written, degrees] of [['30deg', '30deg'], ['.05turn', '18deg'], ['calc(10deg + 5deg)', '15deg'], ['-45', '-45deg']]) {
+      await scene.evaluate((el, value) => el.setAttribute('o-yaw', value), written);
+      await ready();
+      assert.equal(await read('yaw'), degrees, `o-yaw="${written}"`);
+    }
+    await scene.evaluate(el => {
+      el.setAttribute('o-yaw', 'left');
+      el.setAttribute('o-perspective', '800px');
+    });
+    await ready();
+    assert.equal(await read('yaw'), '12deg', 'a word is no angle: the camera keeps the yaw of its CSS');
+    assert.equal(await read('perspective'), '800');
+    assert.match(warnings.at(-1), /o-yaw="left" is not an angle.*o-yaw="20", "20deg" or "\.05turn"/);
+    assert.equal(warnings.length, 2);
+    await scene.evaluate(el => {
+      el.setAttribute('o-yaw', '-20');
+      el.removeAttribute('o-perspective');
+    });
+    await ready();
     await scene.evaluate(el => el.removeAttribute('o-camera'));
     await ready();
     assert.equal(await read('yaw'), '12deg');
