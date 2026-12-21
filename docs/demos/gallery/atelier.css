@@ -77,20 +77,20 @@
   width: 5.2em;
   height: 1.5em;
 }
-.ax-numbers .capsule {
+.ax-numbers .satellite {
   font-size: 7.2em;
   font-weight: 610;
   letter-spacing: -0.055em;
   line-height: 1;
   font-variant-numeric: normal;
 }
-.ax-type .capsule {
+.ax-type .satellite {
   font-size: 2.93em;
   letter-spacing: 0.22em;
   text-indent: 0.22em;
   white-space: nowrap;
 }
-.ax-small .capsule {
+.ax-small .satellite {
   font-size: 1.88em;
   font-weight: 610;
   letter-spacing: 0.27em;
@@ -211,11 +211,11 @@
   background: linear-gradient(#cca15f, #fff6c7 45%, #c19151 60%);
   clip-path: polygon(0 50%, 100% 0, 100% 100%);
 }
-.ax-numerals .capsule {
+.ax-numerals .satellite {
   font: 2.15em var(--font);
   text-shadow: 0 0.1em 0.3em #030513;
 }
-.ax-numerals .satellite:nth-child(3n + 1) .capsule {
+.ax-numerals .satellite:nth-child(3n + 1) {
   font-size: 6.65em;
   color: #ffe6b3;
 }
@@ -298,7 +298,7 @@
   width: 4em;
   height: 1em;
 }
-.ax-sub-figures .capsule {
+.ax-sub-figures .satellite {
   font-size: 9em;
 }
 .ax-sub-seconds .vector {
@@ -369,13 +369,13 @@
     inset 0 0.2em 0.25em #fffa,
     inset 0 -0.2em 0.2em #111;
 }
-.ax-scale .capsule {
+.ax-scale .satellite {
   font-size: 3.06em;
   font-weight: 660;
   letter-spacing: 0.01em;
   color: #dddeda;
 }
-.ax-scale .capsule i {
+.ax-scale .satellite i {
   position: absolute;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   width: 1.32em;
@@ -421,7 +421,7 @@
   background: linear-gradient(#f2ead3 0 40%, #222 40% 60%, #f2ead3 60%);
   height: 4em;
 }
-.ax-flight .ax-numbers .capsule {
+.ax-flight .ax-numbers .satellite {
   font-size: 8.65em;
   font-weight: 740;
   letter-spacing: -0.045em;
@@ -440,10 +440,12 @@
   padding: 0.15em 0.18em;
   box-shadow: inset 0.08em 0.08em 0.18em #0007;
 }
-.ax-flight .ax-type .capsule {
+.ax-flight .ax-type .satellite {
   font-weight: 700;
   font-size: 2.55em;
   letter-spacing: 0.27em;
+}
+.ax-flight .ax-type .capsule {
   flex-direction: column;
   gap: 0.5em;
 }
@@ -465,7 +467,7 @@
     16% 34%
   );
 }
-.ax-flight .ax-small .capsule {
+.ax-flight .ax-small .satellite {
   font-size: 1.85em;
   color: #ff7528;
 }
@@ -552,7 +554,7 @@
   width: 2em;
   height: 2em;
 }
-.ax-bau .ax-numbers .capsule {
+.ax-bau .ax-numbers .satellite {
   font-weight: 480;
   font-size: 11em;
   letter-spacing: -0.1em;
@@ -571,7 +573,7 @@
   font-weight: 580;
   letter-spacing: -0.05em;
 }
-.ax-bau .ax-type .capsule {
+.ax-bau .ax-type .satellite {
   font-size: 2.25em;
   font-weight: 740;
 }

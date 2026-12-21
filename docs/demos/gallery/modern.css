@@ -7,12 +7,10 @@
 }
 .md-dial .satellite {
   container-type: normal;
+  white-space: nowrap;
 }
 .md-dial .vector {
   --o-alignment: 0px;
-}
-.md-dial .capsule {
-  white-space: nowrap;
 }
 .md-dial o-arc,
 .md-dial o-progress {
@@ -57,7 +55,7 @@
   height: 0.57cqw;
   background: #e1ddff;
 }
-.md-pulsar .md-scale .capsule {
+.md-pulsar .md-scale .satellite {
   font: 600 2.23cqw/1 var(--font);
   color: #b3b0d6;
 }
@@ -265,14 +263,14 @@
 .md-sol .md-ticks .vector:nth-child(15n + 1) {
   background: #d74b28;
 }
-.md-sol .md-numerals .capsule {
+.md-sol .md-numerals .satellite {
   font-weight: 740;
   font-size: 4.95cqw;
   font-variant-numeric: proportional-nums;
   color: #222629;
   letter-spacing: -0.055em;
 }
-.md-sol .md-numerals .satellite:nth-child(3n + 1) .capsule {
+.md-sol .md-numerals .satellite:nth-child(3n + 1) {
   color: #bc3921;
 }
 .md-sol .md-makers {

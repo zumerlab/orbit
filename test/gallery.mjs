@@ -92,7 +92,7 @@ try {
   await detail.waitFor();
   assert.equal(await detail.locator('#detailName').innerText(), 'Selene');
   await page.evaluate(() => Orbit.ready());
-  const diamonds = await detail.locator('.ax-numerals .capsule').allTextContents();
+  const diamonds = await detail.locator('.ax-numerals .satellite').allTextContents();
   assert.deepEqual(diamonds, ['12', '◆', '◆', '3', '◆', '◆', '6', '◆', '◆', '9', '◆', '◆']);
   const stars = detail.locator('.ax-sky > .satellite');
   assert.equal(await stars.count(), 124, 'setup receives all stars from the detached fragment');

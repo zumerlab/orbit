@@ -69,6 +69,8 @@
 }
 .tp-dial .satellite {
   pointer-events: none;
+  white-space: nowrap;
+  line-height: 1;
 }
 .tp-dial .capsule {
   white-space: nowrap;

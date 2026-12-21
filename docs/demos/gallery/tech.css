@@ -15,6 +15,7 @@
 }
 .zt .satellite {
   container-type: normal;
+  white-space: nowrap;
 }
 .zt .capsule {
   display: block;
@@ -68,7 +69,7 @@
 .zt-speed .zt-revs .vector:nth-child(n + 41) {
   background: #ff4544;
 }
-.zt-speed .zt-digits .capsule {
+.zt-speed .zt-digits .satellite {
   font-size: 5.6cqw;
   font-weight: 660;
   font-style: italic;
@@ -159,7 +160,7 @@
   font-weight: 500;
   margin-left: 0.05em;
 }
-.zt-dial .zt-dial-label .capsule {
+.zt-dial .zt-dial-label .satellite {
   color: #d1d2d5;
   font-size: 10.5cqw;
   letter-spacing: -0.17cqw;
