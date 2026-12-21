@@ -6101,7 +6101,7 @@ fragment.querySelectorAll('.vector').forEach((tick, i) => {
 document.querySelector('.gravity-spot').append(fragment);
 ```
 
-Everything else leaves the drawing alone: another attribute, an inline property Orbit does not read (a `transform`, a custom property of yours), a camera that turns, and the pointer or the focus moving over a ring. So hover and focus styles are plain CSS, `o-arc:hover { --o-fill: … }`, and cost no redraw. When a hover, a `data-` attribute or a custom property of yours should change the geometry (`--o-range`, `--o-size-ratio`, `--o-stroke-width`), use a class, or call `Orbit.refresh()` with the element.
+Everything else leaves the drawing alone: another attribute, an inline property Orbit does not read (a `transform`, a custom property of yours), a color such as `--o-fill` or `--o-stroke`, which the stylesheet paints by itself, a camera that turns, and the pointer or the focus moving over a ring. So hover and focus styles are plain CSS, `o-arc:hover { --o-fill: … }`, and cost no redraw. When a hover, a `data-` attribute or a custom property of yours should change the geometry (`--o-range`, `--o-size-ratio`, `--o-stroke-width`), use a class, or call `Orbit.refresh()` with the element.
 
 ## Pointer positions and turns
 

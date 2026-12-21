@@ -79,7 +79,7 @@ fragment.querySelectorAll('.vector').forEach((tick, i) => {
 });
 document.querySelector('.gravity-spot').append(fragment);
 </code></pre>
-<p>Everything else leaves the drawing alone: another attribute, an inline property Orbit does not read (a <code>transform</code>, a custom property of yours), a camera that turns, and the pointer or the focus moving over a ring. So hover and focus styles are plain CSS, <code>o-arc:hover { --o-fill: … }</code>, and cost no redraw. When a hover, a <code>data-</code> attribute or a custom property of yours should change the geometry (<code>--o-range</code>, <code>--o-size-ratio</code>, <code>--o-stroke-width</code>), use a class, or call <code>Orbit.refresh()</code> with the element.</p>
+<p>Everything else leaves the drawing alone: another attribute, an inline property Orbit does not read (a <code>transform</code>, a custom property of yours), a color such as <code>--o-fill</code> or <code>--o-stroke</code>, which the stylesheet paints by itself, a camera that turns, and the pointer or the focus moving over a ring. So hover and focus styles are plain CSS, <code>o-arc:hover { --o-fill: … }</code>, and cost no redraw. When a hover, a <code>data-</code> attribute or a custom property of yours should change the geometry (<code>--o-range</code>, <code>--o-size-ratio</code>, <code>--o-stroke-width</code>), use a class, or call <code>Orbit.refresh()</code> with the element.</p>
 
 <h2 id="pointer">Pointer positions and turns</h2>
 <p><code>Orbit.pointer(element, event)</code> measures a point from the center of the element’s bounding box. Pass a pointer event, a mouse event or any object with <code>clientX</code> and <code>clientY</code>. The result has four fields.</p>

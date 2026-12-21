@@ -166,6 +166,19 @@ for (const name of browsers) {
     }`), [], 'a transform or an opacity draws nothing');
     assert.deepEqual(await change(`() => { r2.style.setProperty('--o-range', '120deg'); }`), ['b1', 'b2'], 'an inline --o-range draws its ring');
     await change(`() => { r2.style.removeProperty('--o-range'); }`);
+    // The stylesheet paints a color. The band takes it with no new drawing.
+    const colors = `[[a1, '--o-fill'], [r2, '--o-stroke'], [p1, '--o-back-fill'], [spot2, '--o-color'], [view, '--o-back-stroke']]`;
+    assert.deepEqual(await change(`() => { for (const [element, name] of ${colors}) element.style.setProperty(name, 'rgb(255, 0, 0)'); }`), [],
+      'an inline color draws nothing');
+    // The default theme eases the color in.
+    await page.waitForFunction(() => getComputedStyle(a1.shadowRoot.querySelector('#orbitShape')).fill === 'rgb(255, 0, 0)', null, { timeout: 5000 })
+      .catch(() => assert.fail('the band shows the new color'));
+    assert.deepEqual(await change(`() => { a1.style.setProperty('--o-stroke-width', '4'); }`), ['a1', 'a2', 'a3'],
+      'the width of an outline changes the band, so it draws its ring');
+    await change(`() => {
+      for (const [element, name] of ${colors}) element.style.removeProperty(name);
+      a1.style.removeProperty('--o-stroke-width');
+    }`);
 
     // A size report is a change only when the size is new.
     const shown = await change(`() => { late.hidden = false; }`);

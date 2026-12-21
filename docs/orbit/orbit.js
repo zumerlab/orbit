@@ -2342,7 +2342,8 @@
   var STRUCTURAL = /(?:^|\s)(?:gravity-spot|orbit(?:-\d+)?)(?!\S)/;
   var structure = (classes) => classes.split(/\s+/).filter((token) => STRUCTURAL.test(token)).sort().join(" ");
   var CAMERA2 = ["o-yaw", "o-pitch", "o-zoom", "o-perspective"];
-  var READ_INLINE = /^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective)$)|font|letter-spacing|word-spacing|direction$|writing-mode$)/;
+  var PAINTED = "fill|stroke|color|back-fill|back-stroke|ripple-color|ripple-duration";
+  var READ_INLINE = new RegExp(`^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective|${PAINTED})$)|font|letter-spacing|word-spacing|direction$|writing-mode$)`);
   var MAY_READ = /--o-(?!layout-)|font|letter-spacing|word-spacing|direction|writing-mode/;
   var OWN = /--o-(?:layout-[\w-]+|yaw|pitch|zoom|perspective)\s*:[^;]*;?\s*/g;
   function readDeclarations(text) {
