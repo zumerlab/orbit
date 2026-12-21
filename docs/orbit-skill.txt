@@ -102,7 +102,7 @@ Orbit measures direct children, padding, positive margins and CSS `gap`. It can 
 ```
 
 1. Rings are direct children of a `.gravity-spot`, never of another ring, and hold only the five kinds above.
-2. Put content in a `.satellite`, where it sits centered and upright. A native control can itself be a satellite. A `.capsule` inside is optional: add one to turn a label (`.flip`, `.turn-left`), and in a `.satellite.spin-lock`, where the capsule is the part that turns to face the center.
+2. Put content in a `.satellite`, where it sits centered and upright. A native control can itself be a satellite. A `.capsule` inside is optional: add one to turn a label (`.flip`, `.turn-left`), in a `.satellite.spin-lock`, where the capsule is the part that turns to face the center, and to stack layers such as an icon and its badge.
 3. Centered content is `.orbit-0 > .satellite.at-center`; size it with `--o-size-ratio` on `orbit-0` (its diameter in lanes: `12` reaches `orbit-6`).
 4. To nest a system, put a `.gravity-spot` directly inside a `.satellite`. Its geometry starts from the defaults and reaches the satellite’s edge. Colors and fonts can still inherit.
 5. One element can be both the universe and its center: `<div class="bigbang gravity-spot">`. A depth system or a camera needs the two elements.
@@ -154,9 +154,9 @@ On an explicit ring, keep the same satellites when switching layouts so focus, f
   <div class="gravity-spot">
     <div class="orbit-9" id="actions" style="--o-size-ratio: 5.4"
          o-layout="fit" o-fit-gap="12" o-transition="400ms">
-      <button class="satellite" type="button"><span class="capsule">Edit</span></button>
-      <button class="satellite" type="button"><span class="capsule">Save</span></button>
-      <button class="satellite" type="button"><span class="capsule">Export</span></button>
+      <button class="satellite" type="button">Edit</button>
+      <button class="satellite" type="button">Save</button>
+      <button class="satellite" type="button">Export</button>
     </div>
   </div>
 </div>
@@ -289,10 +289,10 @@ Use native links for destinations. Use a labeled group of buttons for commands. 
 <nav class="bigbang menu" aria-label="Orbit guides">
   <div class="gravity-spot">
     <div class="orbit-9" style="--o-size-ratio: 5">
-      <div class="satellite"><a class="capsule" href="https://zumerlab.com/orbit/layouts.html">Flow</a></div>
-      <div class="satellite"><a class="capsule" href="https://zumerlab.com/orbit/craft/depth.html">Depth</a></div>
-      <div class="satellite"><a class="capsule" href="https://zumerlab.com/orbit/kit/">Kit</a></div>
-      <div class="satellite"><a class="capsule" href="https://zumerlab.com/orbit/examples/">Demos</a></div>
+      <div class="satellite"><a href="https://zumerlab.com/orbit/layouts.html">Flow</a></div>
+      <div class="satellite"><a href="https://zumerlab.com/orbit/craft/depth.html">Depth</a></div>
+      <div class="satellite"><a href="https://zumerlab.com/orbit/kit/">Kit</a></div>
+      <div class="satellite"><a href="https://zumerlab.com/orbit/examples/">Demos</a></div>
     </div>
   </div>
 </nav>
@@ -317,7 +317,7 @@ A satellite is a size container. The link’s `cqmin` values scale with its sate
       <o-arc value="25" style="--o-fill: #f5a524"></o-arc>
     </div>
     <div class="orbit-0" style="--o-size-ratio: 12">
-      <div class="satellite at-center"><div class="capsule total"><strong>1,240</strong>visits</div></div>
+      <div class="satellite at-center total"><strong>1,240</strong>visits</div>
     </div>
   </div>
 </div>
@@ -326,7 +326,7 @@ A satellite is a size container. The link’s `cqmin` values scale with its sate
 ```css
 .donut { overflow: clip; }
 .donut o-arc { --o-stroke: none; }
-.donut .total { display: grid; text-align: center; font-size: 14px; }
+.donut .total { flex-direction: column; font-size: 14px; }
 .donut .total strong { font-size: 34px; }
 ```
 
@@ -387,7 +387,7 @@ For a cubic grid, use `o-layout="cube"` with `o-repeat="27"` for three points pe
 
 For custom imperative control, omit `o-camera`, use `Orbit.camera(element, options)` and call `camera.destroy()` at teardown. See [projection](#camera-and-coordinates) and the [3D inspector](https://zumerlab.com/orbit/demos/spatial.html).
 
-Inside a Zumly 1.3 view, the camera marks its own interactive region. Reserve gestures on other widgets with `data-z-interactive`. A native `<button type="button" class="capsule zoom-me" data-to="detail">Details</button>` inside a satellite opens the named Zumly view. Keep the trigger mounted so focus can return to it.
+Inside a Zumly 1.3 view, the camera marks its own interactive region. Reserve gestures on other widgets with `data-z-interactive`. A native `<button type="button" class="zoom-me" data-to="detail">Details</button>` inside a satellite opens the named Zumly view. Keep the trigger mounted so focus can return to it.
 
 ## Verify the result
 
@@ -406,6 +406,7 @@ Add `dev-orbit` to the ordinary container or `.bigbang` while building. For the 
 | Content directly in a ring | `… is not placed by its ring` | Wrap it in a `.satellite`. |
 | Content directly in a `.satellite.spin-lock` | It does not face the center like a capsule; orange dotted outline; `… sits directly in a .satellite.spin-lock` | Wrap it in a `.capsule`. |
 | An `<o-arc>` outside a ring | Nothing shows; `<o-arc> is drawn on a ring and its parent is not one` | Put it directly in a ring. An `<o-progress>` works on its own. |
+| `scale` or `rotate` on a `.satellite`, in a hover effect for example | It leaves its place on the ring, which Orbit sets with `transform` | Set it on a `.capsule` or another element inside the satellite. |
 | A ring inside a ring | `… is inside another ring` | Make it a sibling, or nest via `.satellite > .gravity-spot`. |
 | A ring directly in a satellite | It is not laid out; `… is a ring directly in a .satellite` | Wrap the rings of the nested system in a `.gravity-spot`. |
 | A satellite directly in the gravity-spot | Orange dotted outline | Put it in a ring (`orbit-0` for the center). |
@@ -720,7 +721,7 @@ A satellite is a circle one lane across, with no border or background until styl
 
 ## Capsules
 
-A capsule is optional: content sits centered and upright in a satellite without one. Add it to turn a label, and in a `.satellite.spin-lock`, where the capsule is the part that turns to face the center. A capsule is as wide as its satellite and as tall as its content, so text wraps at the satellite's width. Give it a `width` for a wider label. It also works inside a `.side`, where it lies along the side.
+A capsule is optional: content sits centered and upright in a satellite without one. Add it to turn a label, in a `.satellite.spin-lock`, where the capsule is the part that turns to face the center, and to stack layers: several capsules share the center of their satellite. Orbit places a satellite with its `transform`, so a `scale` or `rotate` of your own goes on a capsule or another element inside it. A capsule is as wide as its satellite and as tall as its content, so text wraps at the satellite's width. Give it a `width` for a wider label. It also works inside a `.side`, where it lies along the side.
 
 | Class | Goes on | What it does |
 | --- | --- | --- |

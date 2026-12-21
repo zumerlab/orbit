@@ -253,7 +253,7 @@ A satellite is a circle one lane across, with no border or background until styl
 
 ## Capsules
 
-A capsule is optional: content sits centered and upright in a satellite without one. Add it to turn a label, and in a `.satellite.spin-lock`, where the capsule is the part that turns to face the center. A capsule is as wide as its satellite and as tall as its content, so text wraps at the satellite's width. Give it a `width` for a wider label. It also works inside a `.side`, where it lies along the side.
+A capsule is optional: content sits centered and upright in a satellite without one. Add it to turn a label, in a `.satellite.spin-lock`, where the capsule is the part that turns to face the center, and to stack layers: several capsules share the center of their satellite. Orbit places a satellite with its `transform`, so a `scale` or `rotate` of your own goes on a capsule or another element inside it. A capsule is as wide as its satellite and as tall as its content, so text wraps at the satellite's width. Give it a `width` for a wider label. It also works inside a `.side`, where it lies along the side.
 
 | Class | Goes on | What it does |
 | --- | --- | --- |
