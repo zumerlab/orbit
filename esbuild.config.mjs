@@ -19,8 +19,15 @@ const common = {
   logLevel: 'info',
   banner: { js: banner },
   platform: 'browser',
-  target: ['es2018'],
 }
+
+// A browser loads the classic scripts as they are. The runtime already needs
+// Array.prototype.at and Object.hasOwn, so every browser that runs it reads
+// ES2020, and the files are smaller without the older syntax.
+const browsers = ['es2020']
+// A bundler reads the two modules before any browser does, and some that are
+// still in use stop at ES2018 syntax.
+const bundlers = ['es2018']
 
 function buildCss() {
   mkdirSync('dist', { recursive: true })
@@ -49,12 +56,13 @@ async function buildJs() {
       banner: { js: banner + '\n/*! Roboto subset for SVG guides\n' + readFileSync('src/fonts/Roboto-LICENSE', 'utf8') + '*/' },
       outfile: 'dist/orbit-dev.js',
       format: 'iife',
+      target: browsers,
     }),
-    build({ ...runtime, outfile: 'dist/orbit.js', format: 'iife' }),
-    build({ ...runtime, outfile: 'dist/orbit.min.js', format: 'iife', minify: true }),
-    build({ ...runtime, outfile: 'dist/orbit.mjs', format: 'esm' }),
+    build({ ...runtime, outfile: 'dist/orbit.js', format: 'iife', target: browsers }),
+    build({ ...runtime, outfile: 'dist/orbit.min.js', format: 'iife', target: browsers, minify: true }),
+    build({ ...runtime, outfile: 'dist/orbit.mjs', format: 'esm', target: bundlers }),
     // require('@zumer/orbit') gets the same named exports as the import.
-    build({ ...runtime, outfile: 'dist/orbit.cjs', format: 'cjs' }),
+    build({ ...runtime, outfile: 'dist/orbit.cjs', format: 'cjs', target: bundlers }),
   ])
 }
 
