@@ -152,8 +152,58 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(value => 
     });
     assert.equal(total, 3, 'nested repeats cannot multiply past the limit');
     assert.equal(warnings.length, 9, 'a nested limit warning is not duplicated on every copy');
+
+    // Inside a copy, a label keeps its own field and a control its own
+    // target. A reference to the rest of the page stays as written.
+    const linked = await page.evaluate(async () => {
+      document.body.innerHTML = `<p id="help">Shared help</p><div class="bigbang" style="width:300px"><div class="gravity-spot">
+        <div class="orbit-6" id="lane">
+          <div class="satellite" id="card" o-repeat="3" aria-labelledby="title">
+            <b id="title">Level</b>
+            <label for="level">Level</label><input id="level" aria-describedby="hint help">
+            <small id="hint">From 0 to 10</small><em id="mark">note</em>
+            <div class="bigbang" id="view" o-camera><div class="gravity-spot"><div class="orbit-2"><i class="satellite" o-repeat="2">
+              <label for="inner">Inner</label><input id="inner">
+            </i></div></div></div>
+            <button o-reset="#view">Reset</button><button o-toggle="view:o-paused">Pause</button><button o-bind="lane:o-layout" value="list">List</button>
+          </div>
+        </div>
+      </div></div>`;
+      await Orbit.ready();
+      const cards = [...document.querySelectorAll('#lane > .satellite')];
+      const ids = [...document.querySelectorAll('[id]')].map(element => element.id);
+      return {
+        unique: new Set(ids).size === ids.length,
+        cards: cards.map(card => {
+          const input = card.querySelector(':scope > input'), label = card.querySelector(':scope > label');
+          const [hint, help] = input.getAttribute('aria-describedby').split(' ');
+          const view = card.querySelector(':scope > .bigbang');
+          const inner = [...card.querySelectorAll('.orbit-2 > .satellite')];
+          return {
+            label: label.control === input,
+            title: card.querySelector('#' + CSS.escape(card.getAttribute('aria-labelledby'))) === card.querySelector('b'),
+            hint: card.querySelector('#' + CSS.escape(hint)) === card.querySelector('small'),
+            help,
+            reset: card.querySelector('[o-reset]').getAttribute('o-reset') === '#' + view.id,
+            toggle: card.querySelector('[o-toggle]').getAttribute('o-toggle') === view.id + ':o-paused',
+            bind: card.querySelector('[o-bind]').getAttribute('o-bind'),
+            mark: card.querySelector('em').id,
+            inner: inner.length === 2 && inner.every(item => item.querySelector('label').control === item.querySelector('input')),
+          };
+        }),
+        original: ['card', 'title', 'level', 'hint', 'mark', 'view', 'inner'].map(id => !!document.getElementById(id)),
+      };
+    });
+    assert.equal(linked.unique, true, 'no ID appears twice');
+    assert.equal(linked.cards.length, 3);
+    for (const [index, card] of linked.cards.entries()) {
+      assert.deepEqual({ ...card, mark: undefined }, { label: true, title: true, hint: true, help: 'help', reset: true, toggle: true,
+        bind: 'lane:o-layout', mark: undefined, inner: true }, `copy ${index} refers to its own elements`);
+    }
+    assert.deepEqual(linked.cards.map(card => card.mark), ['mark', '', ''], 'an ID that nothing in the copy uses is not repeated');
+    assert.deepEqual(linked.original, [true, true, true, true, true, true, true], 'the original keeps its IDs');
     assert.deepEqual(errors, []);
-    console.log(`${name}: o-repeat expansion, updates, fragments, shadow roots and diagnostics passed`);
+    console.log(`${name}: o-repeat expansion, updates, references, fragments, shadow roots and diagnostics passed`);
   } finally {
     await browser.close();
   }

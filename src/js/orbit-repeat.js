@@ -4,6 +4,13 @@ import { orbitNumber, warnOnce } from './orbit-dom.js';
 const COPY = 'data-orbit-copy';
 const OWNER = Symbol.for('zumer.orbit.repeat.owner.v1');
 const LIMIT = 10000;
+// Attributes that name other elements by ID: HTML's and ARIA's, then Orbit's.
+const REFERENCES = ['for', 'form', 'list', 'headers', 'popovertarget', 'commandfor', 'aria-labelledby', 'aria-describedby',
+  'aria-controls', 'aria-owns', 'aria-details', 'aria-errormessage', 'aria-flowto', 'aria-activedescendant',
+  'o-bind', 'o-toggle', 'o-reset', 'o-link', 'o-aim', 'o-center', 'o-attract', 'o-sync'];
+const REFERRING = REFERENCES.map(name => `[${name}]`).join(', ');
+const BOUND = /^(#?)([^:\s]+)(:o-[a-z][a-z0-9-]*)$/;
+const serials = new WeakMap(); // document → the last number given to a copy's IDs
 
 function parseCount(element) {
   const value = element.getAttribute('o-repeat')?.trim();
@@ -42,19 +49,69 @@ function countFor(source) {
   return total * count <= LIMIT ? count : warn(`Nested o-repeat counts may multiply to at most ${LIMIT}.`);
 }
 
+const within = element => [element, ...element.querySelectorAll('*')];
+
+// Rewrite the IDs a reference names: "id", "#id" or Orbit's "id:o-attribute".
+function rename(value, change) {
+  return value.replace(/\S+/g, token => {
+    const bound = token.match(BOUND);
+    if (bound) return bound[1] + change(bound[2]) + bound[3];
+    return token[0] === '#' ? '#' + change(token.slice(1)) : change(token);
+  });
+}
+
+/** The IDs of the template that something in the template refers to. */
+function ownReferences(template) {
+  const ids = new Set(within(template).map(element => element.id).filter(Boolean));
+  if (!ids.size) return null;
+  const used = new Set();
+  const note = id => (ids.has(id) && used.add(id), id);
+  for (const element of within(template)) {
+    if (!element.matches(REFERRING)) continue;
+    for (const name of REFERENCES) if (element.hasAttribute(name)) rename(element.getAttribute(name), note);
+  }
+  return used.size ? used : null;
+}
+
+// A copy cannot repeat an ID. IDs that only the page refers to go. IDs that
+// the copy itself refers to get a number, so a label keeps its own field and
+// a control keeps its own target, in every copy.
+function relink(copy, ids, root) {
+  const doc = copy.ownerDocument;
+  let serial = serials.get(doc) || 1, suffix;
+  do suffix = '-' + ++serial; while ([...ids].some(id => root.getElementById?.(id + suffix)));
+  serials.set(doc, serial);
+  const change = id => ids.has(id) ? id + suffix : id;
+  for (const element of within(copy)) {
+    if (element.id) {
+      if (ids.has(element.id)) element.id += suffix;
+      else element.removeAttribute('id');
+    }
+    if (!element.matches(REFERRING)) continue;
+    for (const name of REFERENCES) {
+      const value = element.getAttribute(name);
+      if (value === null) continue;
+      const next = rename(value, change);
+      if (next !== value) element.setAttribute(name, next);
+    }
+  }
+}
+
 function appendCopies(source, after, count) {
   const template = source.cloneNode(true);
   template.removeAttribute('o-repeat');
   template.setAttribute(COPY, '');
   // The source may already have been expanded. Only clone authored children.
   for (const old of template.querySelectorAll(`[${COPY}]`)) old.remove();
-  template.removeAttribute('id');
-  for (const child of template.querySelectorAll('[id]')) child.removeAttribute('id');
+  const ids = ownReferences(template);
+  if (!ids) for (const element of within(template)) element.removeAttribute('id');
 
   const fragment = source.ownerDocument.createDocumentFragment();
   const nested = template.querySelector('[o-repeat]');
+  const root = source.getRootNode();
   for (let i = 0; i < count; i++) {
     const copy = i === count - 1 ? template : template.cloneNode(true);
+    if (ids) relink(copy, ids, root);
     copy[OWNER] = source;
     if (nested) expandRepeats(copy);
     fragment.append(copy);
