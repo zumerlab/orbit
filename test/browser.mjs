@@ -475,14 +475,15 @@ for (const name of browsers) {
     // A named progress is a progress bar to assistive technology, with its
     // value and no other attribute. Unnamed it stays decoration. A role or a
     // value the author writes wins.
-    if (name === 'chromium') {
-      const client = await page.context().newCDPSession(page);
-      const told = async id => {
-        const { node } = await client.send('DOM.describeNode', { objectId: (await client.send('Runtime.evaluate', { expression: `document.getElementById('${id}')` })).result.objectId });
-        const { nodes } = await client.send('Accessibility.getPartialAXTree', { backendNodeId: node.backendNodeId, fetchRelatives: false });
-        const property = key => nodes[0].properties?.find(entry => entry.name === key)?.value.value;
-        return [nodes[0].role.value, nodes[0].name?.value, nodes[0].value?.value, property('valuemin'), property('valuemax')];
-      };
+    // The accessibility tree is read through the protocol of Chromium.
+    const client = name === 'chromium' ? await page.context().newCDPSession(page) : null;
+    const told = async id => {
+      const { node } = await client.send('DOM.describeNode', { objectId: (await client.send('Runtime.evaluate', { expression: `document.getElementById('${id}')` })).result.objectId });
+      const { nodes } = await client.send('Accessibility.getPartialAXTree', { backendNodeId: node.backendNodeId, fetchRelatives: false });
+      const property = key => nodes[0].properties?.find(entry => entry.name === key)?.value.value;
+      return [nodes[0].role.value, nodes[0].name?.value, nodes[0].value?.value, property('valuemin'), property('valuemax')];
+    };
+    if (client) {
       assert.deepEqual(await told('gauge-bar'), ['progressbar', 'Speed', 75, 0, 100]);
       await page.locator('#gauge-bar').evaluate(el => el.removeAttribute('aria-label'));
       assert.notEqual((await told('gauge-bar'))[0], 'progressbar', 'an unnamed band is decoration');
@@ -506,7 +507,6 @@ for (const name of browsers) {
         el.setAttribute('aria-label', 'Load');
       });
       assert.deepEqual(await told('gauge-bar'), ['meter', 'Load', 400, 0, 400], 'a role of the author takes the value from the element');
-      await client.detach();
     }
 
     // On a counterclockwise system the band fills the other way from the
@@ -531,6 +531,98 @@ for (const name of browsers) {
     await page.locator('#gauge').evaluate(el => el.classList.remove('ccw'));
     await settle();
     assert.deepEqual([await quarter(), await bearing('back-knob'), await turned('back-needle')], [[1, 1], 180, 180], 'and clockwise it ends at the bottom');
+
+    // Outside a ring a progress is a gauge in one tag: a box of its own, the
+    // band inside it and the content of the element, upright, in the middle.
+    const quiet = warnings.length;
+    await fixture('<p id="line" style="font:16px/1 sans-serif"><o-progress id="alone" value="25" aria-label="Disk"><b id="label">25%</b></o-progress>' +
+      '<o-progress id="own" value="25" class="range-180 from-270 ccw"></o-progress><input type="range" id="knob" o-bind="own:value" value="25"></p>' +
+      '<div id="shared" style="--o-progress:40; --o-max:80; width:200px"><o-progress id="fluid" style="width:50%"></o-progress></div>' +
+      '<div style="display:flex; width:300px; height:160px"><o-progress id="tall" value="50"></o-progress></div>' +
+      '<nav o-layout="orbit" id="wheel" class="range-180" style="width:300px">' + '<o-progress value="50"></o-progress>'.repeat(3) + '</nav>' +
+      '<div class="bigbang" style="width:300px"><div class="gravity-spot range-180 from-90 ccw"><div class="orbit-6" id="lane"><div class="satellite" id="planet"><o-progress id="nested" value="50" style="width:100%"></o-progress></div></div></div></div>');
+    const gauge = id => page.locator('#' + id).evaluate(el => {
+      const style = getComputedStyle(el), box = el.getBoundingClientRect(), svg = el.shadowRoot.querySelector('svg');
+      const track = el.shadowRoot.querySelector('.progress-bg'), band = el.shadowRoot.querySelector('.progress-bar').getBoundingClientRect();
+      // The track in the units of the drawing: the box of the element is 0 to 100.
+      const drawn = track.getAttribute('d') ? track.getBBox() : { x: NaN, width: NaN };
+      const painted = track.getBoundingClientRect();
+      const { range, progress, maxValue } = el.getAttributes();
+      return {
+        size: [box.width, box.height], position: style.position, turn: style.rotate, own: svg.classList.contains('alone'),
+        start: getComputedStyle(svg).rotate, direction: getComputedStyle(svg).scale,
+        edge: [Math.round(drawn.x * 1000) / 1000, Math.round((drawn.x + drawn.width) * 1000) / 1000],
+        // Where the track and the band are painted, from the middle of the box.
+        middle: [Math.round(painted.left + painted.width / 2 - box.left - box.width / 2), Math.round(painted.top + painted.height / 2 - box.top - box.height / 2)],
+        side: [Math.sign(Math.round(band.left + band.width / 2 - box.left - box.width / 2)), Math.sign(Math.round(band.top + band.height / 2 - box.top - box.height / 2))],
+        range, progress, maxValue
+      };
+    });
+    const labelled = () => page.locator('#label').evaluate(el => {
+      if (!el.getClientRects().length) return null;
+      const box = el.parentElement.getBoundingClientRect(), text = el.getBoundingClientRect();
+      return [Math.round(text.left + text.width / 2 - box.left - box.width / 2), Math.round(text.top + text.height / 2 - box.top - box.height / 2)];
+    });
+    const alone = await gauge('alone');
+    assert.deepEqual([alone.size, alone.position, alone.turn, alone.own], [[80, 80], 'relative', 'none', true], 'a box 5em wide that keeps still');
+    assert.deepEqual(alone.edge, [.625, 99.375], 'the band and its outline end at the edge of the box');
+    assert.deepEqual([alone.range, alone.side], [360, [1, -1]], 'a quarter of a turn, clockwise from the top');
+    assert.deepEqual(await labelled(), [0, 0], 'its content shows in the middle');
+    if (client) assert.deepEqual(await told('alone'), ['progressbar', 'Disk', 25, 0, 100], 'a named gauge is a progress bar');
+    const own = await gauge('own');
+    assert.deepEqual([own.range, own.start, own.direction, own.turn, own.side], [180, '270deg', '-1 1', 'none', [-1, 1]],
+      'its own classes: an eighth of a turn counterclockwise from the left, in a box that does not turn');
+    await page.locator('#knob').evaluate(el => { el.value = 100; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await settle();
+    assert.deepEqual([(await gauge('own')).progress, (await gauge('own')).side], [100, [0, 1]], 'a slider bound to its value fills the lower half');
+    const fluid = await gauge('fluid');
+    assert.deepEqual([fluid.size, fluid.progress, fluid.maxValue, fluid.edge], [[100, 100], 40, 80, [.5, 99.5]], '--o-progress and --o-max reach it from above');
+    await page.locator('#shared').evaluate(el => { el.style.width = '400px'; });
+    await settle();
+    assert.deepEqual([(await gauge('fluid')).size, (await gauge('fluid')).edge], [[200, 200], [.25, 99.75]], 'it is drawn again at its new size');
+    const tall = await gauge('tall');
+    assert.deepEqual([tall.size, tall.middle], [[80, 160], [0, 0]], 'in a box that is not square the gauge is in the middle');
+    const nested = await gauge('nested');
+    assert.deepEqual([nested.range, nested.start, nested.direction, nested.size[0]], [360, '0deg', '1', await page.locator('#planet').evaluate(el => el.getBoundingClientRect().width)],
+      'the range, start and direction of the system around it are not its own, and it takes the width it is given');
+    const wheel = await page.locator('#wheel').evaluate(el => [el.hasAttribute('data-orbit-flow'),
+      ...[...el.children].map(item => [Math.round(item.getBoundingClientRect().left) + ' ' + Math.round(item.getBoundingClientRect().top), item.getAttributes().range])]);
+    assert.deepEqual([wheel[0], wheel.slice(1).map(item => item[1])], [true, [360, 360, 360]], 'a container places gauges on its half circle, and each keeps its full one');
+    assert.equal(new Set(wheel.slice(1).map(item => item[0])).size, 3, 'each at its own place');
+    // The same element on a ring is the band of that ring, as before.
+    await page.evaluate(() => document.getElementById('lane').append(document.getElementById('alone')));
+    await settle();
+    const ringed = await gauge('alone');
+    assert.deepEqual([ringed.position, ringed.own, ringed.range, ringed.start, await labelled()], ['absolute', false, 180, 'none', null], 'on a ring it follows the ring and shows no content');
+    assert(ringed.edge[1] > 100, 'and its band lies on the lane, half of it past the box');
+    assert.equal(await page.locator('#lane').evaluate(el => el.style.getPropertyValue('--o-value-angle')), '45deg');
+    await page.evaluate(() => document.getElementById('line').prepend(document.getElementById('alone')));
+    await settle();
+    const again = await gauge('alone');
+    assert.deepEqual([again.size, again.position, again.own, again.edge, await labelled()], [[80, 80], 'relative', true, [.625, 99.375], [0, 0]], 'and outside it is a gauge again');
+    assert.equal(await page.locator('#lane').evaluate(el => el.style.getPropertyValue('--o-value-angle')), '', 'leaving nothing on the ring');
+    // At the top of a shadow root it has no parent element at all.
+    await page.evaluate(sheet => {
+      const host = document.body.appendChild(document.createElement('div'));
+      host.id = 'host';
+      const root = host.attachShadow({ mode: 'open' });
+      root.append(Object.assign(document.createElement('style'), { textContent: sheet }), Object.assign(document.createElement('o-progress'), { id: 'top' }));
+      root.getElementById('top').setAttribute('value', '50');
+    }, css);
+    await settle();
+    assert.deepEqual(await page.locator('#host').evaluate(host => {
+      const top = host.shadowRoot.getElementById('top'), track = top.shadowRoot.querySelector('.progress-bg').getBBox();
+      const round = number => Math.round(number * 1000) / 1000;
+      return [top.offsetWidth, top.offsetHeight, getComputedStyle(top).position, round(track.x), round(track.x + track.width)];
+    }), [80, 80, 'relative', .625, 99.375], 'at the top of a shadow root it is a gauge too');
+    assert.deepEqual(warnings.slice(quiet), [], 'a gauge on its own is no mistake');
+    await client?.detach();
+    // Before the script runs, and without it, the content shows in the same box.
+    const unscripted = await browser.newPage();
+    await unscripted.setContent(`<!doctype html><style>${css}</style><body style="font:16px sans-serif"><o-progress value="72"><b>72%</b></o-progress><o-progress value="72" hidden>72%</o-progress></body>`);
+    assert.deepEqual(await unscripted.evaluate(() => [...document.querySelectorAll('o-progress')].map(el => [el.getBoundingClientRect().width, el.getBoundingClientRect().height, el.firstElementChild?.getClientRects().length ?? 0])),
+      [[80, 80, 1], [0, 0, 0]], 'the stylesheet alone gives the gauge its box, and hidden hides it');
+    await unscripted.close();
 
     // --o-max sets the scale of a ring or system; a max attribute still wins.
     await fixture('<div class="bigbang" style="width:400px"><div class="gravity-spot" style="--o-max:12"><div class="orbit-8"><o-progress id="hours" value="6"></o-progress><o-arc id="own-max" value="6" max="24"></o-arc></div></div></div>');

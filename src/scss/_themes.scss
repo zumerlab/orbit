@@ -42,6 +42,12 @@
   --o-back-stroke: var(--o-gray-light);
 }
 
+/* On its own a progress has no ring under it to show where the band goes: a
+   faint track of the text color does. */
+:where(o-progress:not(#{$orbit-selector} > *)) {
+  --o-back-fill: color-mix(in srgb, currentcolor 12%, transparent);
+}
+
 :where(o-arc) {
   --o-fill: var(--o-gray-light);
   --o-stroke: var(--o-fill);

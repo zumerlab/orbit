@@ -53,7 +53,7 @@ export const elements = [
   {
     name: 'o-progress',
     className: 'OrbitProgress',
-    description: 'A progress band over a background track that spans its ring\'s range. Place it directly in a ring.',
+    description: 'A progress band over a background track. Directly in a ring it spans the range of that ring. Anywhere else it is a gauge in a box of its own, 5em wide unless you size it, with its content as the label. With aria-label, aria-labelledby or title it is a progress bar to screen readers.',
     attributes: {
       ...common,
       variant: { type: "'stroke'", values: ['stroke'], description: 'Draw open lines colored by --o-stroke and --o-back-stroke instead of filled bands.' },
