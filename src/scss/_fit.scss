@@ -23,7 +23,7 @@
   gap: var(--o-layout-fit-gap, var(--o-fit-gap, 8px));
   overflow: auto;
   > * { flex: none; margin: 0; }
-  > [hidden] { display: none; }
+  > [hidden]:not([hidden="until-found" i]) { display: none; }
 }
 
 // Leave transform available to the author. Place the original boxes, so
@@ -72,6 +72,6 @@
       width: max-content;
     }
 
-    &[hidden] { display: none; }
+    &[hidden]:not([hidden="until-found" i]) { display: none; }
   }
 }

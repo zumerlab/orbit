@@ -20,6 +20,14 @@
   }
 }
 
+// hidden hides. The browser's own rule for the attribute loses to any display
+// a stylesheet sets, Orbit's included, so restate it for every box Orbit
+// styles. A hidden child also gives its slot on the ring to its siblings.
+// hidden="until-found" keeps its box, as it does in the browser.
+:where(.bigbang, .gravity-spot, #{$orbit-selector}, .satellite, .capsule, .vector, .side, o-arc, o-progress, [o-layout], [data-orbit-scene])[hidden]:not([hidden="until-found" i]) {
+  display: none;
+}
+
 // Arcs and progress are drawn on circles only, so they hide on a ring that is
 // stretched into an ellipse. A style query looks at the nearest ancestor, the
 // ring, which carries --o-ellipse-x/-y (inherited from the gravity spot).

@@ -6,6 +6,12 @@ export function orbitNumber(element) {
   return element.classList?.contains('orbit') ? null : undefined;
 }
 
+/**
+ * A hidden element has no box, so it takes no slot. hidden="until-found"
+ * keeps its box, as it does in the browser.
+ */
+export const HIDDEN = '[hidden]:not([hidden="until-found" i])';
+
 const WARNED = Symbol.for('zumer.orbit.warned.v1');
 
 /** Log a message once per element and key, so layout loops never flood the console. */

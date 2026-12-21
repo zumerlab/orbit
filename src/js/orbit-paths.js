@@ -1,4 +1,4 @@
-import { warnOnce } from './orbit-dom.js';
+import { HIDDEN, warnOnce } from './orbit-dom.js';
 import { setAttributeIfChanged, setLayoutProperty } from './orbit-layout.js';
 
 const layouts = new Set(['spiral', 'logarithmic', 'superellipse', 'fibonacci', 'torus', 'bezier', 'path']);
@@ -168,7 +168,7 @@ export function updatePaths(state, rings) {
       }
       continue;
     }
-    const marks = [...ring.querySelectorAll(':scope > .satellite:not(.at-center, .at-value)')];
+    const marks = [...ring.querySelectorAll(`:scope > .satellite:not(.at-center, .at-value, ${HIDDEN})`)];
     const key = JSON.stringify([layout, marks.length, ...parameters.map(name => ring.getAttribute(name))]);
     // Reuse measurements through camera, style and size changes. A reorder
     // can reuse the points too, but must assign them in the new DOM order.

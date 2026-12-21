@@ -1,6 +1,6 @@
 import { OrbitBase } from './orbit-base.js';
 import { cssNumber, setAttributeIfChanged, setLayoutProperty } from './orbit-layout.js';
-import { svgElement, warnOnce } from './orbit-dom.js';
+import { HIDDEN, svgElement, warnOnce } from './orbit-dom.js';
 
 const styles = `
   :host {
@@ -236,12 +236,13 @@ export class OrbitArc extends OrbitBase {
       }
     } else if (stacked || arcStacks) {
       // Each flush visits arcs in DOM order. Keep one running total per
-      // parent, skipping placed arcs and counting plain arcs by their slot.
-      // Only partial redraws or a manual update() need to measure a prefix.
+      // parent, skipping placed and hidden arcs and counting plain arcs by
+      // their slot. Only partial redraws or a manual update() need to measure
+      // a prefix.
       const stack = arcStacks?.get(this.parentNode);
       let offset = stack?.end ?? 0;
       for (let prev = this.previousElementSibling; prev && prev !== stack?.last; prev = prev.previousElementSibling) {
-        if (prev.localName !== 'o-arc' || prev.hasAttribute('start')) continue;
+        if (prev.localName !== 'o-arc' || prev.hasAttribute('start') || prev.matches(HIDDEN)) continue;
         const previousStyle = this.ownerDocument.defaultView.getComputedStyle(prev);
         if (prev.getAttribute('range') === 'auto') offset += prev._autoAngle || 0;
         else if (prev.hasAttribute('value')) {
@@ -251,7 +252,7 @@ export class OrbitArc extends OrbitBase {
         } else offset += cssNumber(prev, previousStyle.getPropertyValue('--o-angle'), 0, 'angle');
       }
       if (stacked) stackOffset = offset;
-      arcStacks?.set(this.parentNode, { last: this, end: offset + (slot ?? arcAngle) });
+      arcStacks?.set(this.parentNode, { last: this, end: offset + (this.matches(HIDDEN) ? 0 : slot ?? arcAngle) });
     }
     // How far a ripple grows past the band, so the canvas covers it.
     const reach = this.classList.contains('ripple') ? Math.max(1, this.readNumber(style, '--o-ripple-scale', 1.14)) : 1;
