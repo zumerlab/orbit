@@ -100,6 +100,12 @@ function configureScene(ring, modes, marks, compact) {
 
 const modes = new Set([...shapes, 'fit', 'force']);
 
+/** Is this a layout, or a list of them, that a lane inside a gravity spot takes? */
+export function laneLayout(value) {
+  const names = value.split(/\s+/);
+  return names.every(name => shapes.has(name)) || (names.length === 1 && modes.has(value));
+}
+
 export function releaseCube(ring) {
   ring.style.removeProperty('--o-layout-cube-side');
   for (const mark of ring.children) {

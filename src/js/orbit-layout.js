@@ -3,7 +3,7 @@
 // Shared across repeated classic-script loads and ESM/classic entrypoints.
 import { HIDDEN, composedClosest, orbitNumber, warnOnce } from './orbit-dom.js';
 import { registerProperties } from './orbit-properties.js';
-import { isScene, sceneChild, sceneModes, configureLayout, releaseScene, releaseCube } from './orbit-scenes.js';
+import { isScene, sceneChild, sceneModes, configureLayout, laneLayout, releaseScene, releaseCube } from './orbit-scenes.js';
 import { expandRepeats } from './orbit-repeat.js';
 import { boxIssues, checkCollisions } from './orbit-diagnostics.js';
 import { bindControls, releaseControls, syncControls } from './orbit-controls.js';
@@ -24,6 +24,8 @@ const OBSERVE = { subtree: true, childList: true, characterData: true, attribute
 const STRUCTURE = '.gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress, [o-repeat], [data-orbit-copy], ' +
   '[o-bind], [o-toggle], [o-link], [o-center], [o-aim], [o-camera], [o-layout]';
 const KINDS = '.satellite, .vector, .side, o-arc, o-progress';
+// On a container of its own, these three are plain CSS (see _fit.scss).
+const NATIVE = ['orbit', 'flex', 'grid'];
 
 function describe(element) {
   const classes = [...element.classList].slice(0, 3).map(name => '.' + name).join('');
@@ -34,7 +36,8 @@ function describe(element) {
 function diagnose(ring) {
   if (ring.hasAttribute('data-orbit-scene')) return false;
   const spot = ring.parentElement;
-  const universe = composedClosest(spot.parentElement, '.bigbang, .satellite');
+  // A spot at the top of a shadow root sits in its host.
+  const universe = composedClosest(spot.parentElement || spot.getRootNode().host, '.bigbang, .satellite');
   if (!universe) {
     warnOnce(spot, 'universe', 'A .gravity-spot is not inside a .bigbang, so it measures the viewport. ' +
       'Wrap it: <div class="bigbang"><div class="gravity-spot">…</div></div>.');
@@ -474,7 +477,15 @@ function discover(state) {
     if (!state.rings.has(ring)) state.resize.observe(ring);
   }
   for (const box of state.scope.querySelectorAll('[o-layout]:not(.gravity-spot > *)')) {
-    if (!isScene(box)) continue;
+    if (!isScene(box)) {
+      const layout = box.getAttribute('o-layout').trim();
+      if (!NATIVE.includes(layout)) {
+        warnOnce(box, 'layout:' + layout, `o-layout="${layout}" does nothing on ${describe(box)}. ` + (laneLayout(layout)
+          ? `It lays out a lane: <div class="gravity-spot"><div class="orbit" o-layout="${layout}">…</div></div>. `
+          : '') + 'A container on its own takes orbit, flex, grid, sphere, cube, helix, torus or cartesian.');
+      }
+      continue;
+    }
     nextRings.add(box);
     state.dirty.add(box);
     if (!state.rings.has(box)) state.resize.observe(box);
