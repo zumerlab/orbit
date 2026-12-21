@@ -901,11 +901,11 @@ The package is safe to import during server rendering. Import it in the browser 
 Unversioned URLs load the latest release. Use `@zumer/orbit@3` to stay on 3.x, or pin both files to the same exact version as shown here.
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css">
-<script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.4.0/dist/orbit.min.css">
+<script defer src="https://unpkg.com/@zumer/orbit@3.4.0/dist/orbit.min.js"></script>
 ```
 
-The script puts the API on `window.Orbit`. To load it as an ES module instead: `import { Orbit } from 'https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.mjs'`.
+The script puts the API on `window.Orbit`. To load it as an ES module instead: `import { Orbit } from 'https://unpkg.com/@zumer/orbit@3.4.0/dist/orbit.mjs'`.
 
 ## What is in the package
 
@@ -1414,8 +1414,8 @@ npm install @zumer/orbit@3
 For a CDN, replace both 2.x URLs. These two files pin the same release. If you host the files yourself, copy both from the same `dist/` directory.
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css">
-<script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.4.0/dist/orbit.min.css">
+<script defer src="https://unpkg.com/@zumer/orbit@3.4.0/dist/orbit.min.js"></script>
 ```
 
 ### Check your styles and attributes
@@ -6977,11 +6977,11 @@ import '@zumer/orbit'
 import '@zumer/orbit-kit'
 ```
 
-In plain HTML, load Orbit 3.0.0 before Orbit Kit 2.2.0.
+In plain HTML, load Orbit 3 before Orbit Kit 2.2.0.
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css">
-<script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.4.0/dist/orbit.min.css">
+<script defer src="https://unpkg.com/@zumer/orbit@3.4.0/dist/orbit.min.js"></script>
 <script type="module" src="https://unpkg.com/@zumer/orbit-kit@2.2.0/src/orbit-kit.js"></script>
 ```
 

@@ -54,9 +54,9 @@ body { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align
 <pre><code class="language-js">import '@zumer/orbit/style'
 import '@zumer/orbit'
 import '@zumer/orbit-kit'</code></pre>
-<p>In plain HTML, load Orbit 3.0.0 before Orbit Kit 2.2.0.</p>
-<pre><code class="language-html">&lt;link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css"&gt;
-&lt;script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"&gt;&lt;/script&gt;
+<p>In plain HTML, load Orbit 3 before Orbit Kit 2.2.0.</p>
+<pre><code class="language-html">&lt;link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.4.0/dist/orbit.min.css"&gt;
+&lt;script defer src="https://unpkg.com/@zumer/orbit@3.4.0/dist/orbit.min.js"&gt;&lt;/script&gt;
 &lt;script type="module" src="https://unpkg.com/@zumer/orbit-kit@2.2.0/src/orbit-kit.js"&gt;&lt;/script&gt;</code></pre>
 <p>The entry registers every component. To load only some, import their files: <code>import '@zumer/orbit-kit/o-gauge.js'</code>.</p>
 <p>Inside a shadow root (a card, a component of yours) the page's stylesheets do not reach the components. The kit adopts its own stylesheets into that root on its own. Orbit's stylesheet is yours to put there, as for any Orbit layout in shadow DOM: <code>root.adoptedStyleSheets = [orbitSheet]</code>, or a <code>&lt;link&gt;</code> inside the root.</p>

@@ -1,6 +1,8 @@
 // Copies the build into docs/ so the site on GitHub Pages runs the current
 // Orbit, and the kit from a sibling orbit-kit checkout when there is one.
 // Run after npm run compile: npm run docs:sync
+// With --orbit it copies the Orbit build alone. `npm version` uses it: a
+// release of Orbit does not change which kit the site shows.
 import { cp, mkdir, access } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +15,8 @@ for (const file of ['orbit.css', 'orbit.min.css', 'orbit-properties.css', 'orbit
   await cp(join(root, 'dist', file), join(docs, 'orbit', file));
 }
 console.log('docs/orbit ← dist');
+
+if (process.argv.includes('--orbit')) process.exit();
 
 const kit = join(root, '..', 'orbit-kit', 'src');
 try {
