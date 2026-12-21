@@ -71,7 +71,7 @@
           <div class="gravity-spot">
             <div class="orbit-4 guide"></div><div class="orbit-8 guide"></div>
             <div class="orbit-11 guide" id="satellite-ring"></div>
-            <div class="orbit-0"><div class="satellite at-center"><div class="capsule"><div class="center"><strong id="count-center">8</strong><span>satellites</span></div></div></div></div>
+            <div class="orbit-0"><div class="satellite at-center"><div class="center"><strong id="count-center">8</strong><span>satellites</span></div></div></div>
           </div>
         </div>
       </div>
@@ -96,7 +96,7 @@
           <div class="gravity-spot">
             <div class="orbit-10" style="--o-size-ratio:2"><o-arc value="100" style="--o-fill:#2c3c45;--o-stroke:none;--o-gap:0"></o-arc></div>
             <div class="orbit-10" id="arc-ring" style="--o-size-ratio:2"><o-arc id="arc-a" value="40" style="--o-fill:#8adbc7;--o-stroke:none;--o-gap:2"></o-arc><o-arc id="arc-b" value="25" style="--o-fill:#eda979;--o-stroke:none;--o-gap:2"></o-arc></div>
-            <div class="orbit-0"><div class="satellite at-center"><div class="capsule"><div class="center"><strong id="arc-center">65%</strong><span>total</span></div></div></div></div>
+            <div class="orbit-0"><div class="satellite at-center"><div class="center"><strong id="arc-center">65%</strong><span>total</span></div></div></div>
           </div>
         </div>
       </div>
@@ -114,7 +114,7 @@
         <div class="diagram bigbang" style="--demo-size:240px" id="progress-demo" role="img" aria-label="Progress: 63 percent">
           <div class="gravity-spot">
             <div class="orbit-10" style="--o-range:270deg;--o-from:225deg;--o-size-ratio:3"><o-progress id="progress-bar" value="63" shape="rounded" style="--o-fill:#8adbc7;--o-stroke:none;--o-back-fill:#2c3c45;--o-back-stroke:none"></o-progress></div>
-            <div class="orbit-0"><div class="satellite at-center"><div class="capsule"><div class="center"><strong id="progress-center">63%</strong><span>PROGRESS</span></div></div></div></div>
+            <div class="orbit-0"><div class="satellite at-center"><div class="center"><strong id="progress-center">63%</strong><span>PROGRESS</span></div></div></div>
           </div>
         </div>
       </div>
@@ -134,7 +134,7 @@
   let serial = 0;
   function layoutCode() {
     const items = Array.from(ring.children, item =>
-      `      <div class="satellite"><div class="capsule">${item.textContent}</div></div>`
+      `      <div class="satellite">${item.textContent}</div>`
     );
     $('layout-code').textContent = `<div class="bigbang" style="width: ${$('diameter').value}px; max-width: 100%">
   <div class="gravity-spot">
