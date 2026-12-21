@@ -147,7 +147,7 @@ Inside it, a `.gravity-spot` is the center. Its gravity reaches as far as the sh
     <div class="orbit-4"></div>
     <div class="orbit-5"></div>
     <div class="orbit-6 half">
-      <div class="satellite angle-90"><div class="capsule tag">orbit-6</div></div>
+      <div class="satellite angle-90"><div class="tag">orbit-6</div></div>
     </div>
     <div class="orbit-7"></div>
     <div class="orbit-8"></div>
@@ -155,7 +155,7 @@ Inside it, a `.gravity-spot` is the center. Its gravity reaches as far as the sh
     <div class="orbit-10"></div>
     <div class="orbit-11"></div>
     <div class="orbit-12 edge">
-      <div class="satellite angle-90"><div class="capsule tag">orbit-12</div></div>
+      <div class="satellite angle-90"><div class="tag">orbit-12</div></div>
     </div>
   </div>
 </div>
@@ -195,22 +195,22 @@ Every element on a ring is **one lane thick**. A satellite on `orbit-8` is a cir
 <div class="bigbang">
   <div class="gravity-spot">
     <div class="orbit-3">
-      <div class="satellite"><div class="capsule">1</div></div>
-      <div class="satellite"><div class="capsule">1</div></div>
-      <div class="satellite"><div class="capsule">1</div></div>
+      <div class="satellite">1</div>
+      <div class="satellite">1</div>
+      <div class="satellite">1</div>
     </div>
     <div class="orbit-7" style="--o-size-ratio: 2">
-      <div class="satellite"><div class="capsule">2</div></div>
-      <div class="satellite"><div class="capsule">2</div></div>
-      <div class="satellite"><div class="capsule">2</div></div>
-      <div class="satellite"><div class="capsule">2</div></div>
+      <div class="satellite">2</div>
+      <div class="satellite">2</div>
+      <div class="satellite">2</div>
+      <div class="satellite">2</div>
     </div>
     <div class="orbit-10" style="--o-size-ratio: 3">
-      <div class="satellite"><div class="capsule">3</div></div>
-      <div class="satellite"><div class="capsule">3</div></div>
-      <div class="satellite"><div class="capsule">3</div></div>
-      <div class="satellite"><div class="capsule">3</div></div>
-      <div class="satellite"><div class="capsule">3</div></div>
+      <div class="satellite">3</div>
+      <div class="satellite">3</div>
+      <div class="satellite">3</div>
+      <div class="satellite">3</div>
+      <div class="satellite">3</div>
     </div>
   </div>
 </div>
@@ -254,7 +254,7 @@ Because every ring, satellite and band is a fraction of the universe, a layout s
         <div class="satellite"></div>
       </div>
       <div class="orbit-0" style="--o-size-ratio: 6">
-        <div class="satellite at-center"><div class="capsule readout"><strong>64</strong></div></div>
+        <div class="satellite at-center"><div class="readout"><strong>64</strong></div></div>
       </div>
     </div>
   </div>
@@ -364,7 +364,7 @@ Angles start at the top and grow clockwise. `--o-range` is how much of the circl
       <div class="vector"></div><div class="vector"></div><div class="vector"></div>
     </div>
     <div class="orbit-0" style="--o-size-ratio: 8">
-      <div class="satellite at-center"><div class="capsule readout"><strong>240°</strong><span>from 240°</span></div></div>
+      <div class="satellite at-center"><div class="readout"><strong>240°</strong><span>from 240°</span></div></div>
     </div>
   </div>
 </div>
@@ -391,12 +391,12 @@ Each satellite also knows where it sits: `--o-dir-x` and `--o-dir-y` are its dir
 <div class="bigbang">
   <div class="gravity-spot">
     <div class="orbit-8" style="--o-size-ratio: 1.5">
-      <div class="satellite"><div class="capsule"><span class="dot"></span><span class="label">Mercury</span></div></div>
-      <div class="satellite"><div class="capsule"><span class="dot"></span><span class="label">Venus</span></div></div>
-      <div class="satellite"><div class="capsule"><span class="dot"></span><span class="label">Earth</span></div></div>
-      <div class="satellite"><div class="capsule"><span class="dot"></span><span class="label">Mars</span></div></div>
-      <div class="satellite"><div class="capsule"><span class="dot"></span><span class="label">Jupiter</span></div></div>
-      <div class="satellite"><div class="capsule"><span class="dot"></span><span class="label">Saturn</span></div></div>
+      <div class="satellite"><span class="dot"></span><span class="label">Mercury</span></div>
+      <div class="satellite"><span class="dot"></span><span class="label">Venus</span></div>
+      <div class="satellite"><span class="dot"></span><span class="label">Earth</span></div>
+      <div class="satellite"><span class="dot"></span><span class="label">Mars</span></div>
+      <div class="satellite"><span class="dot"></span><span class="label">Jupiter</span></div>
+      <div class="satellite"><span class="dot"></span><span class="label">Saturn</span></div>
     </div>
   </div>
 </div>
@@ -405,7 +405,6 @@ Each satellite also knows where it sits: `--o-dir-x` and `--o-dir-y` are its dir
 
 ```css
 .orbit-8 { border: 1px dashed var(--line); }
-.capsule { aspect-ratio: 1; }
 .dot {
   width: 100%;
   aspect-ratio: 1;
