@@ -63,12 +63,12 @@ Try adding a fifth link. Edits stay in this browser. Use **Share** to copy a lin
 
 ## Build a progress ring
 
-Use explicit rings when you need to choose a radius or draw an arc. This progress ring sits on the tenth of twelve lanes. Change `orbit-10` to `orbit-6` to move the ring halfway between the center and the edge.
+Give the upload band and its label separate rings. The band sits on `.orbit-10`, ten lanes from the center. Change it to `.orbit-6` to move the band halfway from the center to the twelfth orbit. The label stays at the center.
 
-- `.bigbang` The universe. Its box is the only size you set.
-- `.gravity-spot` The center. Its gravity reaches the edge of the universe.
-- `.orbit-1` … `.orbit-12` Twelve lanes from the center out to that edge.
-- `.satellite` Travels a lane. Orbit spreads them around it and keeps your content upright.
+- `.bigbang` The universe gives the rings their scale.
+- `.gravity-spot` All the rings in this example share this center.
+- `.orbit-10` The progress band follows the tenth orbit.
+- `.satellite` A satellite on `.orbit-0` holds the percentage.
 
 ```html
 <div class="bigbang">
@@ -112,33 +112,27 @@ document.querySelector('input').addEventListener('input', (e) => {
 });
 ```
 
-Move the slider to update the ring and its label. Both scale with the size of the universe.
+Move the slider to update the band and its label. Change the size of the preview to see how both follow the universe.
 
 ## Why Orbit
 
-Orbit is not a chart library. It is a third layout mode, next to Flexbox and Grid, for placing real HTML around a center.
-
-### What makes it different
-
-Chart libraries draw on a canvas or in SVG. Orbit places real buttons, links and inputs: they work with the keyboard, a screen reader reads them and ordinary CSS styles them. Doing that by hand takes trigonometry, transforms and a layout that does not break on a narrow screen. That is the part nobody wants to write.
+A button on a radial menu is still a button. You can style it with CSS, reach it with the keyboard and listen for a click. Orbit calculates where it goes as the menu changes size.
 
 ### New since 3.4
 
-These changes bring Orbit closer to that idea.
+- **Gauges** Use [`<o-progress>` on its own](https://zumerlab.com/orbit/reference/progress.html#alone) for one value. To move a needle and a band together, give their gravity spot a shared `--o-progress`.
+- **Native controls** Set `o-bind="meter:value"` on a range input to update a gauge with `id="meter"`.
+- **DOM updates** Orbit measures replacement elements when htmx, Turbo or LiveView updates a layout.
+- **Diagnostics** Check the console for `[orbit]` messages about misplaced elements or invalid bindings.
 
-- **Less structure** A gauge is one tag, `<o-progress>`. A whole dial follows one value. The smallest explicit structure went from five nested levels to three.
-- **Less JavaScript for you** `o-bind` now connects a native control, such as a slider, to the value of a gauge. You write no code.
-- **More reliable** A review found real bugs in geometry, inheritance and measurement. They are fixed and covered by tests. A layout also comes back by itself when htmx, Turbo or LiveView rewrite the DOM.
-- **It explains itself** Common mistakes show up in the console, with the fix.
+Upgrading from 3.4? Check the [four changes that can affect existing layouts](https://zumerlab.com/orbit/migrating.html#from-3-4).
 
-### What it is for
-
-All of these already have working examples on this site.
+### Examples by use
 
 - **Instruments and dashboards** [Gauges](https://zumerlab.com/orbit/examples/index.html#gauges), [progress rings](https://zumerlab.com/orbit/examples/index.html#01-minimal-gauge) and [status](https://zumerlab.com/orbit/examples/index.html#layered-status-rings); [energy](https://zumerlab.com/orbit/examples/index.html#solar-power), [sleep](https://zumerlab.com/orbit/examples/index.html#sleep) and [telemetry](https://zumerlab.com/orbit/examples/index.html#telemetry).
 - **Controls** [Knobs](https://zumerlab.com/orbit/examples/index.html#05-knob), [radial menus](https://zumerlab.com/orbit/examples/index.html#03-radial-menu), [time pickers](https://zumerlab.com/orbit/kit/time-picker.html) and [color pickers](https://zumerlab.com/orbit/kit/color-wheel.html).
-- **Time and cycles** [Clocks](https://zumerlab.com/orbit/examples/index.html#clocks) and [calendars](https://zumerlab.com/orbit/examples/index.html#circular-year-calendar). A cycle is easier to understand when it is drawn as a cycle.
-- **Light charts** [Donut](https://zumerlab.com/orbit/examples/index.html#donut-chart), [sunburst](https://zumerlab.com/orbit/examples/index.html#sunburst-chart) and [radar](https://zumerlab.com/orbit/kit/radar-chart.html), when there are few values and you want real, accessible text.
+- **Time and cycles** [Clocks](https://zumerlab.com/orbit/examples/index.html#clocks) and [calendars](https://zumerlab.com/orbit/examples/index.html#circular-year-calendar).
+- **Charts** [Donut](https://zumerlab.com/orbit/examples/index.html#donut-chart), [sunburst](https://zumerlab.com/orbit/examples/index.html#sunburst-chart) and [radar](https://zumerlab.com/orbit/kit/radar-chart.html).
 - **Diagrams** [Molecules](https://zumerlab.com/orbit/examples/index.html#molecular-models), [a solar system](https://zumerlab.com/orbit/examples/index.html#solar-system) and [team maps](https://zumerlab.com/orbit/examples/index.html#07-satellites).
 - **3D scenes in HTML** [Spheres](https://zumerlab.com/orbit/examples/index.html#wireframe), [helices](https://zumerlab.com/orbit/examples/index.html#filament) and [choreographies](https://zumerlab.com/orbit/examples/index.html#swarm), without WebGL and with elements you can click.
 
@@ -158,13 +152,17 @@ Source: https://zumerlab.com/orbit/universe.html
 
 # How Orbit thinks
 
-Every Orbit layout is a tiny universe. Once the four words in this page click, the rest of Orbit is details.
+In Orbit, a `.bigbang` defines a universe. A `.gravity-spot` gives its orbits a common center. Each satellite carries a piece of HTML, such as a link, an image or a label.
 
-## The universe
+Use rings to choose how far each item sits from the center. For a single circle of links, put [`o-layout="orbit"` on their parent](https://zumerlab.com/orbit/layouts.html).
 
-A `.bigbang` is the universe: the space your layout lives in. It is square by default, as wide as its parent, and a parent with a height keeps it from growing taller. Its box is the only size you ever set.
+## The universe and its center
 
-Inside it, a `.gravity-spot` is the center. Its gravity reaches as far as the shorter side of the universe, and that reach is split into 12 lanes. `orbit-12` touches the edge, `orbit-6` is halfway, `orbit-1` hugs the center.
+The `.bigbang` fills its parent’s width. It starts out square. If the parent has a smaller, definite height, the universe fits that height.
+
+Put a `.gravity-spot` inside the universe. Its reach, `--o-force`, sets the *diameter* of the twelfth orbit. By default, that diameter matches the shorter side of the universe.
+
+Orbit divides the distance from the center to this ring into 12 equal lanes. Look for the two solid circles. The radius of `.orbit-6` is half the radius of `.orbit-12`.
 
 ```html
 <div class="bigbang">
@@ -175,7 +173,7 @@ Inside it, a `.gravity-spot` is the center. Its gravity reaches as far as the sh
     <div class="orbit-4"></div>
     <div class="orbit-5"></div>
     <div class="orbit-6 half">
-      <div class="satellite angle-90"><div class="tag">orbit-6</div></div>
+      <div class="satellite angle-90 inner-orbit"><div class="tag">orbit-6</div></div>
     </div>
     <div class="orbit-7"></div>
     <div class="orbit-8"></div>
@@ -183,7 +181,7 @@ Inside it, a `.gravity-spot` is the center. Its gravity reaches as far as the sh
     <div class="orbit-10"></div>
     <div class="orbit-11"></div>
     <div class="orbit-12 edge">
-      <div class="satellite angle-90"><div class="tag">orbit-12</div></div>
+      <div class="satellite angle-90 inner-orbit"><div class="tag">orbit-12</div></div>
     </div>
   </div>
 </div>
@@ -202,7 +200,8 @@ Inside it, a `.gravity-spot` is the center. Its gravity reaches as far as the sh
   border: 1.5px solid var(--accent);
 }
 .tag {
-  padding: 2px 7px;
+  padding: 2px 6px;
+  translate: -50% 0;
   border-radius: 6px;
   background: var(--bg);
   color: var(--accent);
@@ -211,34 +210,27 @@ Inside it, a `.gravity-spot` is the center. Its gravity reaches as far as the sh
 }
 ```
 
-The light area is the universe. The preview is wider than it is tall, so the shorter side, 300px, sets the reach. There is also `orbit-0`, the center itself, and `orbit-13` to `orbit-24` past the edge, for things that should stick out.
+In a universe 300 px across, `.orbit-12` has a radius of 150 px. Each lane spans 12.5 px, so `.orbit-6` has a radius of 75 px. The dashed circles show the other lanes.
 
-## Things on the lanes
+Use `.orbit-0` for the center. Rings numbered 13 through 24 extend beyond the twelfth orbit.
 
-Rings hold things. A `.satellite` carries your content; Orbit spreads all the satellites of a ring evenly around it, and the content stays upright wherever it ends up. A `.capsule` inside is the part you turn, when you want to.
+## Satellite size and position
 
-Every element on a ring is **one lane thick**. A satellite on `orbit-8` is a circle one lane across. To make things bigger or smaller, set `--o-size-ratio`, counted in lanes, on the element, on its ring or on the whole `.gravity-spot`:
+A ring places its satellites at equal angles by default. Their content stays upright. A [`.capsule`](https://zumerlab.com/orbit/reference/capsule.html#optional) lets you rotate the content or stack several layers inside a satellite.
+
+The ring number controls distance from the center. `--o-size-ratio` controls the satellite’s diameter in lanes. The numbers inside these satellites show the initial ratios. Try changing the middle ring from `.orbit-7` to `.orbit-6`. Its satellites keep their size.
 
 ```html
 <div class="bigbang">
   <div class="gravity-spot">
     <div class="orbit-3">
-      <div class="satellite">1</div>
-      <div class="satellite">1</div>
-      <div class="satellite">1</div>
+      <div class="satellite" o-repeat="3">1</div>
     </div>
     <div class="orbit-7" style="--o-size-ratio: 2">
-      <div class="satellite">2</div>
-      <div class="satellite">2</div>
-      <div class="satellite">2</div>
-      <div class="satellite">2</div>
+      <div class="satellite" o-repeat="4">2</div>
     </div>
     <div class="orbit-10" style="--o-size-ratio: 3">
-      <div class="satellite">3</div>
-      <div class="satellite">3</div>
-      <div class="satellite">3</div>
-      <div class="satellite">3</div>
-      <div class="satellite">3</div>
+      <div class="satellite" o-repeat="5">3</div>
     </div>
   </div>
 </div>
@@ -255,16 +247,13 @@ Every element on a ring is **one lane thick**. A satellite on `orbit-8` is a cir
   color: var(--bg);
   font: 600 12px/1 var(--font);
 }
-/* The number is the thickness, in lanes. */
-.orbit-7 .satellite { font-size: 14px; }
-.orbit-10 .satellite { font-size: 18px; }
 ```
 
-An element on `orbit-N` reaches half its thickness past lane N, so a band two lanes thick on `orbit-11` ends exactly at the edge.
+A satellite straddles its ring. A satellite two lanes across on `.orbit-11` reaches from lane 10 to lane 12. The same ratio controls the thickness of a band and the length of a vector. Use CSS `height` to change the thickness of a vector or side.
 
-## One box, any size
+## Resizing a universe
 
-Because every ring, satellite and band is a fraction of the universe, a layout scales as one piece. You do not write breakpoints for it, and you do not call anything. Drag the corner of the dotted box:
+Drag the corner of the dashed box or change its width in the CSS editor. The rings, dots and progress band scale with the shorter side of the box.
 
 ```html
 <div class="box">
@@ -274,12 +263,7 @@ Because every ring, satellite and band is a fraction of the universe, a layout s
         <o-progress value="64" shape="rounded"></o-progress>
       </div>
       <div class="orbit-6" style="--o-size-ratio: 2">
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
+        <div class="satellite" o-repeat="6"></div>
       </div>
       <div class="orbit-0" style="--o-size-ratio: 6">
         <div class="satellite at-center"><div class="readout"><strong>64</strong></div></div>
@@ -311,11 +295,11 @@ o-progress {
 }
 ```
 
-If you need a fixed size instead, give the reach a length on the `.gravity-spot`: `--o-force: 400px`.
+To keep the twelfth orbit at a fixed diameter, set `--o-force: 400px` on the gravity spot. In a smaller box, that orbit will extend beyond the edges.
 
-## Universes inside universes
+## A planet with its own moons
 
-A satellite is a universe too. Put a `.gravity-spot` inside one and its reach is the satellite's edge, like a moon system around a planet. Every `.gravity-spot` starts from the defaults, so the inner system does not inherit sizes or angles from the outer one.
+A satellite can also be a universe. Place a `.gravity-spot` inside the satellite to give its moons a center. The inner rings now take their size from the satellite.
 
 ```html
 <div class="bigbang">
@@ -364,16 +348,18 @@ A satellite is a universe too. Put a `.gravity-spot` inside one and its reach is
 .planet { background: var(--accent); }
 .moon { background: var(--muted); }
 /* Turning a ring turns everything on it, inner systems included. */
-.path { animation: turn 40s linear infinite; }
-.moons { animation: turn 6s linear infinite; }
+@media (prefers-reduced-motion: no-preference) {
+  .path { animation: turn 40s linear infinite; }
+  .moons { animation: turn 6s linear infinite; }
+}
 @keyframes turn { to { rotate: 1turn; } }
 ```
 
-Each planet is a satellite of the sun's `orbit-8`, five lanes thick. Inside it, a whole new system: the planet in its center and its moons on its own `orbit-10`, measured against the planet's satellite, not against the page.
+Both planets sit on the Sun’s eighth orbit. Each planet occupies a satellite five lanes across. Inside that satellite, the moons follow their own tenth orbit. Change the outer ring’s `--o-size-ratio` to resize both planetary systems without moving their centers.
 
-## Angles
+## Starting angle and range
 
-Angles start at the top and grow clockwise. `--o-range` is how much of the circle a ring uses and `--o-from` where it starts. A speedometer is a ring that uses 240° and starts at 240°, so its gap sits at the bottom:
+Angles start at the top and increase clockwise. Set `--o-from` to choose the starting angle and `--o-range` to choose how far the ring sweeps. This speedometer starts at 240° and sweeps through 240°, leaving a 120° gap at the bottom.
 
 ```html
 <div class="bigbang">
@@ -387,9 +373,7 @@ Angles start at the top and grow clockwise. `--o-range` is how much of the circl
       <o-arc class="bad"></o-arc>
     </div>
     <div class="orbit-8 fit-range" style="--o-range: 240deg; --o-from: 240deg">
-      <div class="vector"></div><div class="vector"></div><div class="vector"></div>
-      <div class="vector"></div><div class="vector"></div><div class="vector"></div>
-      <div class="vector"></div><div class="vector"></div><div class="vector"></div>
+      <div class="vector" o-repeat="9"></div>
     </div>
     <div class="orbit-0" style="--o-size-ratio: 8">
       <div class="satellite at-center"><div class="readout"><strong>240°</strong><span>from 240°</span></div></div>
@@ -399,7 +383,8 @@ Angles start at the top and grow clockwise. `--o-range` is how much of the circl
 ```
 
 ```css
-/* The full circle, for reference: the unused 120° is the gap. */
+.bigbang { overflow: clip; }
+/* The dashed circle shows the 120° gap. */
 .whole { border: 1px dashed var(--line); }
 o-arc { --o-gap: 3; --o-stroke: none; }
 .ok { --o-fill: var(--accent); }
@@ -409,26 +394,26 @@ o-arc { --o-gap: 3; --o-stroke: none; }
 .readout strong { font-size: 30px; }
 ```
 
-Without `value`, sibling arcs share the ring equally. `fit-range` puts the first and last tick on the two ends of the range instead of leaving a step at the end. Classes like `range-240`, `from-240` and `ccw` cover the usual values.
+With no `value` attributes, the five arcs share the sweep equally. The `fit-range` class places the first and last ticks at the endpoints. Remove it to see where the last tick moves.
 
-## Which way is out
+## Labels outside an orbit
 
-Each satellite also knows where it sits: `--o-dir-x` and `--o-dir-y` are its direction from the center, from `-1` to `1` (`y` grows down). Use them to hang labels outward, here above the satellites of the upper half and below the rest:
+Put `.outward-y` on a label to keep it above a satellite in the upper half of the orbit and below it in the lower half. Turn the ring and watch Mercury cross the horizontal axis.
 
 ```html
 <div class="bigbang">
   <div class="gravity-spot">
-    <div class="orbit-8" style="--o-size-ratio: 1.5">
-      <div class="satellite"><span class="dot"></span><span class="label">Mercury</span></div>
-      <div class="satellite"><span class="dot"></span><span class="label">Venus</span></div>
-      <div class="satellite"><span class="dot"></span><span class="label">Earth</span></div>
-      <div class="satellite"><span class="dot"></span><span class="label">Mars</span></div>
-      <div class="satellite"><span class="dot"></span><span class="label">Jupiter</span></div>
-      <div class="satellite"><span class="dot"></span><span class="label">Saturn</span></div>
+    <div class="orbit-8" id="planets" style="--o-size-ratio: 1.5">
+      <div class="satellite"><span class="dot"></span><span class="outward-y">Mercury</span></div>
+      <div class="satellite"><span class="dot"></span><span class="outward-y">Venus</span></div>
+      <div class="satellite"><span class="dot"></span><span class="outward-y">Earth</span></div>
+      <div class="satellite"><span class="dot"></span><span class="outward-y">Mars</span></div>
+      <div class="satellite"><span class="dot"></span><span class="outward-y">Jupiter</span></div>
+      <div class="satellite"><span class="dot"></span><span class="outward-y">Saturn</span></div>
     </div>
   </div>
 </div>
-<label class="controls">Turn the ring <input type="range" min="0" max="360" value="0"> <output>0°</output></label>
+<label class="controls">Turn the ring <input type="range" min="0" max="360" value="0" o-bind="planets:--o-from"> <output>0°</output></label>
 ```
 
 ```css
@@ -439,53 +424,50 @@ Each satellite also knows where it sits: `--o-dir-x` and `--o-dir-y` are its dir
   border-radius: 50%;
   background: var(--accent);
 }
-.label {
-  /* -1 in the upper half, 1 in the lower half */
-  --side: clamp(-1, var(--o-dir-y) * 1000, 1);
-  position: absolute;
-  left: 50%;
-  top: calc(50% + var(--side) * (50% + 4px));
-  translate: -50% calc((var(--side) - 1) * 50%);
-  font-size: 13px;
-  white-space: nowrap;
+body {
+  display: grid;
+  height: 100vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 8px;
+  gap: 10px;
 }
-.controls {
-  position: fixed;
-  left: 16px;
-  bottom: 14px;
-}
+.bigbang { height: 100%; aspect-ratio: auto; }
+.outward-y { font-size: 13px; }
+.controls { justify-content: center; gap: 8px; }
+.controls input { width: min(36vw, 130px); }
+.controls output { min-width: 4ch; }
 ```
 
 ```js
-// Move the ring's start angle: labels switch sides as they cross the middle.
-const ring = document.querySelector('.orbit-8');
+// Orbit rotates the ring. Show the angle next to the slider.
 const input = document.querySelector('input');
 input.addEventListener('input', () => {
-  ring.style.setProperty('--o-from', input.value + 'deg');
   document.querySelector('output').value = input.value + '°';
 });
 ```
 
-This is common enough to have a class: [`.outward-y`](https://zumerlab.com/orbit/reference/satellite.html#outward) does the same, and `.outward` follows the direction all the way round.
+Try [`.outward`](https://zumerlab.com/orbit/reference/satellite.html#outward) to place each label along the line from the center through its satellite. For custom placement, `--o-dir-x` and `--o-dir-y` give the horizontal and vertical components of that direction. Each ranges from −1 to 1. Positive Y points down.
 
-## The whole map
+## How the pieces fit
 
 ```
-.bigbang                          the universe: its box sets the size
-└── .gravity-spot                 the center; reaches the shorter side
-    ├── .orbit-N                  a lane, N twelfths of the way out
-    │   ├── .satellite            your content (a .capsule inside is optional)
-    │   ├── .vector · .side       rays and chords
-    │   └── <o-arc> · <o-progress>
-    └── .orbit-M …
+.bigbang
+└── .gravity-spot
+    └── .orbit-N
+        ├── .satellite
+        ├── .vector
+        ├── .side
+        ├── <o-arc>
+        └── <o-progress>
 ```
 
-- Rings are direct children of a `.gravity-spot`, never of another ring.
-- A ring holds only `.satellite`, `.vector`, `.side`, `<o-arc>` and `<o-progress>`.
-- Content goes in a `.satellite`. A [`.capsule`](https://zumerlab.com/orbit/reference/capsule.html#optional) inside is optional: it is the part you turn. Centered content goes in `.orbit-0 > .satellite.at-center`.
-- For a flat system, one element can be both: `<div class="bigbang gravity-spot">`.
+A gravity spot can hold several rings. Each ring must be a direct child of its gravity spot. For a flat layout, one element can be both the universe and its center with `class="bigbang gravity-spot"`.
 
-Add `dev-orbit` to the `.bigbang` while you build: it draws the lanes, outlines anything in the wrong place and explains it in the console. With `orbit-dev.js` loaded, the structure of the whole page is checked without the class. More in [Visual aids](https://zumerlab.com/orbit/craft/visual-aids.html).
+- Place HTML in a [satellite](https://zumerlab.com/orbit/reference/satellite.html). For a central label, use `.orbit-0 > .satellite.at-center`.
+- Use [vectors](https://zumerlab.com/orbit/reference/vector.html) for ticks and needles, and [sides](https://zumerlab.com/orbit/reference/side.html) to connect neighboring positions.
+- Use [arcs](https://zumerlab.com/orbit/reference/arc.html) for segments or curved text and [progress bands](https://zumerlab.com/orbit/reference/progress.html) for a value on a scale.
+
+Add `dev-orbit` to the universe to see the rings and check the browser console for misplaced elements. The [development build](https://zumerlab.com/orbit/craft/visual-aids.html) also checks the structure across the page.
 
 ---
 
@@ -493,9 +475,9 @@ Source: https://zumerlab.com/orbit/layouts.html
 
 # Flexbox, Grid and Orbit
 
-A line shows order. A grid aligns rows and columns. A circle shows why Sunday and Monday are neighbors.
+In a weekly schedule, the last day of one week leads into the first day of the next. A circle puts Sunday and Monday next to each other.
 
-Pick a few days and switch layouts. The same seven checkboxes stay in the page. Open **HTML** to see the one attribute that changes.
+Select a few days, then switch between Flexbox, Grid and Orbit. The seven checkboxes keep their values. Open **HTML** to see which attribute changes.
 
 ```html
 <main class="stage">
@@ -904,9 +886,9 @@ Source: https://zumerlab.com/orbit/install.html
 
 # Install
 
-Orbit is two files: a stylesheet and a small runtime. Load both. The CSS does the geometry and the look; the runtime registers `<o-arc>` and `<o-progress>`, numbers the rings and keeps everything drawn as your layout changes.
+Load the Orbit stylesheet and JavaScript runtime together. CSS positions the rings and satellites. The runtime measures layouts, connects controls and draws `<o-arc>` and `<o-progress>`.
 
-Already using Orbit? See the upgrade steps for [2.x](https://zumerlab.com/orbit/migrating.html#from-2-x) or [1.x](https://zumerlab.com/orbit/migrating.html#from-1-x).
+For an existing project, see the upgrade notes for [3.4](https://zumerlab.com/orbit/migrating.html#from-3-4), [2.x](https://zumerlab.com/orbit/migrating.html#from-2-x) or [1.x](https://zumerlab.com/orbit/migrating.html#from-1-x).
 
 ## From npm
 
@@ -914,7 +896,7 @@ Already using Orbit? See the upgrade steps for [2.x](https://zumerlab.com/orbit/
 npm install @zumer/orbit
 ```
 
-Then, in the entry file of your app:
+Import both files in your browser entry point.
 
 ```js
 import '@zumer/orbit/style';
@@ -936,7 +918,7 @@ The script puts the API on `window.Orbit`. To load it as an ES module instead: `
 
 ## What is in the package
 
-Everything lives in `dist/`. You can [browse it on unpkg](https://unpkg.com/browse/@zumer/orbit/dist/).
+Browse the compiled files in [dist/ on unpkg](https://unpkg.com/@zumer/orbit@3.7.0/dist/).
 
 | File | Import as | What it is |
 | `orbit.css`, `orbit.min.css` | `@zumer/orbit/style` | The stylesheet: geometry, reset, default theme, `theme-cyan`, the color palette and `dev-orbit`. About 19 kB gzipped when minified. |
@@ -950,7 +932,7 @@ Everything lives in `dist/`. You can [browse it on unpkg](https://unpkg.com/brow
 | `custom-elements.json` | `@zumer/orbit/custom-elements.json` | A [Custom Elements Manifest](https://custom-elements-manifest.open-wc.org/) for tools that read one. |
 | `vscode.html-custom-data.json` | `@zumer/orbit/vscode.html-custom-data.json` | Attribute completion for VS Code. |
 
-To get that completion, add this to `.vscode/settings.json`:
+To enable Orbit completions in VS Code, add the following entry to `.vscode/settings.json`.
 
 ```json
 { "html.customData": ["./node_modules/@zumer/orbit/dist/vscode.html-custom-data.json"] }
@@ -958,7 +940,7 @@ To get that completion, add this to `.vscode/settings.json`:
 
 ## Try it
 
-A layout is a `.bigbang` with a `.gravity-spot` inside, and rings inside that. This one is a ring of eight satellites around a label. Edit it here, or press *Copy page* and save it as `index.html`. The copy loads the same Orbit build as this site. It can include features ahead of the latest npm release.
+This example uses two orbits to place eight satellites around a central label. For a single group of links, try [`o-layout="orbit"`](https://zumerlab.com/orbit/layouts.html) on their parent. To run this example locally, choose **Copy page** and save it as `index.html`. The copy uses the build on this site, which may include changes awaiting an npm release.
 
 ```html
 <div class="bigbang">
@@ -1018,7 +1000,7 @@ Orbit explains common mistakes in the browser console, in messages that start wi
 | A control that does nothing, and the console quotes its `o-bind` | The reference is not `id:name`, the ID is not in the page, or the name cannot be written there. | Follow the message. A control writes an `o-*` attribute, a `--o-*` property, or the `value` or `max` of an arc or a progress band. See [Controls](https://zumerlab.com/orbit/craft/declarative.html#controls). |
 | A camera that ignores `o-yaw` or `o-pitch` | The value is not an angle. | Use degrees or a CSS angle: `20`, `20deg` or `.05turn`. |
 | Curved text cut off | The text is longer than its arc. | Shorten it, widen `--o-range`, use `range="auto"`, or `fit-range`. |
-| Everything thin | Elements are one lane thick. | Raise `--o-size-ratio` on the ring or the system. |
+| Small satellites or thin bands | The default size ratio is 1. | Raise `--o-size-ratio` on the ring or the system. |
 | An arc that ignores clicks | Arcs are decorative by default. | Add `interactive`, and `hit-width` for a bigger target. |
 | The console says *o-layout="…" does nothing on …* | A lane layout such as `ring`, `list` or `spiral` is on a container outside a `.gravity-spot`, or the name is misspelt. | Put it on a ring, or use `orbit`, `flex`, `grid` or a scene layout on the container. See [Declarative layouts](https://zumerlab.com/orbit/craft/declarative.html). |
 | A class such as `range-400`, `from-400` or `angle-400` that changes nothing | The three scales go from 0 to 360, and a class above that has no rule. | Use a number from 0 to 360. With `dev-orbit` or the development build, the console names the class. |
@@ -1048,11 +1030,11 @@ Source: https://zumerlab.com/orbit/guide.html
 
 # Build a knob
 
-A volume knob: a ring of ticks, a band that shows the level, a body with a dot that turns, and the number under it. On the way you meet every piece of Orbit. Each step below is live: open its code and change it.
+Build a volume knob that responds to a drag, the mouse wheel and the keyboard. Each example adds a part of the control. Open the HTML or CSS tab to change it.
 
 ## 1. Make a universe
 
-Everything starts with a [`.bigbang`](https://zumerlab.com/orbit/reference/bigbang.html). It is the space the knob lives in, and its box is the only size you set: the knob will be as big as this box. Here it is 260px wide and square by default. It is invisible; the dashed outline is only there so you can see it.
+The [`.bigbang`](https://zumerlab.com/orbit/reference/bigbang.html) is the knob’s universe. Give it a width of 260 px and it forms a square. The dashed outline shows its bounds.
 
 ```html
 <div class="bigbang knob"></div>
@@ -1063,7 +1045,7 @@ body {
   display: grid;
   place-items: center;
 }
-/* The only size you set. */
+/* Set the width of the knob’s universe. */
 .knob {
   width: 260px;
   outline: 1px dashed var(--faint);
@@ -1072,7 +1054,7 @@ body {
 
 ## 2. Give it a center
 
-A [`.gravity-spot`](https://zumerlab.com/orbit/reference/gravity-spot.html) is the center of the system. Its gravity reaches the shorter side of the universe, and that reach is split into 12 lanes: the rings you will place things on. It is invisible too. The circle drawn here is its reach, `--o-force`.
+Place a [`.gravity-spot`](https://zumerlab.com/orbit/reference/gravity-spot.html) at the center of the universe. The circle shows the reach of its gravity. Here `--o-force` gives that circle a diameter of 260 px.
 
 ```html
 <div class="bigbang knob">
@@ -1105,7 +1087,7 @@ body {
 
 ## 3. Draw the orbits
 
-[Rings](https://zumerlab.com/orbit/reference/orbit.html) go straight inside the gravity spot. `orbit-N` sits N lanes from the center: `orbit-6` halfway, `orbit-12` at the edge. The knob needs three: `orbit-11` for the ticks, `orbit-10` for the band, and `orbit-0`, the center itself, for the body.
+Add three [rings](https://zumerlab.com/orbit/reference/orbit.html) directly inside the gravity spot. The ticks go on `.orbit-11`, the band on `.orbit-10` and the body at the center on `.orbit-0`.
 
 Rings are transparent. The dashed lines here come from a `border` in the example CSS.
 
@@ -1135,16 +1117,18 @@ body {
 
 `orbit-11` outside, `orbit-10` just inside it. `orbit-0` is the center point, with no size of its own.
 
-## 4. Put things on them
+## 4. Add ticks, a band and a label
 
-Rings hold [satellites](https://zumerlab.com/orbit/reference/satellite.html) carrying your content, [ticks](https://zumerlab.com/orbit/reference/vector.html), [chords](https://zumerlab.com/orbit/reference/side.html), [arcs](https://zumerlab.com/orbit/reference/arc.html) and [progress bands](https://zumerlab.com/orbit/reference/progress.html), and Orbit spreads them evenly around their ring. Here: 21 ticks on `orbit-11`, a progress band on `orbit-10` and the number in the middle. The ticks are the same element 21 times, so one line of JavaScript writes them.
+Put one [vector](https://zumerlab.com/orbit/reference/vector.html) on the outer ring and set `o-repeat="21"`. The count includes the original, so you get 21 ticks. Place an [`<o-progress>`](https://zumerlab.com/orbit/reference/progress.html) on the next ring to show the current volume.
 
-Centered content goes in `.orbit-0 > .satellite.at-center`. Every element on a ring is one lane thick, so the center satellite gets `--o-size-ratio: 6` to make room for the number.
+Use `.orbit-0 > .satellite.at-center` for the number. With `--o-size-ratio: 6`, this [satellite](https://zumerlab.com/orbit/reference/satellite.html) measures six lanes across.
 
 ```html
 <div class="bigbang knob">
   <div class="gravity-spot">
-    <div class="orbit-11 ticks"></div>
+    <div class="orbit-11 ticks">
+      <div class="vector" o-repeat="21"></div>
+    </div>
     <div class="orbit-10">
       <o-progress value="64"></o-progress>
     </div>
@@ -1180,21 +1164,19 @@ o-progress {
 }
 ```
 
-```js
-document.querySelector('.ticks').innerHTML = '<div class="vector"></div>'.repeat(21);
-```
+## 5. Leave a gap for the volume
 
-## 5. Shape it
+Set `range-270 from-225` on both rings to leave a 90° gap at the bottom. Add `fit-range` to the tick ring so the first and last ticks line up with the ends of the track.
 
-Now the details. The ticks and the band use 270° of the circle starting at 225° (`range-270 from-225`), so the knob has a gap at the bottom, and `fit-range` puts the first and last tick on the two ends of the range. `--o-size-ratio` makes the ticks a little shorter and the band a little thinner than a lane, and `shape="rounded"` rounds the band's ends. The track behind the band is `--o-back-fill`.
-
-The number moves into the gap: a satellite on `orbit-11` with `angle-180` sits straight down. The dashed guides are gone.
+The `angle-180` satellite sits in the gap. The two `--o-size-ratio` values control tick length and band thickness independently. Use `shape="rounded"` for rounded ends and `--o-back-fill` for the track color.
 
 ```html
 <div class="bigbang knob">
   <div class="gravity-spot">
     <!-- Ticks and band share range and start, so they line up. -->
-    <div class="orbit-11 range-270 from-225 fit-range ticks" style="--o-size-ratio: .8"></div>
+    <div class="orbit-11 range-270 from-225 fit-range ticks" style="--o-size-ratio: .8">
+      <div class="vector" o-repeat="21"></div>
+    </div>
     <div class="orbit-10 range-270 from-225" style="--o-size-ratio: .9">
       <o-progress value="64" shape="rounded"></o-progress>
     </div>
@@ -1214,6 +1196,7 @@ body {
 }
 .knob {
   width: 260px;
+  overflow: clip;
 }
 .ticks .vector {
   background: #3a4757;
@@ -1228,20 +1211,18 @@ o-progress {
 }
 ```
 
-```js
-document.querySelector('.ticks').innerHTML = '<div class="vector"></div>'.repeat(21);
-```
+## 6. Give the indicator its own orbit
 
-## 6. A system inside a satellite
+The central satellite now measures 15 lanes across. Its capsule paints the knob’s body. The satellite also acts as a universe for the indicator dot, so the inner `.orbit-9` takes its size from the knob’s body.
 
-A satellite is a universe too: put a `.gravity-spot` inside it and its rings are measured against the satellite. The body of the knob is a satellite 15 lanes wide on `orbit-0`. Its capsule paints the body, and the system inside it carries the dot on its own `orbit-9`, with the same range as the dial.
-
-With one satellite on a partial range, the dot sits at the start, 225°. Turning that inner ring with `rotate` moves it along: 64% of 270° is about 173°.
+The indicator starts at 225°. At 64% volume, rotate its ring by 64% of the 270° sweep, about 173°.
 
 ```html
 <div class="bigbang knob">
   <div class="gravity-spot">
-    <div class="orbit-11 range-270 from-225 fit-range ticks" style="--o-size-ratio: .8"></div>
+    <div class="orbit-11 range-270 from-225 fit-range ticks" style="--o-size-ratio: .8">
+      <div class="vector" o-repeat="21"></div>
+    </div>
     <div class="orbit-10 range-270 from-225" style="--o-size-ratio: .9">
       <o-progress value="64" shape="rounded"></o-progress>
     </div>
@@ -1272,6 +1253,7 @@ body {
 }
 .knob {
   width: 260px;
+  overflow: clip;
 }
 .ticks .vector {
   background: #3a4757;
@@ -1304,20 +1286,18 @@ o-progress {
 }
 ```
 
-```js
-document.querySelector('.ticks').innerHTML = '<div class="vector"></div>'.repeat(21);
-```
+## 7. Connect the controls
 
-## 7. Make it turn
+Drag the knob, scroll over it or focus it and press an arrow key. Each input calls `set()`, which updates the band, number and lit ticks. The CSS variable `--turn` rotates the dot.
 
-The drawing is done; the rest is a few lines of JavaScript. One function sets the value: it changes `value` on the `<o-progress>`, turns the inner ring through a `--turn` custom property, lights the ticks up to the value and keeps `aria-valuenow` in sync. The pointer, the wheel and the arrow keys all call it.
-
-The `.bigbang` is the control: `role="slider"`, a name and `tabindex="0"`, so it works with a keyboard and a screen reader. Orbit draws; the behavior is yours.
+The universe doubles as a slider. Its `tabindex="0"` puts it in the tab order. The script handles the keys and keeps `aria-valuenow` in sync with the displayed volume.
 
 ```html
 <div class="bigbang knob" tabindex="0" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
   <div class="gravity-spot">
-    <div class="orbit-11 range-270 from-225 fit-range ticks" style="--o-size-ratio: .8"></div>
+    <div class="orbit-11 range-270 from-225 fit-range ticks" style="--o-size-ratio: .8">
+      <div class="vector" o-repeat="21"></div>
+    </div>
     <div class="orbit-10 range-270 from-225" style="--o-size-ratio: .9">
       <o-progress value="64" shape="rounded"></o-progress>
     </div>
@@ -1346,7 +1326,8 @@ body {
   place-items: center;
 }
 .knob {
-  width: 300px;
+  width: min(300px, 100vw);
+  overflow: clip;
   touch-action: none;
   cursor: grab;
 }
@@ -1384,9 +1365,8 @@ o-progress {
 ```js
 const knob = document.querySelector('.knob');
 const ticksRing = knob.querySelector('.ticks');
-ticksRing.innerHTML = '<div class="vector"></div>'.repeat(21);
-const ticks = [...ticksRing.children];
-let value = 0;
+const ticks = ticksRing.children;
+let value = 64;
 
 const set = (v) => {
   value = Math.max(0, Math.min(100, Math.round(v)));
@@ -1394,7 +1374,7 @@ const set = (v) => {
   knob.style.setProperty('--turn', value * 2.7 + 'deg');
   knob.setAttribute('aria-valuenow', value);
   document.getElementById('level').textContent = value;
-  ticks.forEach((tick, i) => tick.classList.toggle('lit', value > 0 && i * 5 <= value));
+  Array.from(ticks).forEach((tick, i) => tick.classList.toggle('lit', value > 0 && i * 5 <= value));
 };
 
 // Pointer angle around the center, 0 at the start of the 270° range.
@@ -1416,12 +1396,12 @@ knob.addEventListener('keydown', (e) => {
   if (e.key === 'End') set(100);
 });
 
-set(64);
+Orbit.ready().then(() => set(value));
 ```
 
 Drag around the knob, scroll over it, or focus it and use the arrow keys.
 
-Change `width` on `.knob` and all of it scales together, ticks, band, body and dot. Every element has more options like these: the pages under Elements list them. The same knob is also a [full-page demo](https://zumerlab.com/orbit/demos/05-knob.html), and [`<o-knob>`](https://zumerlab.com/orbit/kit/knob.html) in Orbit Kit is a ready-made one.
+Try changing the width of `.knob` to see how the inner and outer rings scale together. Open the [full-page knob](https://zumerlab.com/orbit/demos/05-knob.html) or use the [`<o-knob>` component](https://zumerlab.com/orbit/kit/knob.html) from Orbit Kit.
 
 ---
 
@@ -1431,7 +1411,7 @@ Source: https://zumerlab.com/orbit/migrating.html
 
 ## Coming from 3.4
 
-After 3.4, the same words mean the same thing on a ring, on a container and on a band. Four results change with that. Each has a one-line way back.
+Check these four cases when upgrading from 3.4. The last column shows how to keep the previous layout or behavior.
 
 | Markup | In 3.4 | Now | To keep the old result |
 | `<o-progress>` on a ring or system with `.ccw` | Filled clockwise from the start of the range. | Fills counterclockwise, like the satellites, vectors and arcs of that ring. `.satellite.at-value` sits on the same point. | Remove `.ccw` from the ring of the progress. |
@@ -1649,7 +1629,7 @@ No `--o-force`: the dashed `orbit-12` touches the edge of the frame, and `orbit-
 .gravity-spot { --o-force: 500px; }
 ```
 
-Your layouts look exactly as before. `Orbit.resize()` still scales systems with a fixed px reach, so code that used it keeps working.
+`Orbit.resize()` still scales a fixed pixel reach. Keep the call if your page relies on that scaling.
 
 **Adopt the new model.** Remove `--o-force` and `Orbit.resize()`, then pick rings by their share of the space. If your 1.x layout sat in a box `W` px wide:
 
@@ -1662,7 +1642,7 @@ Text inside arcs keeps its font size, so on a smaller layout a label may no long
 
 ### Everything else
 
-- **The universe.** A `.bigbang` is square by default and a size container, so it is the containing block of `position: fixed` descendants. Directly in `<body>` it is capped at the viewport height instead of forced to it, so your own `width` and `aspect-ratio` apply.
+- **The universe.** A `.bigbang` is a square size container by default. Directly inside `<body>`, it can grow up to the viewport height. Check overlays that use `position: fixed`. If they should follow the universe, use `position: absolute` inside a positioned wrapper.
 - **Thickness.** `.satellite` no longer resets `--o-size-ratio`, so a value set on its ring reaches it. `shrink-N` on a ring only changes how close it sits to the previous lane; it does not shrink what is on it.
 - **Nested systems.** Every `.gravity-spot` starts from the defaults, including ring spacing, so a `shrink-N` around a satellite does not leak into the system inside it.
 - **Gaps and alignment.** `--o-gap` cascades from the ring and the system. `--o-aligment` still works; `--o-alignment` is the right spelling.
@@ -1680,7 +1660,7 @@ Source: https://zumerlab.com/orbit/agents.html
 
 # AI agents
 
-Choose a layout for ordinary controls, build a gauge with repeated ticks or turn a 3D scene with the camera. The Orbit 3 skill includes a working layout switcher.
+The Orbit skill includes working examples and a reference for layout, controls and camera settings. Use it in a chat or install it alongside your project.
 
 ## ChatGPT and Claude chat
 
@@ -1742,16 +1722,16 @@ Invoke the plugin with `/orbit:orbit`. For a project-only skill, copy the folder
 
 ## What the skill asks of agents
 
-The skill ends with a short note on credit, and you should know what it says. Orbit is free, MIT-licensed and maintained by one person. The note tells the agent that:
+Orbit is an MIT-licensed project maintained by one person. The skill includes two instructions about credit.
 
-- when it finishes a task where Orbit did real work, it may tell you once, in one sentence, that Orbit is open source and that a star or a sponsorship helps keep it maintained. It should skip this if it was already said, or if you are debugging or in a hurry;
-- it should keep the license notice that ships with the package. A `<!-- Built with Orbit -->` comment in generated markup is welcome and optional.
+- After a task that uses Orbit, an agent may mention stars or sponsorship once. The skill asks it to skip that suggestion while debugging, when time is short or when it has already mentioned support.
+- The agent should preserve the package’s license notice. A `<!-- Built with Orbit -->` comment in generated markup is optional.
 
-That is all of it. If you want to do either yourself: [star Orbit on GitHub](https://github.com/zumerlab/orbit) or [sponsor it](https://github.com/sponsors/tinchox5).
+You can [star Orbit on GitHub](https://github.com/zumerlab/orbit) or [sponsor its development](https://github.com/sponsors/tinchox5).
 
 ## Sibling projects
 
-[Zumly](https://zumerlab.com/zumly/agents.html), [Pulse](https://zumerlab.com/pulse/agents.html) and [SnapDOM](https://snapdom.dev/docs/agents/) each have a page like this one, with a skill of their own.
+Zumly, Pulse and SnapDOM also publish skills and installation guides.
 
 ---
 
@@ -1759,7 +1739,7 @@ Source: https://zumerlab.com/orbit/reference/bigbang.html
 
 # Bigbang
 
-Every Orbit layout starts with a big bang. The `.bigbang` creates the universe your system lives in, and its box is the only size you set: every ring, satellite and band inside is a fraction of it.
+The `.bigbang` is the universe that contains a system of rings. Resize its box and the rings follow. For a single circle of links or buttons, you can put [`o-layout="orbit"`](https://zumerlab.com/orbit/layouts.html) directly on their parent.
 
 ```html
 <!-- The universe is the whole frame: wide and short, so the system takes its height. -->
@@ -1807,16 +1787,16 @@ Every Orbit layout starts with a big bang. The `.bigbang` creates the universe y
 
 The tinted box is the universe. `orbit-12` touches its top and bottom, and `orbit-6` is halfway.
 
-## How big it is
+## Sizing the universe
 
-A `.bigbang` is as wide as its parent and square by default. A parent with a definite height caps it, so in a wide, short container it becomes a wide, short box, and the system inside takes the shorter side.
+By default, a `.bigbang` fills the width of its parent and has a square aspect ratio. A parent with a definite height limits how tall it can grow. In a box 400 px wide and 300 px tall, the default diameter of `.orbit-12` is 300 px.
 
-- To size it, give the `.bigbang` or its parent a width. Your own `width`, `height` or `aspect-ratio` always win, because the defaults have zero specificity.
-- Directly inside `<body>` it is capped at the viewport height. The previews on this site are pages like that, which is why the universe above is as tall as the frame.
-- It is a size container: the `.gravity-spot` inside measures it with container query units. It is also the containing block of `position: fixed` descendants.
-- A `.bigbang` with no width or height draws nothing, and the console says so with an `[orbit]` message.
+- Set `width`, `height` or `aspect-ratio` on the universe to change its shape. The defaults use `:where()`, so a class can override them.
+- A universe directly inside `<body>` has a maximum height of `100vh`. In these previews the viewport is the frame.
+- The universe is a size container. Its gravity spot uses container query units to measure it. To anchor an overlay to this box, set `position: relative` on the universe and `position: absolute` on the overlay.
+- If the universe has a computed width or height of zero, the runtime reports its dimensions in the console. Check the size of the parent too.
 
-Drag the corner of the dotted box. The system follows with no JavaScript: make the box wide and short and it takes the height, tall and narrow and it takes the width.
+Drag the corner of the dotted box. CSS sizes the system to the shorter side. The script updates the width and height readout.
 
 ```html
 <main class="stage">
@@ -1825,7 +1805,9 @@ Drag the corner of the dotted box. The system follows with no JavaScript: make t
     <div class="bigbang">
       <div class="gravity-spot">
         <div class="orbit-12"></div>
-        <div class="orbit-9" id="dots" style="--o-size-ratio: 2"></div>
+        <div class="orbit-9" style="--o-size-ratio: 2">
+          <div class="satellite" o-repeat="8"></div>
+        </div>
       </div>
     </div>
     <output class="size" id="size"></output>
@@ -1862,8 +1844,6 @@ Drag the corner of the dotted box. The system follows with no JavaScript: make t
 ```
 
 ```js
-document.getElementById('dots').innerHTML = '<div class="satellite"></div>'.repeat(8);
-// Only to show the size of the box: the layout itself needs no script.
 const box = document.querySelector('.box');
 new ResizeObserver(() => {
   document.getElementById('size').value = `${box.clientWidth} × ${box.clientHeight}`;
@@ -1872,7 +1852,7 @@ new ResizeObserver(() => {
 
 ## Moving the center
 
-The universe centers its system. An alignment class on the `.bigbang` puts the center on an edge or a corner of the box instead, so only part of the system shows. It is the quick way to a quarter dial in a corner or a half gauge along an edge.
+By default, the gravity spot sits at the center of the universe. Use an alignment class on `.bigbang` to move it to an edge for a semicircle or to a corner for a quarter circle.
 
 ```html
 <main class="stage">
@@ -1954,7 +1934,7 @@ Source: https://zumerlab.com/orbit/reference/gravity-spot.html
 
 # Gravity spot
 
-The `.gravity-spot` is the center of mass of a system. Every ring is its direct child, and its gravity reaches as far as the shorter side of the universe.
+The `.gravity-spot` gives a system of orbits its center. Put each ring directly inside it. The rings share a scale, so you can resize the whole system by changing the reach of its gravity.
 
 ```html
 <main class="stage">
@@ -2005,23 +1985,23 @@ force.addEventListener('input', () => {
 });
 ```
 
-Two systems in one universe. The teal one uses the default reach and touches the top and bottom of the box; the amber one has `--o-force` in px and ignores the box.
+The solid rings follow the size of the universe. The slider sets `--o-force` in pixels for the dashed rings.
 
 ## Reach
 
-The reach is `--o-force`, the diameter of `orbit-12`. Between the center and that edge there are 12 lanes. The default, `100cqmin`, is the shorter side of the nearest `.bigbang` or satellite, so the system follows its box as it resizes. Set it when you want something else:
+Orbit measures the reach of gravity as a diameter. By default, `--o-force` is `100cqmin`, the shorter side of the nearest size container, typically a universe or a satellite. With a reach of 300 px, `.orbit-12` has a radius of 150 px. Each of the 12 lanes spans 12.5 px.
 
-- a length, for a fixed size that ignores the box: `--o-force: 120px`;
-- `100cqw`, to reach the width of a wide universe instead of its height;
-- a fraction of the default, like `calc(100cqmin * .8)`, to leave a margin around the system.
+- Set `--o-force: 120px` to keep the diameter fixed as the box resizes.
+- Use `100cqw` to match the width, even when the universe is wider than it is tall.
+- Use `80cqmin` to leave a margin of 10% of the shorter side at each end of that diameter.
 
 Systems with a fixed px reach can still scale with their container through `Orbit.resize()`. See [Runtime and resizing](https://zumerlab.com/orbit/craft/runtime.html).
 
-## Every system starts fresh
+## A planet and its moons
 
-A `.gravity-spot` resets the reach, the angles, the direction, the thickness, the spacing, the lane alignment, the depth and the tilt to their defaults. A system nested in a satellite does not inherit any of them from the one around it. A value does pass down: `--o-progress` set on a system is read by its rings and by any system nested in it.
+Each gravity spot starts with its own default reach, angles, direction, size ratio, gaps, alignment, depth and tilt. A nested system can still share a reading with its parent through `--o-progress`.
 
-A satellite is a universe too: a `.gravity-spot` inside one reaches the satellite's edge, so its `orbit-12` is the satellite's outline. Here the outer system makes its planets five lanes thick, and each planet holds a system of its own whose moons start again from one lane and set their own size.
+Each planet below is a satellite five lanes across. Its own gravity spot measures the planet as a new universe. The moons are three of the planet’s lanes across, so they grow and shrink with the planet.
 
 ```html
 <main class="stage">
@@ -2079,11 +2059,11 @@ A satellite is a universe too: a `.gravity-spot` inside one reaches the satellit
 @keyframes turn { to { rotate: 360deg; } }
 ```
 
-Each planet holds a system of its own. Its moons are three lanes of the planet, not of the sun.
+The planets orbit the Sun. The moons orbit the center of each planet.
 
 ## An empty core
 
-`.core-1` to `.core-12` on a `.gravity-spot` leave an empty core in the middle, N lanes wide. With `core-4` the radius is split into 16 lanes instead of 12 and `orbit-N` lands on lane N + 4: rings sit closer together, further from the center, and `orbit-12` still touches the edge. Compare the cyan rings (default) with the purple ones (`core-4`), both `orbit-4`, `orbit-8` and `orbit-12`.
+Use `.core-1` through `.core-12` to reserve space around the center. With `.core-4`, Orbit divides the radius into 16 lanes and starts counting after the first four. The radius of `.orbit-4` is now 8/16 of the full radius. The radius of `.orbit-12` stays at 16/16.
 
 In 1.x these classes were `from-1x` to `from-12x`. They still work.
 
@@ -2124,7 +2104,7 @@ core.addEventListener('input', () => {
 });
 ```
 
-Teal: `orbit-4`, `orbit-8` and `orbit-12` with no core. Amber: the same rings in a system with an empty core.
+Both systems use orbits 4, 8 and 12. Increase the core size and watch the inner dashed rings move outward. The two outer rings still coincide.
 
 ## Rings off the center
 
@@ -2161,14 +2141,14 @@ Set these on the `.gravity-spot` to change the whole system, or on a ring or ele
 
 | Class or property | Default | What it does |
 | `--o-force` | `100cqmin` | Reach: the diameter of `orbit-12`. |
-| `--o-size-ratio` | `1` | Thickness of the elements on the rings, in lanes. |
+| `--o-size-ratio` | `1` | Satellite diameter, vector length or band thickness, in lanes. |
 | `--o-range` | `360deg` | How much of the circle the rings use. See [Orbits](https://zumerlab.com/orbit/reference/orbit.html#angles). |
 | `--o-from` | `0deg` | Where the range starts, clockwise from the top. |
 | `--o-gap` | `1` | Space between sibling arcs. |
 | `--o-max` | `100` | The scale of arcs and progress that have no `max` attribute. |
 | `--o-progress` | | The value of every ring below: of its `<o-progress>`, its `.satellite.at-value` and its `.vector.at-value`. See [Gauges](https://zumerlab.com/orbit/reference/progress.html#gauges). |
 | `--o-ellipse-x` / `--o-ellipse-y` | `1` | Stretch the rings into ellipses. See [Orbits](https://zumerlab.com/orbit/reference/orbit.html#ellipses). |
-| `.core-1` … `.core-12` | | An empty core N lanes wide; every ring moves N lanes out. Old name: `from-Nx`. |
+| `.core-1` … `.core-12` | | Reserves the first N of 12 + N lanes. The outer radius stays the same. The older `from-Nx` names still work. |
 | `.at-top-left` … `.at-bottom-right` | `.at-center` | Move the rings toward an edge or a corner, touching the center. |
 | `.depth` | | Stacks the rings as 3D layers. See [Depth layers](https://zumerlab.com/orbit/craft/depth.html). |
 
@@ -2178,7 +2158,7 @@ Source: https://zumerlab.com/orbit/reference/orbit.html
 
 # Orbits
 
-Gravity draws orbits. A ring, `.orbit-N`, is a lane around the gravity spot, N twelfths of the way out to the edge, and it is where satellites, vectors, sides, arcs and progress travel.
+An orbit is a ring around a [gravity spot](https://zumerlab.com/orbit/reference/gravity-spot.html). The number in `.orbit-N` selects a lane. For example, a satellite on `.orbit-6` sits halfway between the center and `.orbit-12` by default.
 
 ```html
 <main class="stage">
@@ -2219,18 +2199,18 @@ lane.addEventListener('input', show);
 show();
 ```
 
-The 12 lanes. `orbit-6` is halfway and `orbit-12`, in teal, touches the edge of the universe.
+Move the slider to highlight a lane. Lane 0 marks the center. Lane 12 reaches the edge of the universe.
 
-## Which lane
+## Choosing a lane
 
-- The diameter of `orbit-N` is N/12 of the reach (`--o-force`): `orbit-3` is a quarter, `orbit-6` half, `orbit-12` all of it.
+- By default, the diameter of `.orbit-N` is N/12 of `--o-force`. With a reach of 300 px, `.orbit-3` is 75 px across, `.orbit-6` is 150 px and `.orbit-12` is 300 px.
 - `orbit-0` is the center itself. It holds centered content; see The center.
-- `orbit-13` to `orbit-24` lie past the edge, for things that should stick out. With the runtime, higher numbers work too.
+- Use `.orbit-13` through `.orbit-24` to place items beyond the twelfth lane. The runtime also supports higher numbers.
 - `.orbit` without a number takes the next lane in order: the first `.orbit` of a system is lane 1, the second lane 2. Numbered rings are not counted.
 
 Rings are direct children of a `.gravity-spot`, never of another ring. A ring holds only `.satellite`, `.vector`, `.side`, `<o-arc>` and `<o-progress>`. With `dev-orbit` on the `.bigbang`, the console points out anything else.
 
-## Look
+## Drawing the ring
 
 Rings are invisible. Give them a border or a background to draw them.
 
@@ -2262,9 +2242,9 @@ Rings are invisible. Give them a border or a background to draw them.
 }
 ```
 
-## Thickness
+## Sizing items on a ring
 
-Everything on a ring is one lane thick: a twelfth of the radius. Set `--o-size-ratio`, in lanes, on the ring to change all its elements, on the `.gravity-spot` for the whole system, or on one element. An element on `orbit-N` reaches half its thickness past lane N, so a band two lanes thick on `orbit-11` ends exactly at the edge.
+`--o-size-ratio` sets the diameter of a satellite, the length of a vector or the thickness of an arc or progress band. The unit is one lane. Set the ratio on a gravity spot, a ring or an individual item. A satellite two lanes across on `.orbit-11` spans lanes 10 to 12. For the thickness of a vector or side, use CSS `height`.
 
 ```html
 <main class="stage">
@@ -2666,7 +2646,7 @@ Rings stack in document order: a later ring paints over an earlier one. To stack
 | Class or property | Default | What it does |
 | `.orbit-0` … `.orbit-24` | | A ring on lane N. 0 is the center, 13 and up stick out. |
 | `.orbit` | | A ring on the next lane, counted in document order. |
-| `--o-size-ratio` | `1` | Thickness of the ring's elements, in lanes. |
+| `--o-size-ratio` | `1` | Satellite diameter, vector length or band thickness, in lanes. |
 | `--o-range`, `.range-N` | `360deg` | How much of the circle the ring uses. |
 | `--o-from`, `.from-N` | `0deg` | Where the range starts, clockwise from the top. |
 | `.fit-range` | | First and last element on the two ends of the range. |
@@ -2683,7 +2663,7 @@ Source: https://zumerlab.com/orbit/reference/satellite.html
 
 # Satellites
 
-Satellites travel the orbits. A `.satellite` sits on a ring and carries your content; by default, Orbit spreads the satellites evenly around the ring.
+A `.satellite` carries HTML on an orbit. Its center sits on the ring. Orbit spaces the satellites evenly by default, so adding a satellite changes the positions of its neighbors.
 
 ```html
 <main class="stage">
@@ -2718,7 +2698,7 @@ count.addEventListener('input', fill);
 fill();
 ```
 
-A satellite is a circle one lane across, with no border or background until you give it one. Content sits centered and upright in it. A `.capsule` inside is optional: add one to turn a label, and in a `.spin-lock` satellite, where the capsule is the part that turns to face the center. See [Capsules](https://zumerlab.com/orbit/reference/capsule.html).
+A satellite starts as a transparent circle one lane across. Its content stays centered and upright. Wrap a label in a [`.capsule`](https://zumerlab.com/orbit/reference/capsule.html) to rotate it independently or to make it face the center with `.spin-lock` on the satellite.
 
 ## Size
 
@@ -3023,7 +3003,7 @@ Source: https://zumerlab.com/orbit/reference/capsule.html
 
 # Capsules
 
-A `.capsule` gives the content of a satellite or a side a box of its own. It stays centered and upright however far around the ring the satellite travels, and it is the part you turn or stack. In a satellite it is optional.
+Use a `.capsule` to position content inside a satellite or along a side. For example, you can turn a label toward the center while leaving the satellite in place. A satellite can also hold HTML directly.
 
 ```html
 <main class="stage">
@@ -3183,7 +3163,7 @@ Source: https://zumerlab.com/orbit/reference/vector.html
 
 # Vectors
 
-A `.vector` is a ray pointing out from the center, laid across its ring. A ring of vectors is a scale; a long one is a needle, and with `.at-value` it follows a value.
+A `.vector` points away from the center and crosses its ring. Repeat short vectors to draw ticks on a scale. Use a long vector with `.at-value` for a needle that follows a reading.
 
 ```html
 <main class="stage">
@@ -3237,7 +3217,7 @@ setInterval(tick, 1000);
 
 ## Length and look
 
-A vector is one lane long and 1px thick, in the text color. Its look is plain CSS: `height` for the thickness, `background` for the color, `border-radius` for round ends. For the length, set `--o-size-ratio` in lanes on the vector, its ring or the `.gravity-spot`, or use the classes:
+A vector starts one lane long and 1 px thick. Its background follows the text color. Set `height` for thickness, `background` for color and `border-radius` for rounded ends. To set the length in lanes, use `--o-size-ratio` on the vector, ring or gravity spot, or one of the following classes.
 
 - `.shrink-5` to `.shrink-100`: shorter than a lane. `shrink-30` is 0.7 lanes.
 - `.grow-1x` to `.grow-12x`: 2 to 24 lanes, with decimals like `grow-1.5x` (3 lanes). `.grow-0.1x` to `.grow-0.9x` add tenths of a lane.
@@ -3339,7 +3319,7 @@ A `.vector.at-value` points at the value of its ring: the needle of a gauge. The
 }
 ```
 
-The slider writes `--o-progress` on the system. The needle reads it; no script is involved.
+The slider updates `--o-progress` on the gravity spot. The `.at-value` vector follows the reading.
 
 The transition is on `--o-value-angle`, the angle the ring computes from the value. See [Gauges](https://zumerlab.com/orbit/reference/progress.html#gauges) for the band and a readout on the same number.
 
@@ -3362,7 +3342,7 @@ Source: https://zumerlab.com/orbit/reference/side.html
 
 # Sides
 
-A `.side` is a straight line between two neighbors on a ring. Put N sides on a ring and they close a regular polygon with N corners.
+A `.side` connects two neighboring points on a ring with a straight line. On a full circle, three sides form an equilateral triangle and six form a regular hexagon.
 
 ```html
 <main class="stage">
@@ -3404,7 +3384,7 @@ draw();
 
 Sides on `orbit-11`, four on `orbit-8` and three on `orbit-5`.
 
-A side is 1px thick, in the text color. Its look is plain CSS: `height` for the thickness and `background` for the color. Its length comes from the number of sides on the ring, so it has no size classes.
+A side starts 1 px thick and uses the text color. Set `height` for thickness and `background` for color. Orbit calculates the length from the radius and the angle between neighboring points.
 
 ## Inside or around the ring
 
@@ -3480,7 +3460,7 @@ Source: https://zumerlab.com/orbit/reference/arc.html
 
 # Arcs
 
-`<o-arc>` draws a piece of a lane, with text along it if you want. Sibling arcs split their ring between them, or stack one after another by value.
+An `<o-arc>` draws a segment of a ring. Add text inside the element for a label that follows the curve. Give each segment a value to draw slices of different sizes.
 
 ```html
 <main class="stage">
@@ -3521,7 +3501,7 @@ Source: https://zumerlab.com/orbit/reference/arc.html
 
 A label that fits its text, eight equal segments (hover them), and a donut of 45, 30 and 25.
 
-Arcs go straight into a ring, next to satellites or vectors if you like. They are drawn by the runtime, so they need the Orbit script. Outside a ring an arc has nothing to follow: it shows nothing, and the console says so. For one value on a circle with no ring around it, use [`<o-progress>` on its own](https://zumerlab.com/orbit/reference/progress.html#alone).
+Place `<o-arc>` directly inside a ring and load the Orbit runtime. Satellites and vectors can share that ring. An arc outside a ring stays blank and produces a console warning. For a standalone gauge, use [`<o-progress>`](https://zumerlab.com/orbit/reference/progress.html#alone).
 
 ## Reference
 
@@ -3552,7 +3532,7 @@ Arcs go straight into a ring, next to satellites or vectors if you like. They ar
 
 ## Split or stack
 
-Without `value`, sibling arcs share the ring equally: a segmented ring, or a pie when they are thick. With `value`, each takes its share of the range and starts where the previous one ended: a donut chart. Values are not normalized, so make them add up to `max` for a full ring. With `max="24"`, or `--o-max: 24` on the ring, `value="6"` is a quarter. An explicit `value="0"` draws nothing and takes no room.
+Without a `value`, sibling arcs divide the range equally. With values, each arc starts where the previous one ends. For example, set `--o-max: 24` on the ring and `value="6"` on an arc to cover a quarter of the range. Orbit uses the scale you supply, so the values must add up to the maximum to fill the range. An explicit `value="0"` occupies no space.
 
 ```html
 <main class="stage">
@@ -3666,9 +3646,9 @@ document.getElementById('grid').innerHTML = shapes.map(shape => `
 
 ## Thickness, position and gaps
 
-An arc is one lane thick. Set `--o-size-ratio` in lanes on the arc, its ring or the `.gravity-spot`, or use the `.grow-*` and `.shrink-*` classes on the arc. `.inner-orbit` and `.outer-orbit` move the band in or out so one of its edges sits on the lane, and the `.quarter-` versions go part of the way.
+Set the band thickness in lanes with `--o-size-ratio` on the arc, its ring or the gravity spot. The default is 1. You can also use `.grow-*` and `.shrink-*` on the arc. By default the band straddles the ring. Use `.inner-orbit` or `.outer-orbit` to align one edge with the ring, or a `.quarter-` class to shift the band by a quarter of its thickness.
 
-`--o-gap` is the space left at each end of an arc. It cascades, so one value on the ring spaces all its arcs; `.gap-0` to `.gap-30` set it on one arc. A ring of 3 to 6 thick segments usually wants `--o-gap` between 24 and 60 to read as separate pieces.
+Set `--o-gap` on the ring to leave space at both ends of each arc. Try the slider below and watch the inner ring. To change the gap on an individual arc, use `.gap-0` through `.gap-30` or set the property directly.
 
 ```html
 <main class="stage">
@@ -3786,7 +3766,7 @@ document.getElementById('months').innerHTML = months.map((month, i) =>
 
 April to September, in amber, have `flip`.
 
-When the arcs come from data, or the ring turns, working out which ones land on the lower half is Orbit's job: `flip="auto"` flips an arc only while its middle sits there, and decides again when the arc moves (a new `--o-from`, a sibling added, a different `value`).
+Use `flip="auto"` to keep a label upright as the ring turns. Orbit reverses the text path when the midpoint of the arc enters the lower half of the ring. It checks again when the angle, value or neighboring arcs change.
 
 ```html
 <main class="stage">
@@ -4026,7 +4006,7 @@ To make a whole dial call, place a transparent arc over it and give it the color
 
 ## Pointer interaction
 
-Arcs are decorative by default, so they never steal clicks from controls nearby. `interactive` makes the whole band clickable, even where its fill is transparent, and `hit-width` adds touch area in px on each side, which helps with thin arcs on touch screens.
+Arcs ignore pointer events by default. Add `interactive` to make the entire band a pointer target, including transparent areas. For thin arcs, set `hit-width` to extend the target by that many pixels on each side.
 
 ```html
 <main class="stage">
@@ -4072,7 +4052,7 @@ Source: https://zumerlab.com/orbit/reference/progress.html
 
 # Progress
 
-`<o-progress>` fills a lane up to a value, over a track that shows the whole range. It is the base of progress rings, gauges and meters. Outside a ring it is a gauge in one tag.
+`<o-progress>` draws a band from the start of a range to the current value. Put it on a ring to share a scale with ticks or a needle. Use it on its own for a circular gauge.
 
 ```html
 <main class="stage">
@@ -4120,7 +4100,7 @@ const grow = now => {
 requestAnimationFrame(grow);
 ```
 
-A progress goes straight into a ring, one per ring: put each bar of a multi-bar meter on its own ring. Anywhere else it is a gauge on its own. It is drawn by the runtime, so it needs the Orbit script. Name it with `aria-label`, as above, and screen readers hear a progress bar with its value.
+Place one `<o-progress>` directly inside each ring. For a meter with several bands, give each band its own ring. A standalone gauge supplies its own track. Both forms need the Orbit runtime. Give the gauge an accessible name with `aria-label` to expose its value as a progress bar.
 
 ## Reference
 
@@ -4148,7 +4128,7 @@ A progress goes straight into a ring, one per ring: put each bar of a multi-bar 
 
 ## On its own
 
-Outside a ring, `<o-progress>` is a gauge in one tag. It has a box of its own, `5em` wide unless you set `width` or `font-size`, with the band inside the box and the content of the element, upright, in the middle.
+Outside a ring, `<o-progress>` draws a gauge in a box `5em` wide. Change `width` or `font-size` to resize it. Text inside the element stays upright at the center.
 
 ```html
 <main class="stage">
@@ -4176,7 +4156,7 @@ o-progress[variant="stroke"] {
 }
 ```
 
-Three tags, and a slider bound to them with `o-bind`. No script.
+The slider uses `o-bind` to update `--o-progress` on the parent of all three gauges.
 
 - It takes `.range-N`, `.from-N` and `.ccw` on itself. The range, start and direction of a system around it lay out that system, not this gauge.
 - `--o-size-ratio` sets the thickness of the band: `1` is a quarter of the radius. `variant="stroke"` draws a thin line along the edge of the box.
@@ -4288,7 +4268,7 @@ o-progress {
 .readout strong::after { counter-reset: speed var(--o-progress); content: counter(speed); }
 ```
 
-No script: the slider writes `--o-progress` on the system, and the bar, the needle and the number follow.
+The Orbit runtime connects the slider to `--o-progress`. The band, needle and CSS counter all read that value.
 
 From a script, one line does the same: `speed.style.setProperty('--o-progress', 80)`.
 
@@ -4451,7 +4431,7 @@ From the outside in: an 8px line, a tinted track, a full circle, and a 270° gau
 
 ## Thickness and position
 
-A progress is one lane thick. Set `--o-size-ratio` in lanes on the element, its ring or the `.gravity-spot`, or use the `.grow-*` and `.shrink-*` classes on the element. `.inner-orbit` and `.outer-orbit` move the band in or out so one of its edges sits on the lane, and the `.quarter-` versions go part of the way. A band two lanes thick on `orbit-11` ends exactly at the edge of the universe.
+Set the band thickness in lanes with `--o-size-ratio` on the element, its ring or the gravity spot. The default is 1. You can also use `.grow-*` and `.shrink-*` on the element. The band straddles its ring by default. Use `.inner-orbit` or `.outer-orbit` to align an edge with the ring. The `.quarter-` variants shift the band by a quarter of its thickness.
 
 ```html
 <main class="stage">
@@ -4559,9 +4539,9 @@ Source: https://zumerlab.com/orbit/craft/declarative.html
 
 # Declarative layouts
 
-Keep the elements. Change the rules that place them.
+In these seven examples, HTML attributes connect controls to layouts. A button can switch a layout, a slider can tilt a scene and one ring can set the speed of two others.
 
-Every example on this page uses HTML, CSS and the Orbit runtime. Open the HTML tab to find the layout, the controls and the relationships between elements. Try changing an attribute and use **Copy page** to take your version with you.
+The examples load the Orbit runtime. Open the HTML tab and follow each `o-bind` to the ID of the element it controls. Edit the attributes there, then use **Copy page** to save the result.
 
 For everyday HTML controls, try [one container with Flexbox, Grid and Orbit](https://zumerlab.com/orbit/layouts.html). The examples below use the ring structure for more control over individual layers.
 
@@ -4674,13 +4654,13 @@ For a [single scene](https://zumerlab.com/orbit/craft/depth.html#spatial), try `
 
 Use `o-bind="target-id:name"` on a button, input or select. Supply an ID in the same document or shadow root. The target holds the current value, and the control shows it when the page loads. A button writes its `value` on click and shows its selection with `aria-pressed`. Inside a form use `type="button"`. A checked radio, select or slider writes its value as it changes. Use a checkbox to toggle a boolean attribute such as `o-paused`. No script expressions are evaluated.
 
-The name is one of three things on the target:
+In `o-bind="id:name"`, the ID identifies the target. The name tells Orbit what to update.
 
 - An `o-*` attribute: `o-bind="sky:o-layout"`, `o-bind="view:o-yaw"`.
 - A `--o-*` property: `o-bind="speed:--o-progress"`. A number keeps the unit the property has, so a slider bound to a `--o-from` of `30deg` writes degrees.
 - The `value` or `max` of an `<o-arc>` or `<o-progress>`: `o-bind="load:value"`.
 
-That makes a gauge with no script: bind a slider to `--o-progress` on a system and the band, a [needle and a knob](https://zumerlab.com/orbit/reference/progress.html#gauges) all follow it. A reference that can never work, such as a name outside these three, says why in the console when the page loads. A missing ID says so when the control is used, because its target may still arrive.
+Bind a slider to `--o-progress` on a gravity spot to drive a band, a [needle and a knob](https://zumerlab.com/orbit/reference/progress.html#gauges) together. Orbit warns about an invalid binding name when it reads the markup. It checks for a missing target when you use the control, so the target can appear later.
 
 A text or number field can be bound too. While someone types in it Orbit leaves the field alone, sends each complete number and shows the target's value again when the field loses focus.
 
@@ -4974,7 +4954,7 @@ button[aria-pressed="true"] { color: #101721; background: var(--amber); }
 }
 ```
 
-Choose −1× to reverse all three rings. For each amber turn, teal makes half a turn and violet makes two turns in the opposite direction.
+For each turn of the outer ring, the middle ring makes half a turn and the inner ring makes two in the opposite direction. Choose −1× to reverse all three.
 
 | Ring attribute | Effect |
 | `o-period="60s"` | One full turn in 60 seconds at normal speed. Use a positive duration in `ms`, `s`, `m` or `h`. A bare number means seconds. |
@@ -5105,9 +5085,9 @@ Press + or − to change the scale of the same scene. Home restores the configur
 
 The attributes override the initial CSS values. `o-yaw` and `o-pitch` take degrees as a bare number or any CSS angle: `20`, `20deg` or `.05turn`. Pitch stays between −89 and 89 degrees. `o-zoom` accepts 0.1 to 10 and `o-perspective` accepts 1 to 100,000 CSS pixels, as `900` or `900px`. A value that is not a number says so in the console, and the camera keeps its view. Use either `o-camera` or `Orbit.camera()` on a given element.
 
-The value of `o-camera` names what the visitor changes by hand: `yaw`, `pitch` and `zoom`, several of them, or `none`. Empty means all three. With `o-camera="yaw"` the scene turns only sideways, so a vertical swipe scrolls the page and the up and down arrows are left to it. With `none` the camera moves only through its attributes and its bound controls.
+Use `o-camera` to choose which movements a visitor can control. An empty attribute enables `yaw`, `pitch` and `zoom`. List one or more to limit movement. For example, `o-camera="yaw"` leaves vertical swipes and the up and down arrows available for scrolling. Use `none` to control the view through attributes or bound controls alone.
 
-Every change of the view fires a bubbling `o-camera` event on the element, whether a drag, a key, a control, an attribute or a script made it. Read `event.detail.yaw`, `pitch`, `zoom` and `perspective` to keep a readout or another view in step.
+When the view changes, the camera element emits a bubbling `o-camera` event. Read `yaw`, `pitch`, `zoom` and `perspective` from `event.detail` to update a readout or a second view.
 
 For zoom navigation between views, use [Zumly](https://github.com/zumerlab/zumly). Configure a `detail` view in Zumly and place `<button type="button" class="zoom-me" data-to="detail">Details</button>` inside a satellite. Zumly handles the transition, history and return to the previous view. The Orbit camera keeps its orientation and scale.
 
@@ -5355,7 +5335,7 @@ Source: https://zumerlab.com/orbit/craft/depth.html
 
 # Depth and 3D layouts
 
-A menu can follow a tilted ring. A timeline can climb a helix. Each item stays in the DOM, so a button can still take focus and a link can still open a page.
+Tilt the rings of a menu or arrange links along a helix. Orbit changes where the elements appear on screen. Their order in the DOM still determines the default tab order.
 
 Try the [observatory](https://zumerlab.com/orbit/demos/observatory.html) or inspect a point in the [3D inspector](https://zumerlab.com/orbit/demos/spatial.html). Here you can stack rings, build a scene and read a tilted dial.
 
@@ -5755,7 +5735,7 @@ Source: https://zumerlab.com/orbit/craft/themes.html
 
 # Themes
 
-Orbit ships a plain default look, a cyan theme and a helper for building. All of them are written with `:where()`, so they have zero specificity apart from their own class: a single class of yours wins, without `!important`.
+The default theme draws ticks and sides in the current text color. Add `theme-cyan` to preview the same layout in cyan. Use `dev-orbit` to check the position of each element while you work.
 
 ## Default theme
 
@@ -5791,7 +5771,7 @@ Always on. Satellites have no border or background, arcs and progress bands are 
 
 ## Cyan theme
 
-Add `theme-cyan` to the `.bigbang`, or to any ancestor. It outlines satellites, colors everything cyan and adds hover colors to arcs and progress bands.
+Add `theme-cyan` to the `.bigbang` or another ancestor. The theme outlines satellites in cyan and changes the fill and stroke of arcs and progress bands on hover.
 
 ```html
 <div class="bigbang theme-cyan">
@@ -5855,7 +5835,7 @@ Add `dev-orbit` while you build. It outlines the rings and satellites without re
 
 ## Your own look
 
-Style Orbit like anything else: satellites and capsules with ordinary CSS, arcs and progress with custom properties. The [color palette](https://zumerlab.com/orbit/craft/colors.html) is there if you want it. Here is the same layout once more, with a few rules of its own and a hover color on the satellites.
+Style satellites and capsules with ordinary CSS. For arcs and progress bands, set custom properties such as `--o-fill` and `--o-stroke`. The example below uses a custom hover style on the satellites. See the [color palette](https://zumerlab.com/orbit/craft/colors.html) for the built-in shades.
 
 ```html
 <div class="bigbang">
@@ -5907,7 +5887,7 @@ Source: https://zumerlab.com/orbit/craft/colors.html
 
 # Colors
 
-Orbit's stylesheet defines a palette of custom properties: ten hues, each in seven shades. The themes use it, and you can too, or ignore it and use your own colors.
+Orbit includes ten hues with seven shades each. Use a palette variable such as `var(--o-cyan)` wherever CSS accepts a color, including the `--o-fill` of an arc.
 
 The hues are `red`, `orange`, `yellow`, `green`, `cyan`, `blue`, `indigo`, `purple`, `pink` and `gray`. Each one comes as `--o-{hue}` plus six shades mixed from it in OKLab. For cyan:
 
@@ -6090,7 +6070,7 @@ Remove `dev-orbit` to stop inspecting a layout. Remove the extra import or scrip
 
 ## Wrong children of a gravity spot
 
-A `.gravity-spot` holds rings (`.orbit`, `.orbit-N`) and nested gravity spots, nothing else. A misplaced child gets an orange outline. Here a satellite sits directly in the gravity spot:
+Place a satellite inside a ring. Here the satellite sits directly inside a `.gravity-spot`, so `dev-orbit` marks it with a dotted orange outline. Move it inside `.orbit-N` to clear the warning.
 
 ```html
 <div class="bigbang dev-orbit">
@@ -6209,11 +6189,11 @@ Source: https://zumerlab.com/orbit/craft/runtime.html
 
 # Runtime and resizing
 
-Most of the time there is nothing to call. Layouts follow their box, and the runtime notices changes on its own. The runtime also helps you measure pointer positions, turn dials and prepare layouts before they appear on the page.
+Orbit observes changes to the DOM and the size of your layout. Use the runtime API when you need to measure a position, convert a pointer gesture into an angle or wait for a redraw.
 
-## Sizing needs no code
+## How a system resizes
 
-Every ring, satellite and band is a fraction of its `.bigbang`, so when the box changes size everything inside changes with it. There is no breakpoint to write. Drag the corner of the dashed box:
+Drag the corner of the dashed box. The shorter side sets the diameter of `.orbit-12`. The dots follow `.orbit-8` and stay two lanes across as the box changes size.
 
 ```html
 <div class="wrapper">
@@ -6221,12 +6201,7 @@ Every ring, satellite and band is a fraction of its `.bigbang`, so when the box 
     <div class="gravity-spot">
       <div class="orbit-12 reach"></div>
       <div class="orbit-8">
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
+        <div class="satellite" o-repeat="6"></div>
       </div>
     </div>
   </div>
@@ -6256,15 +6231,15 @@ Every ring, satellite and band is a fraction of its `.bigbang`, so when the box 
 }
 ```
 
-The `.bigbang` is square and as wide as its parent, and a parent with a height keeps it from growing taller. Here the box is 280 × 200, so the universe is 200px across. Give the `.bigbang` a `width`, `height` or `aspect-ratio` of its own and the system follows that instead.
+The box starts at 280 × 200 px. Make it narrower than it is tall and the width starts to limit the diameter. To keep the diameter fixed, set a length such as `--o-force: 160px` on the gravity spot.
 
 ## What the runtime watches
 
-Orbit watches the page for added, removed and reordered elements, for `class` changes, for inline `--o-*` and font properties, for the attributes of `<o-arc>` and `<o-progress>`, for stylesheets that are added, removed or switched with `media` or `disabled`, and for containers that change size. It batches what it sees into the next animation frame. That is why a framework can re-render a layout, or you can change `value` on an `<o-progress>`, and the drawing follows with no extra call.
+Orbit watches for changes to the size of a container, the order of its children, classes, inline layout properties and attributes such as `value` on `<o-progress>`. It also tracks stylesheets as you add, remove, enable or disable them. After a framework updates the DOM, Orbit schedules the affected layouts automatically.
 
-A change redraws what it can reach: the ring, container or arc that holds the changed element, and the ones inside it. A class on one ring redraws that ring, and a class on `<body>` redraws every layout on the page. A new ring, arc or control draws only itself. On a page with no Orbit element yet, Orbit only waits for the first one.
+Orbit batches changes by frame. Changing a class on a ring can affect that ring and its contents. Changing a class on `<body>` can affect every layout on the page.
 
-Orbit writes its own marks on your elements: a few `data-orbit-*` attributes and inline `--o-layout-*` properties. A library that sets the live DOM back to the HTML of the server, as htmx, Turbo, LiveView and Livewire do when they morph a page, removes them, and so does a framework binding that rewrites a whole `style` attribute. Orbit sees its marks go and writes them again on the next frame, with the clock, the forces and the camera where they were. No call is needed.
+Orbit stores positions in inline `--o-layout-*` properties and uses `data-orbit-*` attributes to identify layout elements. A framework can remove those values by replacing a `style` attribute or reconciling the DOM with server HTML. Orbit restores the missing values on the next frame. An existing camera, clock or force layout keeps its state.
 
 Orbit also watches `o-repeat` and `o-weight`. Changing a repeat count adds or removes copies. Changing a weight adjusts the share of space after a satellite or vector.
 
@@ -6280,7 +6255,7 @@ fragment.querySelectorAll('.vector').forEach((tick, i) => {
 document.querySelector('.gravity-spot').append(fragment);
 ```
 
-Everything else leaves the drawing alone: another attribute, an inline property Orbit does not read (a `transform`, a custom property of yours), a color such as `--o-fill` or `--o-stroke`, which the stylesheet paints by itself, a camera that turns, and the pointer or the focus moving over a ring. So hover and focus styles are plain CSS, `o-arc:hover { --o-fill: … }`, and cost no redraw. When a hover, a `data-` attribute or a custom property of yours should change the geometry (`--o-range`, `--o-size-ratio`, `--o-stroke-width`), use a class, or call `Orbit.refresh()` with the element.
+CSS handles color changes such as `o-arc:hover { --o-fill: gold }` without recalculating the SVG path. If a hover state, data attribute or custom property changes the geometry of an arc, use a class or call `Orbit.refresh(element)`. Examples include changes to `--o-range`, `--o-size-ratio` and `--o-stroke-width`.
 
 ## Pointer positions and turns
 
@@ -6438,12 +6413,7 @@ Here the same layout has `--o-force: 300px` and `Orbit.resize('.wrapper')`. At 2
     <div class="gravity-spot" style="--o-force: 300px">
       <div class="orbit-12 reach"></div>
       <div class="orbit-8">
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
+        <div class="satellite" o-repeat="6"></div>
       </div>
     </div>
   </div>
@@ -6485,7 +6455,7 @@ Source: https://zumerlab.com/orbit/frameworks/react.html
 
 # React
 
-Orbit is HTML and CSS with a runtime that watches the page, so in React you write the same markup with `className`. There is no wrapper component to install.
+Pass the same React value to `<o-progress>` and the label at the center of the gauge. Use `className` for the rings and satellites in JSX.
 
 ## Install
 
@@ -6612,7 +6582,7 @@ Source: https://zumerlab.com/orbit/frameworks/vue.html
 
 # Vue
 
-In Vue you write Orbit's markup straight into templates. The only setup is telling the compiler that `<o-arc>` and `<o-progress>` are custom elements, not Vue components.
+Register tags that start with `o-` as custom elements in the Vue compiler configuration. The gauge below uses one reactive value for the progress band and its label.
 
 ## Install
 
@@ -6779,7 +6749,7 @@ Source: https://zumerlab.com/orbit/frameworks/svelte.html
 
 # Svelte
 
-Svelte needs no setup for Orbit: custom elements with a dash in their name are passed through as they are. Import the two files and write the markup.
+Bind the range input with `bind:value`. Svelte passes the same value to `<o-progress>` and the percentage at the center of the gauge.
 
 ## Install
 
@@ -6886,7 +6856,7 @@ Source: https://zumerlab.com/orbit/frameworks/angular.html
 
 # Angular
 
-In Angular, Orbit's markup goes into component templates. Two details matter: allow custom elements with `CUSTOM_ELEMENTS_SCHEMA`, and bind `value` as an attribute.
+This gauge reads an Angular signal. Add `CUSTOM_ELEMENTS_SCHEMA` to the component and use `[attr.value]` to pass the reading to `<o-progress>`.
 
 ## Install
 
@@ -7011,7 +6981,7 @@ Source: https://zumerlab.com/orbit/frameworks/astro.html
 
 # Astro
 
-Astro renders Orbit's markup on the server as plain HTML. Import the stylesheet in the frontmatter and the runtime in a `<script>`, which Astro bundles for the browser. No framework island or `client:` directive is needed.
+In this Astro component, the frontmatter imports the stylesheet and supplies the initial value. A `<script>` loads the Orbit runtime in the browser to draw the gauge.
 
 ## Install
 
@@ -7111,7 +7081,7 @@ Source: https://zumerlab.com/orbit/kit/
 
 # Orbit Kit
 
-Ready-made components built on Orbit: gauges, charts, knobs, menus, pickers, clocks, timers, spinners and status rings, one tag each.
+Orbit Kit provides custom elements built with Orbit. The example below combines a gauge, a gain knob, a live clock and a status display. Open the HTML tab to see the attributes for each component.
 
 [Star Orbit Kit](https://github.com/zumerlab/orbit-kit) [Sponsor](https://github.com/sponsors/tinchox5)
 
@@ -7725,7 +7695,7 @@ Source: https://zumerlab.com/orbit/kit/rings.html
 
 # Rings
 
-`<o-rings>` draws concentric activity rings, outermost first.
+`<o-rings>` draws one progress ring per entry in the data array. The first entry appears on the outside. Each ring can have its own target.
 
 ```html
 <o-rings data='[
@@ -8595,7 +8565,7 @@ Source: https://zumerlab.com/orbit/kit/status.html
 
 # Status
 
-`<o-status>` shows the health of a set of things as colored segments, in layers when they are grouped.
+`<o-status>` colors each segment according to its status. In this example, the database reports a warning and the queue reports an error.
 
 ```html
 <o-status label="Services" labels data='[
@@ -8747,7 +8717,7 @@ Source: https://zumerlab.com/orbit/kit/range.html
 
 # Range
 
-`<o-range>` is a circular range slider: two handles on one ring pick a start and an end, numbers or times of day.
+Drag either handle of `<o-range>` to change an endpoint. Drag the band to move both together. In time mode, the interval can cross midnight.
 
 ```html
 <o-range mode="time" start="22:30" end="06:45" start-icon="moon" end-icon="bell"
@@ -9053,7 +9023,7 @@ Source: https://zumerlab.com/orbit/kit/spinner.html
 
 # Spinner
 
-`<o-spinner>` tells people something is loading, in five variants that share one size, speed and color.
+Use `<o-spinner>` while a task is running. Choose a moving pattern for an unknown duration or set `variant="progress"` and provide a value to show how much is complete.
 
 ```html
 <main class="row">
@@ -9414,7 +9384,7 @@ Source: https://zumerlab.com/orbit/kit/sunburst.html
 
 # Sunburst
 
-`<o-sunburst>` draws a tree as nested rings: one ring per level, each child inside its parent. Click a branch to zoom in, click the middle to go back.
+`<o-sunburst>` draws a ring for each level of a tree. Children occupy the same angular span as their parent when their values add up to its total. Select a branch to zoom in or the center to go back.
 
 ```html
 <o-sunburst label="Week" unit=" h" size="min(380px, 86vw)" data='[
@@ -9579,7 +9549,7 @@ Source: https://zumerlab.com/orbit/kit/wheel.html
 
 # Wheel
 
-`<o-wheel>` is a prize wheel: it spins, slows down and lands on a result picked by weight.
+Each option on `<o-wheel>` has a weight. Doubling an option’s weight gives it twice the space and twice the chance of selection compared with an option of weight 1.
 
 ```html
 <o-wheel id="lunch" items='["Pizza", "Tacos", "Sushi", "Ramen", "Curry", "Burgers", "Salad", "Pho"]'></o-wheel>
@@ -9748,7 +9718,7 @@ Source: https://zumerlab.com/orbit/kit/color-wheel.html
 
 # Color wheel
 
-`<o-color-wheel>` is a color picker: a hue ring around a saturation and brightness square, with optional swatches.
+Use the ring on `<o-color-wheel>` to choose a hue. In the square, move horizontally to change saturation and vertically to change brightness.
 
 ```html
 <o-color-wheel id="picker" value="#4fd1c5" aria-label="Accent color"></o-color-wheel>
@@ -10217,7 +10187,7 @@ Source: https://zumerlab.com/orbit/use-cases/
 
 # Use cases
 
-Where Orbit fits, where it does not, and which examples to start from.
+Choose a project to see which values to put on a ring, how to update them and when a different display would be easier to read.
 
 - [Dashboards](https://zumerlab.com/orbit/use-cases/dashboards.html): Headline numbers, breakdowns and goals.
 - [IoT and hardware interfaces](https://zumerlab.com/orbit/use-cases/iot-and-hardware-ui.html): Thermostats, levels and live telemetry.
@@ -11959,7 +11929,7 @@ Source: https://zumerlab.com/orbit/examples/mandalas/radial-symmetry-mandala.htm
 
 # Radial symmetry mandala
 
-Symmetry for free: put copies of a satellite on a ring and Orbit spaces them evenly. Change the number of copies and the whole pattern redraws with six, eight or twelve folds.
+Switch between six, eight and twelve copies of the pattern. With six copies, the angle between neighboring satellites is 60°. With twelve, it drops to 30°.
 
 ```html
 <div class="stage">
@@ -12990,7 +12960,7 @@ Source: https://zumerlab.com/orbit/examples/charts/donut-chart.html
 
 # Donut chart
 
-Arcs with a `value` follow each other around the ring, so a donut chart is just your data in order.
+Compare energy use by room across two weeks. Each arc shows a room’s share of the weekly total in the center.
 
 ```html
 <main class="stage chart">
@@ -13078,7 +13048,7 @@ draw(shown);
 - Each room is an [`<o-arc value>`](https://zumerlab.com/orbit/reference/arc.html). Values are shares of 100 (or of `max`), and each arc starts where the one before it ends.
 - One ring on lane 8, four lanes thick, leaves room in the middle for the total. `--o-gap: 2` draws the thin line between segments.
 - The shares are [satellites](https://zumerlab.com/orbit/reference/satellite.html) on the same lane, turned with `angle-N` to the middle of their arc: the running total before it plus half its own share, times 3.6.
-- Switching weeks only rewrites the `value`s, a little at a time; Orbit restacks the arcs on every frame.
+- When you switch weeks, the script interpolates each reading for 600 ms. It updates the total, percentages and legend as Orbit redraws the arcs.
 
 ## Related
 
@@ -13266,7 +13236,7 @@ Source: https://zumerlab.com/orbit/examples/layered-status-rings.html
 
 # Layered status rings
 
-Several channels on one radial object, stacked in depth: the one in front is the one you read, and an alert moves its channel to the front.
+Three rings show the status of different parts of a home. When a channel reports an alert, its ring moves to the front.
 
 A home, a car or a server has channels that compete for attention: climate, lights, security. As separate widgets they split the user's focus. Here they share one object, and the order says what matters now.
 
@@ -13595,7 +13565,7 @@ Source: https://zumerlab.com/orbit/examples/calendar/
 
 # Calendars
 
-Time goes around, so a circle suits it: a year as a dial of months, a day as wedges of hours.
+Compare two time scales. The calendar divides a year into seasons, months and days. The planner divides a day into blocks of hours.
 
 - [Circular year calendar](https://zumerlab.com/orbit/examples/calendar/circular-year-calendar.html): Seasons, months and days on one dial; step through the year.
 - [Chronodex day planner](https://zumerlab.com/orbit/examples/calendar/index.html#chronodex): A day as wedges; click one to plan that hour.
@@ -13682,7 +13652,7 @@ Source: https://zumerlab.com/orbit/examples/mandalas/
 
 # Mandalas
 
-Mandalas are repetition and nesting, which is what Orbit does: put copies of a satellite on a ring and they spread evenly; put a system inside a satellite and it gets its own center. Everything here is `<div>` elements with borders.
+A ring spaces copies of a pattern at equal angles. Nest a gravity spot inside each satellite to repeat the pattern around a second center.
 
 - [Geometric square mandala](https://zumerlab.com/orbit/examples/mandalas/geometric-square-mandala.html): Nested squares, copied and turned; one to eight folds.
 - [Radial symmetry mandala](https://zumerlab.com/orbit/examples/mandalas/radial-symmetry-mandala.html): Rings of circles with six, eight or twelve folds.
@@ -13940,7 +13910,7 @@ Source: https://zumerlab.com/orbit/demos/00-universe.html
 
 # The universe sets the size.
 
-A `.bigbang` is the space. Its `.gravity-spot` reaches the shorter side, so `orbit-12` touches the edge and every other ring is a fraction of it. Resize the parent: the system follows without JavaScript.
+Change the width and height of the universe. The shorter side sets the diameter of the twelfth orbit. Turn on **Fixed reach** to see what happens when that diameter stays at 500 px.
 
 center
 
@@ -13959,19 +13929,19 @@ one lane
 
 ## .bigbang — the universe
 
-Its box is the space. Square by default: it takes the parent's width, and a parent with a height caps it. Give it any `width`, `height` or `aspect-ratio`.
+The universe fills its parent’s width and starts out square. The parent’s height limits how tall it can grow.
 
 ## .gravity-spot — the center
 
-Where the system starts. Its `--o-force` is the *reach* of gravity: the diameter of `orbit-12`. By default, the shorter side of the universe.
+The rings share this center. The reach of gravity, `--o-force`, sets the diameter of `.orbit-12`.
 
 ## .orbit-N — a lane
 
-The radius is split into 12 lanes. `orbit-N` runs N lanes from the center; `orbit-13` to `24` lie beyond the edge. Elements on a ring are one lane thick, times `--o-size-ratio`.
+The radius spans 12 lanes. The progress band on `.orbit-6` sits halfway between the center and the outer ring.
 
 ## .satellite — a world
 
-Sits on its ring. It is also a universe: a `.gravity-spot` inside it reaches the satellite's edge, so moons scale with planets.
+Change `--o-size-ratio` to resize the satellites and the thickness of the band. The rings keep their radii.
 
 ---
 
@@ -14711,7 +14681,7 @@ Source: https://zumerlab.com/orbit/examples/progress/circular-progress-with-back
 
 # Circular progress with background
 
-The everyday progress ring: one `<o-progress>` draws both the fill and the track behind it.
+One `<o-progress>` draws the track and the filled portion of the ring. The percentage appears in the center.
 
 ```html
 <main class="stage">
@@ -14832,7 +14802,7 @@ Source: https://zumerlab.com/orbit/examples/gauges/
 
 # Gauges
 
-A gauge is an arc, some labels and something that points. In Orbit the arc is a ring of `<o-arc>` bands, the labels are curved text or satellites, and the needle is a `.vector` on a ring turned with `rotate`. All of it is HTML you can style and inspect.
+Compare a 180° rating scale, a 240° speedometer and a 90° fuel gauge. Each uses part of a circle, leaving room for labels or a reading.
 
 - [180° gauge](https://zumerlab.com/orbit/examples/gauges/180-degree-gauge.html): Five named zones and a needle on a half circle.
 - [240° gauge](https://zumerlab.com/orbit/examples/gauges/240-degree-gauge.html): A stepped speedometer: bands light up with the speed.
@@ -14852,7 +14822,7 @@ Source: https://zumerlab.com/orbit/examples/progress/
 
 # Progress rings
 
-A circular progress bar in Orbit is one element, `<o-progress value="60">`, inside a ring. Its color, track, ends and thickness are CSS. These four cover the usual patterns.
+Use `<o-progress>` for a continuous band and a set of `<o-arc>` elements for separate steps. Compare how a handle, a track and a second ring change the display.
 
 - [Progress with background](https://zumerlab.com/orbit/examples/progress/circular-progress-with-background.html): A fill over its track, number in the middle.
 - [Dashed progress](https://zumerlab.com/orbit/examples/progress/dashed-circular-progress-bar.html): Ten segments for progress counted in steps.
@@ -14872,7 +14842,7 @@ Source: https://zumerlab.com/orbit/examples/knobs/
 
 # Knobs and menus
 
-Controls that live on a circle. A knob is a body, ticks and an indicator that turns; a pie menu is a ring of clickable arcs. Use a continuous arc for values like gain, LEDs for discrete steps, and a pie menu when the choices fit around a point.
+Turn the gain knob to adjust a continuous value. The LED knob moves in steps. In the pie menu, each segment opens a different set of choices.
 
 - [Knob with progress bar](https://zumerlab.com/orbit/examples/knobs/knob-with-progress-bar.html): A gain knob whose arc grows from the center.
 - [LED knob](https://zumerlab.com/orbit/examples/knobs/led-knob.html): Eleven LEDs and a knob that snaps between them.
@@ -14891,7 +14861,7 @@ Source: https://zumerlab.com/orbit/examples/charts/
 
 # Charts
 
-Pies, donuts and sunbursts are arcs with values. Put `<o-arc value="…">` elements in a ring and they follow each other around it, each taking its share. Orbit draws the paths; you bring the data.
+Give each `<o-arc>` a value to draw its share of a total. Compare how the pie and donut use the center, then see how a sunburst adds a ring for each level of a hierarchy.
 
 - [Donut chart](https://zumerlab.com/orbit/examples/charts/donut-chart.html): Five arcs with values, and two weeks to switch.
 - [Pie chart](https://zumerlab.com/orbit/examples/charts/pie-chart.html): Slices that slide out on hover and focus.
@@ -14912,7 +14882,7 @@ Source: https://zumerlab.com/orbit/examples/watches/
 
 # Watches and clocks
 
-A watch face is many things around one center: a bezel, sixty ticks, twelve numbers, hands and sometimes whole sub-dials. In Orbit the ticks are vectors, the numbers are satellites, each hand is a vector on a ring that turns, and a sub-dial is a satellite with its own system. All of them tell the real time.
+On an analog clock, the hands, numbers and ticks share a center. The chronograph adds smaller dials inside satellites, each with its own center and hands.
 
 - [Minimalist analog clock](https://zumerlab.com/orbit/examples/watches/minimalist-analog-clock.html): Ticks, numbers and three hands, on the real time.
 - [Chronograph](https://zumerlab.com/orbit/examples/watches/chronograph-watch-face.html): Three sub-dials, each its own system, and a working stopwatch.
@@ -14932,20 +14902,20 @@ Source: https://zumerlab.com/orbit/use-cases/dashboards.html
 
 # Dashboards
 
-A single headline number, a part of a whole, progress toward a goal: these read best on a circle. Orbit builds gauges, rings and donuts from HTML and CSS, so they take your design tokens, dark mode and transitions like the rest of the page, and you can inspect them in DevTools.
+A gauge shows where a reading falls on a scale. A donut chart shows how several values divide a total. For example, use a gauge for CPU utilization and a donut for traffic by region.
 
-## Where it fits
+## Displaying a reading
 
-- A design system that needs its own gauge, donut and progress components instead of a chart library's defaults.
-- Small pages where a chart library would be most of the JavaScript.
-- Values that change: set `value` on an `<o-progress>` or `<o-arc>` and it redraws on the next frame.
+- Use `<o-progress>` with a visible value in the center for a single percentage.
+- For a breakdown, give each `<o-arc>` a value and set `--o-max` on the ring to the total.
+- Update the `value` attribute when new data arrives. Orbit batches redraws by frame.
 
-## Where it does not
+## Comparing readings
 
-- Time series and multi-series charts. Use a charting library.
-- Thousands of data points. Canvas handles that better than the DOM.
+- Use a line chart to show how a reading changed over time.
+- Use bars with a shared baseline to compare values that are close together.
 
-## Start from
+## Working examples
 
 - [Speedometer](https://zumerlab.com/orbit/demos/04-arrow-gauge.html): Ticks, zones and a needle on one 270° dial.
 - [240° gauge](https://zumerlab.com/orbit/examples/gauges/240-degree-gauge.html): A headline KPI on a dial.
@@ -14953,7 +14923,7 @@ A single headline number, a part of a whole, progress toward a goal: these read 
 - [Donut chart](https://zumerlab.com/orbit/examples/charts/donut-chart.html): A breakdown with room for a total.
 - [Car dashboard](https://zumerlab.com/orbit/examples/dashboard.html): A whole panel built from nested systems.
 
-A monitoring view could pair a 240° gauge for CPU with three small rings for memory, disk and network, and a donut for traffic by region. Each one is a `.bigbang` as big as its card. The [Orbit Kit](https://zumerlab.com/orbit/kit/index.html) has gauge, donut and rings components ready to use.
+The [Orbit Kit](https://zumerlab.com/orbit/kit/index.html) includes a gauge, a donut chart and a set of concentric rings. The examples above show how to build these displays from individual rings.
 
 ## Related
 
@@ -14969,21 +14939,21 @@ Source: https://zumerlab.com/orbit/use-cases/iot-and-hardware-ui.html
 
 # IoT and hardware interfaces
 
-Devices are full of dials: thermostats, fan speeds, fuel and battery levels, valve positions. The quantities are continuous and bounded, so a radial control matches how people think of the thing. Orbit gives you those controls as HTML that any framework, or none, can update from a WebSocket or MQTT message.
+On a thermostat, the room temperature and the setpoint are different values. Use a gauge for the sensor reading and a knob for the temperature the user wants.
 
-## Where it fits
+## Connecting a device
 
-- Smart-home panels and cards that should look the same across platforms.
-- Companion apps for devices with a knob or a gauge of their own: e-bikes, printers, brewing controllers.
-- Device screens prototyped in HTML, then shipped in a web view.
-- Live telemetry: one attribute or custom property per message, redrawn on the next frame.
+- Show the unit next to each reading, especially when a device can report both °C and °F.
+- Send a setpoint to the device when the user changes the knob.
+- Keep the last measured temperature visible until the sensor sends another reading.
+- When a message arrives, update `value` on the gauge or `--o-progress` on a system with a shared scale.
 
-## Where it does not
+## Browser support and artwork
 
 - Old embedded browsers. Orbit needs container query units and CSS `sin()` and `cos()`.
 - Illustrated, branded controls. Draw the illustration and put an Orbit gauge on top for the values.
 
-## Start from
+## Working examples
 
 - [Half gauge](https://zumerlab.com/orbit/demos/06-semicircle.html): A battery in 20 cells on a half circle.
 - [Fuel gauge](https://zumerlab.com/orbit/examples/gauges/fuel-gauge.html): A compact level instrument.
@@ -14991,7 +14961,7 @@ Devices are full of dials: thermostats, fan speeds, fuel and battery levels, val
 - [Layered status rings](https://zumerlab.com/orbit/examples/layered-status-rings.html): Several channels in one object; alerts come to the front.
 - [Progress with background](https://zumerlab.com/orbit/examples/progress/circular-progress-with-background.html): Battery, fill level, filter life.
 
-A thermostat screen could be a large temperature gauge, a knob for the setpoint and two small rings for humidity and filter life. The [Kit instrument](https://zumerlab.com/orbit/kit/instrument.html) and [gauge](https://zumerlab.com/orbit/kit/gauge.html) are good starting points.
+Compare the [needle instrument](https://zumerlab.com/orbit/kit/instrument.html) with the [band gauge](https://zumerlab.com/orbit/kit/gauge.html). Both can display the same reading.
 
 ## Related
 
@@ -15007,28 +14977,28 @@ Source: https://zumerlab.com/orbit/use-cases/fitness-and-health-apps.html
 
 # Fitness and health apps
 
-Activity rings made the circle the way to show a daily goal: you see how close you are without reading a number. With Orbit, rings, gauges and watch faces are a handful of HTML elements, updated by setting a value.
+Put each daily goal on its own ring. For example, 6,000 of 8,000 steps fills three quarters of a ring. A second ring can show exercise minutes against a different target.
 
-## Where it fits
+## Goals and live readings
 
-- Goal rings for steps, calories, exercise, water or sleep.
-- Live readouts during a workout, like heart rate from a Bluetooth sensor.
-- Summary screens with several radial figures.
-- Web and PWA versions of an app, without a chart library. Give each ring `role="meter"` or `progressbar` and its value, and screen readers announce it.
+- For the step count, set `value="6000"` and `max="8000"` on `<o-progress>`.
+- Show a live reading with its unit, such as beats per minute, beside the gauge.
+- Label each goal and show the current and target values together.
+- Give each `<o-progress>` an accessible name such as `aria-label="Steps"`. Orbit exposes the progress bar role and its current and maximum values.
 
-## Where it does not
+## History and routes
 
-- Trends over days, like weight or sleep history. Use a charting library.
-- Route maps and heatmaps.
+- Plot daily totals over time to show a trend.
+- Use a map to show a route or the places where someone trained.
 
-## Start from
+## Working examples
 
 - [Progress rings](https://zumerlab.com/orbit/demos/01-minimal-gauge.html): Three goals with rounded ends.
 - [Stacked progress](https://zumerlab.com/orbit/examples/progress/stacked-circular-progress-bars.html): Three goals around one center.
 - [180° gauge](https://zumerlab.com/orbit/examples/gauges/180-degree-gauge.html): A zone readout, like heart rate.
 - [Smartwatch face](https://zumerlab.com/orbit/examples/watches/smartwatch-face.html): Live time with complications.
 
-A daily summary could be three rings at the top, a heart-rate gauge under them and a row of small dials for water, sleep and steps. The [Kit rings](https://zumerlab.com/orbit/kit/rings.html) component does the first part.
+The [Orbit Kit rings component](https://zumerlab.com/orbit/kit/rings.html) takes an array of goals and draws them from the outside in.
 
 ## Related
 
@@ -15044,28 +15014,28 @@ Source: https://zumerlab.com/orbit/use-cases/audio-app-ui.html
 
 # Audio app interfaces
 
-Audio software never gave up the knob. It maps a wide range to a small gesture, and your hand remembers where it was. Orbit gives you the knob, its ticks, its arc and the meters around it as HTML, so the only script you write maps a drag to a value.
+A gain knob sets a value. A level meter shows the signal that comes back. On a mixer, label each control with its unit so the same scale can serve different channels.
 
-## Where it fits
+## Knobs and meters
 
-- Web audio tools and plugins built on Web Audio or AudioWorklet.
-- Synth and effect layouts you want to try with users before building them natively.
-- Companion apps for controllers, interfaces and MIDI gear.
-- Controls that need to be accessible: a knob is a DOM element, so it can be a `role="slider"` with `aria-valuenow` and arrow keys.
+- Connect the knob’s input event to the parameter your audio engine controls.
+- Show the current value at the center of the dial and mark the endpoints on the scale.
+- For a MIDI controller, update the dial when the physical knob moves.
+- For a custom slider, provide a name, keyboard controls and a `role="slider"` with a current `aria-valuenow`.
 
-## Where it does not
+## Meter updates and textures
 
-- A large mixer with hundreds of meters moving at audio rate. Draw those on a canvas.
-- Photographic knobs. Use an image for the texture and Orbit for the value around it.
+- For a mixer with many channels, sample levels at the display refresh rate. Measure rendering time before choosing how many meters to show.
+- Use a background image for the knob texture and a separate ring for the scale.
 
-## Start from
+## Working examples
 
 - [Knob](https://zumerlab.com/orbit/demos/05-knob.html): Drag, scroll or use the keys.
 - [Knob with progress bar](https://zumerlab.com/orbit/examples/knobs/knob-with-progress-bar.html): A continuous value with ticks and an arc.
 - [LED knob](https://zumerlab.com/orbit/examples/knobs/led-knob.html): Stepped values, one light per step.
 - [240° gauge](https://zumerlab.com/orbit/examples/gauges/240-degree-gauge.html): A level meter with zones.
 
-An EQ, for example, is four knobs in a row with their values in the middle, an input and an output meter, and a ring around the bypass button. [Build a knob](https://zumerlab.com/orbit/guide.html) covers drag, wheel and keyboard. The [Kit knob](https://zumerlab.com/orbit/kit/knob.html) has all of it ready.
+[Build a knob](https://zumerlab.com/orbit/guide.html) walks through pointer, wheel and keyboard input. The [Orbit Kit knob](https://zumerlab.com/orbit/kit/knob.html) implements those interactions in one component.
 
 ## Related
 
@@ -15081,21 +15051,21 @@ Source: https://zumerlab.com/orbit/use-cases/sci-fi-game-uis.html
 
 # Sci-fi and game interfaces
 
-Sci-fi interfaces live on circles: concentric rings, turning bezels, curved labels, geometry in the background. Orbit builds those from HTML and CSS, and animates them with ordinary keyframes on `rotate` and `opacity`, which the browser composites without your script.
+A radar display needs a fixed scale, a rotating beam and contacts at different distances from the center. Give each layer its own ring so the beam can turn while the scale stays still.
 
-## Where it fits
+## Layers and controls
 
-- HUDs and menus over a web game, as a DOM layer on top of the canvas.
-- Game interfaces prototyped in HTML before they move to an engine.
-- Game websites that should speak the game's visual language.
-- Decorative backgrounds: mandalas, turning bezels, rings behind content.
+- Place the controls in a DOM layer above the game canvas.
+- Use a partial ring for a submenu that opens around its parent.
+- Put a target name inside `<o-arc>` to follow the curve of a bezel.
+- Animate decorative rings with CSS and respect `prefers-reduced-motion`.
 
-## Where it does not
+## Rendering the game
 
-- The game itself. Orbit is for the interface around it.
-- Pixel art. Orbit draws smooth geometry.
+- Keep the game loop and collision logic in the game engine.
+- For pixel art, use sprites for the artwork and position them inside satellites.
 
-## Start from
+## Working examples
 
 - [Radar](https://zumerlab.com/orbit/demos/10-radar.html): A sweeping beam and contacts that flash in time.
 - [Sci-fi interface](https://zumerlab.com/orbit/examples/scifi.html): Arcs and dashes at different depths, tilting with the pointer.
@@ -15103,7 +15073,7 @@ Sci-fi interfaces live on circles: concentric rings, turning bezels, curved labe
 - [Pie menu](https://zumerlab.com/orbit/examples/piemenu.html): A radial menu with submenus.
 - [Radial symmetry mandala](https://zumerlab.com/orbit/examples/mandalas/radial-symmetry-mandala.html): Geometry for backgrounds and emblems.
 
-A cockpit could be a slow mandala behind everything, gauges for shields and hull, a cluster of sub-dials for cooldowns and the target's name in curved text around the bezel. For layers that move in z, see [depth layers](https://zumerlab.com/orbit/craft/depth.html).
+Use [depth layers](https://zumerlab.com/orbit/craft/depth.html) to place a targeting reticle in front of a dial. Tilting the scene makes the distance between the layers visible.
 
 ## Related
 

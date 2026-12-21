@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Migrating to Orbit 3 · Orbit</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/migrating.html">
-  <meta name="description" content="Upgrade from Orbit 2.x or 1.x to Orbit 3. Check CSS names and TypeScript mocks, keep your ring sizes and try an editable gauge with repeated ticks.">
+  <meta name="description" content="Upgrade from Orbit 3.4, 2.x or 1.x. Check partial circles, progress direction, gauge sizing, reset behavior and TypeScript mocks.">
   <link rel="icon" href="brand/favicon.svg">
   <link rel="stylesheet" href="assets/site.css">
   <script src="assets/accent.js"></script>
@@ -26,7 +26,7 @@
 </nav>
 
 <h2 id="from-3-4">Coming from 3.4</h2>
-<p class="lede">After 3.4, the same words mean the same thing on a ring, on a container and on a band. Four results change with that. Each has a one-line way back.</p>
+<p class="lede">Check these four cases when upgrading from 3.4. The last column shows how to keep the previous layout or behavior.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Markup</th><th>In 3.4</th><th>Now</th><th>To keep the old result</th></tr></thead>
 <tbody>
@@ -210,7 +210,7 @@ o-progress {
 <p><strong>Keep the 1.x size.</strong> Set the old reach back on your systems:</p>
 <pre><code class="language-css">.gravity-spot { --o-force: 500px; }
 </code></pre>
-<p>Your layouts look exactly as before. <code>Orbit.resize()</code> still scales systems with a fixed px reach, so code that used it keeps working.</p>
+<p><code>Orbit.resize()</code> still scales a fixed pixel reach. Keep the call if your page relies on that scaling.</p>
 <p><strong>Adopt the new model.</strong> Remove <code>--o-force</code> and <code>Orbit.resize()</code>, then pick rings by their share of the space. If your 1.x layout sat in a box <code>W</code> px wide:</p>
 <ul>
 <li>a ring <code>orbit-N</code> lands near <code>orbit-(N × 500 / W)</code>,</li>
@@ -220,7 +220,7 @@ o-progress {
 <p>Text inside arcs keeps its font size, so on a smaller layout a label may no longer fit its arc. The console will tell you (<code>[orbit] &lt;o-arc&gt; text "…" overflows its arc</code>); widen the range, use <code>range="auto"</code>, or move the ring out a lane.</p>
 <h3>Everything else</h3>
 <ul>
-<li><strong>The universe.</strong> A <code>.bigbang</code> is square by default and a size container, so it is the containing block of <code>position: fixed</code> descendants. Directly in <code>&lt;body&gt;</code> it is capped at the viewport height instead of forced to it, so your own <code>width</code> and <code>aspect-ratio</code> apply.</li>
+<li><strong>The universe.</strong> A <code>.bigbang</code> is a square size container by default. Directly inside <code>&lt;body&gt;</code>, it can grow up to the viewport height. Check overlays that use <code>position: fixed</code>. If they should follow the universe, use <code>position: absolute</code> inside a positioned wrapper.</li>
 <li><strong>Thickness.</strong> <code>.satellite</code> no longer resets <code>--o-size-ratio</code>, so a value set on its ring reaches it. <code>shrink-N</code> on a ring only changes how close it sits to the previous lane; it does not shrink what is on it.</li>
 <li><strong>Nested systems.</strong> Every <code>.gravity-spot</code> starts from the defaults, including ring spacing, so a <code>shrink-N</code> around a satellite does not leak into the system inside it.</li>
 <li><strong>Gaps and alignment.</strong> <code>--o-gap</code> cascades from the ring and the system. <code>--o-aligment</code> still works; <code>--o-alignment</code> is the right spelling.</li>

@@ -14,7 +14,7 @@ try {
   assert.equal(await figures.count(), 7);
   assert.equal(await page.locator('figure [data-tab=js], figure [data-js]').count(), 0);
   const ready = frame => frame.locator('body').evaluate(() => window.Orbit.ready());
-  async function example(index) {
+  async function preview(index) {
     const figure = figures.nth(index);
     const iframe = figure.locator('iframe');
     await iframe.scrollIntoViewIfNeeded();
@@ -22,6 +22,11 @@ try {
     await frame.locator('[data-orbit-ring]').first().waitFor({state:'attached'});
     await ready(frame);
     assert.ok(await frame.locator('body').evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    return frame;
+  }
+  async function example(index) {
+    const frame = await preview(index);
+    const figure = figures.nth(index);
     const html = figure.locator('[data-tab=html]');
     await html.tap();
     assert.match(await figure.locator('textarea').inputValue(), /o-(layout|fit-gap|period|camera|link)=?/);
@@ -88,6 +93,44 @@ try {
   await ready(flight);
   assert.ok(await z() > 1);
   assert.ok(await flight.locator('body').evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+
+  await page.setViewportSize({ width: 320, height: 810 });
+  await page.goto(new URL('../universe.html', url).href);
+  const lanes = await preview(0);
+  const diameters = await lanes.locator('.orbit-6, .orbit-12').evaluateAll(rings => rings.map(r => r.getBoundingClientRect().width));
+  assert.equal(diameters.length, 2);
+  assert.ok(diameters[0] > 0 && Math.abs(2 * diameters[0] - diameters[1]) < 1);
+  const tags = await lanes.locator('.tag').all();
+  assert.equal(tags.length, 2);
+  for (const tag of tags) {
+    assert.ok(await tag.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return box.left >= 0 && box.right <= innerWidth;
+    }), 'Lane labels should fit in the preview');
+  }
+  const planets = await preview(5);
+  assert.equal(await planets.locator('.outward-y').count(), 6);
+  for (const degrees of [0, 30, 90]) {
+    await planets.locator('input[type=range]').fill(String(degrees));
+    await ready(planets);
+    assert.equal(await planets.locator('#planets').evaluate(el => getComputedStyle(el).getPropertyValue('--o-from').trim()), degrees + 'deg');
+    const overlaps = await planets.locator('.outward-y').evaluateAll(labels => {
+      const obstacles = [...document.querySelectorAll('.dot, .controls')].map(el => el.getBoundingClientRect());
+      return labels.filter(el => {
+        const r = el.getBoundingClientRect();
+        return obstacles.some(o => r.top < o.bottom && r.bottom > o.top && r.left < o.right && r.right > o.left);
+      }).map(el => el.textContent);
+    });
+    assert.deepEqual(overlaps, [], 'Planet labels at ' + degrees + '°');
+  }
+
+  await page.goto(new URL('../guide.html', url).href);
+  const knob = await preview(6);
+  assert.equal(await knob.locator('.ticks .vector').count(), 21);
+  await knob.locator('.knob').press('End');
+  assert.equal(await knob.locator('.ticks .lit').count(), 21);
+  await knob.locator('.knob').press('Home');
+  assert.equal(await knob.locator('.ticks .lit').count(), 0);
   assert.deepEqual(errors, []);
-  console.log('Eight HTML/CSS examples, mobile controls, state and editable sources passed');
+  console.log('Declarative examples, mobile controls, universe labels and knob guide passed');
 } finally { await browser.close(); }

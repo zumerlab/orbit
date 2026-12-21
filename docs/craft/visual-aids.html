@@ -105,7 +105,7 @@ select { margin-left: 6px; font: inherit; }
 <p class="note">Remove <code>dev-orbit</code> to stop inspecting a layout. Remove the extra import or script from production. For a shadow root, include Orbit CSS inside it and call <code>Orbit.refresh(shadowRoot)</code> after mounting or reconnecting.</p>
 
 <h2 id="structure">Wrong children of a gravity spot</h2>
-<p>A <code>.gravity-spot</code> holds rings (<code>.orbit</code>, <code>.orbit-N</code>) and nested gravity spots, nothing else. A misplaced child gets an orange outline. Here a satellite sits directly in the gravity spot:</p>
+<p>Place a satellite inside a ring. Here the satellite sits directly inside a <code>.gravity-spot</code>, so <code>dev-orbit</code> marks it with a dotted orange outline. Move it inside <code>.orbit-N</code> to clear the warning.</p>
 <figure class="example" data-dev data-height="300">
   <script type="text/plain" data-html>
 <div class="bigbang dev-orbit">

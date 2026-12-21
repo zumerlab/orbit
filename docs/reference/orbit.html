@@ -19,7 +19,7 @@
   <main class="page">
     <article class="prose">
 <h1>Orbits</h1>
-<p class="lede">Gravity draws orbits. A ring, <code>.orbit-N</code>, is a lane around the gravity spot, N twelfths of the way out to the edge, and it is where satellites, vectors, sides, arcs and progress travel.</p>
+<p class="lede">An orbit is a ring around a <a href="gravity-spot.html">gravity spot</a>. The number in <code>.orbit-N</code> selects a lane. For example, a satellite on <code>.orbit-6</code> sits halfway between the center and <code>.orbit-12</code> by default.</p>
 <figure class="example" data-height="340">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -57,19 +57,19 @@ const show = () => {
 lane.addEventListener('input', show);
 show();
   </script>
-  <figcaption>The 12 lanes. <code>orbit-6</code> is halfway and <code>orbit-12</code>, in teal, touches the edge of the universe.</figcaption>
+  <figcaption>Move the slider to highlight a lane. Lane 0 marks the center. Lane 12 reaches the edge of the universe.</figcaption>
 </figure>
 
-<h2>Which lane</h2>
+<h2>Choosing a lane</h2>
 <ul>
-<li>The diameter of <code>orbit-N</code> is N/12 of the reach (<code>--o-force</code>): <code>orbit-3</code> is a quarter, <code>orbit-6</code> half, <code>orbit-12</code> all of it.</li>
+<li>By default, the diameter of <code>.orbit-N</code> is N/12 of <code>--o-force</code>. With a reach of 300 px, <code>.orbit-3</code> is 75 px across, <code>.orbit-6</code> is 150 px and <code>.orbit-12</code> is 300 px.</li>
 <li><code>orbit-0</code> is the center itself. It holds centered content; see <a href="#center">The center</a>.</li>
-<li><code>orbit-13</code> to <code>orbit-24</code> lie past the edge, for things that should stick out. With the runtime, higher numbers work too.</li>
+<li>Use <code>.orbit-13</code> through <code>.orbit-24</code> to place items beyond the twelfth lane. The runtime also supports higher numbers.</li>
 <li><code>.orbit</code> without a number takes the next lane in order: the first <code>.orbit</code> of a system is lane 1, the second lane 2. Numbered rings are not counted.</li>
 </ul>
 <p>Rings are direct children of a <code>.gravity-spot</code>, never of another ring. A ring holds only <code>.satellite</code>, <code>.vector</code>, <code>.side</code>, <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code>. With <code>dev-orbit</code> on the <code>.bigbang</code>, the console points out anything else.</p>
 
-<h2>Look</h2>
+<h2>Drawing the ring</h2>
 <p>Rings are invisible. Give them a border or a background to draw them.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
@@ -100,8 +100,8 @@ show();
   </script>
 </figure>
 
-<h2>Thickness</h2>
-<p>Everything on a ring is one lane thick: a twelfth of the radius. Set <code>--o-size-ratio</code>, in lanes, on the ring to change all its elements, on the <code>.gravity-spot</code> for the whole system, or on one element. An element on <code>orbit-N</code> reaches half its thickness past lane N, so a band two lanes thick on <code>orbit-11</code> ends exactly at the edge.</p>
+<h2>Sizing items on a ring</h2>
+<p><code>--o-size-ratio</code> sets the diameter of a satellite, the length of a vector or the thickness of an arc or progress band. The unit is one lane. Set the ratio on a gravity spot, a ring or an individual item. A satellite two lanes across on <code>.orbit-11</code> spans lanes 10 to 12. For the thickness of a vector or side, use CSS <code>height</code>.</p>
 <figure class="example" data-height="340">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -477,7 +477,7 @@ document.getElementById('gooey').addEventListener('change', (event) => ring.clas
 <tbody>
 <tr><td><code>.orbit-0</code> … <code>.orbit-24</code></td><td></td><td>A ring on lane N. 0 is the center, 13 and up stick out.</td></tr>
 <tr><td><code>.orbit</code></td><td></td><td>A ring on the next lane, counted in document order.</td></tr>
-<tr><td><code>--o-size-ratio</code></td><td><code>1</code></td><td>Thickness of the ring's elements, in lanes.</td></tr>
+<tr><td><code>--o-size-ratio</code></td><td><code>1</code></td><td>Satellite diameter, vector length or band thickness, in lanes.</td></tr>
 <tr><td><code>--o-range</code>, <code>.range-N</code></td><td><code>360deg</code></td><td>How much of the circle the ring uses.</td></tr>
 <tr><td><code>--o-from</code>, <code>.from-N</code></td><td><code>0deg</code></td><td>Where the range starts, clockwise from the top.</td></tr>
 <tr><td><code>.fit-range</code></td><td></td><td>First and last element on the two ends of the range.</td></tr>

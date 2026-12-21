@@ -19,10 +19,10 @@
   <main class="page">
     <article class="prose">
 <h1>Runtime and resizing</h1>
-<p class="lede">Most of the time there is nothing to call. Layouts follow their box, and the runtime notices changes on its own. The runtime also helps you measure pointer positions, turn dials and prepare layouts before they appear on the page.</p>
+<p class="lede">Orbit observes changes to the DOM and the size of your layout. Use the runtime API when you need to measure a position, convert a pointer gesture into an angle or wait for a redraw.</p>
 
-<h2>Sizing needs no code</h2>
-<p>Every ring, satellite and band is a fraction of its <code>.bigbang</code>, so when the box changes size everything inside changes with it. There is no breakpoint to write. Drag the corner of the dashed box:</p>
+<h2>How a system resizes</h2>
+<p>Drag the corner of the dashed box. The shorter side sets the diameter of <code>.orbit-12</code>. The dots follow <code>.orbit-8</code> and stay two lanes across as the box changes size.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <div class="wrapper">
@@ -30,12 +30,7 @@
     <div class="gravity-spot">
       <div class="orbit-12 reach"></div>
       <div class="orbit-8">
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
+        <div class="satellite" o-repeat="6"></div>
       </div>
     </div>
   </div>
@@ -64,12 +59,12 @@
 }
   </script>
 </figure>
-<p>The <code>.bigbang</code> is square and as wide as its parent, and a parent with a height keeps it from growing taller. Here the box is 280 × 200, so the universe is 200px across. Give the <code>.bigbang</code> a <code>width</code>, <code>height</code> or <code>aspect-ratio</code> of its own and the system follows that instead.</p>
+<p>The box starts at 280 × 200 px. Make it narrower than it is tall and the width starts to limit the diameter. To keep the diameter fixed, set a length such as <code>--o-force: 160px</code> on the gravity spot.</p>
 
 <h2>What the runtime watches</h2>
-<p>Orbit watches the page for added, removed and reordered elements, for <code>class</code> changes, for inline <code>--o-*</code> and font properties, for the attributes of <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code>, for stylesheets that are added, removed or switched with <code>media</code> or <code>disabled</code>, and for containers that change size. It batches what it sees into the next animation frame. That is why a framework can re-render a layout, or you can change <code>value</code> on an <code>&lt;o-progress&gt;</code>, and the drawing follows with no extra call.</p>
-<p>A change redraws what it can reach: the ring, container or arc that holds the changed element, and the ones inside it. A class on one ring redraws that ring, and a class on <code>&lt;body&gt;</code> redraws every layout on the page. A new ring, arc or control draws only itself. On a page with no Orbit element yet, Orbit only waits for the first one.</p>
-<p id="morph">Orbit writes its own marks on your elements: a few <code>data-orbit-*</code> attributes and inline <code>--o-layout-*</code> properties. A library that sets the live DOM back to the HTML of the server, as htmx, Turbo, LiveView and Livewire do when they morph a page, removes them, and so does a framework binding that rewrites a whole <code>style</code> attribute. Orbit sees its marks go and writes them again on the next frame, with the clock, the forces and the camera where they were. No call is needed.</p>
+<p>Orbit watches for changes to the size of a container, the order of its children, classes, inline layout properties and attributes such as <code>value</code> on <code>&lt;o-progress&gt;</code>. It also tracks stylesheets as you add, remove, enable or disable them. After a framework updates the DOM, Orbit schedules the affected layouts automatically.</p>
+<p>Orbit batches changes by frame. Changing a class on a ring can affect that ring and its contents. Changing a class on <code>&lt;body&gt;</code> can affect every layout on the page.</p>
+<p id="morph">Orbit stores positions in inline <code>--o-layout-*</code> properties and uses <code>data-orbit-*</code> attributes to identify layout elements. A framework can remove those values by replacing a <code>style</code> attribute or reconciling the DOM with server HTML. Orbit restores the missing values on the next frame. An existing camera, clock or force layout keeps its state.</p>
 <p>Orbit also watches <code>o-repeat</code> and <code>o-weight</code>. Changing a repeat count adds or removes copies. Changing a weight adjusts the share of space after a satellite or vector.</p>
 <p>Call <code>Orbit.repeat(root)</code> to expand <a href="../reference/orbit.html#repeat">repeated elements</a> immediately. Without an argument it works on the whole document. Here a template contains a ring with <code>&lt;div class="vector" o-repeat="60"&gt;&lt;/div&gt;</code>. You can mark every fifth tick before inserting the ring.</p>
 <pre><code class="language-js">const template = document.querySelector('#tick-ring');
@@ -80,7 +75,7 @@ fragment.querySelectorAll('.vector').forEach((tick, i) => {
 });
 document.querySelector('.gravity-spot').append(fragment);
 </code></pre>
-<p>Everything else leaves the drawing alone: another attribute, an inline property Orbit does not read (a <code>transform</code>, a custom property of yours), a color such as <code>--o-fill</code> or <code>--o-stroke</code>, which the stylesheet paints by itself, a camera that turns, and the pointer or the focus moving over a ring. So hover and focus styles are plain CSS, <code>o-arc:hover { --o-fill: … }</code>, and cost no redraw. When a hover, a <code>data-</code> attribute or a custom property of yours should change the geometry (<code>--o-range</code>, <code>--o-size-ratio</code>, <code>--o-stroke-width</code>), use a class, or call <code>Orbit.refresh()</code> with the element.</p>
+<p>CSS handles color changes such as <code>o-arc:hover { --o-fill: gold }</code> without recalculating the SVG path. If a hover state, data attribute or custom property changes the geometry of an arc, use a class or call <code>Orbit.refresh(element)</code>. Examples include changes to <code>--o-range</code>, <code>--o-size-ratio</code> and <code>--o-stroke-width</code>.</p>
 
 <h2 id="pointer">Pointer positions and turns</h2>
 <p><code>Orbit.pointer(element, event)</code> measures a point from the center of the element’s bounding box. Pass a pointer event, a mouse event or any object with <code>clientX</code> and <code>clientY</code>. The result has four fields.</p>
@@ -207,12 +202,7 @@ stopResizing();
     <div class="gravity-spot" style="--o-force: 300px">
       <div class="orbit-12 reach"></div>
       <div class="orbit-8">
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
+        <div class="satellite" o-repeat="6"></div>
       </div>
     </div>
   </div>

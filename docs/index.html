@@ -267,12 +267,12 @@ a:is(:hover, :focus-visible) { background: var(--accent); color: var(--bg); }
   </figure>
 
   <h2>Build a progress ring</h2>
-  <p class="lede">Use explicit rings when you need to choose a radius or draw an arc. This progress ring sits on the tenth of twelve lanes. Change <code>orbit-10</code> to <code>orbit-6</code> to move the ring halfway between the center and the edge.</p>
+  <p class="lede">Give the upload band and its label separate rings. The band sits on <code>.orbit-10</code>, ten lanes from the center. Change it to <code>.orbit-6</code> to move the band halfway from the center to the twelfth orbit. The label stays at the center.</p>
   <ul class="terms">
-    <li><code>.bigbang</code><p>The universe. Its box is the only size you set.</p></li>
-    <li><code>.gravity-spot</code><p>The center. Its gravity reaches the edge of the universe.</p></li>
-    <li><code>.orbit-1</code> … <code>.orbit-12</code><p>Twelve lanes from the center out to that edge.</p></li>
-    <li><code>.satellite</code><p>Travels a lane. Orbit spreads them around it and keeps your content upright.</p></li>
+    <li><code>.bigbang</code><p>The universe gives the rings their scale.</p></li>
+    <li><code>.gravity-spot</code><p>All the rings in this example share this center.</p></li>
+    <li><code>.orbit-10</code><p>The progress band follows the tenth orbit.</p></li>
+    <li><code>.satellite</code><p>A satellite on <code>.orbit-0</code> holds the percentage.</p></li>
   </ul>
 
   <figure class="example" data-height="320">
@@ -315,31 +315,27 @@ document.querySelector('input').addEventListener('input', (e) => {
   document.querySelector('strong').textContent = e.target.value + '%';
 });
     </script>
-    <figcaption>Move the slider to update the ring and its label. Both scale with the size of the universe.</figcaption>
+    <figcaption>Move the slider to update the band and its label. Change the size of the preview to see how both follow the universe.</figcaption>
   </figure>
 
   <h2 id="why">Why Orbit</h2>
-  <p class="lede">Orbit is not a chart library. It is a third layout mode, next to Flexbox and Grid, for placing real HTML around a center.</p>
-
-  <h3>What makes it different</h3>
-  <p>Chart libraries draw on a canvas or in SVG. Orbit places real buttons, links and inputs: they work with the keyboard, a screen reader reads them and ordinary CSS styles them. Doing that by hand takes trigonometry, transforms and a layout that does not break on a narrow screen. That is the part nobody wants to write.</p>
+  <p class="lede">A button on a radial menu is still a button. You can style it with CSS, reach it with the keyboard and listen for a click. Orbit calculates where it goes as the menu changes size.</p>
 
   <h3>New since 3.4</h3>
-  <p>These changes bring Orbit closer to that idea.</p>
   <ul class="facts">
-    <li><strong>Less structure</strong><span>A gauge is one tag, <code>&lt;o-progress&gt;</code>. A whole dial follows one value. The smallest explicit structure went from five nested levels to three.</span></li>
-    <li><strong>Less JavaScript for you</strong><span><code>o-bind</code> now connects a native control, such as a slider, to the value of a gauge. You write no code.</span></li>
-    <li><strong>More reliable</strong><span>A review found real bugs in geometry, inheritance and measurement. They are fixed and covered by tests. A layout also comes back by itself when htmx, Turbo or LiveView rewrite the DOM.</span></li>
-    <li><strong>It explains itself</strong><span>Common mistakes show up in the console, with the fix.</span></li>
+    <li><strong>Gauges</strong><span>Use <a href="reference/progress.html#alone"><code>&lt;o-progress&gt;</code> on its own</a> for one value. To move a needle and a band together, give their gravity spot a shared <code>--o-progress</code>.</span></li>
+    <li><strong>Native controls</strong><span>Set <code>o-bind="meter:value"</code> on a range input to update a gauge with <code>id="meter"</code>.</span></li>
+    <li><strong>DOM updates</strong><span>Orbit measures replacement elements when htmx, Turbo or LiveView updates a layout.</span></li>
+    <li><strong>Diagnostics</strong><span>Check the console for <code>[orbit]</code> messages about misplaced elements or invalid bindings.</span></li>
   </ul>
+  <p>Upgrading from 3.4? Check the <a href="migrating.html#from-3-4">four changes that can affect existing layouts</a>.</p>
 
-  <h3>What it is for</h3>
-  <p>All of these already have working examples on this site.</p>
+  <h3>Examples by use</h3>
   <ul class="terms uses">
     <li><strong>Instruments and dashboards</strong><p><a href="examples/index.html#gauges">Gauges</a>, <a href="examples/index.html#01-minimal-gauge">progress rings</a> and <a href="examples/index.html#layered-status-rings">status</a>; <a href="examples/index.html#solar-power">energy</a>, <a href="examples/index.html#sleep">sleep</a> and <a href="examples/index.html#telemetry">telemetry</a>.</p></li>
     <li><strong>Controls</strong><p><a href="examples/index.html#05-knob">Knobs</a>, <a href="examples/index.html#03-radial-menu">radial menus</a>, <a href="kit/time-picker.html">time pickers</a> and <a href="kit/color-wheel.html">color pickers</a>.</p></li>
-    <li><strong>Time and cycles</strong><p><a href="examples/index.html#clocks">Clocks</a> and <a href="examples/index.html#circular-year-calendar">calendars</a>. A cycle is easier to understand when it is drawn as a cycle.</p></li>
-    <li><strong>Light charts</strong><p><a href="examples/index.html#donut-chart">Donut</a>, <a href="examples/index.html#sunburst-chart">sunburst</a> and <a href="kit/radar-chart.html">radar</a>, when there are few values and you want real, accessible text.</p></li>
+    <li><strong>Time and cycles</strong><p><a href="examples/index.html#clocks">Clocks</a> and <a href="examples/index.html#circular-year-calendar">calendars</a>.</p></li>
+    <li><strong>Charts</strong><p><a href="examples/index.html#donut-chart">Donut</a>, <a href="examples/index.html#sunburst-chart">sunburst</a> and <a href="kit/radar-chart.html">radar</a>.</p></li>
     <li><strong>Diagrams</strong><p><a href="examples/index.html#molecular-models">Molecules</a>, <a href="examples/index.html#solar-system">a solar system</a> and <a href="examples/index.html#07-satellites">team maps</a>.</p></li>
     <li><strong>3D scenes in HTML</strong><p><a href="examples/index.html#wireframe">Spheres</a>, <a href="examples/index.html#filament">helices</a> and <a href="examples/index.html#swarm">choreographies</a>, without WebGL and with elements you can click.</p></li>
   </ul>

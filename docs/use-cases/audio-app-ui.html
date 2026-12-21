@@ -19,27 +19,27 @@
   <main class="page">
     <article class="prose">
 <h1>Audio app interfaces</h1>
-<p>Audio software never gave up the knob. It maps a wide range to a small gesture, and your hand remembers where it was. Orbit gives you the knob, its ticks, its arc and the meters around it as HTML, so the only script you write maps a drag to a value.</p>
-<h2>Where it fits</h2>
+<p>A gain knob sets a value. A level meter shows the signal that comes back. On a mixer, label each control with its unit so the same scale can serve different channels.</p>
+<h2>Knobs and meters</h2>
 <ul>
-<li>Web audio tools and plugins built on Web Audio or AudioWorklet.</li>
-<li>Synth and effect layouts you want to try with users before building them natively.</li>
-<li>Companion apps for controllers, interfaces and MIDI gear.</li>
-<li>Controls that need to be accessible: a knob is a DOM element, so it can be a <code>role="slider"</code> with <code>aria-valuenow</code> and arrow keys.</li>
+<li>Connect the knob’s input event to the parameter your audio engine controls.</li>
+<li>Show the current value at the center of the dial and mark the endpoints on the scale.</li>
+<li>For a MIDI controller, update the dial when the physical knob moves.</li>
+<li>For a custom slider, provide a name, keyboard controls and a <code>role="slider"</code> with a current <code>aria-valuenow</code>.</li>
 </ul>
-<h2>Where it does not</h2>
+<h2>Meter updates and textures</h2>
 <ul>
-<li>A large mixer with hundreds of meters moving at audio rate. Draw those on a canvas.</li>
-<li>Photographic knobs. Use an image for the texture and Orbit for the value around it.</li>
+<li>For a mixer with many channels, sample levels at the display refresh rate. Measure rendering time before choosing how many meters to show.</li>
+<li>Use a background image for the knob texture and a separate ring for the scale.</li>
 </ul>
-<h2>Start from</h2>
+<h2>Working examples</h2>
 <ul class="cards">
 <li><a class="card" href="../demos/05-knob.html"><img class="thumb dark" src="../demos/thumbs/05-knob.webp" alt="" loading="lazy"><strong>Knob</strong><span>Drag, scroll or use the keys.</span></a></li>
 <li><a class="card" href="../examples/knobs/knob-with-progress-bar.html"><img class="thumb" src="../examples/thumbs/knob-with-progress-bar.webp" alt="" loading="lazy"><strong>Knob with progress bar</strong><span>A continuous value with ticks and an arc.</span></a></li>
 <li><a class="card" href="../examples/knobs/led-knob.html"><img class="thumb" src="../examples/thumbs/led-knob.webp" alt="" loading="lazy"><strong>LED knob</strong><span>Stepped values, one light per step.</span></a></li>
 <li><a class="card" href="../examples/gauges/240-degree-gauge.html"><img class="thumb" src="../examples/thumbs/240-degree-gauge.webp" alt="" loading="lazy"><strong>240° gauge</strong><span>A level meter with zones.</span></a></li>
 </ul>
-<p>An EQ, for example, is four knobs in a row with their values in the middle, an input and an output meter, and a ring around the bypass button. <a href="../guide.html">Build a knob</a> covers drag, wheel and keyboard. The <a href="../kit/knob.html">Kit knob</a> has all of it ready.</p>
+<p><a href="../guide.html">Build a knob</a> walks through pointer, wheel and keyboard input. The <a href="../kit/knob.html">Orbit Kit knob</a> implements those interactions in one component.</p>
 
 <h2>Related</h2>
 <ul>

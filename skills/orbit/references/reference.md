@@ -24,7 +24,7 @@ Less common classes and properties, by element. This reference targets Orbit 3.x
 
 | Class or property | Default | What it does |
 | --- | --- | --- |
-| `.bigbang` | | The universe. Holds one or more `.gravity-spot`. A size container, so it is the containing block of `position: fixed` descendants. |
+| `.bigbang` | | The universe. A size container for one or more gravity spots. Use `position: relative` on it and `position: absolute` on an overlay to anchor the overlay to the box. |
 | `.bigbang.gravity-spot` | | One element as both the universe and its center, for a flat system. A depth system or a camera needs the two elements. |
 | `width` / `height` / `aspect-ratio` | `100%` / `auto` / `1` | Its size. Your own values win (the defaults have zero specificity). Capped by a parent with a definite height, and by the viewport height directly in `<body>`. |
 | `.at-top-left`, `.at-top`, `.at-top-right`, `.at-center-left`, `.at-center-right`, `.at-bottom-left`, `.at-bottom`, `.at-bottom-right` | `.at-center` | Puts the center of the system on that edge or corner of the box. |
@@ -47,7 +47,7 @@ Set these on the `.gravity-spot` for the whole system, or on a ring or element f
 | Class or property | Default | What it does |
 | --- | --- | --- |
 | `--o-force` | `100cqmin` | Reach: the diameter of `orbit-12`. A length fixes the size; `100cqw` reaches the width; `calc(100cqmin * .8)` leaves a margin. |
-| `--o-size-ratio` | `1` | Thickness of the elements, in lanes. |
+| `--o-size-ratio` | `1` | Satellite diameter, band thickness or vector length in lanes. Use CSS `height` for vector and side thickness. |
 | `--o-range` | `360deg` | How much of the circle the rings use. |
 | `--o-from` | `0deg` | Where the range starts, clockwise from the top. |
 | `--o-gap` | `1` | Space at each end of sibling arcs. |
@@ -62,7 +62,7 @@ Set these on the `.gravity-spot` for the whole system, or on a ring or element f
 
 | Class or property | What it does |
 | --- | --- |
-| `.orbit-0` … `.orbit-24` | A ring on lane N. The diameter of `orbit-N` is N/12 of the reach. 0 is the center; 13 and up stick out. |
+| `.orbit-0` … `.orbit-24` | With the default spacing, the diameter of `.orbit-N` is N/12 of the reach. Lane 0 is the center. Lane 13 and above extend past the twelfth orbit. |
 | `.orbit` | A ring on the next lane, counted in document order among unnumbered rings. Prefer explicit numbers. |
 | `.range-0` … `.range-360`, `.from-0` … `.from-360` | Whole-degree classes for `--o-range` and `--o-from`. |
 | `.fit-range` | First and last element on the two ends of a partial range. |
@@ -305,7 +305,7 @@ A `.side` is a straight line between neighbors on a ring. N sides on a ring clos
 | `--o-stroke` | `var(--o-fill)` | Outline color. |
 | `--o-stroke-width` | `1` | Outline width, in px. |
 | `color` or `--o-color` | `currentcolor` | Text color. |
-| `--o-gap`, `.gap-0` … `.gap-30` | `1` | Space at each end. A ring of 3 to 6 thick segments usually wants 24 to 60 to read as separate pieces. |
+| `--o-gap`, `.gap-0` … `.gap-30` | `1` | Space at each end of an arc. Set it on a ring to apply the same gap to all its segments. |
 | `.ripple` | | Waves grow out of the band. `--o-ripple-color`, `--o-ripple-duration` (`1.6s`), `--o-ripple-scale` (`1.14`). |
 | `--o-size-ratio`, `.grow-*`, `.shrink-*` | `1` | Thickness, in lanes. |
 | `.inner-orbit`, `.outer-orbit`, `.quarter-*-orbit` | | Moves the band in or out from its lane. |
@@ -383,4 +383,4 @@ Outside a ring, `<o-progress value="72" aria-label="Upload">72%</o-progress>` is
 
 ## Themes and colors
 
-The default theme, `theme-cyan` and the reset count only their own class for specificity, so one class of yours wins without `!important`. The palette (ten hues, seven shades each, as custom properties) is at https://zumerlab.com/orbit/craft/colors.html and the themes at https://zumerlab.com/orbit/craft/themes.html.
+The default theme uses zero-specificity selectors. The cyan theme wraps `.theme-cyan` in `:where()` but its descendant selectors still count toward specificity. The palette (ten hues, seven shades each, as custom properties) is at https://zumerlab.com/orbit/craft/colors.html and the themes at https://zumerlab.com/orbit/craft/themes.html.

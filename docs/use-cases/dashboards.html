@@ -19,19 +19,19 @@
   <main class="page">
     <article class="prose">
 <h1>Dashboards</h1>
-<p>A single headline number, a part of a whole, progress toward a goal: these read best on a circle. Orbit builds gauges, rings and donuts from HTML and CSS, so they take your design tokens, dark mode and transitions like the rest of the page, and you can inspect them in DevTools.</p>
-<h2>Where it fits</h2>
+<p>A gauge shows where a reading falls on a scale. A donut chart shows how several values divide a total. For example, use a gauge for CPU utilization and a donut for traffic by region.</p>
+<h2>Displaying a reading</h2>
 <ul>
-<li>A design system that needs its own gauge, donut and progress components instead of a chart library's defaults.</li>
-<li>Small pages where a chart library would be most of the JavaScript.</li>
-<li>Values that change: set <code>value</code> on an <code>&lt;o-progress&gt;</code> or <code>&lt;o-arc&gt;</code> and it redraws on the next frame.</li>
+<li>Use <code>&lt;o-progress&gt;</code> with a visible value in the center for a single percentage.</li>
+<li>For a breakdown, give each <code>&lt;o-arc&gt;</code> a value and set <code>--o-max</code> on the ring to the total.</li>
+<li>Update the <code>value</code> attribute when new data arrives. Orbit batches redraws by frame.</li>
 </ul>
-<h2>Where it does not</h2>
+<h2>Comparing readings</h2>
 <ul>
-<li>Time series and multi-series charts. Use a charting library.</li>
-<li>Thousands of data points. Canvas handles that better than the DOM.</li>
+<li>Use a line chart to show how a reading changed over time.</li>
+<li>Use bars with a shared baseline to compare values that are close together.</li>
 </ul>
-<h2>Start from</h2>
+<h2>Working examples</h2>
 <ul class="cards">
 <li><a class="card" href="../demos/04-arrow-gauge.html"><img class="thumb dark" src="../demos/thumbs/04-arrow-gauge.webp" alt="" loading="lazy"><strong>Speedometer</strong><span>Ticks, zones and a needle on one 270° dial.</span></a></li>
 <li><a class="card" href="../examples/gauges/240-degree-gauge.html"><img class="thumb" src="../examples/thumbs/240-degree-gauge.webp" alt="" loading="lazy"><strong>240° gauge</strong><span>A headline KPI on a dial.</span></a></li>
@@ -39,7 +39,7 @@
 <li><a class="card" href="../examples/charts/donut-chart.html"><img class="thumb" src="../examples/thumbs/donut-chart.webp" alt="" loading="lazy"><strong>Donut chart</strong><span>A breakdown with room for a total.</span></a></li>
 <li><a class="card" href="../examples/dashboard.html"><img class="thumb" src="../examples/thumbs/dashboard.webp" alt="" loading="lazy"><strong>Car dashboard</strong><span>A whole panel built from nested systems.</span></a></li>
 </ul>
-<p>A monitoring view could pair a 240° gauge for CPU with three small rings for memory, disk and network, and a donut for traffic by region. Each one is a <code>.bigbang</code> as big as its card. The <a href="../kit/index.html">Orbit Kit</a> has gauge, donut and rings components ready to use.</p>
+<p>The <a href="../kit/index.html">Orbit Kit</a> includes a gauge, a donut chart and a set of concentric rings. The examples above show how to build these displays from individual rings.</p>
 
 <h2>Related</h2>
 <ul>

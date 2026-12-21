@@ -19,7 +19,7 @@
   <main class="page">
     <article class="prose">
 <h1>Arcs</h1>
-<p class="lede"><code>&lt;o-arc&gt;</code> draws a piece of a lane, with text along it if you want. Sibling arcs split their ring between them, or stack one after another by value.</p>
+<p class="lede">An <code>&lt;o-arc&gt;</code> draws a segment of a ring. Add text inside the element for a label that follows the curve. Give each segment a value to draw slices of different sizes.</p>
 <figure class="example" data-height="320">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -58,7 +58,7 @@
   </script>
   <figcaption>A label that fits its text, eight equal segments (hover them), and a donut of 45, 30 and 25.</figcaption>
 </figure>
-<p>Arcs go straight into a ring, next to satellites or vectors if you like. They are drawn by the runtime, so they need the Orbit script. Outside a ring an arc has nothing to follow: it shows nothing, and the console says so. For one value on a circle with no ring around it, use <a href="progress.html#alone"><code>&lt;o-progress&gt;</code> on its own</a>.</p>
+<p>Place <code>&lt;o-arc&gt;</code> directly inside a ring and load the Orbit runtime. Satellites and vectors can share that ring. An arc outside a ring stays blank and produces a console warning. For a standalone gauge, use <a href="progress.html#alone"><code>&lt;o-progress&gt;</code></a>.</p>
 
 <h2>Reference</h2>
 <div class="table-wrap"><table>
@@ -95,7 +95,7 @@
 </table></div>
 
 <h2 id="split-or-stack">Split or stack</h2>
-<p>Without <code>value</code>, sibling arcs share the ring equally: a segmented ring, or a pie when they are thick. With <code>value</code>, each takes its share of the range and starts where the previous one ended: a donut chart. Values are not normalized, so make them add up to <code>max</code> for a full ring. With <code>max="24"</code>, or <code>--o-max: 24</code> on the ring, <code>value="6"</code> is a quarter. An explicit <code>value="0"</code> draws nothing and takes no room.</p>
+<p>Without a <code>value</code>, sibling arcs divide the range equally. With values, each arc starts where the previous one ends. For example, set <code>--o-max: 24</code> on the ring and <code>value="6"</code> on an arc to cover a quarter of the range. Orbit uses the scale you supply, so the values must add up to the maximum to fill the range. An explicit <code>value="0"</code> occupies no space.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -203,8 +203,8 @@ document.getElementById('grid').innerHTML = shapes.map(shape => `
 </figure>
 
 <h2>Thickness, position and gaps</h2>
-<p>An arc is one lane thick. Set <code>--o-size-ratio</code> in lanes on the arc, its ring or the <code>.gravity-spot</code>, or use the <code>.grow-*</code> and <code>.shrink-*</code> classes on the arc. <code>.inner-orbit</code> and <code>.outer-orbit</code> move the band in or out so one of its edges sits on the lane, and the <code>.quarter-</code> versions go part of the way.</p>
-<p><code>--o-gap</code> is the space left at each end of an arc. It cascades, so one value on the ring spaces all its arcs; <code>.gap-0</code> to <code>.gap-30</code> set it on one arc. A ring of 3 to 6 thick segments usually wants <code>--o-gap</code> between 24 and 60 to read as separate pieces.</p>
+<p>Set the band thickness in lanes with <code>--o-size-ratio</code> on the arc, its ring or the gravity spot. The default is 1. You can also use <code>.grow-*</code> and <code>.shrink-*</code> on the arc. By default the band straddles the ring. Use <code>.inner-orbit</code> or <code>.outer-orbit</code> to align one edge with the ring, or a <code>.quarter-</code> class to shift the band by a quarter of its thickness.</p>
+<p>Set <code>--o-gap</code> on the ring to leave space at both ends of each arc. Try the slider below and watch the inner ring. To change the gap on an individual arc, use <code>.gap-0</code> through <code>.gap-30</code> or set the property directly.</p>
 <figure class="example" data-height="340">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -313,7 +313,7 @@ document.getElementById('months').innerHTML = months.map((month, i) =>
   </script>
   <figcaption>April to September, in amber, have <code>flip</code>.</figcaption>
 </figure>
-<p>When the arcs come from data, or the ring turns, working out which ones land on the lower half is Orbit's job: <code>flip="auto"</code> flips an arc only while its middle sits there, and decides again when the arc moves (a new <code>--o-from</code>, a sibling added, a different <code>value</code>).</p>
+<p>Use <code>flip="auto"</code> to keep a label upright as the ring turns. Orbit reverses the text path when the midpoint of the arc enters the lower half of the ring. It checks again when the angle, value or neighboring arcs change.</p>
 <figure class="example" data-height="340">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -534,7 +534,7 @@ o-arc {
 <p>To make a whole dial call, place a transparent arc over it and give it the color of the wave: <code>&lt;o-arc class="ripple" start="0" value="100" style="--o-fill: transparent; --o-ripple-color: var(--coral)"&gt;</code>.</p>
 
 <h2 id="pointer">Pointer interaction</h2>
-<p>Arcs are decorative by default, so they never steal clicks from controls nearby. <code>interactive</code> makes the whole band clickable, even where its fill is transparent, and <code>hit-width</code> adds touch area in px on each side, which helps with thin arcs on touch screens.</p>
+<p>Arcs ignore pointer events by default. Add <code>interactive</code> to make the entire band a pointer target, including transparent areas. For thin arcs, set <code>hit-width</code> to extend the target by that many pixels on each side.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <main class="stage">

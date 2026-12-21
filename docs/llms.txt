@@ -20,11 +20,12 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 
 ## Explicit rings
 
-- `.bigbang` is the universe: its box is the only size you set. Square by default, as wide as its parent, capped by a parent with a definite height.
+- `.bigbang` defines the universe. It fills its parent’s width and starts square. A definite parent height limits its height.
 - `.gravity-spot` is the center. Its reach, `--o-force` (default `100cqmin`), is the diameter of `orbit-12`.
 - `.orbit-1` to `.orbit-12` are twelve lanes from the center to the edge; `orbit-0` is the center, `orbit-13` to `orbit-24` stick out.
 - A ring holds `.satellite` (content, centered and upright), `.vector` (rays), `.side` (chords), `<o-arc>` (pieces of a lane, curved text) and `<o-progress>` (a filled lane).
-- Everything on a ring is one lane thick; `--o-size-ratio` sets thickness in lanes. A satellite is a universe too: a `.gravity-spot` inside it reaches its edge, and every gravity spot resets the defaults.
+- `--o-size-ratio` sets satellite diameter, vector length and band thickness in lanes. Use CSS `height` for vector and side thickness.
+- A satellite can host its own system of moons. A nested `.gravity-spot` starts with the default settings and measures its reach against that satellite.
 - Angles start at the top and grow clockwise: `--o-range`/`range-N`, `--o-from`/`from-N`, `angle-N`, `ccw`, `fit-range`.
 - Structure: `.bigbang > .gravity-spot > .orbit-N > .satellite`. Rings are direct children of a gravity spot, never of another ring. Centered content: `.orbit-0 > .satellite.at-center`. A `.capsule` inside a satellite is optional: it turns a label, faces the center in a `.spin-lock` satellite and stacks layers.
 - `dev-orbit` on the `.bigbang` outlines lanes. Import @zumer/orbit/dev alongside the runtime for SVG guides, including ordinary containers and fallback reasons. Console messages are prefixed `[orbit]`.
@@ -35,16 +36,16 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 ## Start
 
 - [Home](https://zumerlab.com/orbit/): Choose Flexbox for a row, Grid for a matrix and Orbit for a center. Build radial menus, dials and interactive 3D layouts with HTML, CSS and the Orbit runtime.
-- [How Orbit thinks](https://zumerlab.com/orbit/universe.html): The Orbit model in one page. A bigbang is the universe, a gravity-spot its center, orbits are lanes, satellites travel them. Everything is a fraction of one box.
+- [How Orbit thinks](https://zumerlab.com/orbit/universe.html): Learn how Orbit measures rings from a shared center, sizes satellites and places labels. Resize a gauge and explore a planet with its own moons.
 - [Flexbox, Grid and Orbit](https://zumerlab.com/orbit/layouts.html): Switch the same seven checkboxes between Flexbox, Grid and Orbit. Compare native rows and columns with radial layout, then edit the HTML and CSS.
 - [Install](https://zumerlab.com/orbit/install.html): Install Orbit 3 from npm or a CDN. Find the right files, check browser support and troubleshoot console messages.
 - [Build a knob](https://zumerlab.com/orbit/guide.html): Build a volume knob with Orbit step by step: a universe, a center, rings, ticks, a progress band and a body that is a system of its own.
-- [Migrating to Orbit 3](https://zumerlab.com/orbit/migrating.html): Upgrade from Orbit 2.x or 1.x to Orbit 3. Check CSS names and TypeScript mocks, keep your ring sizes and try an editable gauge with repeated ticks.
+- [Migrating to Orbit 3](https://zumerlab.com/orbit/migrating.html): Upgrade from Orbit 3.4, 2.x or 1.x. Check partial circles, progress direction, gauge sizing, reset behavior and TypeScript mocks.
 - [AI agents](https://zumerlab.com/orbit/agents.html): Use Orbit 3 with Claude Code, ChatGPT, Codex, Cursor, Gemini CLI and GitHub Copilot. Download the skill with its layout and camera reference.
 
 ## Elements
 
-- [Bigbang](https://zumerlab.com/orbit/reference/bigbang.html): The .bigbang is the universe of an Orbit layout. Its box sets the size of everything inside it.
+- [Bigbang](https://zumerlab.com/orbit/reference/bigbang.html): Use .bigbang to define the space for a system of concentric rings. Its shorter side sets the default diameter of orbit-12.
 - [Gravity spot](https://zumerlab.com/orbit/reference/gravity-spot.html): The .gravity-spot is the center of an Orbit system. Its reach sets the size of every ring.
 - [Orbits](https://zumerlab.com/orbit/reference/orbit.html): Rings (.orbit-N) are the lanes around a gravity spot. Which lane, thickness, spacing, angles and ellipses.
 - [Satellites](https://zumerlab.com/orbit/reference/satellite.html): A .satellite travels a ring and carries your content. Size, shape, position, angle and direction.
@@ -52,13 +53,13 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 - [Vectors](https://zumerlab.com/orbit/reference/vector.html): A .vector is a ray pointing out from the center: ticks, scales and needles.
 - [Sides](https://zumerlab.com/orbit/reference/side.html): A .side is a chord between neighbors on a ring. Several sides close a regular polygon.
 - [Arcs](https://zumerlab.com/orbit/reference/arc.html): <o-arc> draws a piece of a lane: segmented rings, pies, donut charts and curved text.
-- [Progress](https://zumerlab.com/orbit/reference/progress.html): <o-progress> fills a lane up to a value: progress rings, gauges and meters. On its own it is a gauge in one tag.
+- [Progress](https://zumerlab.com/orbit/reference/progress.html): Use o-progress on its own for a circular gauge or on a ring with ticks, a needle and a shared value.
 
 ## Craft
 
 - [Declarative layouts](https://zumerlab.com/orbit/craft/declarative.html): Explore seven editable Orbit layouts with HTML and CSS. Switch shapes, wrap labels, attract satellites, synchronize rings, rotate a 3D scene and connect systems.
 - [Depth, 3D layouts and cameras](https://zumerlab.com/orbit/craft/depth.html): Tilt a dial, measure local angles, distribute HTML on a sphere or helix, and move through the scene with an Orbit camera.
-- [Themes](https://zumerlab.com/orbit/craft/themes.html): Orbit's default theme, theme-cyan and the dev-orbit helper. All have zero specificity, so one class of yours always wins.
+- [Themes](https://zumerlab.com/orbit/craft/themes.html): Style satellites, vectors, arcs and progress bands. Use theme-cyan for a preset palette and dev-orbit to check placement.
 - [Colors](https://zumerlab.com/orbit/craft/colors.html): Orbit's color palette: ten hues in seven shades each, as CSS custom properties.
 - [Visual aids](https://zumerlab.com/orbit/craft/visual-aids.html): Measure Orbit layouts with the optional SVG inspector. See automatic rings, curves, 3D coordinates, overlapping labels and why a layout switched to Flexbox.
 - [Runtime and resizing](https://zumerlab.com/orbit/craft/runtime.html): Learn how Orbit sizes layouts, repeats elements and tracks changes. Read pointer angles, interpolate across zero and wait for layouts to finish drawing.
@@ -77,7 +78,7 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 - [Shared options](https://zumerlab.com/orbit/kit/options.html): Themes, number format, min, max and step, and forms work the same in every Orbit Kit component.
 - [Gauge](https://zumerlab.com/orbit/kit/gauge.html): o-gauge shows one value on an arc, with a readout in the middle.
 - [Donut](https://zumerlab.com/orbit/kit/donut.html): o-donut draws a donut chart from a JSON array.
-- [Rings](https://zumerlab.com/orbit/kit/rings.html): o-rings draws concentric activity rings, outermost first.
+- [Rings](https://zumerlab.com/orbit/kit/rings.html): o-rings draws one progress ring per entry in the data array. The first entry appears on the outside. Each ring can have its own target.
 - [Knob](https://zumerlab.com/orbit/kit/knob.html): o-knob is a rotary control you turn with the pointer, the wheel or the keyboard.
 - [Menu](https://zumerlab.com/orbit/kit/menu.html): o-menu is a radial menu, flat or nested, that opens branches in place or as outer rings.
 - [Instrument](https://zumerlab.com/orbit/kit/instrument.html): o-instrument is a needle gauge with ticks, a scale, color zones and presets for cars, aircraft and computers.
@@ -85,14 +86,14 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 - [Compass](https://zumerlab.com/orbit/kit/compass.html): o-compass is a heading indicator: the card turns so the heading sits under the index.
 - [Radar](https://zumerlab.com/orbit/kit/radar.html): o-radar is a scope with range rings, spokes, a rotating sweep and blips.
 - [Timer](https://zumerlab.com/orbit/kit/timer.html): o-timer is a countdown ring with start, pause and reset.
-- [Status](https://zumerlab.com/orbit/kit/status.html): o-status shows the health of a set of things as colored segments, in layers when they are grouped.
-- [Range](https://zumerlab.com/orbit/kit/range.html): o-range is a circular range slider: two handles on one ring pick a start and an end, numbers or times of day.
+- [Status](https://zumerlab.com/orbit/kit/status.html): Show service health with o-status. Each service has a colored segment and related services can share a group.
+- [Range](https://zumerlab.com/orbit/kit/range.html): Drag either handle of o-range to change an endpoint. Drag the band to move both together. In time mode, the interval can cross midnight.
 - [Time picker](https://zumerlab.com/orbit/kit/time-picker.html): o-time-picker picks a time by turning a clock: hours first, then minutes.
-- [Spinner](https://zumerlab.com/orbit/kit/spinner.html): o-spinner is a circular loading indicator in five variants, with determinate progress and a calm version for reduced motion.
+- [Spinner](https://zumerlab.com/orbit/kit/spinner.html): Show an ongoing task with o-spinner. Choose from four animated patterns or display progress with a value.
 - [Radar chart](https://zumerlab.com/orbit/kit/radar-chart.html): o-radar-chart compares a few values across several axes as polygons on a web, one per series.
-- [Sunburst](https://zumerlab.com/orbit/kit/sunburst.html): o-sunburst draws a tree as nested rings: one ring per level, every child inside its parent, with zoom, hover and keyboard.
-- [Wheel](https://zumerlab.com/orbit/kit/wheel.html): o-wheel is a prize wheel: it spins, slows down and lands on a result picked by weight.
-- [Color wheel](https://zumerlab.com/orbit/kit/color-wheel.html): o-color-wheel is a color picker: a hue ring around a saturation and brightness square, with optional swatches.
+- [Sunburst](https://zumerlab.com/orbit/kit/sunburst.html): Explore hierarchical data in o-sunburst. Each level occupies a ring. Select a branch to zoom in.
+- [Wheel](https://zumerlab.com/orbit/kit/wheel.html): Use o-wheel to draw a prize wheel with weighted segments and select a result.
+- [Color wheel](https://zumerlab.com/orbit/kit/color-wheel.html): Use the ring on o-color-wheel to choose a hue. In the square, move horizontally to change saturation and vertically to change brightness.
 
 ## See it working
 
@@ -141,7 +142,7 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 - [Donut chart](https://zumerlab.com/orbit/examples/charts/donut-chart.html): A donut chart of five arcs with values, shares printed in the band, a total in the middle and two datasets to switch between.
 - [Playground](https://zumerlab.com/orbit/demos/playground.html)
 - [3D wireframe globe](https://zumerlab.com/orbit/examples/wireframe.html): Drag a wireframe globe built from tilted Orbit rings. Toggle a translucent disk to compare the front and back of the grid.
-- [Layered status rings](https://zumerlab.com/orbit/examples/layered-status-rings.html): Three channels of a home stacked in depth on one radial object; an alert brings its channel to the front.
+- [Layered status rings](https://zumerlab.com/orbit/examples/layered-status-rings.html): Three rings show the status of different parts of a home. When a channel reports an alert, its ring moves to the front.
 - [Knob with progress bar](https://zumerlab.com/orbit/examples/knobs/knob-with-progress-bar.html): A gain knob from −12 to +12 dB whose arc grows from the center position, left or right, built with a ring whose range follows the value.
 - [240° gauge](https://zumerlab.com/orbit/examples/gauges/240-degree-gauge.html): A stepped speedometer on a 240° arc: fifteen bands that light up with the speed, and curved numbers over them.
 - [Calendars](https://zumerlab.com/orbit/examples/calendar/): Circular calendars and planners built with Orbit: a year on one dial and a Chronodex day planner.
@@ -156,7 +157,7 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 - [Fuel gauge](https://zumerlab.com/orbit/examples/gauges/fuel-gauge.html): A 90° fuel gauge with E and F, ticks, a red reserve and a needle, in a universe cut to the size of the dial.
 - [Roman numeral clock](https://zumerlab.com/orbit/examples/watches/roman-numeral-clock-face.html): A Roman numeral clock face in HTML and CSS: numerals that stand along the radius with spin-lock and flip, a railroad minute track and live hands, built with Orbit.
 - [Minimalist analog clock](https://zumerlab.com/orbit/examples/watches/minimalist-analog-clock.html): A minimalist analog clock in HTML and CSS that tells the real time: sixty ticks, twelve numbers and three hands, built with Orbit.
-- [Circular progress with background](https://zumerlab.com/orbit/examples/progress/circular-progress-with-background.html): The everyday progress ring: one o-progress draws the fill and the track behind it, with the percentage in the middle.
+- [Circular progress with background](https://zumerlab.com/orbit/examples/progress/circular-progress-with-background.html): One o-progress draws the track and the filled portion of the ring. The percentage appears in the center.
 - [Gauges](https://zumerlab.com/orbit/examples/gauges/): Gauges built with Orbit: a 180° rating gauge, a 240° stepped speedometer and a 90° fuel gauge.
 - [Progress rings](https://zumerlab.com/orbit/examples/progress/): Circular progress bars built with Orbit: solid, dashed, with a handle, and stacked.
 - [Knobs and menus](https://zumerlab.com/orbit/examples/knobs/): Rotary knobs and a radial pie menu built with Orbit.

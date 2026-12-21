@@ -19,7 +19,7 @@
   <main class="page">
     <article class="prose">
 <h1>Gravity spot</h1>
-<p class="lede">The <code>.gravity-spot</code> is the center of mass of a system. Every ring is its direct child, and its gravity reaches as far as the shorter side of the universe.</p>
+<p class="lede">The <code>.gravity-spot</code> gives a system of orbits its center. Put each ring directly inside it. The rings share a scale, so you can resize the whole system by changing the reach of its gravity.</p>
 <figure class="example" data-height="340">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -67,21 +67,21 @@ force.addEventListener('input', () => {
   document.getElementById('out').value = force.value + 'px';
 });
   </script>
-  <figcaption>Two systems in one universe. The teal one uses the default reach and touches the top and bottom of the box; the amber one has <code>--o-force</code> in px and ignores the box.</figcaption>
+  <figcaption>The solid rings follow the size of the universe. The slider sets <code>--o-force</code> in pixels for the dashed rings.</figcaption>
 </figure>
 
 <h2>Reach</h2>
-<p>The reach is <code>--o-force</code>, the diameter of <code>orbit-12</code>. Between the center and that edge there are 12 lanes. The default, <code>100cqmin</code>, is the shorter side of the nearest <code>.bigbang</code> or satellite, so the system follows its box as it resizes. Set it when you want something else:</p>
+<p>Orbit measures the reach of gravity as a diameter. By default, <code>--o-force</code> is <code>100cqmin</code>, the shorter side of the nearest size container, typically a universe or a satellite. With a reach of 300 px, <code>.orbit-12</code> has a radius of 150 px. Each of the 12 lanes spans 12.5 px.</p>
 <ul>
-<li>a length, for a fixed size that ignores the box: <code>--o-force: 120px</code>;</li>
-<li><code>100cqw</code>, to reach the width of a wide universe instead of its height;</li>
-<li>a fraction of the default, like <code>calc(100cqmin * .8)</code>, to leave a margin around the system.</li>
+<li>Set <code>--o-force: 120px</code> to keep the diameter fixed as the box resizes.</li>
+<li>Use <code>100cqw</code> to match the width, even when the universe is wider than it is tall.</li>
+<li>Use <code>80cqmin</code> to leave a margin of 10% of the shorter side at each end of that diameter.</li>
 </ul>
 <p>Systems with a fixed px reach can still scale with their container through <code>Orbit.resize()</code>. See <a href="../craft/runtime.html">Runtime and resizing</a>.</p>
 
-<h2>Every system starts fresh</h2>
-<p>A <code>.gravity-spot</code> resets the reach, the angles, the direction, the thickness, the spacing, the lane alignment, the depth and the tilt to their defaults. A system nested in a satellite does not inherit any of them from the one around it. A value does pass down: <code>--o-progress</code> set on a system is read by its rings and by any system nested in it.</p>
-<p>A satellite is a universe too: a <code>.gravity-spot</code> inside one reaches the satellite's edge, so its <code>orbit-12</code> is the satellite's outline. Here the outer system makes its planets five lanes thick, and each planet holds a system of its own whose moons start again from one lane and set their own size.</p>
+<h2>A planet and its moons</h2>
+<p>Each gravity spot starts with its own default reach, angles, direction, size ratio, gaps, alignment, depth and tilt. A nested system can still share a reading with its parent through <code>--o-progress</code>.</p>
+<p>Each planet below is a satellite five lanes across. Its own gravity spot measures the planet as a new universe. The moons are three of the planet’s lanes across, so they grow and shrink with the planet.</p>
 <figure class="example" data-height="320">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -137,11 +137,11 @@ force.addEventListener('input', () => {
 .moon { background: var(--accent); }
 @keyframes turn { to { rotate: 360deg; } }
   </script>
-  <figcaption>Each planet holds a system of its own. Its moons are three lanes of the planet, not of the sun.</figcaption>
+  <figcaption>The planets orbit the Sun. The moons orbit the center of each planet.</figcaption>
 </figure>
 
 <h2>An empty core</h2>
-<p><code>.core-1</code> to <code>.core-12</code> on a <code>.gravity-spot</code> leave an empty core in the middle, N lanes wide. With <code>core-4</code> the radius is split into 16 lanes instead of 12 and <code>orbit-N</code> lands on lane N + 4: rings sit closer together, further from the center, and <code>orbit-12</code> still touches the edge. Compare the cyan rings (default) with the purple ones (<code>core-4</code>), both <code>orbit-4</code>, <code>orbit-8</code> and <code>orbit-12</code>.</p>
+<p>Use <code>.core-1</code> through <code>.core-12</code> to reserve space around the center. With <code>.core-4</code>, Orbit divides the radius into 16 lanes and starts counting after the first four. The radius of <code>.orbit-4</code> is now 8/16 of the full radius. The radius of <code>.orbit-12</code> stays at 16/16.</p>
 <p>In 1.x these classes were <code>from-1x</code> to <code>from-12x</code>. They still work.</p>
 <figure class="example" data-height="340">
   <script type="text/plain" data-html>
@@ -178,7 +178,7 @@ core.addEventListener('input', () => {
   document.getElementById('out').value = core.value > 0 ? 'core-' + core.value : 'no core';
 });
   </script>
-  <figcaption>Teal: <code>orbit-4</code>, <code>orbit-8</code> and <code>orbit-12</code> with no core. Amber: the same rings in a system with an empty core.</figcaption>
+  <figcaption>Both systems use orbits 4, 8 and 12. Increase the core size and watch the inner dashed rings move outward. The two outer rings still coincide.</figcaption>
 </figure>
 
 <h2>Rings off the center</h2>
@@ -214,14 +214,14 @@ core.addEventListener('input', () => {
 <thead><tr><th>Class or property</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>--o-force</code></td><td><code>100cqmin</code></td><td>Reach: the diameter of <code>orbit-12</code>.</td></tr>
-<tr><td><code>--o-size-ratio</code></td><td><code>1</code></td><td>Thickness of the elements on the rings, in lanes.</td></tr>
+<tr><td><code>--o-size-ratio</code></td><td><code>1</code></td><td>Satellite diameter, vector length or band thickness, in lanes.</td></tr>
 <tr><td><code>--o-range</code></td><td><code>360deg</code></td><td>How much of the circle the rings use. See <a href="orbit.html#angles">Orbits</a>.</td></tr>
 <tr><td><code>--o-from</code></td><td><code>0deg</code></td><td>Where the range starts, clockwise from the top.</td></tr>
 <tr><td><code>--o-gap</code></td><td><code>1</code></td><td>Space between sibling arcs.</td></tr>
 <tr><td><code>--o-max</code></td><td><code>100</code></td><td>The scale of arcs and progress that have no <code>max</code> attribute.</td></tr>
 <tr><td><code>--o-progress</code></td><td></td><td>The value of every ring below: of its <code>&lt;o-progress&gt;</code>, its <code>.satellite.at-value</code> and its <code>.vector.at-value</code>. See <a href="progress.html#gauges">Gauges</a>.</td></tr>
 <tr><td><code>--o-ellipse-x</code> / <code>--o-ellipse-y</code></td><td><code>1</code></td><td>Stretch the rings into ellipses. See <a href="orbit.html#ellipses">Orbits</a>.</td></tr>
-<tr><td><code>.core-1</code> … <code>.core-12</code></td><td></td><td>An empty core N lanes wide; every ring moves N lanes out. Old name: <code>from-Nx</code>.</td></tr>
+<tr><td><code>.core-1</code> … <code>.core-12</code></td><td></td><td>Reserves the first N of 12 + N lanes. The outer radius stays the same. The older <code>from-Nx</code> names still work.</td></tr>
 <tr><td><code>.at-top-left</code> … <code>.at-bottom-right</code></td><td><code>.at-center</code></td><td>Move the rings toward an edge or a corner, touching the center.</td></tr>
 <tr><td><code>.depth</code></td><td></td><td>Stacks the rings as 3D layers. See <a href="../craft/depth.html">Depth layers</a>.</td></tr>
 </tbody>

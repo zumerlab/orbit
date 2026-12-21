@@ -19,7 +19,7 @@
   <main class="page">
     <article class="prose">
 <h1>Vectors</h1>
-<p class="lede">A <code>.vector</code> is a ray pointing out from the center, laid across its ring. A ring of vectors is a scale; a long one is a needle, and with <code>.at-value</code> it <a href="#at-value">follows a value</a>.</p>
+<p class="lede">A <code>.vector</code> points away from the center and crosses its ring. Repeat short vectors to draw ticks on a scale. Use a long vector with <a href="#at-value"><code>.at-value</code></a> for a needle that follows a reading.</p>
 <figure class="example" data-height="320">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -70,7 +70,7 @@ setInterval(tick, 1000);
 </figure>
 
 <h2>Length and look</h2>
-<p>A vector is one lane long and 1px thick, in the text color. Its look is plain CSS: <code>height</code> for the thickness, <code>background</code> for the color, <code>border-radius</code> for round ends. For the length, set <code>--o-size-ratio</code> in lanes on the vector, its ring or the <code>.gravity-spot</code>, or use the classes:</p>
+<p>A vector starts one lane long and 1 px thick. Its background follows the text color. Set <code>height</code> for thickness, <code>background</code> for color and <code>border-radius</code> for rounded ends. To set the length in lanes, use <code>--o-size-ratio</code> on the vector, ring or gravity spot, or one of the following classes.</p>
 <ul>
 <li><code>.shrink-5</code> to <code>.shrink-100</code>: shorter than a lane. <code>shrink-30</code> is 0.7 lanes.</li>
 <li><code>.grow-1x</code> to <code>.grow-12x</code>: 2 to 24 lanes, with decimals like <code>grow-1.5x</code> (3 lanes). <code>.grow-0.1x</code> to <code>.grow-0.9x</code> add tenths of a lane.</li>
@@ -165,7 +165,7 @@ document.getElementById('ticks').innerHTML = '<div class="vector"></div>'.repeat
   .hand { transition: --o-value-angle .4s; }
 }
   </script>
-  <figcaption>The slider writes <code>--o-progress</code> on the system. The needle reads it; no script is involved.</figcaption>
+  <figcaption>The slider updates <code>--o-progress</code> on the gravity spot. The <code>.at-value</code> vector follows the reading.</figcaption>
 </figure>
 <p>The transition is on <code>--o-value-angle</code>, the angle the ring computes from the value. See <a href="progress.html#gauges">Gauges</a> for the band and a readout on the same number.</p>
 

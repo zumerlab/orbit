@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Themes · Orbit</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/craft/themes.html">
-  <meta name="description" content="Orbit's default theme, theme-cyan and the dev-orbit helper. All have zero specificity, so one class of yours always wins.">
+  <meta name="description" content="Style satellites, vectors, arcs and progress bands. Use theme-cyan for a preset palette and dev-orbit to check placement.">
   <link rel="icon" href="../brand/favicon.svg">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/accent.js"></script>
@@ -19,7 +19,7 @@
   <main class="page">
     <article class="prose">
 <h1>Themes</h1>
-<p class="lede">Orbit ships a plain default look, a cyan theme and a helper for building. All of them are written with <code>:where()</code>, so they have zero specificity apart from their own class: a single class of yours wins, without <code>!important</code>.</p>
+<p class="lede">The default theme draws ticks and sides in the current text color. Add <code>theme-cyan</code> to preview the same layout in cyan. Use <code>dev-orbit</code> to check the position of each element while you work.</p>
 <h2>Default theme</h2>
 <p>Always on. Satellites have no border or background, arcs and progress bands are light gray, and vectors and sides take the current text color. There are no hover colors.</p>
 <figure class="example" data-height="340">
@@ -52,7 +52,7 @@
   </script>
 </figure>
 <h2>Cyan theme</h2>
-<p>Add <code>theme-cyan</code> to the <code>.bigbang</code>, or to any ancestor. It outlines satellites, colors everything cyan and adds hover colors to arcs and progress bands.</p>
+<p>Add <code>theme-cyan</code> to the <code>.bigbang</code> or another ancestor. The theme outlines satellites in cyan and changes the fill and stroke of arcs and progress bands on hover.</p>
 <figure class="example" data-height="340">
   <script type="text/plain" data-html>
 <div class="bigbang theme-cyan">
@@ -114,7 +114,7 @@
   </script>
 </figure>
 <h2>Your own look</h2>
-<p>Style Orbit like anything else: satellites and capsules with ordinary CSS, arcs and progress with custom properties. The <a href="colors.html">color palette</a> is there if you want it. Here is the same layout once more, with a few rules of its own and a hover color on the satellites.</p>
+<p>Style satellites and capsules with ordinary CSS. For arcs and progress bands, set custom properties such as <code>--o-fill</code> and <code>--o-stroke</code>. The example below uses a custom hover style on the satellites. See the <a href="colors.html">color palette</a> for the built-in shades.</p>
 <figure class="example" data-height="340">
   <script type="text/plain" data-html>
 <div class="bigbang">

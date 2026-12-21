@@ -19,7 +19,7 @@
   <main class="page">
     <article class="prose">
 <h1>Sides</h1>
-<p class="lede">A <code>.side</code> is a straight line between two neighbors on a ring. Put N sides on a ring and they close a regular polygon with N corners.</p>
+<p class="lede">A <code>.side</code> connects two neighboring points on a ring with a straight line. On a full circle, three sides form an equilateral triangle and six form a regular hexagon.</p>
 <figure class="example" data-height="340">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -58,7 +58,7 @@ draw();
   </script>
   <figcaption>Sides on <code>orbit-11</code>, four on <code>orbit-8</code> and three on <code>orbit-5</code>.</figcaption>
 </figure>
-<p>A side is 1px thick, in the text color. Its look is plain CSS: <code>height</code> for the thickness and <code>background</code> for the color. Its length comes from the number of sides on the ring, so it has no size classes.</p>
+<p>A side starts 1 px thick and uses the text color. Set <code>height</code> for thickness and <code>background</code> for color. Orbit calculates the length from the radius and the angle between neighboring points.</p>
 
 <h2>Inside or around the ring</h2>
 <p>By default the corners of the polygon sit on the ring. With <code>.outer-orbit</code> on every side, the middle of each side touches the ring instead, and the polygon wraps around it.</p>

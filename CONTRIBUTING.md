@@ -17,6 +17,7 @@ npm run docs
 | --- | --- |
 | `src/scss/` | Geometry and appearance. `_bigbang.scss` and `_gravity-spot.scss` define the universe model; `_orbit-class.scss` the lanes; `_satellite.scss`, `_vector.scss`, `_side.scss` the elements; `_utilities.scss` the helper classes. |
 | `src/scss/_depth.scss`, `_spatial.scss` | Layer offsets, tilted rings, the shared camera, spheres, helices and lit markers. |
+| `src/js/orbit-scenes.js`, `src/scss/_scenes.scss` | Place the direct children of a scene in 3D and expose their positions to CSS. |
 | `src/js/orbit-layout.js` | Discovers rings, assigns indices and weighted spacing, and batches DOM updates per frame. It also decides what a change redraws: `node test/invalidation.mjs` counts the drawings. |
 | `src/js/orbit-dom.js`, `orbit-repeat.js`, `orbit-diagnostics.js` | Shared DOM helpers, expansion of `o-repeat` and developer checks for collisions and 3D controls. |
 | `src/orbit-dev.js`, `src/js/orbit-inspector.js`, `orbit-guides.js` | Optional inspector entry, measurements and SVG. Run `node test/dev.mjs` after compiling. |
@@ -36,7 +37,8 @@ npm run docs
 
 ## Guidelines
 
-- Keep the metaphor consistent: the `.bigbang` is the space, the `.gravity-spot` reaches it, rings are lanes. New features should size themselves from that, not from fixed pixels.
+- Explain the metaphor through the code. A `.bigbang` defines the universe, a `.gravity-spot` gives the rings a center and `.orbit-N` selects a lane. The default reach sets the diameter of `.orbit-12`. Size radial features in lanes.
+- Check descriptions against the SCSS, the runtime and the example readers can edit. After changing documentation or skills, run `node scripts/llms.mjs` and `npm run test:skill`.
 - Keep the Orbit camera scoped to a single 3D projection. `o-yaw`, `o-pitch`, `o-zoom` and `o-perspective` control orientation, optical scale and viewing distance. [Zumly](https://github.com/zumerlab/zumly) handles navigation between views.
 - Library defaults that people commonly override belong in zero-specificity `:where()` rules, or in the `.gravity-spot` defaults so they cascade.
 - When a mistake is easy to make, report it once with `warnOnce()` from `orbit-dom.js`, with the fix in the message. Structural checks run inside `.dev-orbit`, and on the whole page once the development build (`orbit-dev.js`) is loaded. Outlines, collision checks and the inspector stay with the class.

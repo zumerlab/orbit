@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How Orbit thinks · Orbit</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/universe.html">
-  <meta name="description" content="The Orbit model in one page. A bigbang is the universe, a gravity-spot its center, orbits are lanes, satellites travel them. Everything is a fraction of one box.">
+  <meta name="description" content="Learn how Orbit measures rings from a shared center, sizes satellites and places labels. Resize a gauge and explore a planet with its own moons.">
   <link rel="icon" href="brand/favicon.svg">
   <link rel="stylesheet" href="assets/site.css">
   <script src="assets/accent.js"></script>
@@ -19,10 +19,12 @@
   <main class="page">
     <article class="prose">
 <h1>How Orbit thinks</h1>
-<p>Every Orbit layout is a tiny universe. Once the four words in this page click, the rest of Orbit is details.</p>
-<h2>The universe</h2>
-<p>A <code>.bigbang</code> is the universe: the space your layout lives in. It is square by default, as wide as its parent, and a parent with a height keeps it from growing taller. Its box is the only size you ever set.</p>
-<p>Inside it, a <code>.gravity-spot</code> is the center. Its gravity reaches as far as the shorter side of the universe, and that reach is split into 12 lanes. <code>orbit-12</code> touches the edge, <code>orbit-6</code> is halfway, <code>orbit-1</code> hugs the center.</p>
+<p class="lede">In Orbit, a <code>.bigbang</code> defines a universe. A <code>.gravity-spot</code> gives its orbits a common center. Each satellite carries a piece of HTML, such as a link, an image or a label.</p>
+<p>Use rings to choose how far each item sits from the center. For a single circle of links, put <a href="layouts.html"><code>o-layout="orbit"</code> on their parent</a>.</p>
+<h2>The universe and its center</h2>
+<p>The <code>.bigbang</code> fills its parent’s width. It starts out square. If the parent has a smaller, definite height, the universe fits that height.</p>
+<p>Put a <code>.gravity-spot</code> inside the universe. Its reach, <code>--o-force</code>, sets the <em>diameter</em> of the twelfth orbit. By default, that diameter matches the shorter side of the universe.</p>
+<p>Orbit divides the distance from the center to this ring into 12 equal lanes. Look for the two solid circles. The radius of <code>.orbit-6</code> is half the radius of <code>.orbit-12</code>.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <div class="bigbang">
@@ -33,7 +35,7 @@
     <div class="orbit-4"></div>
     <div class="orbit-5"></div>
     <div class="orbit-6 half">
-      <div class="satellite angle-90"><div class="tag">orbit-6</div></div>
+      <div class="satellite angle-90 inner-orbit"><div class="tag">orbit-6</div></div>
     </div>
     <div class="orbit-7"></div>
     <div class="orbit-8"></div>
@@ -41,7 +43,7 @@
     <div class="orbit-10"></div>
     <div class="orbit-11"></div>
     <div class="orbit-12 edge">
-      <div class="satellite angle-90"><div class="tag">orbit-12</div></div>
+      <div class="satellite angle-90 inner-orbit"><div class="tag">orbit-12</div></div>
     </div>
   </div>
 </div>
@@ -59,7 +61,8 @@
   border: 1.5px solid var(--accent);
 }
 .tag {
-  padding: 2px 7px;
+  padding: 2px 6px;
+  translate: -50% 0;
   border-radius: 6px;
   background: var(--bg);
   color: var(--accent);
@@ -68,31 +71,23 @@
 }
   </script>
 </figure>
-<p>The light area is the universe. The preview is wider than it is tall, so the shorter side, 300px, sets the reach. There is also <code>orbit-0</code>, the center itself, and <code>orbit-13</code> to <code>orbit-24</code> past the edge, for things that should stick out.</p>
-<h2>Things on the lanes</h2>
-<p>Rings hold things. A <code>.satellite</code> carries your content; Orbit spreads all the satellites of a ring evenly around it, and the content stays upright wherever it ends up. A <code>.capsule</code> inside is the part you turn, when you want to.</p>
-<p>Every element on a ring is <strong>one lane thick</strong>. A satellite on <code>orbit-8</code> is a circle one lane across. To make things bigger or smaller, set <code>--o-size-ratio</code>, counted in lanes, on the element, on its ring or on the whole <code>.gravity-spot</code>:</p>
+<p>In a universe 300 px across, <code>.orbit-12</code> has a radius of 150 px. Each lane spans 12.5 px, so <code>.orbit-6</code> has a radius of 75 px. The dashed circles show the other lanes.</p>
+<p>Use <code>.orbit-0</code> for the center. Rings numbered 13 through 24 extend beyond the twelfth orbit.</p>
+<h2>Satellite size and position</h2>
+<p>A ring places its satellites at equal angles by default. Their content stays upright. A <a href="reference/capsule.html#optional"><code>.capsule</code></a> lets you rotate the content or stack several layers inside a satellite.</p>
+<p>The ring number controls distance from the center. <code>--o-size-ratio</code> controls the satellite’s diameter in lanes. The numbers inside these satellites show the initial ratios. Try changing the middle ring from <code>.orbit-7</code> to <code>.orbit-6</code>. Its satellites keep their size.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <div class="bigbang">
   <div class="gravity-spot">
     <div class="orbit-3">
-      <div class="satellite">1</div>
-      <div class="satellite">1</div>
-      <div class="satellite">1</div>
+      <div class="satellite" o-repeat="3">1</div>
     </div>
     <div class="orbit-7" style="--o-size-ratio: 2">
-      <div class="satellite">2</div>
-      <div class="satellite">2</div>
-      <div class="satellite">2</div>
-      <div class="satellite">2</div>
+      <div class="satellite" o-repeat="4">2</div>
     </div>
     <div class="orbit-10" style="--o-size-ratio: 3">
-      <div class="satellite">3</div>
-      <div class="satellite">3</div>
-      <div class="satellite">3</div>
-      <div class="satellite">3</div>
-      <div class="satellite">3</div>
+      <div class="satellite" o-repeat="5">3</div>
     </div>
   </div>
 </div>
@@ -108,14 +103,11 @@
   color: var(--bg);
   font: 600 12px/1 var(--font);
 }
-/* The number is the thickness, in lanes. */
-.orbit-7 .satellite { font-size: 14px; }
-.orbit-10 .satellite { font-size: 18px; }
   </script>
 </figure>
-<p>An element on <code>orbit-N</code> reaches half its thickness past lane N, so a band two lanes thick on <code>orbit-11</code> ends exactly at the edge.</p>
-<h2>One box, any size</h2>
-<p>Because every ring, satellite and band is a fraction of the universe, a layout scales as one piece. You do not write breakpoints for it, and you do not call anything. Drag the corner of the dotted box:</p>
+<p>A satellite straddles its ring. A satellite two lanes across on <code>.orbit-11</code> reaches from lane 10 to lane 12. The same ratio controls the thickness of a band and the length of a vector. Use CSS <code>height</code> to change the thickness of a vector or side.</p>
+<h2>Resizing a universe</h2>
+<p>Drag the corner of the dashed box or change its width in the CSS editor. The rings, dots and progress band scale with the shorter side of the box.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <div class="box">
@@ -125,12 +117,7 @@
         <o-progress value="64" shape="rounded"></o-progress>
       </div>
       <div class="orbit-6" style="--o-size-ratio: 2">
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
-        <div class="satellite"></div>
+        <div class="satellite" o-repeat="6"></div>
       </div>
       <div class="orbit-0" style="--o-size-ratio: 6">
         <div class="satellite at-center"><div class="readout"><strong>64</strong></div></div>
@@ -161,9 +148,9 @@ o-progress {
 }
   </script>
 </figure>
-<p>If you need a fixed size instead, give the reach a length on the <code>.gravity-spot</code>: <code>--o-force: 400px</code>.</p>
-<h2>Universes inside universes</h2>
-<p>A satellite is a universe too. Put a <code>.gravity-spot</code> inside one and its reach is the satellite's edge, like a moon system around a planet. Every <code>.gravity-spot</code> starts from the defaults, so the inner system does not inherit sizes or angles from the outer one.</p>
+<p>To keep the twelfth orbit at a fixed diameter, set <code>--o-force: 400px</code> on the gravity spot. In a smaller box, that orbit will extend beyond the edges.</p>
+<h2>A planet with its own moons</h2>
+<p>A satellite can also be a universe. Place a <code>.gravity-spot</code> inside the satellite to give its moons a center. The inner rings now take their size from the satellite.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <div class="bigbang">
@@ -211,14 +198,16 @@ o-progress {
 .planet { background: var(--accent); }
 .moon { background: var(--muted); }
 /* Turning a ring turns everything on it, inner systems included. */
-.path { animation: turn 40s linear infinite; }
-.moons { animation: turn 6s linear infinite; }
+@media (prefers-reduced-motion: no-preference) {
+  .path { animation: turn 40s linear infinite; }
+  .moons { animation: turn 6s linear infinite; }
+}
 @keyframes turn { to { rotate: 1turn; } }
   </script>
 </figure>
-<p>Each planet is a satellite of the sun's <code>orbit-8</code>, five lanes thick. Inside it, a whole new system: the planet in its center and its moons on its own <code>orbit-10</code>, measured against the planet's satellite, not against the page.</p>
-<h2>Angles</h2>
-<p>Angles start at the top and grow clockwise. <code>--o-range</code> is how much of the circle a ring uses and <code>--o-from</code> where it starts. A speedometer is a ring that uses 240° and starts at 240°, so its gap sits at the bottom:</p>
+<p>Both planets sit on the Sun’s eighth orbit. Each planet occupies a satellite five lanes across. Inside that satellite, the moons follow their own tenth orbit. Change the outer ring’s <code>--o-size-ratio</code> to resize both planetary systems without moving their centers.</p>
+<h2>Starting angle and range</h2>
+<p>Angles start at the top and increase clockwise. Set <code>--o-from</code> to choose the starting angle and <code>--o-range</code> to choose how far the ring sweeps. This speedometer starts at 240° and sweeps through 240°, leaving a 120° gap at the bottom.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <div class="bigbang">
@@ -232,9 +221,7 @@ o-progress {
       <o-arc class="bad"></o-arc>
     </div>
     <div class="orbit-8 fit-range" style="--o-range: 240deg; --o-from: 240deg">
-      <div class="vector"></div><div class="vector"></div><div class="vector"></div>
-      <div class="vector"></div><div class="vector"></div><div class="vector"></div>
-      <div class="vector"></div><div class="vector"></div><div class="vector"></div>
+      <div class="vector" o-repeat="9"></div>
     </div>
     <div class="orbit-0" style="--o-size-ratio: 8">
       <div class="satellite at-center"><div class="readout"><strong>240°</strong><span>from 240°</span></div></div>
@@ -243,7 +230,8 @@ o-progress {
 </div>
   </script>
   <script type="text/plain" data-css>
-/* The full circle, for reference: the unused 120° is the gap. */
+.bigbang { overflow: clip; }
+/* The dashed circle shows the 120° gap. */
 .whole { border: 1px dashed var(--line); }
 o-arc { --o-gap: 3; --o-stroke: none; }
 .ok { --o-fill: var(--accent); }
@@ -253,24 +241,24 @@ o-arc { --o-gap: 3; --o-stroke: none; }
 .readout strong { font-size: 30px; }
   </script>
 </figure>
-<p>Without <code>value</code>, sibling arcs share the ring equally. <code>fit-range</code> puts the first and last tick on the two ends of the range instead of leaving a step at the end. Classes like <code>range-240</code>, <code>from-240</code> and <code>ccw</code> cover the usual values.</p>
-<h2>Which way is out</h2>
-<p>Each satellite also knows where it sits: <code>--o-dir-x</code> and <code>--o-dir-y</code> are its direction from the center, from <code>-1</code> to <code>1</code> (<code>y</code> grows down). Use them to hang labels outward, here above the satellites of the upper half and below the rest:</p>
-<figure class="example" data-height="300">
+<p>With no <code>value</code> attributes, the five arcs share the sweep equally. The <code>fit-range</code> class places the first and last ticks at the endpoints. Remove it to see where the last tick moves.</p>
+<h2>Labels outside an orbit</h2>
+<p>Put <code>.outward-y</code> on a label to keep it above a satellite in the upper half of the orbit and below it in the lower half. Turn the ring and watch Mercury cross the horizontal axis.</p>
+<figure class="example" data-height="360">
   <script type="text/plain" data-html>
 <div class="bigbang">
   <div class="gravity-spot">
-    <div class="orbit-8" style="--o-size-ratio: 1.5">
-      <div class="satellite"><span class="dot"></span><span class="label">Mercury</span></div>
-      <div class="satellite"><span class="dot"></span><span class="label">Venus</span></div>
-      <div class="satellite"><span class="dot"></span><span class="label">Earth</span></div>
-      <div class="satellite"><span class="dot"></span><span class="label">Mars</span></div>
-      <div class="satellite"><span class="dot"></span><span class="label">Jupiter</span></div>
-      <div class="satellite"><span class="dot"></span><span class="label">Saturn</span></div>
+    <div class="orbit-8" id="planets" style="--o-size-ratio: 1.5">
+      <div class="satellite"><span class="dot"></span><span class="outward-y">Mercury</span></div>
+      <div class="satellite"><span class="dot"></span><span class="outward-y">Venus</span></div>
+      <div class="satellite"><span class="dot"></span><span class="outward-y">Earth</span></div>
+      <div class="satellite"><span class="dot"></span><span class="outward-y">Mars</span></div>
+      <div class="satellite"><span class="dot"></span><span class="outward-y">Jupiter</span></div>
+      <div class="satellite"><span class="dot"></span><span class="outward-y">Saturn</span></div>
     </div>
   </div>
 </div>
-<label class="controls">Turn the ring <input type="range" min="0" max="360" value="0"> <output>0°</output></label>
+<label class="controls">Turn the ring <input type="range" min="0" max="360" value="0" o-bind="planets:--o-from"> <output>0°</output></label>
   </script>
   <script type="text/plain" data-css>
 .orbit-8 { border: 1px dashed var(--line); }
@@ -280,49 +268,44 @@ o-arc { --o-gap: 3; --o-stroke: none; }
   border-radius: 50%;
   background: var(--accent);
 }
-.label {
-  /* -1 in the upper half, 1 in the lower half */
-  --side: clamp(-1, var(--o-dir-y) * 1000, 1);
-  position: absolute;
-  left: 50%;
-  top: calc(50% + var(--side) * (50% + 4px));
-  translate: -50% calc((var(--side) - 1) * 50%);
-  font-size: 13px;
-  white-space: nowrap;
+body {
+  display: grid;
+  height: 100vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 8px;
+  gap: 10px;
 }
-.controls {
-  position: fixed;
-  left: 16px;
-  bottom: 14px;
-}
+.bigbang { height: 100%; aspect-ratio: auto; }
+.outward-y { font-size: 13px; }
+.controls { justify-content: center; gap: 8px; }
+.controls input { width: min(36vw, 130px); }
+.controls output { min-width: 4ch; }
   </script>
   <script type="text/plain" data-js>
-// Move the ring's start angle: labels switch sides as they cross the middle.
-const ring = document.querySelector('.orbit-8');
+// Orbit rotates the ring. Show the angle next to the slider.
 const input = document.querySelector('input');
 input.addEventListener('input', () => {
-  ring.style.setProperty('--o-from', input.value + 'deg');
   document.querySelector('output').value = input.value + '°';
 });
   </script>
 </figure>
-<p>This is common enough to have a class: <a href="reference/satellite.html#outward"><code>.outward-y</code></a> does the same, and <code>.outward</code> follows the direction all the way round.</p>
-<h2>The whole map</h2>
-<pre><code>.bigbang                          the universe: its box sets the size
-└── .gravity-spot                 the center; reaches the shorter side
-    ├── .orbit-N                  a lane, N twelfths of the way out
-    │   ├── .satellite            your content (a .capsule inside is optional)
-    │   ├── .vector · .side       rays and chords
-    │   └── &lt;o-arc&gt; · &lt;o-progress&gt;
-    └── .orbit-M …
-</code></pre>
+<p>Try <a href="reference/satellite.html#outward"><code>.outward</code></a> to place each label along the line from the center through its satellite. For custom placement, <code>--o-dir-x</code> and <code>--o-dir-y</code> give the horizontal and vertical components of that direction. Each ranges from −1 to 1. Positive Y points down.</p>
+<h2>How the pieces fit</h2>
+<pre><code>.bigbang
+└── .gravity-spot
+    └── .orbit-N
+        ├── .satellite
+        ├── .vector
+        ├── .side
+        ├── &lt;o-arc&gt;
+        └── &lt;o-progress&gt;</code></pre>
+<p>A gravity spot can hold several rings. Each ring must be a direct child of its gravity spot. For a flat layout, one element can be both the universe and its center with <code>class="bigbang gravity-spot"</code>.</p>
 <ul>
-<li>Rings are direct children of a <code>.gravity-spot</code>, never of another ring.</li>
-<li>A ring holds only <code>.satellite</code>, <code>.vector</code>, <code>.side</code>, <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code>.</li>
-<li>Content goes in a <code>.satellite</code>. A <a href="reference/capsule.html#optional"><code>.capsule</code></a> inside is optional: it is the part you turn. Centered content goes in <code>.orbit-0 &gt; .satellite.at-center</code>.</li>
-<li>For a flat system, one element can be both: <code>&lt;div class="bigbang gravity-spot"&gt;</code>.</li>
+<li>Place HTML in a <a href="reference/satellite.html">satellite</a>. For a central label, use <code>.orbit-0 &gt; .satellite.at-center</code>.</li>
+<li>Use <a href="reference/vector.html">vectors</a> for ticks and needles, and <a href="reference/side.html">sides</a> to connect neighboring positions.</li>
+<li>Use <a href="reference/arc.html">arcs</a> for segments or curved text and <a href="reference/progress.html">progress bands</a> for a value on a scale.</li>
 </ul>
-<p>Add <code>dev-orbit</code> to the <code>.bigbang</code> while you build: it draws the lanes, outlines anything in the wrong place and explains it in the console. With <code>orbit-dev.js</code> loaded, the structure of the whole page is checked without the class. More in <a href="craft/visual-aids.html">Visual aids</a>.</p>
+<p>Add <code>dev-orbit</code> to the universe to see the rings and check the browser console for misplaced elements. The <a href="craft/visual-aids.html">development build</a> also checks the structure across the page.</p>
     </article>
     <nav data-pager></nav>
   </main>

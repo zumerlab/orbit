@@ -87,12 +87,12 @@ Orbit measures direct children, padding, positive margins and CSS `gap`. It can 
 
 ## Explicit rings
 
-- `.bigbang` is the universe. **Its box is the only size you set.** It is square by default, as wide as its parent, and capped by a parent with a definite height. Give it or its parent a `width`.
-- `.gravity-spot` is the center. Its reach, `--o-force` (default `100cqmin`, the shorter side of the bigbang), is the diameter of `orbit-12`.
-- `.orbit-1` to `.orbit-12` are twelve lanes from the center to the edge: `orbit-6` is halfway, `orbit-12` touches the edge. `.orbit-0` is the center itself. `.orbit-13` to `.orbit-24` stick out past the edge.
-- A ring holds `.satellite` (your content), `.vector` (a ray: ticks, needles), `.side` (a chord: polygons), `<o-arc>` (a piece of the lane, optionally with curved text) and `<o-progress>` (the lane filled up to a value). Marks of different kinds share an angular step. Put 60 ticks and 12 labels on separate sibling rings for independent spacing.
-- Everything on a ring is **one lane thick** (a twelfth of the radius). `--o-size-ratio`, in lanes, changes that; set it on the element, its ring or the `.gravity-spot`. An element on `orbit-N` reaches half its thickness past lane N, so a band 2 lanes thick on `orbit-11` ends exactly at the edge.
-- Angles start at the top (0deg) and grow clockwise. Every size is a fraction of the bigbang, so layouts are responsive with no code.
+- A `.bigbang` defines the universe. It takes the width of its parent and starts out square. A definite parent height caps its height.
+- A `.gravity-spot` gives the rings a common center. Its reach, `--o-force`, sets the diameter of `.orbit-12`. The default is `100cqmin`, the shorter side of the universe.
+- The radius from the center to `.orbit-12` spans twelve equal lanes. Use `.orbit-0` for the center, `.orbit-6` for halfway out and `.orbit-13` through `.orbit-24` to extend past the twelfth orbit.
+- Use a `.satellite` for HTML, a `.vector` for a tick or needle, a `.side` for a polygon edge, `<o-arc>` for a segment or curved text, and `<o-progress>` for a value. Put 60 ticks and 12 labels on separate rings so each group has its own angular spacing.
+- Set `--o-size-ratio` on an element, its ring or its gravity spot. It measures satellite diameter, band thickness or vector length in lanes. Set the thickness of a vector or side with CSS `height`.
+- Angles start at the top and increase clockwise by default. Check that labels still fit when the universe shrinks.
 
 ### Structure for explicit rings
 
@@ -224,7 +224,7 @@ Load the CSS and runtime from the first example. Give each `.bigbang` a sized pa
 .load { --o-fill: #3da9fc; --o-stroke: none; font-weight: 600; }
 ```
 
-The slider writes `value` and shows it; no script. Screen readers hear a progress bar named “CPU load” with the current value. Set `width` or `font-size` to size the gauge, and `class="range-240 from-240"` for a dial with the gap at the bottom.
+The runtime sets the slider to 72 at startup. Moving it updates the gauge’s `value`. The accessible name “CPU load” exposes a progress bar with the current value. Set `width` or `font-size` to size the gauge, and `class="range-240 from-240"` for a dial with the gap at the bottom.
 
 ### Progress ring with a center label
 

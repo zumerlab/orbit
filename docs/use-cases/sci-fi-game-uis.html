@@ -19,20 +19,20 @@
   <main class="page">
     <article class="prose">
 <h1>Sci-fi and game interfaces</h1>
-<p>Sci-fi interfaces live on circles: concentric rings, turning bezels, curved labels, geometry in the background. Orbit builds those from HTML and CSS, and animates them with ordinary keyframes on <code>rotate</code> and <code>opacity</code>, which the browser composites without your script.</p>
-<h2>Where it fits</h2>
+<p>A radar display needs a fixed scale, a rotating beam and contacts at different distances from the center. Give each layer its own ring so the beam can turn while the scale stays still.</p>
+<h2>Layers and controls</h2>
 <ul>
-<li>HUDs and menus over a web game, as a DOM layer on top of the canvas.</li>
-<li>Game interfaces prototyped in HTML before they move to an engine.</li>
-<li>Game websites that should speak the game's visual language.</li>
-<li>Decorative backgrounds: mandalas, turning bezels, rings behind content.</li>
+<li>Place the controls in a DOM layer above the game canvas.</li>
+<li>Use a partial ring for a submenu that opens around its parent.</li>
+<li>Put a target name inside <code>&lt;o-arc&gt;</code> to follow the curve of a bezel.</li>
+<li>Animate decorative rings with CSS and respect <code>prefers-reduced-motion</code>.</li>
 </ul>
-<h2>Where it does not</h2>
+<h2>Rendering the game</h2>
 <ul>
-<li>The game itself. Orbit is for the interface around it.</li>
-<li>Pixel art. Orbit draws smooth geometry.</li>
+<li>Keep the game loop and collision logic in the game engine.</li>
+<li>For pixel art, use sprites for the artwork and position them inside satellites.</li>
 </ul>
-<h2>Start from</h2>
+<h2>Working examples</h2>
 <ul class="cards">
 <li><a class="card" href="../demos/10-radar.html"><img class="thumb dark" src="../demos/thumbs/10-radar.webp" alt="" loading="lazy"><strong>Radar</strong><span>A sweeping beam and contacts that flash in time.</span></a></li>
 <li><a class="card" href="../examples/scifi.html"><img class="thumb" src="../examples/thumbs/scifi.webp" alt="" loading="lazy"><strong>Sci-fi interface</strong><span>Arcs and dashes at different depths, tilting with the pointer.</span></a></li>
@@ -40,7 +40,7 @@
 <li><a class="card" href="../examples/piemenu.html"><img class="thumb" src="../examples/thumbs/piemenu.webp" alt="" loading="lazy"><strong>Pie menu</strong><span>A radial menu with submenus.</span></a></li>
 <li><a class="card" href="../examples/mandalas/radial-symmetry-mandala.html"><img class="thumb" src="../examples/thumbs/radial-symmetry-mandala.webp" alt="" loading="lazy"><strong>Radial symmetry mandala</strong><span>Geometry for backgrounds and emblems.</span></a></li>
 </ul>
-<p>A cockpit could be a slow mandala behind everything, gauges for shields and hull, a cluster of sub-dials for cooldowns and the target's name in curved text around the bezel. For layers that move in z, see <a href="../craft/depth.html">depth layers</a>.</p>
+<p>Use <a href="../craft/depth.html">depth layers</a> to place a targeting reticle in front of a dial. Tilting the scene makes the distance between the layers visible.</p>
 
 <h2>Related</h2>
 <ul>

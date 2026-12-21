@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Status · Orbit</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/kit/status.html">
-  <meta name="description" content="o-status shows the health of a set of things as colored segments, in layers when they are grouped.">
+  <meta name="description" content="Show service health with o-status. Each service has a colored segment and related services can share a group.">
   <link rel="icon" href="../brand/favicon.svg">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/accent.js"></script>
@@ -19,7 +19,7 @@
   <main class="page">
     <article class="prose">
 <h1>Status</h1>
-<p class="lede"><code>&lt;o-status&gt;</code> shows the health of a set of things as colored segments, in layers when they are grouped.</p>
+<p class="lede"><code>&lt;o-status&gt;</code> colors each segment according to its status. In this example, the database reports a warning and the queue reports an error.</p>
 <figure class="example" data-kit data-height="290">
   <script type="text/plain" data-html>
 <o-status label="Services" labels data='[

@@ -19,10 +19,10 @@
   <main class="page">
     <article class="prose">
 <h1>Build a knob</h1>
-<p class="lede">A volume knob: a ring of ticks, a band that shows the level, a body with a dot that turns, and the number under it. On the way you meet every piece of Orbit. Each step below is live: open its code and change it.</p>
+<p class="lede">Build a volume knob that responds to a drag, the mouse wheel and the keyboard. Each example adds a part of the control. Open the HTML or CSS tab to change it.</p>
 
 <h2>1. Make a universe</h2>
-<p>Everything starts with a <a href="reference/bigbang.html"><code>.bigbang</code></a>. It is the space the knob lives in, and its box is the only size you set: the knob will be as big as this box. Here it is 260px wide and square by default. It is invisible; the dashed outline is only there so you can see it.</p>
+<p>The <a href="reference/bigbang.html"><code>.bigbang</code></a> is the knob’s universe. Give it a width of 260 px and it forms a square. The dashed outline shows its bounds.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <div class="bigbang knob"></div>
@@ -32,7 +32,7 @@ body {
   display: grid;
   place-items: center;
 }
-/* The only size you set. */
+/* Set the width of the knob’s universe. */
 .knob {
   width: 260px;
   outline: 1px dashed var(--faint);
@@ -41,7 +41,7 @@ body {
 </figure>
 
 <h2>2. Give it a center</h2>
-<p>A <a href="reference/gravity-spot.html"><code>.gravity-spot</code></a> is the center of the system. Its gravity reaches the shorter side of the universe, and that reach is split into 12 lanes: the rings you will place things on. It is invisible too. The circle drawn here is its reach, <code>--o-force</code>.</p>
+<p>Place a <a href="reference/gravity-spot.html"><code>.gravity-spot</code></a> at the center of the universe. The circle shows the reach of its gravity. Here <code>--o-force</code> gives that circle a diameter of 260 px.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <div class="bigbang knob">
@@ -73,7 +73,7 @@ body {
 </figure>
 
 <h2>3. Draw the orbits</h2>
-<p><a href="reference/orbit.html">Rings</a> go straight inside the gravity spot. <code>orbit-N</code> sits N lanes from the center: <code>orbit-6</code> halfway, <code>orbit-12</code> at the edge. The knob needs three: <code>orbit-11</code> for the ticks, <code>orbit-10</code> for the band, and <code>orbit-0</code>, the center itself, for the body.</p>
+<p>Add three <a href="reference/orbit.html">rings</a> directly inside the gravity spot. The ticks go on <code>.orbit-11</code>, the band on <code>.orbit-10</code> and the body at the center on <code>.orbit-0</code>.</p>
 <p class="note">Rings are transparent. The dashed lines here come from a <code>border</code> in the example CSS.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
@@ -101,14 +101,16 @@ body {
   <figcaption><code>orbit-11</code> outside, <code>orbit-10</code> just inside it. <code>orbit-0</code> is the center point, with no size of its own.</figcaption>
 </figure>
 
-<h2>4. Put things on them</h2>
-<p>Rings hold <a href="reference/satellite.html">satellites</a> carrying your content, <a href="reference/vector.html">ticks</a>, <a href="reference/side.html">chords</a>, <a href="reference/arc.html">arcs</a> and <a href="reference/progress.html">progress bands</a>, and Orbit spreads them evenly around their ring. Here: 21 ticks on <code>orbit-11</code>, a progress band on <code>orbit-10</code> and the number in the middle. The ticks are the same element 21 times, so one line of JavaScript writes them.</p>
-<p>Centered content goes in <code>.orbit-0 &gt; .satellite.at-center</code>. Every element on a ring is one lane thick, so the center satellite gets <code>--o-size-ratio: 6</code> to make room for the number.</p>
+<h2>4. Add ticks, a band and a label</h2>
+<p>Put one <a href="reference/vector.html">vector</a> on the outer ring and set <code>o-repeat="21"</code>. The count includes the original, so you get 21 ticks. Place an <a href="reference/progress.html"><code>&lt;o-progress&gt;</code></a> on the next ring to show the current volume.</p>
+<p>Use <code>.orbit-0 &gt; .satellite.at-center</code> for the number. With <code>--o-size-ratio: 6</code>, this <a href="reference/satellite.html">satellite</a> measures six lanes across.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <div class="bigbang knob">
   <div class="gravity-spot">
-    <div class="orbit-11 ticks"></div>
+    <div class="orbit-11 ticks">
+      <div class="vector" o-repeat="21"></div>
+    </div>
     <div class="orbit-10">
       <o-progress value="64"></o-progress>
     </div>
@@ -142,20 +144,19 @@ o-progress {
   font-size: 26px;
 }
   </script>
-  <script type="text/plain" data-js>
-document.querySelector('.ticks').innerHTML = '<div class="vector"></div>'.repeat(21);
-  </script>
 </figure>
 
-<h2>5. Shape it</h2>
-<p>Now the details. The ticks and the band use 270° of the circle starting at 225° (<code>range-270 from-225</code>), so the knob has a gap at the bottom, and <code>fit-range</code> puts the first and last tick on the two ends of the range. <code>--o-size-ratio</code> makes the ticks a little shorter and the band a little thinner than a lane, and <code>shape="rounded"</code> rounds the band's ends. The track behind the band is <code>--o-back-fill</code>.</p>
-<p>The number moves into the gap: a satellite on <code>orbit-11</code> with <code>angle-180</code> sits straight down. The dashed guides are gone.</p>
+<h2>5. Leave a gap for the volume</h2>
+<p>Set <code>range-270 from-225</code> on both rings to leave a 90° gap at the bottom. Add <code>fit-range</code> to the tick ring so the first and last ticks line up with the ends of the track.</p>
+<p>The <code>angle-180</code> satellite sits in the gap. The two <code>--o-size-ratio</code> values control tick length and band thickness independently. Use <code>shape="rounded"</code> for rounded ends and <code>--o-back-fill</code> for the track color.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <div class="bigbang knob">
   <div class="gravity-spot">
     <!-- Ticks and band share range and start, so they line up. -->
-    <div class="orbit-11 range-270 from-225 fit-range ticks" style="--o-size-ratio: .8"></div>
+    <div class="orbit-11 range-270 from-225 fit-range ticks" style="--o-size-ratio: .8">
+      <div class="vector" o-repeat="21"></div>
+    </div>
     <div class="orbit-10 range-270 from-225" style="--o-size-ratio: .9">
       <o-progress value="64" shape="rounded"></o-progress>
     </div>
@@ -174,6 +175,7 @@ body {
 }
 .knob {
   width: 260px;
+  overflow: clip;
 }
 .ticks .vector {
   background: #3a4757;
@@ -187,19 +189,18 @@ o-progress {
   font-size: 22px;
 }
   </script>
-  <script type="text/plain" data-js>
-document.querySelector('.ticks').innerHTML = '<div class="vector"></div>'.repeat(21);
-  </script>
 </figure>
 
-<h2>6. A system inside a satellite</h2>
-<p>A satellite is a universe too: put a <code>.gravity-spot</code> inside it and its rings are measured against the satellite. The body of the knob is a satellite 15 lanes wide on <code>orbit-0</code>. Its capsule paints the body, and the system inside it carries the dot on its own <code>orbit-9</code>, with the same range as the dial.</p>
-<p>With one satellite on a partial range, the dot sits at the start, 225°. Turning that inner ring with <code>rotate</code> moves it along: 64% of 270° is about 173°.</p>
+<h2>6. Give the indicator its own orbit</h2>
+<p>The central satellite now measures 15 lanes across. Its capsule paints the knob’s body. The satellite also acts as a universe for the indicator dot, so the inner <code>.orbit-9</code> takes its size from the knob’s body.</p>
+<p>The indicator starts at 225°. At 64% volume, rotate its ring by 64% of the 270° sweep, about 173°.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <div class="bigbang knob">
   <div class="gravity-spot">
-    <div class="orbit-11 range-270 from-225 fit-range ticks" style="--o-size-ratio: .8"></div>
+    <div class="orbit-11 range-270 from-225 fit-range ticks" style="--o-size-ratio: .8">
+      <div class="vector" o-repeat="21"></div>
+    </div>
     <div class="orbit-10 range-270 from-225" style="--o-size-ratio: .9">
       <o-progress value="64" shape="rounded"></o-progress>
     </div>
@@ -229,6 +230,7 @@ body {
 }
 .knob {
   width: 260px;
+  overflow: clip;
 }
 .ticks .vector {
   background: #3a4757;
@@ -260,19 +262,18 @@ o-progress {
   font-size: 22px;
 }
   </script>
-  <script type="text/plain" data-js>
-document.querySelector('.ticks').innerHTML = '<div class="vector"></div>'.repeat(21);
-  </script>
 </figure>
 
-<h2>7. Make it turn</h2>
-<p>The drawing is done; the rest is a few lines of JavaScript. One function sets the value: it changes <code>value</code> on the <code>&lt;o-progress&gt;</code>, turns the inner ring through a <code>--turn</code> custom property, lights the ticks up to the value and keeps <code>aria-valuenow</code> in sync. The pointer, the wheel and the arrow keys all call it.</p>
-<p>The <code>.bigbang</code> is the control: <code>role="slider"</code>, a name and <code>tabindex="0"</code>, so it works with a keyboard and a screen reader. Orbit draws; the behavior is yours.</p>
+<h2>7. Connect the controls</h2>
+<p>Drag the knob, scroll over it or focus it and press an arrow key. Each input calls <code>set()</code>, which updates the band, number and lit ticks. The CSS variable <code>--turn</code> rotates the dot.</p>
+<p>The universe doubles as a slider. Its <code>tabindex="0"</code> puts it in the tab order. The script handles the keys and keeps <code>aria-valuenow</code> in sync with the displayed volume.</p>
 <figure class="example" data-height="340">
   <script type="text/plain" data-html>
 <div class="bigbang knob" tabindex="0" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
   <div class="gravity-spot">
-    <div class="orbit-11 range-270 from-225 fit-range ticks" style="--o-size-ratio: .8"></div>
+    <div class="orbit-11 range-270 from-225 fit-range ticks" style="--o-size-ratio: .8">
+      <div class="vector" o-repeat="21"></div>
+    </div>
     <div class="orbit-10 range-270 from-225" style="--o-size-ratio: .9">
       <o-progress value="64" shape="rounded"></o-progress>
     </div>
@@ -300,7 +301,8 @@ body {
   place-items: center;
 }
 .knob {
-  width: 300px;
+  width: min(300px, 100vw);
+  overflow: clip;
   touch-action: none;
   cursor: grab;
 }
@@ -337,9 +339,8 @@ o-progress {
   <script type="text/plain" data-js>
 const knob = document.querySelector('.knob');
 const ticksRing = knob.querySelector('.ticks');
-ticksRing.innerHTML = '<div class="vector"></div>'.repeat(21);
-const ticks = [...ticksRing.children];
-let value = 0;
+const ticks = ticksRing.children;
+let value = 64;
 
 const set = (v) => {
   value = Math.max(0, Math.min(100, Math.round(v)));
@@ -347,7 +348,7 @@ const set = (v) => {
   knob.style.setProperty('--turn', value * 2.7 + 'deg');
   knob.setAttribute('aria-valuenow', value);
   document.getElementById('level').textContent = value;
-  ticks.forEach((tick, i) => tick.classList.toggle('lit', value > 0 && i * 5 <= value));
+  Array.from(ticks).forEach((tick, i) => tick.classList.toggle('lit', value > 0 && i * 5 <= value));
 };
 
 // Pointer angle around the center, 0 at the start of the 270° range.
@@ -369,11 +370,11 @@ knob.addEventListener('keydown', (e) => {
   if (e.key === 'End') set(100);
 });
 
-set(64);
+Orbit.ready().then(() => set(value));
   </script>
   <figcaption>Drag around the knob, scroll over it, or focus it and use the arrow keys.</figcaption>
 </figure>
-<p>Change <code>width</code> on <code>.knob</code> and all of it scales together, ticks, band, body and dot. Every element has more options like these: the pages under Elements list them. The same knob is also a <a href="demos/05-knob.html">full-page demo</a>, and <a href="kit/knob.html"><code>&lt;o-knob&gt;</code></a> in Orbit Kit is a ready-made one.</p>
+<p>Try changing the width of <code>.knob</code> to see how the inner and outer rings scale together. Open the <a href="demos/05-knob.html">full-page knob</a> or use the <a href="kit/knob.html"><code>&lt;o-knob&gt;</code> component</a> from Orbit Kit.</p>
     </article>
     <nav data-pager></nav>
   </main>

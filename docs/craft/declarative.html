@@ -31,8 +31,8 @@
   <main class="page">
     <article class="prose">
 <h1>Declarative layouts</h1>
-<p class="lede">Keep the elements. Change the rules that place them.</p>
-<p>Every example on this page uses HTML, CSS and the Orbit runtime. Open the HTML tab to find the layout, the controls and the relationships between elements. Try changing an attribute and use <strong>Copy page</strong> to take your version with you.</p>
+<p class="lede">In these seven examples, HTML attributes connect controls to layouts. A button can switch a layout, a slider can tilt a scene and one ring can set the speed of two others.</p>
+<p>The examples load the Orbit runtime. Open the HTML tab and follow each <code>o-bind</code> to the ID of the element it controls. Edit the attributes there, then use <strong>Copy page</strong> to save the result.</p>
 <nav class="routes" aria-label="Examples">
   <a href="#layouts">Transitions</a>
   <a href="#fit">Auto fit</a>
@@ -142,13 +142,13 @@ button[aria-pressed="true"] { background: #b0f6db; color: #0b2933; }
   &lt;/div&gt;
 &lt;/div&gt;</code></pre>
 <p>Use <code>o-bind="target-id:name"</code> on a button, input or select. Supply an ID in the same document or shadow root. The target holds the current value, and the control shows it when the page loads. A button writes its <code>value</code> on click and shows its selection with <code>aria-pressed</code>. Inside a form use <code>type="button"</code>. A checked radio, select or slider writes its value as it changes. Use a checkbox to toggle a boolean attribute such as <code>o-paused</code>. No script expressions are evaluated.</p>
-<p id="bind-names">The name is one of three things on the target:</p>
+<p id="bind-names">In <code>o-bind="id:name"</code>, the ID identifies the target. The name tells Orbit what to update.</p>
 <ul>
 <li>An <code>o-*</code> attribute: <code>o-bind="sky:o-layout"</code>, <code>o-bind="view:o-yaw"</code>.</li>
 <li>A <code>--o-*</code> property: <code>o-bind="speed:--o-progress"</code>. A number keeps the unit the property has, so a slider bound to a <code>--o-from</code> of <code>30deg</code> writes degrees.</li>
 <li>The <code>value</code> or <code>max</code> of an <code>&lt;o-arc&gt;</code> or <code>&lt;o-progress&gt;</code>: <code>o-bind="load:value"</code>.</li>
 </ul>
-<p>That makes a gauge with no script: bind a slider to <code>--o-progress</code> on a system and the band, a <a href="../reference/progress.html#gauges">needle and a knob</a> all follow it. A reference that can never work, such as a name outside these three, says why in the console when the page loads. A missing ID says so when the control is used, because its target may still arrive.</p>
+<p>Bind a slider to <code>--o-progress</code> on a gravity spot to drive a band, a <a href="../reference/progress.html#gauges">needle and a knob</a> together. Orbit warns about an invalid binding name when it reads the markup. It checks for a missing target when you use the control, so the target can appear later.</p>
 <p>A text or number field can be bound too. While someone types in it Orbit leaves the field alone, sends each complete number and shows the target's value again when the field loses focus.</p>
 
 <p>If the button’s <code>value</code> changes, Orbit updates its pressed state. Removing the binding or its target restores the button’s original <code>aria-pressed</code> value, if any.</p>
@@ -432,7 +432,7 @@ button[aria-pressed="true"] { color: #101721; background: var(--amber); }
   .stage::after { content: "Motion paused by system settings"; color: var(--muted); font-size: 12px; }
 }
   </script>
-  <figcaption>Choose −1× to reverse all three rings. For each amber turn, teal makes half a turn and violet makes two turns in the opposite direction.</figcaption>
+  <figcaption>For each turn of the outer ring, the middle ring makes half a turn and the inner ring makes two in the opposite direction. Choose −1× to reverse all three.</figcaption>
 </figure>
 <div class="table-wrap"><table>
 <thead><tr><th>Ring attribute</th><th>Effect</th></tr></thead>
@@ -555,8 +555,8 @@ body {
 </figure>
 <p>Press <kbd>+</kbd> or <kbd>−</kbd> to change the scale of the same scene. <kbd>Home</kbd> restores the configured camera settings.</p>
 <p>The attributes override the initial CSS values. <code>o-yaw</code> and <code>o-pitch</code> take degrees as a bare number or any CSS angle: <code>20</code>, <code>20deg</code> or <code>.05turn</code>. Pitch stays between −89 and 89 degrees. <code>o-zoom</code> accepts 0.1 to 10 and <code>o-perspective</code> accepts 1 to 100,000 CSS pixels, as <code>900</code> or <code>900px</code>. A value that is not a number says so in the console, and the camera keeps its view. Use either <code>o-camera</code> or <code>Orbit.camera()</code> on a given element.</p>
-<p id="camera-hands">The value of <code>o-camera</code> names what the visitor changes by hand: <code>yaw</code>, <code>pitch</code> and <code>zoom</code>, several of them, or <code>none</code>. Empty means all three. With <code>o-camera="yaw"</code> the scene turns only sideways, so a vertical swipe scrolls the page and the up and down arrows are left to it. With <code>none</code> the camera moves only through its attributes and its bound controls.</p>
-<p id="camera-event">Every change of the view fires a bubbling <code>o-camera</code> event on the element, whether a drag, a key, a control, an attribute or a script made it. Read <code>event.detail.yaw</code>, <code>pitch</code>, <code>zoom</code> and <code>perspective</code> to keep a readout or another view in step.</p>
+<p id="camera-hands">Use <code>o-camera</code> to choose which movements a visitor can control. An empty attribute enables <code>yaw</code>, <code>pitch</code> and <code>zoom</code>. List one or more to limit movement. For example, <code>o-camera="yaw"</code> leaves vertical swipes and the up and down arrows available for scrolling. Use <code>none</code> to control the view through attributes or bound controls alone.</p>
+<p id="camera-event">When the view changes, the camera element emits a bubbling <code>o-camera</code> event. Read <code>yaw</code>, <code>pitch</code>, <code>zoom</code> and <code>perspective</code> from <code>event.detail</code> to update a readout or a second view.</p>
 <p>For zoom navigation between views, use <a href="https://github.com/zumerlab/zumly">Zumly</a>. Configure a <code>detail</code> view in Zumly and place <code>&lt;button type="button" class="zoom-me" data-to="detail"&gt;Details&lt;/button&gt;</code> inside a satellite. Zumly handles the transition, history and return to the previous view. The Orbit camera keeps its orientation and scale.</p>
 
 <h2 id="paths">Follow a curve</h2>

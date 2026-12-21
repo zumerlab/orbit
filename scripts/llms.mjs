@@ -151,11 +151,12 @@ Install \`npm install @zumer/orbit@3\`, then \`import '@zumer/orbit/style'\` and
 
 ## Explicit rings
 
-- \`.bigbang\` is the universe: its box is the only size you set. Square by default, as wide as its parent, capped by a parent with a definite height.
+- \`.bigbang\` defines the universe. It fills its parent’s width and starts square. A definite parent height limits its height.
 - \`.gravity-spot\` is the center. Its reach, \`--o-force\` (default \`100cqmin\`), is the diameter of \`orbit-12\`.
 - \`.orbit-1\` to \`.orbit-12\` are twelve lanes from the center to the edge; \`orbit-0\` is the center, \`orbit-13\` to \`orbit-24\` stick out.
 - A ring holds \`.satellite\` (content, centered and upright), \`.vector\` (rays), \`.side\` (chords), \`<o-arc>\` (pieces of a lane, curved text) and \`<o-progress>\` (a filled lane).
-- Everything on a ring is one lane thick; \`--o-size-ratio\` sets thickness in lanes. A satellite is a universe too: a \`.gravity-spot\` inside it reaches its edge, and every gravity spot resets the defaults.
+- \`--o-size-ratio\` sets satellite diameter, vector length and band thickness in lanes. Use CSS \`height\` for vector and side thickness.
+- A satellite can host its own system of moons. A nested \`.gravity-spot\` starts with the default settings and measures its reach against that satellite.
 - Angles start at the top and grow clockwise: \`--o-range\`/\`range-N\`, \`--o-from\`/\`from-N\`, \`angle-N\`, \`ccw\`, \`fit-range\`.
 - Structure: \`.bigbang > .gravity-spot > .orbit-N > .satellite\`. Rings are direct children of a gravity spot, never of another ring. Centered content: \`.orbit-0 > .satellite.at-center\`. A \`.capsule\` inside a satellite is optional: it turns a label, faces the center in a \`.spin-lock\` satellite and stacks layers.
 - \`dev-orbit\` on the \`.bigbang\` outlines lanes. Import @zumer/orbit/dev alongside the runtime for SVG guides, including ordinary containers and fallback reasons. Console messages are prefixed \`[orbit]\`.

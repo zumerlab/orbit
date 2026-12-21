@@ -50,7 +50,7 @@ body {
 a { color: var(--accent-ink); text-underline-offset: 3px; }
 code, pre, kbd { font-family: var(--mono); }
 /* A long unbroken token (a URL, a path) wraps instead of widening the page on a phone. */
-:not(pre) > code { overflow-wrap: break-word; font-size: .88em; color: var(--accent-ink); background: color-mix(in srgb, var(--panel-2) 70%, transparent); padding: .08em .3em; }
+:not(pre) > code { overflow-wrap: anywhere; font-size: .9em; color: inherit; background: color-mix(in srgb, var(--panel-2) 70%, transparent); padding: .06em .2em; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 img, svg { max-width: 100%; }
 details:is(.guide, .source) > summary { list-style: none; }
@@ -108,6 +108,8 @@ details:is(.guide, .source) > summary::-webkit-details-marker { display: none; }
 
 .page { min-width: 0; padding: 48px 56px 96px; }
 .prose { max-width: 760px; }
+/* Keep short identifiers together, but allow long values to wrap on phones. */
+.prose :is(p, li, figcaption) code:not(pre > code) { display: inline-block; max-width: 100%; line-height: 1.35; }
 .wide { max-width: 1120px; }
 
 /* ─── Text ──────────────────────────────────────────────── */

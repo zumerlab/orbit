@@ -55,7 +55,7 @@
 <main>
   <a href="../examples/index.html#all">All examples</a>
   <h1>The universe sets the size.</h1>
-  <p class="lede">A <code>.bigbang</code> is the space. Its <code>.gravity-spot</code> reaches the shorter side, so <code>orbit-12</code> touches the edge and every other ring is a fraction of it. Resize the parent: the system follows without JavaScript.</p>
+  <p class="lede">Change the width and height of the universe. The shorter side sets the diameter of the twelfth orbit. Turn on <strong>Fixed reach</strong> to see what happens when that diameter stays at 500 px.</p>
 
   <div class="layout">
     <div class="stage">
@@ -92,10 +92,10 @@
   </div>
 
   <section class="concepts">
-    <div class="concept"><h2>.bigbang — the universe</h2><p>Its box is the space. Square by default: it takes the parent's width, and a parent with a height caps it. Give it any <code>width</code>, <code>height</code> or <code>aspect-ratio</code>.</p></div>
-    <div class="concept"><h2>.gravity-spot — the center</h2><p>Where the system starts. Its <code>--o-force</code> is the <em>reach</em> of gravity: the diameter of <code>orbit-12</code>. By default, the shorter side of the universe.</p></div>
-    <div class="concept"><h2>.orbit-N — a lane</h2><p>The radius is split into 12 lanes. <code>orbit-N</code> runs N lanes from the center; <code>orbit-13</code> to <code>24</code> lie beyond the edge. Elements on a ring are one lane thick, times <code>--o-size-ratio</code>.</p></div>
-    <div class="concept"><h2>.satellite — a world</h2><p>Sits on its ring. It is also a universe: a <code>.gravity-spot</code> inside it reaches the satellite's edge, so moons scale with planets.</p></div>
+    <div class="concept"><h2>.bigbang — the universe</h2><p>The universe fills its parent’s width and starts out square. The parent’s height limits how tall it can grow.</p></div>
+    <div class="concept"><h2>.gravity-spot — the center</h2><p>The rings share this center. The reach of gravity, <code>--o-force</code>, sets the diameter of <code>.orbit-12</code>.</p></div>
+    <div class="concept"><h2>.orbit-N — a lane</h2><p>The radius spans 12 lanes. The progress band on <code>.orbit-6</code> sits halfway between the center and the outer ring.</p></div>
+    <div class="concept"><h2>.satellite — a world</h2><p>Change <code>--o-size-ratio</code> to resize the satellites and the thickness of the band. The rings keep their radii.</p></div>
   </section>
 </main>
 <script>

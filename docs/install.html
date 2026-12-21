@@ -19,14 +19,14 @@
   <main class="page">
     <article class="prose">
 <h1>Install</h1>
-<p class="lede">Orbit is two files: a stylesheet and a small runtime. Load both. The CSS does the geometry and the look; the runtime registers <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code>, numbers the rings and keeps everything drawn as your layout changes.</p>
+<p class="lede">Load the Orbit stylesheet and JavaScript runtime together. CSS positions the rings and satellites. The runtime measures layouts, connects controls and draws <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code>.</p>
 
-<p>Already using Orbit? See the upgrade steps for <a href="migrating.html#from-2-x">2.x</a> or <a href="migrating.html#from-1-x">1.x</a>.</p>
+<p>For an existing project, see the upgrade notes for <a href="migrating.html#from-3-4">3.4</a>, <a href="migrating.html#from-2-x">2.x</a> or <a href="migrating.html#from-1-x">1.x</a>.</p>
 
 <h2>From npm</h2>
 <pre><code class="language-sh">npm install @zumer/orbit
 </code></pre>
-<p>Then, in the entry file of your app:</p>
+<p>Import both files in your browser entry point.</p>
 <pre><code class="language-js">import '@zumer/orbit/style';
 import '@zumer/orbit';
 </code></pre>
@@ -40,7 +40,7 @@ import '@zumer/orbit';
 <p>The script puts the API on <code>window.Orbit</code>. To load it as an ES module instead: <code>import { Orbit } from 'https://unpkg.com/@zumer/orbit@3.7.0/dist/orbit.mjs'</code>.</p>
 
 <h2>What is in the package</h2>
-<p>Everything lives in <code>dist/</code>. You can <a href="https://unpkg.com/browse/@zumer/orbit/dist/">browse it on unpkg</a>.</p>
+<p>Browse the compiled files in <a href="https://unpkg.com/@zumer/orbit@3.7.0/dist/">dist/ on unpkg</a>.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>File</th><th>Import as</th><th>What it is</th></tr></thead>
 <tbody>
@@ -56,12 +56,12 @@ import '@zumer/orbit';
 <tr><td><code>vscode.html-custom-data.json</code></td><td><code>@zumer/orbit/vscode.html-custom-data.json</code></td><td>Attribute completion for VS Code.</td></tr>
 </tbody>
 </table></div>
-<p>To get that completion, add this to <code>.vscode/settings.json</code>:</p>
+<p>To enable Orbit completions in VS Code, add the following entry to <code>.vscode/settings.json</code>.</p>
 <pre><code class="language-json">{ "html.customData": ["./node_modules/@zumer/orbit/dist/vscode.html-custom-data.json"] }
 </code></pre>
 
 <h2>Try it</h2>
-<p>A layout is a <code>.bigbang</code> with a <code>.gravity-spot</code> inside, and rings inside that. This one is a ring of eight satellites around a label. Edit it here, or press <em>Copy page</em> and save it as <code>index.html</code>. The copy loads the same Orbit build as this site. It can include features ahead of the latest npm release.</p>
+<p>This example uses two orbits to place eight satellites around a central label. For a single group of links, try <a href="layouts.html"><code>o-layout="orbit"</code></a> on their parent. To run this example locally, choose <strong>Copy page</strong> and save it as <code>index.html</code>. The copy uses the build on this site, which may include changes awaiting an npm release.</p>
 <figure class="example" data-height="320">
   <script type="text/plain" data-html>
 <div class="bigbang">
@@ -121,7 +121,7 @@ import '@zumer/orbit';
 <tr><td>A control that does nothing, and the console quotes its <code>o-bind</code></td><td>The reference is not <code>id:name</code>, the ID is not in the page, or the name cannot be written there.</td><td>Follow the message. A control writes an <code>o-*</code> attribute, a <code>--o-*</code> property, or the <code>value</code> or <code>max</code> of an arc or a progress band. See <a href="craft/declarative.html#controls">Controls</a>.</td></tr>
 <tr><td>A camera that ignores <code>o-yaw</code> or <code>o-pitch</code></td><td>The value is not an angle.</td><td>Use degrees or a CSS angle: <code>20</code>, <code>20deg</code> or <code>.05turn</code>.</td></tr>
 <tr><td>Curved text cut off</td><td>The text is longer than its arc.</td><td>Shorten it, widen <code>--o-range</code>, use <code>range="auto"</code>, or <code>fit-range</code>.</td></tr>
-<tr><td>Everything thin</td><td>Elements are one lane thick.</td><td>Raise <code>--o-size-ratio</code> on the ring or the system.</td></tr>
+<tr><td>Small satellites or thin bands</td><td>The default size ratio is 1.</td><td>Raise <code>--o-size-ratio</code> on the ring or the system.</td></tr>
 <tr><td>An arc that ignores clicks</td><td>Arcs are decorative by default.</td><td>Add <code>interactive</code>, and <code>hit-width</code> for a bigger target.</td></tr>
 <tr><td>The console says <em>o-layout="…" does nothing on …</em></td><td>A lane layout such as <code>ring</code>, <code>list</code> or <code>spiral</code> is on a container outside a <code>.gravity-spot</code>, or the name is misspelt.</td><td>Put it on a ring, or use <code>orbit</code>, <code>flex</code>, <code>grid</code> or a scene layout on the container. See <a href="craft/declarative.html">Declarative layouts</a>.</td></tr>
 <tr><td>A class such as <code>range-400</code>, <code>from-400</code> or <code>angle-400</code> that changes nothing</td><td>The three scales go from 0 to 360, and a class above that has no rule.</td><td>Use a number from 0 to 360. With <code>dev-orbit</code> or the development build, the console names the class.</td></tr>

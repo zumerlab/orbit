@@ -19,7 +19,7 @@
   <main class="page">
     <article class="prose">
 <h1>Satellites</h1>
-<p class="lede">Satellites travel the orbits. A <code>.satellite</code> sits on a ring and carries your content; by default, Orbit spreads the satellites evenly around the ring.</p>
+<p class="lede">A <code>.satellite</code> carries HTML on an orbit. Its center sits on the ring. Orbit spaces the satellites evenly by default, so adding a satellite changes the positions of its neighbors.</p>
 <figure class="example" data-height="340">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -52,7 +52,7 @@ count.addEventListener('input', fill);
 fill();
   </script>
 </figure>
-<p>A satellite is a circle one lane across, with no border or background until you give it one. Content sits centered and upright in it. A <code>.capsule</code> inside is optional: add one to turn a label, and in a <code>.spin-lock</code> satellite, where the capsule is the part that turns to face the center. See <a href="capsule.html">Capsules</a>.</p>
+<p>A satellite starts as a transparent circle one lane across. Its content stays centered and upright. Wrap a label in a <a href="capsule.html"><code>.capsule</code></a> to rotate it independently or to make it face the center with <code>.spin-lock</code> on the satellite.</p>
 
 <h2>Size</h2>
 <p>Set <code>--o-size-ratio</code>, in lanes, on the satellite, its ring or the <code>.gravity-spot</code>. For one satellite there are also classes, which win over any ratio set around them:</p>

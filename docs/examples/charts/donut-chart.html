@@ -19,7 +19,7 @@
   <main class="page">
     <article class="prose">
 <h1>Donut chart</h1>
-<p class="lede">Arcs with a <code>value</code> follow each other around the ring, so a donut chart is just your data in order.</p>
+<p class="lede">Compare energy use by room across two weeks. Each arc shows a room’s share of the weekly total in the center.</p>
 <figure class="example" data-height="360">
   <script type="text/plain" data-html>
 <main class="stage chart">
@@ -105,7 +105,7 @@ draw(shown);
 <li>Each room is an <a href="../../reference/arc.html"><code>&lt;o-arc value&gt;</code></a>. Values are shares of 100 (or of <code>max</code>), and each arc starts where the one before it ends.</li>
 <li>One ring on lane 8, four lanes thick, leaves room in the middle for the total. <code>--o-gap: 2</code> draws the thin line between segments.</li>
 <li>The shares are <a href="../../reference/satellite.html">satellites</a> on the same lane, turned with <code>angle-N</code> to the middle of their arc: the running total before it plus half its own share, times 3.6.</li>
-<li>Switching weeks only rewrites the <code>value</code>s, a little at a time; Orbit restacks the arcs on every frame.</li>
+<li>When you switch weeks, the script interpolates each reading for 600 ms. It updates the total, percentages and legend as Orbit redraws the arcs.</li>
 </ul>
 <h2>Related</h2>
 <ul>

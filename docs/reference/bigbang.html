@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bigbang · Orbit</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/reference/bigbang.html">
-  <meta name="description" content="The .bigbang is the universe of an Orbit layout. Its box sets the size of everything inside it.">
+  <meta name="description" content="Use .bigbang to define the space for a system of concentric rings. Its shorter side sets the default diameter of orbit-12.">
   <link rel="icon" href="../brand/favicon.svg">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/accent.js"></script>
@@ -19,7 +19,7 @@
   <main class="page">
     <article class="prose">
 <h1>Bigbang</h1>
-<p class="lede">Every Orbit layout starts with a big bang. The <code>.bigbang</code> creates the universe your system lives in, and its box is the only size you set: every ring, satellite and band inside is a fraction of it.</p>
+<p class="lede">The <code>.bigbang</code> is the universe that contains a system of rings. Resize its box and the rings follow. For a single circle of links or buttons, you can put <a href="../layouts.html"><code>o-layout="orbit"</code></a> directly on their parent.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <!-- The universe is the whole frame: wide and short, so the system takes its height. -->
@@ -66,15 +66,15 @@
   <figcaption>The tinted box is the universe. <code>orbit-12</code> touches its top and bottom, and <code>orbit-6</code> is halfway.</figcaption>
 </figure>
 
-<h2>How big it is</h2>
-<p>A <code>.bigbang</code> is as wide as its parent and square by default. A parent with a definite height caps it, so in a wide, short container it becomes a wide, short box, and the system inside takes the shorter side.</p>
+<h2>Sizing the universe</h2>
+<p>By default, a <code>.bigbang</code> fills the width of its parent and has a square aspect ratio. A parent with a definite height limits how tall it can grow. In a box 400 px wide and 300 px tall, the default diameter of <code>.orbit-12</code> is 300 px.</p>
 <ul>
-<li>To size it, give the <code>.bigbang</code> or its parent a width. Your own <code>width</code>, <code>height</code> or <code>aspect-ratio</code> always win, because the defaults have zero specificity.</li>
-<li>Directly inside <code>&lt;body&gt;</code> it is capped at the viewport height. The previews on this site are pages like that, which is why the universe above is as tall as the frame.</li>
-<li>It is a size container: the <code>.gravity-spot</code> inside measures it with container query units. It is also the containing block of <code>position: fixed</code> descendants.</li>
-<li>A <code>.bigbang</code> with no width or height draws nothing, and the console says so with an <code>[orbit]</code> message.</li>
+<li>Set <code>width</code>, <code>height</code> or <code>aspect-ratio</code> on the universe to change its shape. The defaults use <code>:where()</code>, so a class can override them.</li>
+<li>A universe directly inside <code>&lt;body&gt;</code> has a maximum height of <code>100vh</code>. In these previews the viewport is the frame.</li>
+<li>The universe is a size container. Its gravity spot uses container query units to measure it. To anchor an overlay to this box, set <code>position: relative</code> on the universe and <code>position: absolute</code> on the overlay.</li>
+<li>If the universe has a computed width or height of zero, the runtime reports its dimensions in the console. Check the size of the parent too.</li>
 </ul>
-<p>Drag the corner of the dotted box. The system follows with no JavaScript: make the box wide and short and it takes the height, tall and narrow and it takes the width.</p>
+<p>Drag the corner of the dotted box. CSS sizes the system to the shorter side. The script updates the width and height readout.</p>
 <figure class="example" data-height="320">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -83,7 +83,9 @@
     <div class="bigbang">
       <div class="gravity-spot">
         <div class="orbit-12"></div>
-        <div class="orbit-9" id="dots" style="--o-size-ratio: 2"></div>
+        <div class="orbit-9" style="--o-size-ratio: 2">
+          <div class="satellite" o-repeat="8"></div>
+        </div>
       </div>
     </div>
     <output class="size" id="size"></output>
@@ -118,8 +120,6 @@
 }
   </script>
   <script type="text/plain" data-js>
-document.getElementById('dots').innerHTML = '<div class="satellite"></div>'.repeat(8);
-// Only to show the size of the box: the layout itself needs no script.
 const box = document.querySelector('.box');
 new ResizeObserver(() => {
   document.getElementById('size').value = `${box.clientWidth} × ${box.clientHeight}`;
@@ -128,7 +128,7 @@ new ResizeObserver(() => {
 </figure>
 
 <h2>Moving the center</h2>
-<p>The universe centers its system. An alignment class on the <code>.bigbang</code> puts the center on an edge or a corner of the box instead, so only part of the system shows. It is the quick way to a quarter dial in a corner or a half gauge along an edge.</p>
+<p>By default, the gravity spot sits at the center of the universe. Use an alignment class on <code>.bigbang</code> to move it to an edge for a semicircle or to a corner for a quarter circle.</p>
 <figure class="example" data-height="400">
   <script type="text/plain" data-html>
 <main class="stage">

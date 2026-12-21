@@ -19,20 +19,20 @@
   <main class="page">
     <article class="prose">
 <h1>IoT and hardware interfaces</h1>
-<p>Devices are full of dials: thermostats, fan speeds, fuel and battery levels, valve positions. The quantities are continuous and bounded, so a radial control matches how people think of the thing. Orbit gives you those controls as HTML that any framework, or none, can update from a WebSocket or MQTT message.</p>
-<h2>Where it fits</h2>
+<p>On a thermostat, the room temperature and the setpoint are different values. Use a gauge for the sensor reading and a knob for the temperature the user wants.</p>
+<h2>Connecting a device</h2>
 <ul>
-<li>Smart-home panels and cards that should look the same across platforms.</li>
-<li>Companion apps for devices with a knob or a gauge of their own: e-bikes, printers, brewing controllers.</li>
-<li>Device screens prototyped in HTML, then shipped in a web view.</li>
-<li>Live telemetry: one attribute or custom property per message, redrawn on the next frame.</li>
+<li>Show the unit next to each reading, especially when a device can report both °C and °F.</li>
+<li>Send a setpoint to the device when the user changes the knob.</li>
+<li>Keep the last measured temperature visible until the sensor sends another reading.</li>
+<li>When a message arrives, update <code>value</code> on the gauge or <code>--o-progress</code> on a system with a shared scale.</li>
 </ul>
-<h2>Where it does not</h2>
+<h2>Browser support and artwork</h2>
 <ul>
 <li>Old embedded browsers. Orbit needs container query units and CSS <code>sin()</code> and <code>cos()</code>.</li>
 <li>Illustrated, branded controls. Draw the illustration and put an Orbit gauge on top for the values.</li>
 </ul>
-<h2>Start from</h2>
+<h2>Working examples</h2>
 <ul class="cards">
 <li><a class="card" href="../demos/06-semicircle.html"><img class="thumb dark" src="../demos/thumbs/06-semicircle.webp" alt="" loading="lazy"><strong>Half gauge</strong><span>A battery in 20 cells on a half circle.</span></a></li>
 <li><a class="card" href="../examples/gauges/fuel-gauge.html"><img class="thumb" src="../examples/thumbs/fuel-gauge.webp" alt="" loading="lazy"><strong>Fuel gauge</strong><span>A compact level instrument.</span></a></li>
@@ -40,7 +40,7 @@
 <li><a class="card" href="../examples/layered-status-rings.html"><img class="thumb" src="../examples/thumbs/layered-status-rings.webp" alt="" loading="lazy"><strong>Layered status rings</strong><span>Several channels in one object; alerts come to the front.</span></a></li>
 <li><a class="card" href="../examples/progress/circular-progress-with-background.html"><img class="thumb" src="../examples/thumbs/circular-progress-with-background.webp" alt="" loading="lazy"><strong>Progress with background</strong><span>Battery, fill level, filter life.</span></a></li>
 </ul>
-<p>A thermostat screen could be a large temperature gauge, a knob for the setpoint and two small rings for humidity and filter life. The <a href="../kit/instrument.html">Kit instrument</a> and <a href="../kit/gauge.html">gauge</a> are good starting points.</p>
+<p>Compare the <a href="../kit/instrument.html">needle instrument</a> with the <a href="../kit/gauge.html">band gauge</a>. Both can display the same reading.</p>
 
 <h2>Related</h2>
 <ul>

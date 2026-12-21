@@ -19,27 +19,27 @@
   <main class="page">
     <article class="prose">
 <h1>Fitness and health apps</h1>
-<p>Activity rings made the circle the way to show a daily goal: you see how close you are without reading a number. With Orbit, rings, gauges and watch faces are a handful of HTML elements, updated by setting a value.</p>
-<h2>Where it fits</h2>
+<p>Put each daily goal on its own ring. For example, 6,000 of 8,000 steps fills three quarters of a ring. A second ring can show exercise minutes against a different target.</p>
+<h2>Goals and live readings</h2>
 <ul>
-<li>Goal rings for steps, calories, exercise, water or sleep.</li>
-<li>Live readouts during a workout, like heart rate from a Bluetooth sensor.</li>
-<li>Summary screens with several radial figures.</li>
-<li>Web and PWA versions of an app, without a chart library. Give each ring <code>role="meter"</code> or <code>progressbar</code> and its value, and screen readers announce it.</li>
+<li>For the step count, set <code>value="6000"</code> and <code>max="8000"</code> on <code>&lt;o-progress&gt;</code>.</li>
+<li>Show a live reading with its unit, such as beats per minute, beside the gauge.</li>
+<li>Label each goal and show the current and target values together.</li>
+<li>Give each <code>&lt;o-progress&gt;</code> an accessible name such as <code>aria-label="Steps"</code>. Orbit exposes the progress bar role and its current and maximum values.</li>
 </ul>
-<h2>Where it does not</h2>
+<h2>History and routes</h2>
 <ul>
-<li>Trends over days, like weight or sleep history. Use a charting library.</li>
-<li>Route maps and heatmaps.</li>
+<li>Plot daily totals over time to show a trend.</li>
+<li>Use a map to show a route or the places where someone trained.</li>
 </ul>
-<h2>Start from</h2>
+<h2>Working examples</h2>
 <ul class="cards">
 <li><a class="card" href="../demos/01-minimal-gauge.html"><img class="thumb dark" src="../demos/thumbs/01-minimal-gauge.webp" alt="" loading="lazy"><strong>Progress rings</strong><span>Three goals with rounded ends.</span></a></li>
 <li><a class="card" href="../examples/progress/stacked-circular-progress-bars.html"><img class="thumb" src="../examples/thumbs/stacked-circular-progress-bars.webp" alt="" loading="lazy"><strong>Stacked progress</strong><span>Three goals around one center.</span></a></li>
 <li><a class="card" href="../examples/gauges/180-degree-gauge.html"><img class="thumb" src="../examples/thumbs/180-degree-gauge.webp" alt="" loading="lazy"><strong>180° gauge</strong><span>A zone readout, like heart rate.</span></a></li>
 <li><a class="card" href="../examples/watches/smartwatch-face.html"><img class="thumb" src="../examples/thumbs/smartwatch-face.webp" alt="" loading="lazy"><strong>Smartwatch face</strong><span>Live time with complications.</span></a></li>
 </ul>
-<p>A daily summary could be three rings at the top, a heart-rate gauge under them and a row of small dials for water, sleep and steps. The <a href="../kit/rings.html">Kit rings</a> component does the first part.</p>
+<p>The <a href="../kit/rings.html">Orbit Kit rings component</a> takes an array of goals and draws them from the outside in.</p>
 
 <h2>Related</h2>
 <ul>
