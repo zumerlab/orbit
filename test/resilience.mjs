@@ -146,6 +146,28 @@ for (const name of browsers) {
     await ready();
     assert.deepEqual(errors, [], 'no errors while hiding and showing');
 
+    // One element that fails to draw leaves the rest of the page drawn, and
+    // the batch ends: Orbit.ready() resolves.
+    const failed = await page.evaluate(async () => {
+      const length = arc => Math.round(arc.shadowRoot.querySelector('#orbitShape').getTotalLength());
+      const before = length(a3);
+      a2.update = () => { throw new Error('This arc cannot draw'); };
+      a3.setAttribute('value', '40');
+      const settled = await Promise.race([Orbit.ready().then(() => 'ready'), new Promise(resolve => setTimeout(resolve, 2000, 'pending'))]);
+      const drawn = length(a3) > before;
+      let thrown = false;
+      try { Orbit.refresh(); } catch (error) { thrown = true; }
+      delete a2.update;
+      a2.setAttribute('value', '10');
+      await Orbit.ready();
+      return { settled, drawn, thrown, after: starts('#stack') };
+    });
+    assert.equal(failed.settled, 'ready', 'Orbit.ready() resolves after an element fails to draw');
+    assert.equal(failed.drawn, true, 'the other arcs of the ring are drawn');
+    assert.equal(failed.thrown, false, 'Orbit.refresh() draws what it can');
+    assert.deepEqual(failed.after, [0, 72, 108], 'the next change draws the ring again');
+    assert.equal(errors.length >= 2 && errors.every(message => message.includes('This arc cannot draw')), true,
+      `the failure is reported like an uncaught error (${JSON.stringify(errors)})`);
     await page.close();
 
     // Without the runtime the stylesheet counts the children that show.
@@ -161,7 +183,7 @@ for (const name of browsers) {
     await still.evaluate(install);
     assert.deepEqual(await still.evaluate(() => bearings('#ring', '.satellite')), [0, 120, 240], 'the stylesheet alone skips a hidden satellite');
     assert.deepEqual(await still.evaluate(() => starts('#slots')), [0, 180], 'the stylesheet alone skips a hidden arc');
-    console.log(`${name}: hidden boxes and freed slots passed`);
+    console.log(`${name}: hidden boxes, freed slots and failed draws passed`);
   } finally {
     await browser.close();
   }
