@@ -498,12 +498,24 @@ function discover(state) {
   state.scan = false;
 }
 
+// One failure must not stop the rest of the page. Report it as the browser
+// reports an uncaught error, and go on.
+function report(state, error) {
+  if (typeof state.view.reportError === 'function') state.view.reportError(error);
+  else state.view.setTimeout(() => { throw error; });
+}
+
 function flush(state) {
   if (state.disposed) return;
   if (state.scope.host && !state.scope.host.isConnected) { dispose(state); return; }
   // Discard only our synchronous layout writes, not future user mutations.
   state.observer.disconnect();
   const drawn = [];
+  // Each step and each element runs on its own: an error in one ring or arc
+  // leaves the others drawn, and the batch always ends.
+  const attempt = work => {
+    try { return work(); } catch (error) { report(state, error); }
+  };
   try {
     const scan = state.scan;
     if (scan) discover(state);
@@ -514,39 +526,45 @@ function flush(state) {
     for (const target of dirty) {
       if (!target.isConnected) continue;
       if (state.rings.has(target)) {
-        layoutRing(target);
+        attempt(() => layoutRing(target));
         rings.push(target);
         for (const visual of target.querySelectorAll(VISUALS)) visuals.add(visual);
       } else if (state.flows.has(target)) flows.push(target);
       else if (state.visuals.has(target)) visuals.add(target);
     }
-    updatePaths(state, rings);
-    updateFit(state, rings, flows);
-    updateForces(state, rings);
-    updateTime(state, rings);
+    attempt(() => updatePaths(state, rings));
+    attempt(() => updateFit(state, rings, flows));
+    attempt(() => updateForces(state, rings));
+    attempt(() => updateTime(state, rings));
     // Keep idle redraws local. A plain ring should never have to scan the
     // whole document to check whether a camera or a connector was added.
-    if (scan || state.cameras?.size) updateCameras(state, scan);
-    syncControls(state, scan);
+    if (scan || state.cameras?.size) attempt(() => updateCameras(state, scan));
+    attempt(() => syncControls(state, scan));
     // Batch the ring writes above before diagnostics read the layout.
     let debug = false;
-    for (const ring of rings) if (diagnose(ring)) debug = true;
+    for (const ring of rings) if (attempt(() => diagnose(ring))) debug = true;
     // DOM order matters for cumulative arcs, including reorders and removals.
     const arcStacks = new Map();
     for (const visual of state.visuals) if (visuals.has(visual) && visual.update) {
-      if (visual.localName === 'o-arc') visual.update(arcStacks);
-      else visual.update();
-      drawn.push(visual);
+      attempt(() => {
+        if (visual.localName === 'o-arc') visual.update(arcStacks);
+        else visual.update();
+        drawn.push(visual);
+      });
     }
     // Resolve bearings only after this batch has drawn the new arc midpoints.
-    if (scan || state.links) updateLinks(state);
+    if (scan || state.links) attempt(() => updateLinks(state));
     // The optional inspector shares the final geometry and collision pass.
     // It never participates in placing children or scheduling layout.
-    state.doc[DEV]?.(state, { samples, cssNumber, composedClosest, boxIssues, checkCollisions });
-    if (debug && !state.inspector) checkCollisions(state.rings);
+    attempt(() => state.doc[DEV]?.(state, { samples, cssNumber, composedClosest, boxIssues, checkCollisions }));
+    if (debug && !state.inspector) attempt(() => checkCollisions(state.rings));
+  } catch (error) {
+    report(state, error);
+  } finally {
+    // A batch that failed is over too: Orbit.ready() resolves and the next
+    // change starts a new one.
     state.dirty = new Set();
     state.all = false;
-  } finally {
     if (!state.disposed) state.observer.observe(state.scope, OBSERVE);
   }
   // Tell listeners after the whole batch, with observation back on, so they
