@@ -129,7 +129,12 @@ export function configureLayout(ring, marks, poses, compact) {
   if (layout === 'cube' || poses?.includes('cube') || ring.classList.contains('cube')) {
     // Fill X, then Z, then rise one level. Keep cell units independent of
     // the ring size so CSS can resize or animate the same points.
-    const side = Math.ceil(Math.cbrt(marks.length || 1));
+    // A cube root is not exact in every engine: WebKit gives 6.000000000000001
+    // for 216, which would round up to a side of seven and leave a level half
+    // empty. Step back when the smaller cube already holds every mark.
+    const count = marks.length || 1;
+    let side = Math.ceil(Math.cbrt(count));
+    if ((side - 1) ** 3 >= count) side--;
     const center = (side - 1) / 2;
     // Unfold each vertical stack into its own patch of the XZ plane.
     const columns = Math.ceil(Math.sqrt(side));

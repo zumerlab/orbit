@@ -161,6 +161,32 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     await cube.evaluate(ring => ring.classList.remove('cube'));
     await ready();
     assert.equal(await page.locator('[style*="--o-layout-cube-"]').count(), 0);
+
+    // A cube root is not exact in every engine: WebKit gives 6.000000000000001
+    // for 216. A swarm of 216 is still six on a side, not seven with a level
+    // left half empty. Round the root off by one step in each direction.
+    for (const drift of [1 + Number.EPSILON, 1 - Number.EPSILON, 1]) {
+      const rough = await browser.newPage({ reducedMotion: 'reduce' });
+      rough.on('pageerror', error => errors.push(error.message));
+      await rough.setContent(`<!doctype html><div class="bigbang" style="width:480px"><div class="gravity-spot depth">${
+        [1, 2, 8, 9, 27, 28, 64, 125, 215, 216, 217, 1000].map(count =>
+          `<div class="orbit-9" o-layout="cube"><i class="satellite" o-repeat="${count}"></i></div>`).join('')
+      }</div></div>`);
+      await rough.addStyleTag({ content: css });
+      await rough.evaluate(drift => {
+        const cbrt = Math.cbrt;
+        Math.cbrt = value => cbrt(value) * drift;
+      }, drift);
+      await rough.addScriptTag({ content: js });
+      await rough.evaluate(() => window.Orbit.ready());
+      const cubes = await rough.locator('.orbit-9').evaluateAll(rings => rings.map(ring => {
+        const levels = [...ring.querySelectorAll('i')].map(mark => Number(mark.style.getPropertyValue('--o-layout-cube-level')));
+        return [Number(ring.style.getPropertyValue('--o-layout-cube-side')), Math.max(...levels) + 1];
+      }));
+      assert.deepEqual(cubes, [[1, 1], [2, 1], [2, 2], [3, 1], [3, 3], [4, 2], [4, 4], [5, 5], [6, 6], [6, 6], [7, 5], [10, 10]],
+        `the side of a cube and its levels, with a cube root off by ${drift - 1}`);
+      await rough.close();
+    }
     assert.deepEqual(errors, []);
     console.log(name + ': sphere, cube, helix, independent depths, tilt, lighting and camera projection passed');
   } finally {
