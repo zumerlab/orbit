@@ -113,7 +113,7 @@
 // The optional inspector draws its own guides in a separate SVG.
 :where(:root:not(:has(> [data-orbit-inspector]))) .dev-orbit {
   :where(.gravity-spot, #{$orbit-selector}, .satellite):not(:focus-visible),
-  &:where([o-layout="orbit"]) > :not(:focus-visible) {
+  &:where([o-layout="orbit"]) > :not(:focus-visible, [o-link]) {
     outline: 1px dashed var(--o-red-light, #ee5762);
   }
 }

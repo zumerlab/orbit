@@ -235,6 +235,39 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     await ready();
     assert.equal(await share.getAttribute('data-orbit-aimed'), null);
     assert.equal(await share.evaluate(el => el.style.getPropertyValue('--o-layout-aim')), '');
+
+    // A line between two items of a plain container is not an item itself.
+    await page.evaluate(() => {
+      document.body.innerHTML = `<nav o-layout="orbit" id="menu" style="width:300px;height:300px">
+        <span id="wire" o-link="one two" aria-hidden="true"></span>
+        <button id="one">One</button><button id="two">Two</button><button id="three">Three</button>
+      </nav>`;
+    });
+    // Drawing the line gives it a size. Let the container notice.
+    for (let i = 0; i < 3; i++) {
+      await ready();
+      await frame();
+    }
+    const menu = await page.evaluate(() => {
+      const center = element => {
+        const box = element.getBoundingClientRect();
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      };
+      const nav = document.getElementById('menu'), origin = center(nav);
+      const one = center(document.getElementById('one')), two = center(document.getElementById('two'));
+      const wire = document.getElementById('wire');
+      return {
+        bearings: [...nav.querySelectorAll('button')].map(button => {
+          const point = center(button);
+          return Math.round((Math.atan2(point.x - origin.x, origin.y - point.y) * 180 / Math.PI + 360) % 360) % 360;
+        }),
+        placed: wire.style.getPropertyValue('--o-layout-fit-angle'),
+        length: parseFloat(getComputedStyle(wire).width) - Math.hypot(two.x - one.x, two.y - one.y),
+      };
+    });
+    assert.deepEqual(menu.bearings, [0, 120, 240], 'three items share the circle');
+    assert.equal(menu.placed, '', 'the line takes no place among them');
+    near(menu.length, 0, .5);
     assert.deepEqual(errors, []);
     console.log(name + ': moving centers, bearings, animations and connectors passed');
   } finally {
