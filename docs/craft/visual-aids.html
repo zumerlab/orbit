@@ -184,7 +184,7 @@ select { margin-left: 6px; font: inherit; }
 <p class="note">Each gravity spot reports the first label overlap and the first overflow once. The check uses rectangular text bounds, so rotated text can trigger a warning even when the letters miss each other. Hidden labels, pairs inside a single satellite and pairs from separate gravity spots are skipped. Remove <code>dev-orbit</code> to turn off label measurements.</p>
 
 <h2 id="depth">Checking a 3D layout</h2>
-<p>Add <code>dev-orbit</code> to the outer box. Each ring can arrange satellites on a sphere or along a helix. Use one layout per ring and put <code>depth</code> on the gravity spot that holds it.</p>
+<p>Add <code>dev-orbit</code> to the outer box. Each ring can arrange satellites on a sphere or along a helix. Put <code>depth</code> on the gravity spot that holds the rings. To animate one set of satellites between shapes, <a href="depth.html#spatial">list the layouts</a> in a single <code>o-layout</code> attribute.</p>
 <pre><code>&lt;div class="bigbang orbit-camera dev-orbit"&gt;
   &lt;div class="gravity-spot depth"&gt;
     &lt;div class="orbit-8 helix" style="--o-tilt-x: 25deg"&gt;

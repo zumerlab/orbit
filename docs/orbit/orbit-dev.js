@@ -1,6 +1,6 @@
 /*
 * orbit
-* v.3.2.0
+* v.3.3.0
 * Author Juan Martin Muda - Zumerlab
 * License MIT
 */
@@ -340,7 +340,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const rect = ring.getBoundingClientRect();
     const fit = (_a2 = state.fit) == null ? void 0 : _a2.members.get(ring);
     if (!visible(rect) || rect.right < 0 || rect.bottom < 0 || rect.left > state.view.innerWidth || rect.top > state.view.innerHeight) return;
-    const spatial = !direct && !!helpers.composedClosest(ring, ".depth, .orbit-camera");
+    const spatial = !direct && !!helpers.composedClosest(ring, ".depth, .orbit-camera, [data-orbit-scene]");
     const layout = ring.getAttribute("o-layout") || (fit ? "fit" : ring.matches(".helix") ? "helix" : ring.matches(".sphere") ? "sphere" : ring.matches(".cube") ? "cube" : "ring");
     if (fit == null ? void 0 : fit.reason) {
       layer.box(rect, ink.issue, "fallback");
@@ -371,11 +371,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         "curve",
         true
       );
-    } else if (!fit && !["grid", "list", "force", "sphere", "cube", "helix", "torus", "fibonacci"].includes(layout)) {
+    } else if (!fit && !ring.hasAttribute("data-orbit-poses") && !["grid", "list", "force", "sphere", "cube", "helix", "torus", "fibonacci"].includes(layout)) {
       lane(rx, ry);
     }
     const radii = /* @__PURE__ */ new Set();
-    const marks = direct ? [...fit.items] : [...ring.querySelectorAll(":scope > .satellite, :scope > .vector, :scope > .side")];
+    const marks = direct ? [...fit.items] : [...ring.querySelectorAll(":scope > .satellite, :scope > .vector, :scope > .side, :scope > [data-orbit-point]")];
     const centers = [], controls = [];
     const small = marks.length <= 16;
     let dots = "";

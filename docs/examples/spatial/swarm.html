@@ -22,23 +22,20 @@
 <figure class="example" data-height="640" data-title="Drone choreography">
   <script type="text/plain" data-html>
 <main>
-  <div class="bigbang" id="view" o-camera o-pitch="-20" o-yaw="-24" o-perspective="2300"
-       aria-label="Formation preview. Drag to orbit, scroll to zoom, press Home to reset.">
-    <div class="gravity-spot depth">
-      <div class="orbit-8" id="deck" aria-hidden="true"></div>
-      <div class="orbit-7 cube" id="fleet" o-layout="sphere">
-        <i class="satellite orbit-billboard" o-repeat="216"></i>
-      </div>
-    </div>
+  <div id="fleet" o-layout="cube sphere" o-camera o-pitch="-20" o-yaw="-24"
+       o-perspective="2300" o-period="16s" o-progress="0"
+       aria-label="Formation preview. Drag to orbit, Control-scroll to zoom, press Home to reset.">
+    <i o-repeat="216"></i>
+    <div class="at-center" id="deck" aria-hidden="true"></div>
   </div>
 
   <header class="controls playback">
     <span>216 drones</span>
-    <button id="reset" title="Reset camera">Reset view</button>
+    <button id="reset" o-reset="fleet">Reset view</button>
   </header>
   <footer class="controls timeline">
-    <button id="play">Play</button>
-    <input id="cue" type="range" min="0" max="16" step=".01" value="0" aria-label="Time in seconds">
+    <button id="play" o-toggle="fleet:o-paused">Play</button>
+    <input id="cue" o-bind="fleet:o-progress" type="range" min="0" max="16" step=".01" value="0" aria-label="Time in seconds">
     <output for="cue">00.0</output>
     <nav aria-label="Jump to a formation">
       <button value="0">Floor</button>
@@ -54,17 +51,17 @@
 #fleet {
   --o-cube-step: 8.6cqmin;
   --o-cube-grid-size: 63cqmin;
-  --center: var(--projection,) translateY(-9.5cqmin);
+  --o-scene-radius: calc(100cqmin * 7 / 24);
+  --o-tilt-y: calc(15deg * cos(var(--o-time-progress) * 1turn) - 5deg);
+  --center: var(--o-view) translateY(-9.5cqmin);
 }
 #fleet i {
   --rise: calc(24cqmin - var(--o-cube-level) * 3.9cqmin);
-  --pad: var(--projection,) translateY(var(--floor)) var(--o-cube-grid) var(--o-face);
-  --lift: var(--projection,) translateY(var(--rise)) var(--o-cube-grid) var(--o-face);
-  --cube: var(--center) var(--o-cube) var(--o-face);
-  --sphere: var(--center) translateY(2cqmin) rotateX(-90deg) var(--o-sphere) rotateX(90deg) var(--o-face);
-  animation: flight 16s cubic-bezier(.46, 0, .32, 1) both paused;
-  animation-delay: calc(-1s * var(--time, 0));
-  animation-duration: 16s !important;
+  --pad: var(--o-view) translateY(var(--floor)) var(--o-cube-grid) var(--o-face);
+  --lift: var(--o-view) translateY(var(--rise)) var(--o-cube-grid) var(--o-face);
+  --cube: var(--center) var(--o-cube-point) var(--o-face);
+  --sphere: var(--center) translateY(2cqmin) rotateX(-90deg) var(--o-sphere-point) rotateX(90deg) var(--o-face);
+  animation: flight var(--o-time) cubic-bezier(.46, 0, .32, 1) !important;
 }
 
 @keyframes flight {
@@ -81,8 +78,7 @@
   --side: sin(var(--bearing));
   --cube-light: calc(.54 + .38 * var(--o-cube-edge) + .3 / 3.5 *
     (var(--o-cube-z) * var(--front) - var(--o-cube-x) * var(--side)));
-  --sphere-light: calc(.66 - .43 * var(--o-latitude-radius) *
-    (var(--o-dir-y) * var(--front) + var(--o-dir-x) * var(--side)));
+  --sphere-light: calc(.66 - .43 * (var(--o-sphere-y) * var(--front) + var(--o-sphere-x) * var(--side)));
   --rim: color-mix(in srgb, var(--signal) calc(var(--o-cube-edge) * 100%), #ebf2f8);
   width: clamp(4px, 1.28cqmin, 8px);
   height: auto;
@@ -96,15 +92,12 @@
 /* Stage */
 body { background: #101214; --signal: #c4fa66; }
 main { position: relative; height: 100vh; display: grid; grid-template-rows: 1fr auto; justify-items: center; }
-#view { height: 100%; aspect-ratio: auto; overflow: clip; }
-.depth {
-  --floor: 27cqmin;
-  --o-depth-duration: 0s;
-  --o-tilt-y: calc(15deg * cos(var(--time, 0) * 22.5deg) - 5deg);
-}
+#fleet { height: 100%; aspect-ratio: auto; overflow: clip; --floor: 27cqmin; }
 #deck {
-  --o-tilt-x: 90deg;
-  translate: 0 var(--floor);
+  position: absolute;
+  width: calc(100cqmin * 8 / 12);
+  aspect-ratio: 1;
+  transform: var(--o-view) translateY(var(--floor)) rotateX(90deg);
   border: 1px solid #42484d;
   border-radius: 0;
   background:
@@ -121,66 +114,43 @@ header.playback { position: absolute; top: 14px; justify-self: center; justify-c
 header span::before { content: "■"; color: var(--signal); margin-right: .7em; }
 :focus-visible { outline-color: var(--signal); }
 
-/* On software WebKit compositors, keep the camera and each dot on the
-   same transform so a flattened intermediate layer cannot drop its Z. */
-@supports (-webkit-nbsp-mode: space) {
-  #view { perspective: none; }
-  #view > .depth, #view #fleet { transform: none; }
-  .depth {
-    --projection: perspective(calc(var(--o-perspective) * 1px))
-      scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
-      rotateX(var(--o-pitch)) rotateY(calc(var(--o-yaw) + var(--o-tilt-y)));
-  }
-  #view #deck { translate: none; transform: var(--projection) translateY(var(--floor)) rotateX(90deg); }
-}
   </script>
   <script type="text/plain" data-js>
-const view = document.querySelector('#view');
-const cue = document.querySelector('#cue');
+const fleet = document.querySelector('#fleet');
 const play = document.querySelector('#play');
+const cue = document.querySelector('#cue');
 const clock = document.querySelector('output');
 const poses = document.querySelectorAll('nav button');
-const preview = getComputedStyle(play.parentElement).display === 'none';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let frame, start, active;
 
-// One clock for every light. Pausing never locks the Orbit camera.
-function seek(time) {
-  cue.value = time;
-  view.style.setProperty('--time', time);
-  const label = time.toFixed(1).padStart(4, '0') + ' s';
+function pause() {
+  fleet.setAttribute('o-paused', '');
+  play.textContent = 'Play';
+}
+function seek(seconds) {
+  pause();
+  fleet.setAttribute('o-progress', seconds / cue.max);
+}
+let currentPose;
+fleet.addEventListener('o-tick', ({ detail: { seconds } }) => {
+  const label = seconds.toFixed(1).padStart(4, '0') + ' s';
   if (clock.value !== label) clock.value = label;
-  const pose = time < 1.3 ? 0 : time < 8.4 ? 5 : time < 13.2 ? 11 : 16;
-  if (pose !== active) {
-    for (const button of poses) button.setAttribute('aria-pressed', +button.value === pose);
-    active = pose;
-  }
-}
-function tick(now) {
-  seek(Math.max(0, now - start) / 1000 % 16);
-  frame = requestAnimationFrame(tick);
-}
-function run(on) {
-  cancelAnimationFrame(frame);
-  play.textContent = on ? 'Pause' : 'Play';
-  start = performance.now() - cue.valueAsNumber * 1000;
-  frame = on ? requestAnimationFrame(tick) : 0;
-}
-play.onclick = () => run(!frame);
-cue.oninput = () => { run(false); seek(cue.valueAsNumber); };
-for (const button of poses) button.onclick = () => { run(false); seek(+button.value); };
-document.querySelector('#reset').onclick = () => {
-  view.focus();
-  view.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
-};
-reduced.onchange = () => run(false);
-document.addEventListener('visibilitychange', () => { if (document.hidden) run(false); });
-seek(reduced.matches || preview ? 5 : 0);
-if (!reduced.matches && !preview) run(true);
+  const pose = seconds < 1.3 ? 0 : seconds < 8.4 ? 5 : seconds < 13.2 ? 11 : 16;
+  if (pose === currentPose) return;
+  currentPose = pose;
+  for (const button of poses) button.setAttribute('aria-pressed', +button.value === pose);
+});
+play.onclick = () => { play.textContent = fleet.hasAttribute('o-paused') ? 'Pause' : 'Play'; };
+cue.oninput = pause;
+for (const button of poses) button.onclick = () => seek(+button.value);
+reduced.onchange = pause;
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+if (reduced.matches || getComputedStyle(play.parentElement).display === 'none') seek(5);
+else play.textContent = 'Pause';
   </script>
 </figure>
 <h2>How it works</h2>
-<p>For a cube alone, set <code>o-layout="cube"</code> on the ring. With 216 satellites, Orbit places six lights along each axis. In this show, the ring pairs <code>class="orbit-7 cube"</code> with <code>o-layout="sphere"</code>. The same lights move between the two formations.</p>
+<p><code>o-layout="cube sphere"</code> gives each light two positions. Orbit keeps the camera and the 16-second clock running independently. The slider seeks through the flight with <code>o-bind="fleet:o-progress"</code>. The paused CSS animation samples the clock through <code>var(--o-time)</code>. The keyframes set the heights and timing.</p>
 <p>Watch one column as it lands. Its six lights spread into a 3 × 2 rectangle. Orbit supplies that arrangement as <code>--o-cube-grid</code>. The first two poses share this grid. Only the height changes. Try changing <code>--o-cube-grid-size</code> to narrow the launch area, or edit the percentages in <code>@keyframes flight</code> to change the timing.</p>
 <p><a href="../index.html">Examples</a> · <a href="../../craft/declarative.html#camera">Controlling the camera</a></p>
     </article>

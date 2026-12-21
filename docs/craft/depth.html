@@ -86,6 +86,34 @@ document.querySelector('#next').addEventListener('click', () => {
 </figure>
 
 <h2 id="spatial">Build a scene</h2>
+<p>For a single shape, put <code>o-layout="sphere"</code> and <code>o-camera</code> on a container. Orbit positions its children. To move those points between shapes, list the layouts in order and name the transforms in CSS. Drag to turn the scene or pause and scrub the flight.</p>
+<figure class="example" data-height="420" data-title="Three formations">
+  <script type="text/plain" data-html>
+<main>
+<div id="fleet" o-layout="grid cube sphere" o-camera o-pitch="-18" o-yaw="24"
+     o-period="16s" o-progress="0" aria-label="Flight formations">
+  <i o-repeat="216"></i>
+</div>
+<button type="button" o-toggle="fleet:o-paused">Pause</button>
+<input type="range" min="0" max="1" step=".01" o-bind="fleet:o-progress" aria-label="Flight progress">
+<button type="button" o-reset="fleet">Reset view</button>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+main { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; max-width: 360px; margin: auto; }
+input { width: 110px; }
+#fleet { width: min(100%, 320px); }
+#fleet i { animation: flight var(--o-time) ease-in-out !important; }
+@keyframes flight {
+  0%, 100% { transform: var(--o-grid); }
+  30%, 80% { transform: var(--o-cube); }
+  55%      { transform: var(--o-sphere); }
+}
+  </script>
+</figure>
+<p>The first layout sets the resting position. <code>--o-view-depth</code> ranges from −1 at the back to 1 at the front as the camera turns. For a different light level at each keyframe, animate opacity using <code>--o-grid-depth</code>, <code>--o-cube-depth</code> and <code>--o-sphere-depth</code>.</p>
+<p>For measured points, use <code>o-layout="cartesian"</code>. A child with <code>o-position=".5 -.3 .2"</code> sits half a radius right, three tenths up and two tenths toward the viewer. Z defaults to zero. Set <code>--o-scene-radius</code> to change the scale. See <a href="../examples/molecular-models.html">Molecules in 3D</a>.</p>
+<h3>Combine layers</h3>
 <p>For built-in controls, set <code>o-camera</code> on the universe. Try the <a href="declarative.html#camera">declarative 3D camera</a> to change the projection using HTML and CSS.</p>
 <p>Put <code>.orbit-camera</code> on the <code>.bigbang</code> and <code>.depth</code> on its direct child. The camera moves every ring together. Drag the example to see how the points fill a <a href="../demos/spatial.html#sphere">sphere</a>. Replace <code>sphere</code> with <code>helix</code> in the HTML to wind them around the z axis.</p>
 <figure class="example" data-title="Orbit camera" data-height="340">

@@ -316,7 +316,41 @@ Curved text (titles along a ring, labels that read upright at the bottom) is in 
 
 ## Spatial layouts
 
-For a sphere, cube or helix, put a ring inside `.gravity-spot.depth`. Start with the [declarative camera](#camera). Drag or use arrow keys to rotate, +/− for optical zoom and Home to reset. Use `.orbit-billboard` for labels that face the viewer.
+For a single scene, put the layout and camera on an ordinary container. Orbit positions its direct children and keeps them facing the viewer.
+
+```html
+<div style="width: min(100%, 320px)" o-layout="sphere" o-camera aria-label="Point cloud">
+  <i o-repeat="216"></i>
+</div>
+```
+
+For several formations, list the layouts in one attribute. The first sets the starting position. The same points can move between all three with CSS keyframes.
+
+```html
+<div id="fleet" o-layout="grid cube sphere" o-camera o-pitch="-18" o-yaw="24"
+     o-period="16s" o-progress="0" aria-label="Flight formations">
+  <i o-repeat="216"></i>
+</div>
+<button type="button" o-toggle="fleet:o-paused">Pause</button>
+<input type="range" min="0" max="1" step=".01" o-bind="fleet:o-progress" aria-label="Flight progress">
+<button type="button" o-reset="fleet">Reset view</button>
+```
+
+```css
+#fleet { width: min(100%, 320px); }
+#fleet i { animation: flight var(--o-time) ease-in-out; }
+@keyframes flight {
+  0%, 100% { transform: var(--o-grid); }
+  30%, 80% { transform: var(--o-cube); }
+  55%      { transform: var(--o-sphere); }
+}
+```
+
+Orbit advances the clock and CSS samples it through `var(--o-time)`. The range follows playback and seeks across its own minimum and maximum. The camera remains independent. See [Drone choreography](https://zumerlab.com/orbit/examples/spatial/swarm.html) for a flight with a landing grid.
+
+For measured coordinates, use `o-layout="cartesian"` and set `o-position=".5 -.3 .2"` on a child. One unit is the scene radius. Positive X points right, Y down and Z toward the viewer. Omit Z for a flat point. Use `opacity: calc(.6 + .4 * var(--o-view-depth))` to dim distant points.
+
+For multiple layers, put rings inside `.gravity-spot.depth`. Start with the [declarative camera](#camera). Drag or use arrow keys to rotate, +/− for optical zoom and Home to reset. Use `.orbit-billboard` for labels that face the viewer.
 
 ```html
 <div class="bigbang" id="coil" o-camera o-yaw="20" o-pitch="10"
@@ -329,7 +363,7 @@ For a sphere, cube or helix, put a ring inside `.gravity-spot.depth`. Start with
 </div>
 ```
 
-For a cubic grid, use `o-layout="cube"` with `o-repeat="27"` for three points per side. Set `--o-cube-step` for custom spacing. The [drone example](https://zumerlab.com/orbit/examples/spatial/swarm.html) animates one set of satellites between `var(--o-cube-grid)` on the ground, `var(--o-cube)` and `var(--o-sphere)`.
+For a cubic grid, use `o-layout="cube"` with `o-repeat="27"` for three points per side. Set `--o-cube-step` for custom spacing. Use `var(--o-cube-grid)` to unfold the cube's stacks on the ground.
 
 For custom imperative control, omit `o-camera`, use `Orbit.camera(element, options)` and call `camera.destroy()` at teardown. See [projection](#camera-and-coordinates) and the [3D inspector](https://zumerlab.com/orbit/demos/spatial.html).
 
@@ -486,13 +520,21 @@ Use logical padding and margins for RTL. The sweep stays clockwise unless `--o-d
 
 ## Declarative layouts
 
-See the [editable examples](https://zumerlab.com/orbit/craft/declarative.html). Keep the usual `.bigbang > .gravity-spot > .orbit-N` structure. Choose one `o-layout` per ring. Time, camera and links operate independently of that choice.
+See the [editable examples](https://zumerlab.com/orbit/craft/declarative.html). For independent layers use `.bigbang > .gravity-spot > .orbit-N`. A single scene can use an ordinary container. Time, camera and links operate independently of that choice.
 
 ### Layouts and bindings
 
 - Set `o-layout="ring"` for angular spacing, `list` for one column or `grid` for a matrix. Set `o-columns="3"` to override the grid's default of `ceil(sqrt(count))`. Use `sphere`, `cube` or `helix` under `.gravity-spot.depth` for 3D. Change the attribute to reposition the same satellites.
 - Add `o-transition="400ms"` to animate satellite transforms. The bare attribute uses 500 ms. Reduced motion skips the transition.
 - Bind a button, select or input with `o-bind="pads:o-layout"`. The target must have `id="pads"` in the same document or shadow root. A button sends its value on click and reflects selection with `aria-pressed`. A checkbox toggles attribute presence. Other inputs send their value on input or change. Only `o-*` attributes other than `o-bind` are writable.
+
+### Scene layouts
+
+- A container with `o-layout="sphere"`, `cube`, `helix`, `torus` or `cartesian` is a scene. Its direct children face the camera. A bare `i` starts as a round point. Hidden children, scripts, styles, templates, links with `o-link`, `.at-center` and `.at-value` do not take a slot. Use `o-repeat` on a point to create the whole set.
+- Set `--o-scene-radius` to a length. It defaults to `40cqmin`. Cartesian points read `o-position="x y z"` in radii, with positive axes right, down and toward the viewer. Z defaults to zero. The origin is the center. Coordinates may extend beyond one radius.
+- List shapes in `o-layout="grid cube sphere"` on a scene or a ring. The first supplies the resting transform. Each point exposes `--o-grid`, `--o-cube` and `--o-sphere` for CSS keyframes. These include the scene camera and any billboard rotation. Lists also accept ring, list, helix, cartesian, torus, spiral, logarithmic, superellipse, fibonacci, path and bezier. A single `grid` on an ordinary container still uses native CSS Grid.
+- `--o-view-depth` measures the resting shape after camera and layer rotations, clamped from −1 (back) to 1 (front). Use the corresponding shape depth, such as `--o-cube-depth`, in each keyframe when animating opacity. For custom offsets on a compact scene, compose `transform: var(--o-view) translateY(-1rem) var(--o-cube-point) var(--o-face)`. The middle transform is local to the scene.
+- A button with `o-reset="view"` restores the authored camera of `#view`. On a timed target without a camera it rewinds to zero. A button with `o-toggle="view:o-paused"` toggles the attribute and reflects it in `aria-pressed`. Both resolve IDs in the current document or shadow root.
 
 ### Fit
 
@@ -511,6 +553,10 @@ Use `o-layout="fit"` or `.auto-fit` for unequal widths. Orbit measures upright s
 Use `o-layout="force"` on a ring for up to 128 satellites. Set `o-gravity` and `o-repel` from 0 to 20 on the ring. Set `o-mass` from 0.1 to 20 on a satellite. All three default to 1. A satellite with `o-attract="hub"` connects to its sibling with `id="hub"` by a spring. Use `o-pin="-.5 0"` to fix the hub half a radius left of center. Positive X goes right and positive Y goes down. Bare `o-pin` fixes the initial position. Reduced motion applies the final positions immediately. Larger groups fall back to the ring.
 
 ### Time
+
+For keyframes, set `o-period="16s" o-progress="0"` on a scene or ring. This leaves rotation to the animation. Use `animation: flight var(--o-time) linear` on the points. The shorthand supplies the duration, negative delay, fill mode and paused state. Orbit drives the delay using `--o-time-progress` (0 to 1) and `--o-time-duration`. An ordinary timed ring without a progress attribute keeps its automatic rotation.
+
+Writing `o-progress` seeks the driver. The value 1 selects the end frame. The attribute stores the last cue. Bind a range with `o-bind="fleet:o-progress"` for live playback in the range's own units. A driver with `o-progress` emits `o-tick` when it paints, with `detail.progress`, `detail.seconds` and `detail.duration` in seconds for the two time values. Reduced motion stops autoplay. A user may explicitly resume a paused driver with a toggle.
 
 A driving ring makes one turn per `o-period` at `o-speed="1"`. Durations accept `ms`, `s`, `m` and `h`, with bare numbers in seconds. A signed speed scales the rate. `o-acceleration=".5"` adds 0.5 to that multiplier per active second. A follower uses the driver's full angle times its signed `o-ratio` plus its own `o-phase`. Use `o-direction="ccw"` to reverse motion. The default is `cw`.
 
@@ -588,9 +634,9 @@ Use `.bigbang.orbit-camera > .gravity-spot.depth > .orbit-N` for a shared viewpo
 | Satellite | `.orbit-billboard` | Cancel camera and ring rotations so the capsule faces the viewer. |
 | Satellite | `.orbit-lit` | Face the viewer and shade a round marker. Set its color with `--o-material` and the light direction with `--o-light-x`, `--o-light-y` and `--o-light-z`. |
 
-Use one spatial layout per ring. The layouts leave `.at-center` and `.at-value` in place. In developer mode, Orbit warns about misplaced depth controls and invalid angles. It skips screen-space collisions in projected systems because separate depths can coincide on screen.
+Use one space-separated list to compose several layouts on a ring. The layouts leave `.at-center` and `.at-value` in place. In developer mode, Orbit warns about misplaced depth controls and invalid angles. It skips screen-space collisions in projected systems because separate depths can coincide on screen.
 
-For CSS keyframes, put `class="orbit-7 cube" o-layout="sphere"` on one ring. The attribute sets the resting layout. The satellites also expose `--o-cube` alongside `--o-sphere` as transforms. Append `var(--o-face,)` to keep billboards facing the camera. The cube provides centered cell coordinates `--o-cube-x`, `--o-cube-y`, `--o-cube-z`, the zero-based `--o-cube-level` and `--o-cube-edge` (1 on edges and corners, 0 elsewhere).
+The earlier syntax `class="orbit-7 cube" o-layout="sphere"` still works on a ring. The attribute sets the resting layout. The satellites also expose `--o-cube` alongside `--o-sphere` as transforms. Append `var(--o-face,)` to keep billboards facing the camera. The cube provides centered cell coordinates `--o-cube-x`, `--o-cube-y`, `--o-cube-z`, the zero-based `--o-cube-level` and `--o-cube-edge` (1 on edges and corners, 0 elsewhere).
 
 Use `var(--o-cube-grid)` to spread each vertical stack into a small grid on the XZ plane. For example, each stack of six occupies a 3 × 2 patch, giving 18 columns and 12 rows for 216 satellites. The square spans the ring diameter by default. Set `--o-cube-grid-size` to change its width and depth together.
 

@@ -23,12 +23,9 @@
 <figure class="example" data-height="480" data-title="Filament">
   <script type="text/plain" data-html>
 <main class="stage">
-  <div class="bigbang" o-camera o-pitch="37" o-yaw="-18" o-perspective="820" aria-label="Copper and porcelain bead sculpture">
-    <div class="gravity-spot depth">
-      <div class="orbit-8" id="wire" o-layout="torus" o-path-ratio=".37" o-transition="600ms">
-        <i class="satellite orbit-lit" o-repeat="320"></i>
-      </div>
-    </div>
+  <div id="wire" o-layout="torus" o-path-ratio=".37" o-transition="600ms"
+       o-camera o-pitch="37" o-yaw="-18" o-perspective="820" aria-label="Copper and porcelain bead sculpture">
+    <i class="orbit-lit" o-repeat="320"></i>
   </div>
   <div class="controls">
     <button o-bind="wire:o-layout" value="torus">Torus</button>
@@ -46,27 +43,28 @@ body { background: var(--ground); color: var(--ink); overflow: auto; }
   gap: 10px;
   padding: 14px;
 }
-.stage > .bigbang { width: min(100%, 100vh - 108px); }
+#wire { width: min(100%, 100vh - 108px); }
 .controls { justify-content: center; color: inherit; gap: 8px 18px; }
 .controls input { width: min(32vw, 150px); accent-color: var(--key); }
 .controls button { color: inherit; border-color: currentColor; background: transparent; }
 .controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 :focus-visible { outline-color: var(--key); }
 :root { --ground: #10161f; --ink: #f2ebdf; --key: #83c9ed; }
-#wire { --o-turns: 3.5; --o-rise: 15cqi; }
-#wire .satellite {
+#wire { --o-scene-radius: calc(100cqmin / 3); --o-turns: 3.5; --o-rise: 15cqi; }
+#wire i {
+  width: calc(100cqmin / 24 * var(--o-size-ratio));
   --o-material: hsl(calc(12 + 29 * var(--o-fraction)) 85% 63%);
   --o-size-ratio: calc(.54 + .57 * var(--o-fraction));
   --o-light-x: -.55;
   --o-light-y: -.8;
 }
-#wire .satellite:nth-child(3n) { --o-material: #fff5e1; }
-#wire .satellite:nth-child(7n) { --o-material: #6cb1d0; }
-#wire[o-layout="helix"] .satellite { --o-size-ratio: .66; }
+#wire i:nth-child(3n) { --o-material: #fff5e1; }
+#wire i:nth-child(7n) { --o-material: #6cb1d0; }
+#wire[o-layout="helix"] i { --o-size-ratio: .66; }
   </script>
 </figure>
 <h2>How it works</h2>
-<p>The camera belongs to the outer <code>.bigbang</code>. Its <code>.depth</code> container projects the beads in three dimensions. Each <code>orbit-lit</code> satellite keeps its face toward the camera. Try the arrow keys, then Home to reset.</p>
+<p>Each bead stays in the same place in the DOM as <code>o-bind</code> changes the layout. The camera turns all three shapes. Try the arrow keys, then Home to reset.</p>
 <p><a href="../index.html#orbit-3">Orbit 3 examples</a> · <a href="../../craft/declarative.html">Declarative layouts</a></p>
     </article>
     <nav data-pager></nav>

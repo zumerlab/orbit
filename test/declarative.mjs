@@ -70,6 +70,24 @@ try {
   await ready(links);
   assert.ok(await links.locator('[o-link]').evaluate(el => el.offsetWidth > 0));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.goto(new URL('depth.html#spatial', url).href);
+  const flight = page.locator('figure[data-title="Three formations"] iframe').contentFrame();
+  const fleet = flight.locator('#fleet');
+  await fleet.waitFor();
+  await ready(flight);
+  assert.equal(await fleet.locator('i[data-orbit-point]').count(), 216);
+  await flight.locator('button[o-toggle]').tap();
+  await ready(flight);
+  assert.ok(await fleet.evaluate(el => el.hasAttribute('o-paused')));
+  const range = flight.locator('input');
+  await range.press('Home');
+  await ready(flight);
+  const z = () => fleet.locator('i').first().evaluate(el => Orbit.position(el).z);
+  assert.ok(Math.abs(await z()) < .1);
+  await range.tap();
+  await ready(flight);
+  assert.ok(await z() > 1);
+  assert.ok(await flight.locator('body').evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   assert.deepEqual(errors, []);
-  console.log('Seven HTML/CSS examples, mobile controls, state and editable sources passed');
+  console.log('Eight HTML/CSS examples, mobile controls, state and editable sources passed');
 } finally { await browser.close(); }

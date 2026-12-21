@@ -27,14 +27,13 @@
     <div><h2>Caffeine</h2><output></output></div>
     <span class="key" aria-label="Element colors"></span>
   </header>
-  <div class="bigbang" id="model" aria-label="Rotatable molecular model">
-    <div class="gravity-spot depth"></div>
-  </div>
+  <div id="model" o-layout="cartesian" o-camera o-pitch="-20" o-yaw="11"
+       o-perspective="1200" aria-label="Rotatable molecular model"></div>
   <div class="controls">
     <select aria-label="Molecule"></select>
     <label><input type="checkbox" id="hydrogen" checked> Hydrogen</label>
     <label><input type="checkbox" id="labels"> Labels</label>
-    <button id="reset">Reset view</button>
+    <button id="reset" o-reset="model">Reset view</button>
   </div>
 </main>
   </script>
@@ -51,23 +50,16 @@ output { font: 15px var(--font); color: #bdcbd9; }
 [data-element="H"] { --o-material: #f6f7f0; }
 [data-element="N"] { --o-material: #428bff; }
 [data-element="O"] { --o-material: #ff5040; }
-#model { height: 100%; width: 100%; aspect-ratio: auto; overflow: clip; touch-action: none; }
+#model { --o-scene-radius: 49cqmin; height: 100%; width: 100%; aspect-ratio: auto; overflow: clip; touch-action: none; }
 #model:focus-visible { outline-offset: -3px; }
-/* Compose the camera with each object so WebKit keeps the atoms and
-   cylinder ends together even when it flattens nested 3D layers. */
-#model .depth {
-  transform: none;
-  --view: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
-    rotateX(var(--o-pitch)) rotateY(var(--o-yaw));
-}
 #model .satellite {
-  transform: var(--view) var(--o-lift) var(--o-transform) var(--o-face) var(--o-transform-custom);
   pointer-events: none; --o-light-x: -.35; --o-light-y: -.45;
 }
 #model .capsule { color: white; font: 600 clamp(10px, 42cqi, 18px) var(--font); text-shadow: 0 1px 3px #000; }
 #model:not(.labeled) .capsule { display: none; }
 #model [data-element="H"] .capsule { color: #132235; text-shadow: 0 0 3px white; }
-.rod, .rod i { position: absolute; left: 0; top: 0; transform-origin: left center; }
+.rod, .rod i { position: absolute; left: 50%; top: 50%; transform-origin: left center; }
+.rod i { left: 0; top: 0; }
 .rod { height: 0; transform-style: preserve-3d; pointer-events: none; }
 .rod i { width: 100%; height: calc(1.04 * var(--radius)); background: var(--tone); backface-visibility: hidden; }
 .controls { justify-content: center; border-top: 1px solid #2b3646; color: #d7e4f0; }
@@ -235,8 +227,7 @@ const models = {
 };
 
 const scene = document.querySelector('#model');
-const world = scene.querySelector('.depth');
-const camera = Orbit.camera(scene, { pitch: -20, yaw: 11, perspective: 1200 });
+const reset = document.querySelector('#reset');
 const picker = document.querySelector('select');
 const hydrogen = document.querySelector('#hydrogen');
 const labels = document.querySelector('#labels');
@@ -249,17 +240,15 @@ function node(tag, name, parent) {
   return el;
 }
 
-// The same scale applies to all three axes. Each atom faces the Orbit camera.
-function atom(parent, [x, y, z], element, scale) {
-  const ring = node('div', 'orbit-12', parent);
-  const ball = node('div', 'satellite orbit-lit', ring);
+// Express atom sizes and bonds in the same radii as o-position.
+const size = n => `calc(${n} * var(--o-scene-radius))`;
+function atom(parent, point, element, scale) {
+  const ball = node('div', 'satellite orbit-lit', parent);
   const diameter = scale * (element === 'H' ? .58 : .96);
-  ring.style.setProperty('--o-from', Math.atan2(x, -y) + 'rad');
-  ball.style.setProperty('--o-alignment', 'calc(var(--o-radius) - ' + Math.hypot(x, y) + 'px)');
-  ball.style.setProperty('--o-z', z);
+  ball.setAttribute('o-position', point.join(' '));
   // A billboard has no volume. Draw its face in front of the bond ends.
-  ball.style.setProperty('--o-transform-custom', 'translateZ(' + diameter * .49 + 'px)');
-  ball.style.width = ball.style.height = diameter + 'px';
+  ball.style.setProperty('--o-transform-custom', `translateZ(${size(diameter * .49)})`);
+  ball.style.width = ball.style.height = size(diameter);
   ball.dataset.element = element;
   node('span', 'capsule', ball).textContent = element;
 }
@@ -273,17 +262,17 @@ function bond(parent, a, b, order, scale, fromH, toH) {
   const radius = scale * (order === 1 ? .105 : .067);
   for (let i = 0; i < order; i++) {
     const offset = (i - (order - 1) / 2) * .23 * scale;
-    const rod = node('div', 'rod', parent);
+    const rod = node('div', 'rod at-center', parent);
     const inset = (fromH ? .24 : .42) * scale;
     const end = (toH ? .24 : .42) * scale;
-    rod.style.width = Math.hypot(x, y, z) - inset - end + 'px';
-    rod.style.setProperty('--radius', radius + 'px');
-    rod.style.transform = `var(--view) translate3d(${a[0]}px, ${a[1]}px, ${a[2]}px)
-      rotateZ(${azimuth}rad) rotateY(${-elevation}rad) translate(${inset}px, ${offset}px)`;
+    rod.style.width = size(Math.hypot(x, y, z) - inset - end);
+    rod.style.setProperty('--radius', size(radius));
+    rod.style.transform = `var(--o-view) translate3d(${a.map(size).join(', ')})
+      rotateZ(${azimuth}rad) rotateY(${-elevation}rad) translate(${size(inset)}, ${size(offset)})`;
     for (let j = 0; j < 8; j++) {
       const face = node('i', '', rod);
       const angle = j * Math.PI / 4;
-      face.style.transform = `translateY(-50%) rotateX(${angle}rad) translateZ(${radius}px)`;
+      face.style.transform = `translateY(-50%) rotateX(${angle}rad) translateZ(var(--radius))`;
       face.style.setProperty('--tone', `hsl(211 19% ${61 + 18 * Math.sin(angle)}%)`);
     }
   }
@@ -297,7 +286,7 @@ function draw() {
   });
   const coords = atoms.map(([, x, y, z]) => [x - center[0], center[1] - y, z - center[2]]);
   const reach = Math.max(...coords.map(p => Math.hypot(...p))) + .6;
-  const scale = .49 * Math.min(scene.clientWidth, scene.clientHeight) / reach;
+  const scale = 1 / reach;
   const positions = coords.map(p => p.map(n => n * scale));
   const visible = i => hydrogen.checked || atoms[i][0] !== 'H';
   const fragment = document.createDocumentFragment();
@@ -308,7 +297,7 @@ function draw() {
   atoms.forEach(([element], i) => {
     if (visible(i)) atom(fragment, positions[i], element, scale);
   });
-  world.replaceChildren(fragment);
+  scene.replaceChildren(fragment);
 }
 
 function choose() {
@@ -334,27 +323,12 @@ function choose() {
   document.querySelector('output').value = formula;
   scene.setAttribute('aria-label', picker.value + ', ' + formula + '. Rotate with the arrow keys.');
   hydrogen.checked = true;
-  camera.reset();
   draw();
 }
-picker.onchange = choose;
+picker.onchange = () => { reset.click(); choose(); };
 hydrogen.onchange = draw;
 labels.onchange = () => scene.classList.toggle('labeled', labels.checked);
-document.querySelector('#reset').onclick = camera.reset;
 choose();
-let frame;
-const resize = new ResizeObserver(() => {
-  cancelAnimationFrame(frame);
-  frame = requestAnimationFrame(draw);
-});
-resize.observe(scene);
-window.addEventListener('pagehide', event => {
-  if (!event.persisted) {
-    resize.disconnect();
-    cancelAnimationFrame(frame);
-    camera.destroy();
-  }
-});
   </script>
 </figure>
 <h2>Using another structure</h2>

@@ -8,7 +8,7 @@
    that use them, because a stylesheet inside a shadow root registers nothing
    with @property: src/properties.scss builds this partial alone as
    dist/orbit-properties.css, for the page of a shadow DOM app, and the runtime
-   registers the same five with CSS.registerProperty (src/js/orbit-properties.js;
+   registers the same properties with CSS.registerProperty (src/js/orbit-properties.js;
    keep both lists equal). */
 /* Direction from the center to the satellite, as a unit vector: x grows to
    the right and y grows down. Registered so they are computed on the satellite
@@ -42,4 +42,41 @@
   syntax: "<number>";
   inherits: true;
   initial-value: 1;
+}
+/* Resolve the camera basis once per scene and the sphere coordinates once
+   per point. Lighting and keyframes can reuse the computed numbers. */
+@property --o-view-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --o-view-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --o-view-z {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --o-sphere-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --o-sphere-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --o-sphere-z {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --o-view-depth {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
 }

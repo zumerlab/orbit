@@ -321,7 +321,41 @@ Curved text (titles along a ring, labels that read upright at the bottom) is in 
 
 ## Spatial layouts
 
-For a sphere, cube or helix, put a ring inside `.gravity-spot.depth`. Start with the [declarative camera](references/reference.md#camera). Drag or use arrow keys to rotate, +/− for optical zoom and Home to reset. Use `.orbit-billboard` for labels that face the viewer.
+For a single scene, put the layout and camera on an ordinary container. Orbit positions its direct children and keeps them facing the viewer.
+
+```html
+<div style="width: min(100%, 320px)" o-layout="sphere" o-camera aria-label="Point cloud">
+  <i o-repeat="216"></i>
+</div>
+```
+
+For several formations, list the layouts in one attribute. The first sets the starting position. The same points can move between all three with CSS keyframes.
+
+```html
+<div id="fleet" o-layout="grid cube sphere" o-camera o-pitch="-18" o-yaw="24"
+     o-period="16s" o-progress="0" aria-label="Flight formations">
+  <i o-repeat="216"></i>
+</div>
+<button type="button" o-toggle="fleet:o-paused">Pause</button>
+<input type="range" min="0" max="1" step=".01" o-bind="fleet:o-progress" aria-label="Flight progress">
+<button type="button" o-reset="fleet">Reset view</button>
+```
+
+```css
+#fleet { width: min(100%, 320px); }
+#fleet i { animation: flight var(--o-time) ease-in-out; }
+@keyframes flight {
+  0%, 100% { transform: var(--o-grid); }
+  30%, 80% { transform: var(--o-cube); }
+  55%      { transform: var(--o-sphere); }
+}
+```
+
+Orbit advances the clock and CSS samples it through `var(--o-time)`. The range follows playback and seeks across its own minimum and maximum. The camera remains independent. See [Drone choreography](https://zumerlab.com/orbit/examples/spatial/swarm.html) for a flight with a landing grid.
+
+For measured coordinates, use `o-layout="cartesian"` and set `o-position=".5 -.3 .2"` on a child. One unit is the scene radius. Positive X points right, Y down and Z toward the viewer. Omit Z for a flat point. Use `opacity: calc(.6 + .4 * var(--o-view-depth))` to dim distant points.
+
+For multiple layers, put rings inside `.gravity-spot.depth`. Start with the [declarative camera](references/reference.md#camera). Drag or use arrow keys to rotate, +/− for optical zoom and Home to reset. Use `.orbit-billboard` for labels that face the viewer.
 
 ```html
 <div class="bigbang" id="coil" o-camera o-yaw="20" o-pitch="10"
@@ -334,7 +368,7 @@ For a sphere, cube or helix, put a ring inside `.gravity-spot.depth`. Start with
 </div>
 ```
 
-For a cubic grid, use `o-layout="cube"` with `o-repeat="27"` for three points per side. Set `--o-cube-step` for custom spacing. The [drone example](https://zumerlab.com/orbit/examples/spatial/swarm.html) animates one set of satellites between `var(--o-cube-grid)` on the ground, `var(--o-cube)` and `var(--o-sphere)`.
+For a cubic grid, use `o-layout="cube"` with `o-repeat="27"` for three points per side. Set `--o-cube-step` for custom spacing. Use `var(--o-cube-grid)` to unfold the cube's stacks on the ground.
 
 For custom imperative control, omit `o-camera`, use `Orbit.camera(element, options)` and call `camera.destroy()` at teardown. See [projection](references/reference.md#camera-and-coordinates) and the [3D inspector](https://zumerlab.com/orbit/demos/spatial.html).
 

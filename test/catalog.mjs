@@ -115,6 +115,8 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
         await preview.locator('#fixture .vector').nth(99).waitFor({state:'attached'});
         assert.equal(await preview.locator('#fixture .vector').count(), 100);
       } else if (title === 'Filament') {
+        const bead = preview.locator('#wire i').first();
+        assert.match(await bead.evaluate(el => getComputedStyle(el).backgroundImage), /radial-gradient/);
         await preview.getByText('Sphere', {exact:true}).click();
         await preview.locator('#wire[o-layout="sphere"]').waitFor({state:'attached'});
       } else if (title === 'Escapement') {
@@ -125,9 +127,10 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
         assert.equal(await preview.locator('#fleet i').count(), 216);
         const first = await preview.locator('#fleet i').first().elementHandle();
         await preview.locator('nav button[value="11"]').click();
+        await preview.getByText('11.0 s', {exact:true}).waitFor();
         assert.equal(await preview.locator('#cue').inputValue(), '11');
         assert.ok(await first.evaluate(point => point === document.querySelector('#fleet i')));
-        const view = preview.locator('#view');
+        const view = preview.locator('#fleet');
         const yaw = () => view.evaluate(el => getComputedStyle(el).getPropertyValue('--o-yaw'));
         const initial = await yaw();
         await view.press('ArrowLeft');

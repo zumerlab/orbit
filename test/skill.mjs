@@ -60,6 +60,8 @@ for (const engine of (process.env.BROWSERS || 'chromium').split(',').map(s => s.
       parseFloat(getComputedStyle(el).fontSize) >= 13 && el.scrollWidth <= el.clientWidth)))
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     assert.equal(await page.locator('.gauge .orbit-11 .vector').count(), 11)
+    assert.equal(await page.locator('#fleet i[data-orbit-point]').count(), 216)
+    assert.ok(await page.locator('#fleet i').first().evaluate(el => getComputedStyle(el).transform !== 'none'))
     assert.equal(await page.locator('#coil .satellite').count(), 48)
     const camera = page.locator('#coil')
     const yaw = () => camera.evaluate(el => el.style.getPropertyValue('--o-yaw'))

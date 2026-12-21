@@ -4483,6 +4483,8 @@ Set `o-layout` on the ring. A `list` is one column. A `grid` defaults to the squ
 
 Use `ring` for angular spacing or put `sphere`, [`cube`](https://zumerlab.com/orbit/examples/spatial/swarm.html) or `helix` inside a `.depth` system. `o-layout` takes precedence over the corresponding shape class. Add `o-transition="640ms"` to animate the satellite transforms. The default duration for an empty attribute is 500ms. The transition respects reduced motion. For continuous simulations, leave the transition off so the marks follow the solver at each step.
 
+For a [single scene](https://zumerlab.com/orbit/craft/depth.html#spatial), try `<div o-layout="sphere" o-camera><i o-repeat="216"></i></div>`. List shapes together, as in `o-layout="grid cube sphere"`, to use their positions in CSS keyframes. The first shape is the resting layout. A single `grid` on an ordinary container still uses CSS Grid.
+
 ### Connect native controls
 
 ```html
@@ -4806,6 +4808,12 @@ For a clockwise follower, `angle = driver angle × ratio + phase`. A countercloc
 The clock starts when Orbit lays out the ring. It measures elapsed time, independent of the local time of day. Hidden documents and the system preference for reduced motion pause the clock. To show a still view, set a phase on each driver. A missing driver, a circular chain or an invalid period leaves the ring at its phase and produces a console warning.
 
 Orbit turns the ring and all its contents with the CSS `rotate` property. To keep a label upright, use `rotate: calc(-1 * var(--o-time-angle))` on the label inside a capsule. Remove both `o-period` and `o-sync` to release the ring. The frame loop stops when no drivers are moving.
+
+### Scrub a CSS animation
+
+Set `o-period="16s" o-progress="0"` on the driver to run a clock without rotating the ring. Give its children `animation: flight var(--o-time) linear`. The clock controls the animation delay. A range with `o-bind="fleet:o-progress"` maps its minimum and maximum to the start and end of the flight. Write `o-progress=".5"` to jump halfway through.
+
+Use `o-toggle="fleet:o-paused"` on a button to pause and resume. With reduced motion, playback waits for user input. A button with `o-reset="fleet"` restores the camera if present or rewinds a timed lane without a camera. Try [three formations](https://zumerlab.com/orbit/craft/depth.html#spatial) or [the drone rehearsal](https://zumerlab.com/orbit/examples/spatial/swarm.html).
 
 ## Turn the camera
 
@@ -5231,6 +5239,38 @@ document.querySelector('#next').addEventListener('click', () => {
 ```
 
 ## Build a scene
+
+For a single shape, put `o-layout="sphere"` and `o-camera` on a container. Orbit positions its children. To move those points between shapes, list the layouts in order and name the transforms in CSS. Drag to turn the scene or pause and scrub the flight.
+
+```html
+<main>
+<div id="fleet" o-layout="grid cube sphere" o-camera o-pitch="-18" o-yaw="24"
+     o-period="16s" o-progress="0" aria-label="Flight formations">
+  <i o-repeat="216"></i>
+</div>
+<button type="button" o-toggle="fleet:o-paused">Pause</button>
+<input type="range" min="0" max="1" step=".01" o-bind="fleet:o-progress" aria-label="Flight progress">
+<button type="button" o-reset="fleet">Reset view</button>
+</main>
+```
+
+```css
+main { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; max-width: 360px; margin: auto; }
+input { width: 110px; }
+#fleet { width: min(100%, 320px); }
+#fleet i { animation: flight var(--o-time) ease-in-out !important; }
+@keyframes flight {
+  0%, 100% { transform: var(--o-grid); }
+  30%, 80% { transform: var(--o-cube); }
+  55%      { transform: var(--o-sphere); }
+}
+```
+
+The first layout sets the resting position. `--o-view-depth` ranges from −1 at the back to 1 at the front as the camera turns. For a different light level at each keyframe, animate opacity using `--o-grid-depth`, `--o-cube-depth` and `--o-sphere-depth`.
+
+For measured points, use `o-layout="cartesian"`. A child with `o-position=".5 -.3 .2"` sits half a radius right, three tenths up and two tenths toward the viewer. Z defaults to zero. Set `--o-scene-radius` to change the scale. See [Molecules in 3D](https://zumerlab.com/orbit/examples/molecular-models.html).
+
+### Combine layers
 
 For built-in controls, set `o-camera` on the universe. Try the [declarative 3D camera](https://zumerlab.com/orbit/craft/declarative.html#camera) to change the projection using HTML and CSS.
 
@@ -5954,7 +5994,7 @@ Each gravity spot reports the first label overlap and the first overflow once. T
 
 ## Checking a 3D layout
 
-Add `dev-orbit` to the outer box. Each ring can arrange satellites on a sphere or along a helix. Use one layout per ring and put `depth` on the gravity spot that holds it.
+Add `dev-orbit` to the outer box. Each ring can arrange satellites on a sphere or along a helix. Put `depth` on the gravity spot that holds the rings. To animate one set of satellites between shapes, [list the layouts](https://zumerlab.com/orbit/craft/depth.html#spatial) in a single `o-layout` attribute.
 
 ```
 <div class="bigbang orbit-camera dev-orbit">
@@ -6184,7 +6224,7 @@ sheet.cssRules[0].style.setProperty('--o-range', '180deg');
 Orbit.refresh(panel);
 ```
 
-For shadow DOM, include the stylesheet inside each shadow root. Arcs and progress elements register their shadow root automatically. In a shadow tree without either element, call `Orbit.refresh(shadowRoot)` after each mount, for example in `connectedCallback()`. Disconnecting the host releases its observers and camera controls. The five custom properties Orbit registers with `@property` (`--o-dir-x`, `--o-dir-y`, `--o-value-angle`, `--o-ellipse-x`, `--o-ellipse-y`) do not register from a stylesheet inside a shadow root, so the runtime registers them itself when it loads. Without the runtime, load `orbit-properties.css` (`@zumer/orbit/properties`) in the page.
+For shadow DOM, include the stylesheet inside each shadow root. Arcs and progress elements register their shadow root automatically. In a shadow tree without either element, call `Orbit.refresh(shadowRoot)` after each mount, for example in `connectedCallback()`. Disconnecting the host releases its observers and camera controls. The runtime registers the numeric properties for direction, value angle, ellipse axes, sphere coordinates and camera depth because `@property` declarations inside a shadow root do not register them. Without the runtime, load `orbit-properties.css` (`@zumer/orbit/properties`) in the page.
 
 ## Fixed sizes and Orbit.resize()
 
@@ -10013,23 +10053,20 @@ Watch 216 lights launch in six groups. Drag the view, scrub the timeline or sele
 
 ```html
 <main>
-  <div class="bigbang" id="view" o-camera o-pitch="-20" o-yaw="-24" o-perspective="2300"
-       aria-label="Formation preview. Drag to orbit, scroll to zoom, press Home to reset.">
-    <div class="gravity-spot depth">
-      <div class="orbit-8" id="deck" aria-hidden="true"></div>
-      <div class="orbit-7 cube" id="fleet" o-layout="sphere">
-        <i class="satellite orbit-billboard" o-repeat="216"></i>
-      </div>
-    </div>
+  <div id="fleet" o-layout="cube sphere" o-camera o-pitch="-20" o-yaw="-24"
+       o-perspective="2300" o-period="16s" o-progress="0"
+       aria-label="Formation preview. Drag to orbit, Control-scroll to zoom, press Home to reset.">
+    <i o-repeat="216"></i>
+    <div class="at-center" id="deck" aria-hidden="true"></div>
   </div>
 
   <header class="controls playback">
     <span>216 drones</span>
-    <button id="reset" title="Reset camera">Reset view</button>
+    <button id="reset" o-reset="fleet">Reset view</button>
   </header>
   <footer class="controls timeline">
-    <button id="play">Play</button>
-    <input id="cue" type="range" min="0" max="16" step=".01" value="0" aria-label="Time in seconds">
+    <button id="play" o-toggle="fleet:o-paused">Play</button>
+    <input id="cue" o-bind="fleet:o-progress" type="range" min="0" max="16" step=".01" value="0" aria-label="Time in seconds">
     <output for="cue">00.0</output>
     <nav aria-label="Jump to a formation">
       <button value="0">Floor</button>
@@ -10046,17 +10083,17 @@ Watch 216 lights launch in six groups. Drag the view, scrub the timeline or sele
 #fleet {
   --o-cube-step: 8.6cqmin;
   --o-cube-grid-size: 63cqmin;
-  --center: var(--projection,) translateY(-9.5cqmin);
+  --o-scene-radius: calc(100cqmin * 7 / 24);
+  --o-tilt-y: calc(15deg * cos(var(--o-time-progress) * 1turn) - 5deg);
+  --center: var(--o-view) translateY(-9.5cqmin);
 }
 #fleet i {
   --rise: calc(24cqmin - var(--o-cube-level) * 3.9cqmin);
-  --pad: var(--projection,) translateY(var(--floor)) var(--o-cube-grid) var(--o-face);
-  --lift: var(--projection,) translateY(var(--rise)) var(--o-cube-grid) var(--o-face);
-  --cube: var(--center) var(--o-cube) var(--o-face);
-  --sphere: var(--center) translateY(2cqmin) rotateX(-90deg) var(--o-sphere) rotateX(90deg) var(--o-face);
-  animation: flight 16s cubic-bezier(.46, 0, .32, 1) both paused;
-  animation-delay: calc(-1s * var(--time, 0));
-  animation-duration: 16s !important;
+  --pad: var(--o-view) translateY(var(--floor)) var(--o-cube-grid) var(--o-face);
+  --lift: var(--o-view) translateY(var(--rise)) var(--o-cube-grid) var(--o-face);
+  --cube: var(--center) var(--o-cube-point) var(--o-face);
+  --sphere: var(--center) translateY(2cqmin) rotateX(-90deg) var(--o-sphere-point) rotateX(90deg) var(--o-face);
+  animation: flight var(--o-time) cubic-bezier(.46, 0, .32, 1) !important;
 }
 
 @keyframes flight {
@@ -10073,8 +10110,7 @@ Watch 216 lights launch in six groups. Drag the view, scrub the timeline or sele
   --side: sin(var(--bearing));
   --cube-light: calc(.54 + .38 * var(--o-cube-edge) + .3 / 3.5 *
     (var(--o-cube-z) * var(--front) - var(--o-cube-x) * var(--side)));
-  --sphere-light: calc(.66 - .43 * var(--o-latitude-radius) *
-    (var(--o-dir-y) * var(--front) + var(--o-dir-x) * var(--side)));
+  --sphere-light: calc(.66 - .43 * (var(--o-sphere-y) * var(--front) + var(--o-sphere-x) * var(--side)));
   --rim: color-mix(in srgb, var(--signal) calc(var(--o-cube-edge) * 100%), #ebf2f8);
   width: clamp(4px, 1.28cqmin, 8px);
   height: auto;
@@ -10088,15 +10124,12 @@ Watch 216 lights launch in six groups. Drag the view, scrub the timeline or sele
 /* Stage */
 body { background: #101214; --signal: #c4fa66; }
 main { position: relative; height: 100vh; display: grid; grid-template-rows: 1fr auto; justify-items: center; }
-#view { height: 100%; aspect-ratio: auto; overflow: clip; }
-.depth {
-  --floor: 27cqmin;
-  --o-depth-duration: 0s;
-  --o-tilt-y: calc(15deg * cos(var(--time, 0) * 22.5deg) - 5deg);
-}
+#fleet { height: 100%; aspect-ratio: auto; overflow: clip; --floor: 27cqmin; }
 #deck {
-  --o-tilt-x: 90deg;
-  translate: 0 var(--floor);
+  position: absolute;
+  width: calc(100cqmin * 8 / 12);
+  aspect-ratio: 1;
+  transform: var(--o-view) translateY(var(--floor)) rotateX(90deg);
   border: 1px solid #42484d;
   border-radius: 0;
   background:
@@ -10112,69 +10145,45 @@ main { position: relative; height: 100vh; display: grid; grid-template-rows: 1fr
 header.playback { position: absolute; top: 14px; justify-self: center; justify-content: space-between; pointer-events: none; }
 header span::before { content: "■"; color: var(--signal); margin-right: .7em; }
 :focus-visible { outline-color: var(--signal); }
-
-/* On software WebKit compositors, keep the camera and each dot on the
-   same transform so a flattened intermediate layer cannot drop its Z. */
-@supports (-webkit-nbsp-mode: space) {
-  #view { perspective: none; }
-  #view > .depth, #view #fleet { transform: none; }
-  .depth {
-    --projection: perspective(calc(var(--o-perspective) * 1px))
-      scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
-      rotateX(var(--o-pitch)) rotateY(calc(var(--o-yaw) + var(--o-tilt-y)));
-  }
-  #view #deck { translate: none; transform: var(--projection) translateY(var(--floor)) rotateX(90deg); }
-}
 ```
 
 ```js
-const view = document.querySelector('#view');
-const cue = document.querySelector('#cue');
+const fleet = document.querySelector('#fleet');
 const play = document.querySelector('#play');
+const cue = document.querySelector('#cue');
 const clock = document.querySelector('output');
 const poses = document.querySelectorAll('nav button');
-const preview = getComputedStyle(play.parentElement).display === 'none';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let frame, start, active;
 
-// One clock for every light. Pausing never locks the Orbit camera.
-function seek(time) {
-  cue.value = time;
-  view.style.setProperty('--time', time);
-  const label = time.toFixed(1).padStart(4, '0') + ' s';
+function pause() {
+  fleet.setAttribute('o-paused', '');
+  play.textContent = 'Play';
+}
+function seek(seconds) {
+  pause();
+  fleet.setAttribute('o-progress', seconds / cue.max);
+}
+let currentPose;
+fleet.addEventListener('o-tick', ({ detail: { seconds } }) => {
+  const label = seconds.toFixed(1).padStart(4, '0') + ' s';
   if (clock.value !== label) clock.value = label;
-  const pose = time < 1.3 ? 0 : time < 8.4 ? 5 : time < 13.2 ? 11 : 16;
-  if (pose !== active) {
-    for (const button of poses) button.setAttribute('aria-pressed', +button.value === pose);
-    active = pose;
-  }
-}
-function tick(now) {
-  seek(Math.max(0, now - start) / 1000 % 16);
-  frame = requestAnimationFrame(tick);
-}
-function run(on) {
-  cancelAnimationFrame(frame);
-  play.textContent = on ? 'Pause' : 'Play';
-  start = performance.now() - cue.valueAsNumber * 1000;
-  frame = on ? requestAnimationFrame(tick) : 0;
-}
-play.onclick = () => run(!frame);
-cue.oninput = () => { run(false); seek(cue.valueAsNumber); };
-for (const button of poses) button.onclick = () => { run(false); seek(+button.value); };
-document.querySelector('#reset').onclick = () => {
-  view.focus();
-  view.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
-};
-reduced.onchange = () => run(false);
-document.addEventListener('visibilitychange', () => { if (document.hidden) run(false); });
-seek(reduced.matches || preview ? 5 : 0);
-if (!reduced.matches && !preview) run(true);
+  const pose = seconds < 1.3 ? 0 : seconds < 8.4 ? 5 : seconds < 13.2 ? 11 : 16;
+  if (pose === currentPose) return;
+  currentPose = pose;
+  for (const button of poses) button.setAttribute('aria-pressed', +button.value === pose);
+});
+play.onclick = () => { play.textContent = fleet.hasAttribute('o-paused') ? 'Pause' : 'Play'; };
+cue.oninput = pause;
+for (const button of poses) button.onclick = () => seek(+button.value);
+reduced.onchange = pause;
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+if (reduced.matches || getComputedStyle(play.parentElement).display === 'none') seek(5);
+else play.textContent = 'Pause';
 ```
 
 ## How it works
 
-For a cube alone, set `o-layout="cube"` on the ring. With 216 satellites, Orbit places six lights along each axis. In this show, the ring pairs `class="orbit-7 cube"` with `o-layout="sphere"`. The same lights move between the two formations.
+`o-layout="cube sphere"` gives each light two positions. Orbit keeps the camera and the 16-second clock running independently. The slider seeks through the flight with `o-bind="fleet:o-progress"`. The paused CSS animation samples the clock through `var(--o-time)`. The keyframes set the heights and timing.
 
 Watch one column as it lands. Its six lights spread into a 3 × 2 rectangle. Orbit supplies that arrangement as `--o-cube-grid`. The first two poses share this grid. Only the height changes. Try changing `--o-cube-grid-size` to narrow the launch area, or edit the percentages in `@keyframes flight` to change the timing.
 
@@ -10430,14 +10439,13 @@ Turn a molecule with the mouse or arrow keys. Hide the hydrogen atoms to compare
     <div><h2>Caffeine</h2><output></output></div>
     <span class="key" aria-label="Element colors"></span>
   </header>
-  <div class="bigbang" id="model" aria-label="Rotatable molecular model">
-    <div class="gravity-spot depth"></div>
-  </div>
+  <div id="model" o-layout="cartesian" o-camera o-pitch="-20" o-yaw="11"
+       o-perspective="1200" aria-label="Rotatable molecular model"></div>
   <div class="controls">
     <select aria-label="Molecule"></select>
     <label><input type="checkbox" id="hydrogen" checked> Hydrogen</label>
     <label><input type="checkbox" id="labels"> Labels</label>
-    <button id="reset">Reset view</button>
+    <button id="reset" o-reset="model">Reset view</button>
   </div>
 </main>
 ```
@@ -10455,23 +10463,16 @@ output { font: 15px var(--font); color: #bdcbd9; }
 [data-element="H"] { --o-material: #f6f7f0; }
 [data-element="N"] { --o-material: #428bff; }
 [data-element="O"] { --o-material: #ff5040; }
-#model { height: 100%; width: 100%; aspect-ratio: auto; overflow: clip; touch-action: none; }
+#model { --o-scene-radius: 49cqmin; height: 100%; width: 100%; aspect-ratio: auto; overflow: clip; touch-action: none; }
 #model:focus-visible { outline-offset: -3px; }
-/* Compose the camera with each object so WebKit keeps the atoms and
-   cylinder ends together even when it flattens nested 3D layers. */
-#model .depth {
-  transform: none;
-  --view: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
-    rotateX(var(--o-pitch)) rotateY(var(--o-yaw));
-}
 #model .satellite {
-  transform: var(--view) var(--o-lift) var(--o-transform) var(--o-face) var(--o-transform-custom);
   pointer-events: none; --o-light-x: -.35; --o-light-y: -.45;
 }
 #model .capsule { color: white; font: 600 clamp(10px, 42cqi, 18px) var(--font); text-shadow: 0 1px 3px #000; }
 #model:not(.labeled) .capsule { display: none; }
 #model [data-element="H"] .capsule { color: #132235; text-shadow: 0 0 3px white; }
-.rod, .rod i { position: absolute; left: 0; top: 0; transform-origin: left center; }
+.rod, .rod i { position: absolute; left: 50%; top: 50%; transform-origin: left center; }
+.rod i { left: 0; top: 0; }
 .rod { height: 0; transform-style: preserve-3d; pointer-events: none; }
 .rod i { width: 100%; height: calc(1.04 * var(--radius)); background: var(--tone); backface-visibility: hidden; }
 .controls { justify-content: center; border-top: 1px solid #2b3646; color: #d7e4f0; }
@@ -10640,8 +10641,7 @@ const models = {
 };
 
 const scene = document.querySelector('#model');
-const world = scene.querySelector('.depth');
-const camera = Orbit.camera(scene, { pitch: -20, yaw: 11, perspective: 1200 });
+const reset = document.querySelector('#reset');
 const picker = document.querySelector('select');
 const hydrogen = document.querySelector('#hydrogen');
 const labels = document.querySelector('#labels');
@@ -10654,17 +10654,15 @@ function node(tag, name, parent) {
   return el;
 }
 
-// The same scale applies to all three axes. Each atom faces the Orbit camera.
-function atom(parent, [x, y, z], element, scale) {
-  const ring = node('div', 'orbit-12', parent);
-  const ball = node('div', 'satellite orbit-lit', ring);
+// Express atom sizes and bonds in the same radii as o-position.
+const size = n => `calc(${n} * var(--o-scene-radius))`;
+function atom(parent, point, element, scale) {
+  const ball = node('div', 'satellite orbit-lit', parent);
   const diameter = scale * (element === 'H' ? .58 : .96);
-  ring.style.setProperty('--o-from', Math.atan2(x, -y) + 'rad');
-  ball.style.setProperty('--o-alignment', 'calc(var(--o-radius) - ' + Math.hypot(x, y) + 'px)');
-  ball.style.setProperty('--o-z', z);
+  ball.setAttribute('o-position', point.join(' '));
   // A billboard has no volume. Draw its face in front of the bond ends.
-  ball.style.setProperty('--o-transform-custom', 'translateZ(' + diameter * .49 + 'px)');
-  ball.style.width = ball.style.height = diameter + 'px';
+  ball.style.setProperty('--o-transform-custom', `translateZ(${size(diameter * .49)})`);
+  ball.style.width = ball.style.height = size(diameter);
   ball.dataset.element = element;
   node('span', 'capsule', ball).textContent = element;
 }
@@ -10678,17 +10676,17 @@ function bond(parent, a, b, order, scale, fromH, toH) {
   const radius = scale * (order === 1 ? .105 : .067);
   for (let i = 0; i < order; i++) {
     const offset = (i - (order - 1) / 2) * .23 * scale;
-    const rod = node('div', 'rod', parent);
+    const rod = node('div', 'rod at-center', parent);
     const inset = (fromH ? .24 : .42) * scale;
     const end = (toH ? .24 : .42) * scale;
-    rod.style.width = Math.hypot(x, y, z) - inset - end + 'px';
-    rod.style.setProperty('--radius', radius + 'px');
-    rod.style.transform = `var(--view) translate3d(${a[0]}px, ${a[1]}px, ${a[2]}px)
-      rotateZ(${azimuth}rad) rotateY(${-elevation}rad) translate(${inset}px, ${offset}px)`;
+    rod.style.width = size(Math.hypot(x, y, z) - inset - end);
+    rod.style.setProperty('--radius', size(radius));
+    rod.style.transform = `var(--o-view) translate3d(${a.map(size).join(', ')})
+      rotateZ(${azimuth}rad) rotateY(${-elevation}rad) translate(${size(inset)}, ${size(offset)})`;
     for (let j = 0; j < 8; j++) {
       const face = node('i', '', rod);
       const angle = j * Math.PI / 4;
-      face.style.transform = `translateY(-50%) rotateX(${angle}rad) translateZ(${radius}px)`;
+      face.style.transform = `translateY(-50%) rotateX(${angle}rad) translateZ(var(--radius))`;
       face.style.setProperty('--tone', `hsl(211 19% ${61 + 18 * Math.sin(angle)}%)`);
     }
   }
@@ -10702,7 +10700,7 @@ function draw() {
   });
   const coords = atoms.map(([, x, y, z]) => [x - center[0], center[1] - y, z - center[2]]);
   const reach = Math.max(...coords.map(p => Math.hypot(...p))) + .6;
-  const scale = .49 * Math.min(scene.clientWidth, scene.clientHeight) / reach;
+  const scale = 1 / reach;
   const positions = coords.map(p => p.map(n => n * scale));
   const visible = i => hydrogen.checked || atoms[i][0] !== 'H';
   const fragment = document.createDocumentFragment();
@@ -10713,7 +10711,7 @@ function draw() {
   atoms.forEach(([element], i) => {
     if (visible(i)) atom(fragment, positions[i], element, scale);
   });
-  world.replaceChildren(fragment);
+  scene.replaceChildren(fragment);
 }
 
 function choose() {
@@ -10739,27 +10737,12 @@ function choose() {
   document.querySelector('output').value = formula;
   scene.setAttribute('aria-label', picker.value + ', ' + formula + '. Rotate with the arrow keys.');
   hydrogen.checked = true;
-  camera.reset();
   draw();
 }
-picker.onchange = choose;
+picker.onchange = () => { reset.click(); choose(); };
 hydrogen.onchange = draw;
 labels.onchange = () => scene.classList.toggle('labeled', labels.checked);
-document.querySelector('#reset').onclick = camera.reset;
 choose();
-let frame;
-const resize = new ResizeObserver(() => {
-  cancelAnimationFrame(frame);
-  frame = requestAnimationFrame(draw);
-});
-resize.observe(scene);
-window.addEventListener('pagehide', event => {
-  if (!event.persisted) {
-    resize.disconnect();
-    cancelAnimationFrame(frame);
-    camera.destroy();
-  }
-});
 ```
 
 ## Using another structure
@@ -10961,12 +10944,9 @@ Drag the sculpture to turn it. Change the surface without replacing the beads.
 
 ```html
 <main class="stage">
-  <div class="bigbang" o-camera o-pitch="37" o-yaw="-18" o-perspective="820" aria-label="Copper and porcelain bead sculpture">
-    <div class="gravity-spot depth">
-      <div class="orbit-8" id="wire" o-layout="torus" o-path-ratio=".37" o-transition="600ms">
-        <i class="satellite orbit-lit" o-repeat="320"></i>
-      </div>
-    </div>
+  <div id="wire" o-layout="torus" o-path-ratio=".37" o-transition="600ms"
+       o-camera o-pitch="37" o-yaw="-18" o-perspective="820" aria-label="Copper and porcelain bead sculpture">
+    <i class="orbit-lit" o-repeat="320"></i>
   </div>
   <div class="controls">
     <button o-bind="wire:o-layout" value="torus">Torus</button>
@@ -10985,28 +10965,29 @@ body { background: var(--ground); color: var(--ink); overflow: auto; }
   gap: 10px;
   padding: 14px;
 }
-.stage > .bigbang { width: min(100%, 100vh - 108px); }
+#wire { width: min(100%, 100vh - 108px); }
 .controls { justify-content: center; color: inherit; gap: 8px 18px; }
 .controls input { width: min(32vw, 150px); accent-color: var(--key); }
 .controls button { color: inherit; border-color: currentColor; background: transparent; }
 .controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 :focus-visible { outline-color: var(--key); }
 :root { --ground: #10161f; --ink: #f2ebdf; --key: #83c9ed; }
-#wire { --o-turns: 3.5; --o-rise: 15cqi; }
-#wire .satellite {
+#wire { --o-scene-radius: calc(100cqmin / 3); --o-turns: 3.5; --o-rise: 15cqi; }
+#wire i {
+  width: calc(100cqmin / 24 * var(--o-size-ratio));
   --o-material: hsl(calc(12 + 29 * var(--o-fraction)) 85% 63%);
   --o-size-ratio: calc(.54 + .57 * var(--o-fraction));
   --o-light-x: -.55;
   --o-light-y: -.8;
 }
-#wire .satellite:nth-child(3n) { --o-material: #fff5e1; }
-#wire .satellite:nth-child(7n) { --o-material: #6cb1d0; }
-#wire[o-layout="helix"] .satellite { --o-size-ratio: .66; }
+#wire i:nth-child(3n) { --o-material: #fff5e1; }
+#wire i:nth-child(7n) { --o-material: #6cb1d0; }
+#wire[o-layout="helix"] i { --o-size-ratio: .66; }
 ```
 
 ## How it works
 
-The camera belongs to the outer `.bigbang`. Its `.depth` container projects the beads in three dimensions. Each `orbit-lit` satellite keeps its face toward the camera. Try the arrow keys, then Home to reset.
+Each bead stays in the same place in the DOM as `o-bind` changes the layout. The camera turns all three shapes. Try the arrow keys, then Home to reset.
 
 [Orbit 3 examples](https://zumerlab.com/orbit/examples/index.html#orbit-3) · [Declarative layouts](https://zumerlab.com/orbit/craft/declarative.html)
 

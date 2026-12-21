@@ -6,7 +6,7 @@
    that use them, because a stylesheet inside a shadow root registers nothing
    with @property: src/properties.scss builds this partial alone as
    dist/orbit-properties.css, for the page of a shadow DOM app, and the runtime
-   registers the same five with CSS.registerProperty (src/js/orbit-properties.js;
+   registers the same properties with CSS.registerProperty (src/js/orbit-properties.js;
    keep both lists equal). */
 /* Direction from the center to the satellite, as a unit vector: x grows to
    the right and y grows down. Registered so they are computed on the satellite
@@ -40,6 +40,43 @@
   syntax: "<number>";
   inherits: true;
   initial-value: 1;
+}
+/* Resolve the camera basis once per scene and the sphere coordinates once
+   per point. Lighting and keyframes can reuse the computed numbers. */
+@property --o-view-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --o-view-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --o-view-z {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --o-sphere-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --o-sphere-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --o-sphere-z {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --o-view-depth {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
 }
 /* Orbit basic reset.
    Zero specificity, like the theme: any rule of yours wins, also on content
@@ -1633,7 +1670,8 @@ o-progress {
   --o-sphere: var(--o-lift) var(--o-transform);
 }
 
-:where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)):where(.cube, [o-layout=cube]) > .satellite:where(:not(.at-center, .at-value)) {
+:where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)):where(.cube, [o-layout=cube]) > .satellite:where(:not(.at-center, .at-value)),
+:where([data-orbit-poses~=cube]) > [data-orbit-point] {
   --o-cube-x: var(--o-layout-cube-x, 0);
   --o-cube-z: var(--o-layout-cube-z, 0);
   --o-cube-level: var(--o-layout-cube-level, 0);
@@ -1645,7 +1683,8 @@ o-progress {
     0,
     calc(var(--o-layout-cube-grid-z, 0) * var(--o-cube-grid-size, var(--o-diameter)))
   );
-  --o-cube: translate3d(
+  --o-cube: var(--o-cube-point);
+  --o-cube-point: translate3d(
     calc(var(--o-cube-x) * var(--o-cube-cell)),
     calc(var(--o-cube-y) * var(--o-cube-cell)),
     calc(var(--o-cube-z) * var(--o-cube-cell))
@@ -1662,7 +1701,8 @@ o-progress {
   --o-angle-composite: (360deg * var(--o-turns, 2) * var(--o-fraction, 0) + var(--o-offset, 270deg)) * var(--o-direction, 1);
 }
 
-:where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)) > :where(.satellite.orbit-billboard, .satellite.orbit-lit) {
+:where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)) > :where(.satellite.orbit-billboard, .satellite.orbit-lit),
+:where([data-orbit-scene]) > :where([data-orbit-point]) {
   --o-face: rotateX(calc(-1 * var(--o-tilt-x, 0deg)))
     rotateY(calc(-1 * var(--o-tilt-y, 0deg)))
     rotateZ(calc(-1 * var(--o-tilt-z, 0deg)))
@@ -1670,7 +1710,8 @@ o-progress {
     rotateX(calc(-1 * var(--o-pitch, 0deg)));
 }
 
-:where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)) > :where(.satellite.orbit-lit) {
+:where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)) > :where(.satellite.orbit-lit),
+:where([data-orbit-scene] > .orbit-lit) {
   --o-nx: calc(var(--o-dir-x) * var(--o-latitude-radius));
   --o-ny: calc(var(--o-dir-y) * var(--o-latitude-radius));
   --o-lx: var(--o-light-x, -.55);
@@ -1696,6 +1737,243 @@ o-progress {
 
 @media (prefers-reduced-motion: no-preference) {
   :where(.gravity-spot > [o-transition]) > .satellite {
+    transition: transform var(--o-layout-duration, 500ms) cubic-bezier(0.22, 0.72, 0.21, 1);
+  }
+}
+:where([data-orbit-scene]) {
+  container-type: size;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  --o-from: 0deg;
+  --o-range: 360deg;
+  --o-direction: 1;
+  --o-yaw: 0deg;
+  --o-pitch: 0deg;
+  --o-zoom: 1;
+  --o-perspective: 900;
+  perspective: calc(var(--o-perspective) * 1px);
+  --o-view: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
+    rotateX(var(--o-pitch)) rotateY(var(--o-yaw))
+    rotateZ(var(--o-tilt-z, 0deg)) rotateY(var(--o-tilt-y, 0deg)) rotateX(var(--o-tilt-x, 0deg));
+}
+
+:where([data-orbit-scene]) > [data-orbit-point] {
+  position: absolute;
+  --o-orbit-number: 12;
+  --o-radius: var(--o-scene-radius, 40cqmin);
+  --o-diameter: calc(2 * var(--o-radius));
+  --o-z: 0;
+  --o-latitude-radius: 1;
+  --o-normal-z: var(--o-view-depth);
+}
+
+:where([data-orbit-scene] > i[data-orbit-point]) {
+  width: calc(var(--o-size-ratio, 1) * 2cqmin);
+  aspect-ratio: 1;
+  background-color: currentColor;
+  border-radius: 50%;
+}
+
+:where([data-orbit-poses]:not([data-orbit-scene])) {
+  --o-view: initial;
+}
+
+:where([data-orbit-poses], .depth > :is(.sphere, .cube, .helix, [o-layout=sphere], [o-layout=cube], [o-layout=helix])) {
+  --o-vx: calc(-1 * cos(var(--o-pitch, 0deg)) * sin(var(--o-yaw, 0deg)));
+  --o-vy: sin(var(--o-pitch, 0deg));
+  --o-vz: calc(cos(var(--o-pitch, 0deg)) * cos(var(--o-yaw, 0deg)));
+  --o-rx: calc(var(--o-vx) * cos(var(--o-tilt-z, 0deg)) + var(--o-vy) * sin(var(--o-tilt-z, 0deg)));
+  --o-ry: calc(var(--o-vy) * cos(var(--o-tilt-z, 0deg)) - var(--o-vx) * sin(var(--o-tilt-z, 0deg)));
+  --o-rz: calc(var(--o-rx) * sin(var(--o-tilt-y, 0deg)) + var(--o-vz) * cos(var(--o-tilt-y, 0deg)));
+  --o-view-x: calc(var(--o-rx) * cos(var(--o-tilt-y, 0deg)) - var(--o-vz) * sin(var(--o-tilt-y, 0deg)));
+  --o-view-y: calc(var(--o-ry) * cos(var(--o-tilt-x, 0deg)) + var(--o-rz) * sin(var(--o-tilt-x, 0deg)));
+  --o-view-z: calc(var(--o-rz) * cos(var(--o-tilt-x, 0deg)) - var(--o-ry) * sin(var(--o-tilt-x, 0deg)));
+}
+
+[data-orbit-poses] > [data-orbit-point] {
+  --o-view-depth: var(--o-layout-pose-depth);
+  --o-unit: calc(var(--o-radius) - var(--o-alignment, 0px));
+  transform: var(--o-layout-pose-default) var(--o-transform-custom, rotate(0deg));
+}
+
+[data-orbit-poses~=grid] > [data-orbit-point] {
+  --o-grid-depth: clamp(-1, (var(--o-layout-pose-grid-x)) * var(--o-view-x) + (var(--o-layout-pose-grid-y)) * var(--o-view-y) + (var(--o-layout-pose-grid-z, 0)) * var(--o-view-z), 1);
+  --o-grid-point: translate3d(calc((var(--o-layout-pose-grid-x)) * var(--o-unit)), calc((var(--o-layout-pose-grid-y)) * var(--o-unit)), calc((var(--o-layout-pose-grid-z, 0)) * var(--o-unit) + var(--o-z, 0) * 1px));
+  --o-grid: var(--o-view,) var(--o-grid-point) var(--o-face,);
+}
+[data-orbit-scene][data-orbit-poses^=grid] > [data-orbit-point] {
+  --o-dir-x: var(--o-layout-pose-grid-x);
+  --o-dir-y: var(--o-layout-pose-grid-y);
+}
+
+[data-orbit-poses~=list] > [data-orbit-point] {
+  --o-list-depth: clamp(-1, (var(--o-layout-pose-list-x)) * var(--o-view-x) + (var(--o-layout-pose-list-y)) * var(--o-view-y) + (var(--o-layout-pose-list-z, 0)) * var(--o-view-z), 1);
+  --o-list-point: translate3d(calc((var(--o-layout-pose-list-x)) * var(--o-unit)), calc((var(--o-layout-pose-list-y)) * var(--o-unit)), calc((var(--o-layout-pose-list-z, 0)) * var(--o-unit) + var(--o-z, 0) * 1px));
+  --o-list: var(--o-view,) var(--o-list-point) var(--o-face,);
+}
+[data-orbit-scene][data-orbit-poses^=list] > [data-orbit-point] {
+  --o-dir-x: var(--o-layout-pose-list-x);
+  --o-dir-y: var(--o-layout-pose-list-y);
+}
+
+[data-orbit-poses~=cartesian] > [data-orbit-point] {
+  --o-cartesian-depth: clamp(-1, (var(--o-layout-pose-cartesian-x)) * var(--o-view-x) + (var(--o-layout-pose-cartesian-y)) * var(--o-view-y) + (var(--o-layout-pose-cartesian-z, 0)) * var(--o-view-z), 1);
+  --o-cartesian-point: translate3d(calc((var(--o-layout-pose-cartesian-x)) * var(--o-unit)), calc((var(--o-layout-pose-cartesian-y)) * var(--o-unit)), calc((var(--o-layout-pose-cartesian-z, 0)) * var(--o-unit) + var(--o-z, 0) * 1px));
+  --o-cartesian: var(--o-view,) var(--o-cartesian-point) var(--o-face,);
+}
+[data-orbit-scene][data-orbit-poses^=cartesian] > [data-orbit-point] {
+  --o-dir-x: var(--o-layout-pose-cartesian-x);
+  --o-dir-y: var(--o-layout-pose-cartesian-y);
+}
+
+[data-orbit-poses~=torus] > [data-orbit-point] {
+  --o-torus-depth: clamp(-1, (var(--o-layout-pose-torus-x)) * var(--o-view-x) + (var(--o-layout-pose-torus-y)) * var(--o-view-y) + (var(--o-layout-pose-torus-z, 0)) * var(--o-view-z), 1);
+  --o-torus-point: translate3d(calc((var(--o-layout-pose-torus-x)) * var(--o-unit)), calc((var(--o-layout-pose-torus-y)) * var(--o-unit)), calc((var(--o-layout-pose-torus-z, 0)) * var(--o-unit) + var(--o-z, 0) * 1px));
+  --o-torus: var(--o-view,) var(--o-torus-point) var(--o-face,);
+}
+[data-orbit-scene][data-orbit-poses^=torus] > [data-orbit-point] {
+  --o-dir-x: var(--o-layout-pose-torus-x);
+  --o-dir-y: var(--o-layout-pose-torus-y);
+}
+
+[data-orbit-poses~=fibonacci] > [data-orbit-point] {
+  --o-fibonacci-depth: clamp(-1, (var(--o-layout-pose-fibonacci-x)) * var(--o-view-x) + (var(--o-layout-pose-fibonacci-y)) * var(--o-view-y) + (var(--o-layout-pose-fibonacci-z, 0)) * var(--o-view-z), 1);
+  --o-fibonacci-point: translate3d(calc((var(--o-layout-pose-fibonacci-x)) * var(--o-unit)), calc((var(--o-layout-pose-fibonacci-y)) * var(--o-unit)), calc((var(--o-layout-pose-fibonacci-z, 0)) * var(--o-unit) + var(--o-z, 0) * 1px));
+  --o-fibonacci: var(--o-view,) var(--o-fibonacci-point) var(--o-face,);
+}
+[data-orbit-scene][data-orbit-poses^=fibonacci] > [data-orbit-point] {
+  --o-dir-x: var(--o-layout-pose-fibonacci-x);
+  --o-dir-y: var(--o-layout-pose-fibonacci-y);
+}
+
+[data-orbit-poses~=spiral] > [data-orbit-point] {
+  --o-spiral-depth: clamp(-1, (var(--o-layout-pose-spiral-x)) * var(--o-view-x) + (var(--o-layout-pose-spiral-y)) * var(--o-view-y) + (var(--o-layout-pose-spiral-z, 0)) * var(--o-view-z), 1);
+  --o-spiral-point: translate3d(calc((var(--o-layout-pose-spiral-x)) * var(--o-unit)), calc((var(--o-layout-pose-spiral-y)) * var(--o-unit)), calc((var(--o-layout-pose-spiral-z, 0)) * var(--o-unit) + var(--o-z, 0) * 1px));
+  --o-spiral: var(--o-view,) var(--o-spiral-point) var(--o-face,);
+}
+[data-orbit-scene][data-orbit-poses^=spiral] > [data-orbit-point] {
+  --o-dir-x: var(--o-layout-pose-spiral-x);
+  --o-dir-y: var(--o-layout-pose-spiral-y);
+}
+
+[data-orbit-poses~=logarithmic] > [data-orbit-point] {
+  --o-logarithmic-depth: clamp(-1, (var(--o-layout-pose-logarithmic-x)) * var(--o-view-x) + (var(--o-layout-pose-logarithmic-y)) * var(--o-view-y) + (var(--o-layout-pose-logarithmic-z, 0)) * var(--o-view-z), 1);
+  --o-logarithmic-point: translate3d(calc((var(--o-layout-pose-logarithmic-x)) * var(--o-unit)), calc((var(--o-layout-pose-logarithmic-y)) * var(--o-unit)), calc((var(--o-layout-pose-logarithmic-z, 0)) * var(--o-unit) + var(--o-z, 0) * 1px));
+  --o-logarithmic: var(--o-view,) var(--o-logarithmic-point) var(--o-face,);
+}
+[data-orbit-scene][data-orbit-poses^=logarithmic] > [data-orbit-point] {
+  --o-dir-x: var(--o-layout-pose-logarithmic-x);
+  --o-dir-y: var(--o-layout-pose-logarithmic-y);
+}
+
+[data-orbit-poses~=superellipse] > [data-orbit-point] {
+  --o-superellipse-depth: clamp(-1, (var(--o-layout-pose-superellipse-x)) * var(--o-view-x) + (var(--o-layout-pose-superellipse-y)) * var(--o-view-y) + (var(--o-layout-pose-superellipse-z, 0)) * var(--o-view-z), 1);
+  --o-superellipse-point: translate3d(calc((var(--o-layout-pose-superellipse-x)) * var(--o-unit)), calc((var(--o-layout-pose-superellipse-y)) * var(--o-unit)), calc((var(--o-layout-pose-superellipse-z, 0)) * var(--o-unit) + var(--o-z, 0) * 1px));
+  --o-superellipse: var(--o-view,) var(--o-superellipse-point) var(--o-face,);
+}
+[data-orbit-scene][data-orbit-poses^=superellipse] > [data-orbit-point] {
+  --o-dir-x: var(--o-layout-pose-superellipse-x);
+  --o-dir-y: var(--o-layout-pose-superellipse-y);
+}
+
+[data-orbit-poses~=path] > [data-orbit-point] {
+  --o-path-depth: clamp(-1, (var(--o-layout-pose-path-x)) * var(--o-view-x) + (var(--o-layout-pose-path-y)) * var(--o-view-y) + (var(--o-layout-pose-path-z, 0)) * var(--o-view-z), 1);
+  --o-path-point: translate3d(calc((var(--o-layout-pose-path-x)) * var(--o-unit)), calc((var(--o-layout-pose-path-y)) * var(--o-unit)), calc((var(--o-layout-pose-path-z, 0)) * var(--o-unit) + var(--o-z, 0) * 1px));
+  --o-path: var(--o-view,) var(--o-path-point) var(--o-face,);
+}
+[data-orbit-scene][data-orbit-poses^=path] > [data-orbit-point] {
+  --o-dir-x: var(--o-layout-pose-path-x);
+  --o-dir-y: var(--o-layout-pose-path-y);
+}
+
+[data-orbit-poses~=bezier] > [data-orbit-point] {
+  --o-bezier-depth: clamp(-1, (var(--o-layout-pose-bezier-x)) * var(--o-view-x) + (var(--o-layout-pose-bezier-y)) * var(--o-view-y) + (var(--o-layout-pose-bezier-z, 0)) * var(--o-view-z), 1);
+  --o-bezier-point: translate3d(calc((var(--o-layout-pose-bezier-x)) * var(--o-unit)), calc((var(--o-layout-pose-bezier-y)) * var(--o-unit)), calc((var(--o-layout-pose-bezier-z, 0)) * var(--o-unit) + var(--o-z, 0) * 1px));
+  --o-bezier: var(--o-view,) var(--o-bezier-point) var(--o-face,);
+}
+[data-orbit-scene][data-orbit-poses^=bezier] > [data-orbit-point] {
+  --o-dir-x: var(--o-layout-pose-bezier-x);
+  --o-dir-y: var(--o-layout-pose-bezier-y);
+}
+
+[data-orbit-poses~=ring] > [data-orbit-point] {
+  --o-ring-angle: calc(var(--o-from) + (var(--o-index) * var(--o-range) / var(--o-count) + var(--o-offset, 270deg)) * var(--o-direction));
+  --o-ring-depth: clamp(-1, (cos(var(--o-ring-angle))) * var(--o-view-x) + (sin(var(--o-ring-angle))) * var(--o-view-y) + (0) * var(--o-view-z), 1);
+  --o-ring-point: translate3d(calc((cos(var(--o-ring-angle))) * var(--o-unit)), calc((sin(var(--o-ring-angle))) * var(--o-unit)), calc((0) * var(--o-unit) + var(--o-z, 0) * 1px));
+  --o-ring: var(--o-view,) var(--o-ring-point) var(--o-face,);
+}
+[data-orbit-scene][data-orbit-poses^=ring] > [data-orbit-point] {
+  --o-dir-x: cos(var(--o-ring-angle));
+  --o-dir-y: sin(var(--o-ring-angle));
+}
+
+[data-orbit-poses~=sphere] > [data-orbit-point] {
+  --o-sphere-z: calc(1 - (2 * var(--o-index) + 1) / var(--o-count));
+  --o-sphere-radius: sqrt(max(0, 1 - var(--o-sphere-z) * var(--o-sphere-z)));
+  --o-sphere-angle: calc(var(--o-from) + (137.50776405deg * var(--o-index) + var(--o-offset, 270deg)) * var(--o-direction));
+  --o-sphere-x: calc(var(--o-sphere-radius) * cos(var(--o-sphere-angle)));
+  --o-sphere-y: calc(var(--o-sphere-radius) * sin(var(--o-sphere-angle)));
+  --o-sphere-depth: clamp(-1, (var(--o-sphere-x)) * var(--o-view-x) + (var(--o-sphere-y)) * var(--o-view-y) + (var(--o-sphere-z)) * var(--o-view-z), 1);
+  --o-sphere-point: translate3d(calc((var(--o-sphere-x)) * var(--o-unit)), calc((var(--o-sphere-y)) * var(--o-unit)), calc((var(--o-sphere-z)) * var(--o-unit) + var(--o-z, 0) * 1px));
+  --o-sphere: var(--o-view,) var(--o-sphere-point) var(--o-face,);
+}
+[data-orbit-scene][data-orbit-poses^=sphere] > [data-orbit-point] {
+  --o-dir-x: var(--o-sphere-x);
+  --o-dir-y: var(--o-sphere-y);
+}
+
+[data-orbit-poses~=helix] > [data-orbit-point] {
+  --o-helix-angle: calc(var(--o-from) + (360deg * var(--o-turns, 2) * var(--o-fraction) + var(--o-offset, 270deg)) * var(--o-direction));
+  --o-helix-z: calc((var(--o-fraction) - .5 * min(1, var(--o-count) - 1)) * var(--o-turns, 2));
+  --o-helix-depth: clamp(-1, (cos(var(--o-helix-angle))) * var(--o-view-x) + (sin(var(--o-helix-angle))) * var(--o-view-y) + (var(--o-helix-z) * .75) * var(--o-view-z), 1);
+  --o-helix-point: translate3d(calc((cos(var(--o-helix-angle))) * var(--o-unit)), calc((sin(var(--o-helix-angle))) * var(--o-unit)), calc((var(--o-helix-z) * .75) * var(--o-unit) + var(--o-z, 0) * 1px));
+  --o-helix: var(--o-view,) var(--o-helix-point) var(--o-face,);
+}
+[data-orbit-scene][data-orbit-poses^=helix] > [data-orbit-point] {
+  --o-dir-x: cos(var(--o-helix-angle));
+  --o-dir-y: sin(var(--o-helix-angle));
+}
+
+[data-orbit-poses~=helix] > [data-orbit-point] {
+  --o-helix-point: translate3d(calc(var(--o-unit) * cos(var(--o-helix-angle))), calc(var(--o-unit) * sin(var(--o-helix-angle))),
+    calc(var(--o-helix-z) * var(--o-rise, var(--o-radius) * .75) + var(--o-z, 0) * 1px));
+}
+
+[data-orbit-scene][data-orbit-poses^=cube] > [data-orbit-point] {
+  --o-dir-x: calc(2 * var(--o-cube-x) / var(--o-layout-cube-side));
+  --o-dir-y: calc(2 * var(--o-cube-y) / var(--o-layout-cube-side));
+}
+
+[data-orbit-poses~=cube] > [data-orbit-point],
+:where(.depth > :is(.cube:not([o-layout]), [o-layout=cube])) > .satellite {
+  --o-cube-depth: clamp(-1, 2 * (var(--o-cube-x) * var(--o-view-x) + var(--o-cube-y) * var(--o-view-y) +
+    var(--o-cube-z) * var(--o-view-z)) / var(--o-layout-cube-side), 1);
+}
+
+[data-orbit-poses~=cube] > [data-orbit-point] {
+  --o-cube: var(--o-view,) var(--o-cube-point) var(--o-face,);
+}
+
+:where(.depth > :is(.cube:not([o-layout]), [o-layout=cube])) > .satellite {
+  --o-view-depth: var(--o-cube-depth);
+}
+
+:where(.depth > :is(.sphere:not([o-layout]), [o-layout=sphere])) > .satellite {
+  --o-view-depth: clamp(-1, var(--o-latitude-radius) * (var(--o-dir-x) * var(--o-view-x) +
+    var(--o-dir-y) * var(--o-view-y)) + var(--o-normal-z) * var(--o-view-z), 1);
+}
+
+:where(.depth > :is(.helix:not([o-layout]), [o-layout=helix])) > .satellite {
+  --o-view-depth: clamp(-1, var(--o-dir-x) * var(--o-view-x) + var(--o-dir-y) * var(--o-view-y) +
+    var(--o-normal-z) * .375 * var(--o-turns, 2) * var(--o-view-z), 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-orbit-scene][o-transition]) > [data-orbit-point] {
     transition: transform var(--o-layout-duration, 500ms) cubic-bezier(0.22, 0.72, 0.21, 1);
   }
 }
@@ -1806,6 +2084,16 @@ o-progress {
 :where([data-orbit-ring]:is([o-period], [o-sync])) {
   --o-time-angle: var(--o-layout-time, 0deg);
   rotate: var(--o-time-angle);
+}
+
+:where([data-orbit-ring], [data-orbit-scene]):where([o-period], [o-sync]) {
+  --o-time-progress: var(--o-layout-progress, 0);
+  --o-time-duration: var(--o-layout-duration-time, 0s);
+  --o-time: var(--o-time-duration) calc(-1 * var(--o-time-progress) * var(--o-time-duration)) both paused;
+}
+
+:where([data-orbit-ring]):where([o-progress], [data-orbit-poses]) {
+  rotate: none;
 }
 
 :where(.bigbang:has(> .gravity-spot[o-center])) {

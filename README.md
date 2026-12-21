@@ -325,6 +325,40 @@ A layer can be a whole system, ring, label and face together: make it a nested `
 
 ### Place HTML in 3D
 
+For a single scene, put the layout and camera on an ordinary container. Orbit positions its direct children and keeps them facing the viewer.
+
+```html
+<div o-layout="sphere" o-camera aria-label="Point cloud">
+  <i o-repeat="216"></i>
+</div>
+```
+
+For several formations, list the layouts in one attribute. The first sets the starting position. The same points can move between all three with CSS keyframes.
+
+```html
+<div id="fleet" o-layout="grid cube sphere" o-camera o-pitch="-18" o-yaw="24"
+     o-period="16s" o-progress="0" aria-label="Flight formations">
+  <i o-repeat="216"></i>
+</div>
+<button type="button" o-toggle="fleet:o-paused">Pause</button>
+<input type="range" min="0" max="1" step=".01" o-bind="fleet:o-progress" aria-label="Flight progress">
+<button type="button" o-reset="fleet">Reset view</button>
+```
+
+```css
+#fleet { width: min(100%, 320px); }
+#fleet i { animation: flight var(--o-time) ease-in-out; }
+@keyframes flight {
+  0%, 100% { transform: var(--o-grid); }
+  30%, 80% { transform: var(--o-cube); }
+  55%      { transform: var(--o-sphere); }
+}
+```
+
+Orbit advances the clock and CSS samples it through `var(--o-time)`. The range follows playback and seeks across its own minimum and maximum. The camera remains independent. See [Drone choreography](https://zumerlab.com/orbit/examples/spatial/swarm.html) for a flight with a landing grid.
+
+For measured coordinates, use `o-layout="cartesian"` and set `o-position=".5 -.3 .2"` on a child. One unit is the scene radius. Positive X points right, Y down and Z toward the viewer. Omit Z for a flat point. Use `opacity: calc(.6 + .4 * var(--o-view-depth))` to dim distant points.
+
 Orbit's camera controls a single 3D projection. Set `o-yaw` and `o-pitch` in degrees, `o-zoom` as the optical scale of the scene and `o-perspective` as the viewing distance in CSS pixels. Use [Zumly](https://github.com/zumerlab/zumly) for zoom navigation between views.
 
 Tilt individual rings with `--o-tilt-x`, `--o-tilt-y` and `--o-tilt-z`. A satellite or vector can have its own `--o-z` offset in pixels relative to the ring. For programmatic camera controls, use `Orbit.camera()` in place of the `o-camera` attribute.
