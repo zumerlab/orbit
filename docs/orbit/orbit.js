@@ -357,7 +357,9 @@
       marks = marks.filter((mark2) => !mark2.matches(".at-center, .at-value"));
     }
     if (layout2 === "cube" || poses?.includes("cube") || ring.classList.contains("cube")) {
-      const side = Math.ceil(Math.cbrt(marks.length || 1));
+      const count = marks.length || 1;
+      let side = Math.ceil(Math.cbrt(count));
+      if ((side - 1) ** 3 >= count) side--;
       const center2 = (side - 1) / 2;
       const columns = Math.ceil(Math.sqrt(side));
       const rows = Math.ceil(side / columns);
