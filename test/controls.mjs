@@ -166,6 +166,72 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
     assert(Math.abs(Number(await field('cue')) - .575) < .001, 'and the field follows the lane again');
     await typing.close();
     assert.deepEqual(errors, []);
+    // A control can also write the value or max of an arc or a progress band,
+    // and any --o-* property: a slider drives a gauge with no script.
+    const gauge = await browser.newPage({ reducedMotion: 'reduce' });
+    const warnings = [];
+    gauge.on('pageerror', error => errors.push(error.message));
+    gauge.on('console', message => { if (message.type() === 'warning') warnings.push(message.text()); });
+    await gauge.setContent(`<!doctype html>
+      <div class="bigbang" style="width:300px"><div class="gravity-spot" id="dial" style="--o-range:240deg">
+        <div class="orbit-6" id="lane"><o-progress id="meter" value="20"></o-progress><o-arc id="slice" value="10"></o-arc></div>
+        <div class="orbit-9" id="outer"><o-progress id="follower"></o-progress></div>
+      </div></div>
+      <input type="range" id="to-value" o-bind="meter:value">
+      <input type="range" id="to-max" min="50" max="400" value="50" o-bind="slice:max">
+      <input type="range" id="to-progress" o-bind="outer:--o-progress">
+      <button id="half" value="50" o-bind="outer:--o-progress">Half</button>
+      <input type="range" id="to-from" max="360" o-bind="dial:--o-from">
+      <select id="to-range" o-bind="dial:--o-range"><option>120deg</option><option>240deg</option><option>360deg</option></select>
+      <input type="checkbox" id="thick" value="2" o-bind="lane:--o-size-ratio">
+      <button id="wrong-kind" o-bind="dial:value" value="1">1</button>
+      <button id="wrong-name" o-bind="dial:title" value="1">2</button>
+      <button id="wrong-switch" o-toggle="dial:--o-progress">3</button>
+      <button id="wrong-owner" o-bind="lane:--o-layout-number" value="3">4</button>
+      <button id="later" o-bind="soon:o-layout" value="grid">5</button>`);
+    await gauge.addStyleTag({ content: css });
+    await gauge.addScriptTag({ content: js });
+    const drawn = () => gauge.evaluate(() => Orbit.ready());
+    await drawn();
+    assert.deepEqual(warnings.map(text => text.replace(/\. .*/, '.')), [
+      '[orbit] o-bind="dial:value" cannot write value on <div>: only an <o-arc> or an <o-progress> has one.',
+      '[orbit] o-bind="dial:title" is not "id:name".',
+      '[orbit] o-toggle="dial:--o-progress" switches an attribute on and off, and --o-progress is not one of Orbit\'s.',
+      '[orbit] o-bind="lane:--o-layout-number" names a property that Orbit writes itself.',
+    ], 'a reference that can never work is explained when the page loads');
+    const controlValues = () => gauge.evaluate(() => ['to-value', 'to-max', 'to-progress', 'to-from', 'to-range'].map(id => document.getElementById(id).value));
+    assert.deepEqual(await controlValues(), ['20', '50', '50', '0', '240deg'], 'each control starts at the value of its target');
+    const bar = id => gauge.evaluate(id => document.getElementById(id).shadowRoot.querySelector('.progress-bar').getAttribute('d'), id);
+    const before = [await bar('meter'), await bar('follower')];
+    await gauge.fill('#to-value', '60');
+    await gauge.fill('#to-max', '200');
+    await gauge.fill('#to-progress', '75');
+    await gauge.fill('#to-from', '120');
+    await gauge.selectOption('#to-range', '360deg');
+    await gauge.check('#thick');
+    await drawn();
+    assert.deepEqual(await gauge.evaluate(() => [meter.getAttribute('value'), slice.getAttribute('max'), outer.style.getPropertyValue('--o-progress'),
+      dial.style.getPropertyValue('--o-from'), dial.style.getPropertyValue('--o-range'), lane.style.getPropertyValue('--o-size-ratio'),
+      half.getAttribute('aria-pressed')]), ['60', '200', '75', '120deg', '360deg', '2', 'false'],
+      'a number keeps the unit of its property');
+    assert.notEqual(await bar('meter'), before[0], 'the band follows its attribute');
+    assert.notEqual(await bar('follower'), before[1], 'and the property of its ring');
+    await gauge.click('#half');
+    await gauge.uncheck('#thick');
+    await gauge.evaluate(() => {
+      meter.value = 35;
+      dial.style.setProperty('--o-from', '.25turn');
+    });
+    await drawn();
+    assert.deepEqual(await gauge.evaluate(() => [outer.style.getPropertyValue('--o-progress'), half.getAttribute('aria-pressed'),
+      document.getElementById('to-progress').value, lane.style.getPropertyValue('--o-size-ratio'), document.getElementById('to-value').value,
+      dial.style.getPropertyValue('--o-from')]), ['50', 'true', '50', '', '35', '.25turn'], 'the target stays the source of truth');
+    assert.equal(warnings.length, 4);
+    await gauge.click('#later');
+    await gauge.click('#wrong-name');
+    assert.deepEqual(warnings.slice(4), ['[orbit] o-bind="soon:o-layout" points at #soon, which is not in this document or shadow root.'],
+      'a target that is missing is said when the control is used');
+    await gauge.close();
     console.log(name + ': declarative layout changes, native controls, typing, shared state, shadow scoping and reduced motion passed');
   } finally { await browser.close(); }
 }
