@@ -694,8 +694,13 @@ function report(state, error) {
 function flush(state) {
   if (state.disposed) return;
   if (state.scope.host && !state.scope.host.isConnected) { dispose(state); return; }
+  // Orbit.refresh() can run before the observer has told of the last changes.
+  // Take them now: the batch that draws them is this one.
+  const pending = state.observer.takeRecords();
   // Discard only our synchronous layout writes, not future user mutations.
   state.observer.disconnect();
+  if (pending.length) digest(state, pending);
+  if (state.disposed) return;
   const drawn = [];
   // Each step and each element runs on its own: an error in one ring or arc
   // leaves the others drawn, and the batch always ends.
