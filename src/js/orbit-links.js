@@ -158,17 +158,35 @@ function draw(links) {
 function watch(state) {
   const { view, scope } = state;
   const controller = new view.AbortController();
-  const links = { controller, frame: 0, watched: new Set() };
+  const links = { controller, frame: 0, watched: new Set(), times: new WeakMap(), animations: 0 };
+  // An animation moves its element while its time moves. That covers CSS
+  // transitions and animations, element.animate(), a paused animation that a
+  // script scrubs and one that follows the scroll. One that ends or is
+  // cancelled gives its element back, which moves it too.
+  const moving = () => {
+    let moved = false, count = 0;
+    for (const element of links.watched) {
+      for (const animation of element.getAnimations?.() || []) {
+        count++;
+        const time = animation.currentTime;
+        if (links.times.get(animation) === time) continue;
+        links.times.set(animation, time);
+        moved = true;
+      }
+    }
+    if (count !== links.animations) moved = true;
+    links.animations = count;
+    return moved;
+  };
   const queue = () => {
     if (!links.frame) links.frame = view.requestAnimationFrame(() => {
       links.frame = 0;
       draw(links);
-      if (links.animations?.some(animation => animation.playState === 'running')) queue();
+      if (moving()) queue();
     });
   };
   const motion = () => {
-    links.animations = Array.from(links.watched).flatMap(element => element.getAnimations?.() || []);
-    if (links.animations.length) queue();
+    if (moving()) queue();
   };
   links.resize = new view.ResizeObserver(queue);
   links.styles = new view.MutationObserver(records => {
@@ -184,6 +202,11 @@ function watch(state) {
   for (const type of ['animationstart', 'transitionrun']) {
     scope.addEventListener(type, event => { if (links.watched.has(event.target)) motion(); }, options);
   }
+  // element.animate() fires no event when it starts. Look a few times a
+  // second, which costs a few microseconds while nothing moves.
+  links.poll = view.setInterval(() => {
+    if (!state.doc.hidden && !links.frame) motion();
+  }, 200);
   state.onTime = () => draw(links);
   return links;
 }
@@ -192,6 +215,7 @@ export function disposeLinks(state) {
   const links = state.links;
   if (!links) return;
   links.controller.abort();
+  state.view.clearInterval(links.poll);
   links.styles.disconnect();
   links.resize.disconnect();
   state.view.cancelAnimationFrame(links.frame);
@@ -227,7 +251,9 @@ export function updateLinks(state) {
         attributeFilter: ['style', 'hidden', 'class'] });
       if (!element.hasAttribute('o-link')) links.resize.observe(element);
     }
-    links.motion();
   }
   draw(links);
+  // A layout pass is also the moment to notice an animation that started
+  // without an event: Orbit.refresh() follows it from its first frame.
+  links.motion();
 }
