@@ -46,7 +46,7 @@
     "test:layout": "node test/geometry.mjs && node test/repeat.mjs && node test/weights.mjs && node test/diagnostics.mjs && node test/dev.mjs",
     "test:skill": "node scripts/llms.mjs --check && node test/skill.mjs",
     "test:package": "node test/package.mjs",
-    "test:browser": "node test/browser.mjs && node test/arcs.mjs",
+    "test:browser": "node test/browser.mjs && node test/arcs.mjs && node test/csp.mjs",
     "test:shadow": "node test/shadow.mjs",
     "test:demos": "node test/home.mjs && node test/editor.mjs && node test/gallery.mjs && node test/catalog.mjs && node test/inspector.mjs && node test/benchmark.mjs && node test/spatial-inspector.mjs && node test/observatory.mjs && node test/layouts.mjs && node test/declarative.mjs",
     "build": "npm pack",

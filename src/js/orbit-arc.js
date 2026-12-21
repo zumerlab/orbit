@@ -1,106 +1,106 @@
 import { OrbitBase } from './orbit-base.js';
 import { cssNumber, setAttributeIfChanged, setLayoutProperty } from './orbit-layout.js';
-import { warnOnce } from './orbit-dom.js';
+import { svgElement, warnOnce } from './orbit-dom.js';
 
-const template = typeof document === 'undefined' ? null : document.createElement('template');
-if (template) template.innerHTML = `
-  <style>
-    :host {
-      --o-fill: var(--o-gray-light);
-      --o-stroke: var(--o-fill);
-      --o-stroke-width: 1;
-      --o-color: currentcolor;
-    }
-    svg {
-      position: absolute;
-      inset: 0;
-      width: auto;
-      height: auto;
-      overflow: visible;
-      pointer-events: none;
-    }
-    /* Arcs are display elements by default: they must NOT steal clicks from
-       satellites/controls nearby (a painted arc used to capture clicks even
-       at opacity 0, and pointer-events:none on the host could not pierce the
-       shadow). Interaction is opt-in via the "interactive" attribute. */
-    svg * {
-      pointer-events: none;
-    }
-    :host([interactive]) svg * {
-      pointer-events: visiblePainted;
-    }
-    /* Text lets the pointer through to the band under it: WebKit fires no
-       click on SVG text inside a shadow root. */
-    :host([interactive]) svg text,
-    :host([interactive]) svg textPath {
-      pointer-events: none;
-    }
-    /* The touch area catches the pointer even where the band is transparent. */
-    #orbitHit {
-      fill: none;
-      stroke: transparent;
-    }
-    :host([interactive]) #orbitHit {
-      pointer-events: stroke;
-    }
-    :host([interactive]) {
-      cursor: pointer;
-    }
-    #orbitShape {
-      fill: var(--o-fill);
-      stroke: var(--o-stroke);
-      stroke-width: var(--o-stroke-width);
-      transition: fill 0.25s, stroke 0.25s;
-    }
-    text {
-      fill: var(--o-color);
-    }
-    /* Guides for text: never painted and never under the pointer. */
-    #orbitPath, #measure {
-      fill: none;
-      stroke: none;
-      pointer-events: none;
-    }
-    /* .ripple: a copy of the band grows out from the center of the ring and
-       fades, over and over. The band itself stays. */
-    #orbitWave {
-      display: none;
-      fill: var(--o-ripple-color, var(--o-fill));
-      stroke: none;
-      pointer-events: none;
-      transform-origin: 50px 50px;
-    }
+const styles = `
+  :host {
+    --o-fill: var(--o-gray-light);
+    --o-stroke: var(--o-fill);
+    --o-stroke-width: 1;
+    --o-color: currentcolor;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+  /* Arcs are display elements by default: they must NOT steal clicks from
+     satellites/controls nearby (a painted arc used to capture clicks even
+     at opacity 0, and pointer-events:none on the host could not pierce the
+     shadow). Interaction is opt-in via the "interactive" attribute. */
+  svg * {
+    pointer-events: none;
+  }
+  :host([interactive]) svg * {
+    pointer-events: visiblePainted;
+  }
+  /* Text lets the pointer through to the band under it: WebKit fires no
+     click on SVG text inside a shadow root. */
+  :host([interactive]) svg text,
+  :host([interactive]) svg textPath {
+    pointer-events: none;
+  }
+  /* The touch area catches the pointer even where the band is transparent. */
+  #orbitHit {
+    fill: none;
+    stroke: transparent;
+  }
+  :host([interactive]) #orbitHit {
+    pointer-events: stroke;
+  }
+  :host([interactive]) {
+    cursor: pointer;
+  }
+  #orbitShape {
+    fill: var(--o-fill);
+    stroke: var(--o-stroke);
+    stroke-width: var(--o-stroke-width);
+    transition: fill 0.25s, stroke 0.25s;
+  }
+  text {
+    fill: var(--o-color);
+  }
+  /* Guides for text: never painted and never under the pointer. */
+  #orbitPath, #measure {
+    fill: none;
+    stroke: none;
+    pointer-events: none;
+  }
+  /* .ripple: a copy of the band grows out from the center of the ring and
+     fades, over and over. The band itself stays. */
+  #orbitWave {
+    display: none;
+    fill: var(--o-ripple-color, var(--o-fill));
+    stroke: none;
+    pointer-events: none;
+    transform-origin: 50px 50px;
+  }
+  :host(.ripple) #orbitWave {
+    display: inline;
+    animation: orbit-ripple var(--o-ripple-duration, 1.6s) ease-out infinite;
+  }
+  @keyframes orbit-ripple {
+    from { transform: scale(1); opacity: .9; }
+    to { transform: scale(var(--o-ripple-scale, 1.14)); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
     :host(.ripple) #orbitWave {
-      display: inline;
-      animation: orbit-ripple var(--o-ripple-duration, 1.6s) ease-out infinite;
+      display: none;
     }
-    @keyframes orbit-ripple {
-      from { transform: scale(1); opacity: .9; }
-      to { transform: scale(var(--o-ripple-scale, 1.14)); opacity: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      :host(.ripple) #orbitWave {
-        display: none;
-      }
-    }
-  </style>
-  <svg viewBox="0 0 100 100">
-    <path id="orbitHit" vector-effect="non-scaling-stroke"></path>
-    <path id="orbitWave" shape-rendering="geometricPrecision"></path>
-    <path id="orbitShape" shape-rendering="geometricPrecision" vector-effect="non-scaling-stroke"></path>
-    <path id="orbitPath" shape-rendering="geometricPrecision" vector-effect="non-scaling-stroke"></path>
-    <text>
-      <textPath href="#orbitPath" alignment-baseline="middle"></textPath>
-    </text>
-    <text id="measure" visibility="hidden" aria-hidden="true"></text>
-  </svg>
+  }
 `;
+
+function content(doc) {
+  const path = (id, attributes) => svgElement(doc, 'path', { id, ...attributes });
+  const precise = { 'shape-rendering': 'geometricPrecision' };
+  const steady = { 'vector-effect': 'non-scaling-stroke' };
+  return svgElement(doc, 'svg', { viewBox: '0 0 100 100' }, [
+    path('orbitHit', steady),
+    path('orbitWave', precise),
+    path('orbitShape', { ...precise, ...steady }),
+    path('orbitPath', { ...precise, ...steady }),
+    svgElement(doc, 'text', {}, [svgElement(doc, 'textPath', { href: '#orbitPath', 'alignment-baseline': 'middle' })]),
+    svgElement(doc, 'text', { id: 'measure', visibility: 'hidden', 'aria-hidden': 'true' }),
+  ]);
+}
 
 export class OrbitArc extends OrbitBase {
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' });
-    this.shadowRoot.appendChild(template.content.cloneNode(true));
+    this.buildShadow(styles, content(this.ownerDocument));
   }
 
   update(arcStacks) {

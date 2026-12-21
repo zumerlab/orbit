@@ -1,5 +1,5 @@
 import { cssNumber, requestLayout, setAttributeIfChanged, setLayoutProperty } from './orbit-layout.js';
-import { warnOnce } from './orbit-dom.js';
+import { adoptStyles, warnOnce } from './orbit-dom.js';
 
 // quarter-inner-orbit and quarter-outer-orbit: the part of half a band they
 // move it, from the 1/3.75 of a lane in _utilities.scss.
@@ -10,7 +10,21 @@ export class OrbitBase extends (globalThis.HTMLElement || class {}) {
     super();
   }
 
+  /**
+   * Build the shadow tree from nodes and a constructed stylesheet. An HTML
+   * string with a <style> element is shorter, but a page with Trusted Types
+   * or a strict Content-Security-Policy blocks it.
+   */
+  buildShadow(styles, content) {
+    this._styles = styles;
+    const root = this.attachShadow({ mode: 'open' });
+    adoptStyles(root, styles);
+    root.append(content);
+  }
+
   connectedCallback() {
+    // The element may have moved to another document, which drops the stylesheet.
+    if (this._styles) adoptStyles(this.shadowRoot, this._styles);
     // A framework may set .value or .max before the element is defined; apply
     // those now so they reach the attribute.
     for (const name of ['value', 'max']) {
