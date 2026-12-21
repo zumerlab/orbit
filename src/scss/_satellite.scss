@@ -42,9 +42,9 @@
 }
 
 /* Sits on the value of the <o-progress> in the same ring, like the knob of a
-   dial. Progress always fills clockwise, so this ignores .ccw. */
+   dial. On a .ccw ring the progress fills counterclockwise, and so does this. */
 .satellite.at-value {
-  --o-angle-composite: calc(var(--o-value-angle) + 270deg);
+  --o-angle-composite: calc((var(--o-value-angle) + var(--o-offset, 270deg)) * var(--o-direction, 1));
 }
 .satellite.circle {
   border-radius: 50%;
