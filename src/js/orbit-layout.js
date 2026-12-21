@@ -222,6 +222,17 @@ function layoutRing(ring) {
   }
 }
 
+/** The rounded border box, or nothing for an element that has no such box (SVG). */
+function boxSize(element) {
+  return element.offsetWidth === undefined ? '' : element.offsetWidth + ' ' + element.offsetHeight;
+}
+
+/** Follow the size of a new ring or arc. */
+function watch(state, element) {
+  state.resize.observe(element);
+  state.fresh.add(element);
+}
+
 function isScope(root) {
   return root?.nodeType === 9 || (root?.nodeType === 11 && !!root.host);
 }
@@ -389,7 +400,7 @@ function createState(scope) {
   // Components adopted into another document bring the properties along.
   registerProperties(view);
   const state = { scope, doc, view, registry, rings: new Set(), flows: new Set(), visuals: new Set(), dirty: new Set(),
-    scan: true, all: true, frame: 0, disposed: false, listeners: [], waiters: [] };
+    scan: true, all: true, frame: 0, disposed: false, listeners: [], waiters: [], fresh: new Set(), sizes: new WeakMap() };
   const listen = (target, event, listener, options) => {
     target?.addEventListener(event, listener, options);
     state.listeners.push(() => target?.removeEventListener(event, listener, options));
@@ -456,8 +467,13 @@ function createState(scope) {
   });
   state.observer.observe(scope, OBSERVE);
   state.resize = new view.ResizeObserver(entries => {
-    for (const entry of entries) state.dirty.add(entry.target);
-    queue();
+    for (const { target } of entries) {
+      // The first report of a new element tells the size it was just drawn at.
+      const drawn = state.sizes.get(target);
+      if (drawn && state.sizes.delete(target) && drawn === boxSize(target)) continue;
+      state.dirty.add(target);
+    }
+    if (state.all || state.dirty.size || state.scan) queue();
   });
   const invalidateAll = () => {
     state.all = true;
@@ -514,7 +530,7 @@ function discover(state) {
     setLayoutProperty(ring, '--o-layout-number', resolved === 0 ? .00001 : resolved);
     nextRings.add(ring);
     state.dirty.add(ring);
-    if (!state.rings.has(ring)) state.resize.observe(ring);
+    if (!state.rings.has(ring)) watch(state, ring);
   }
   for (const box of state.scope.querySelectorAll('[o-layout]:not(.gravity-spot > *)')) {
     if (!isScene(box)) {
@@ -528,7 +544,7 @@ function discover(state) {
     }
     nextRings.add(box);
     state.dirty.add(box);
-    if (!state.rings.has(box)) state.resize.observe(box);
+    if (!state.rings.has(box)) watch(state, box);
   }
   for (const old of state.rings) if (!nextRings.has(old)) {
     state.resize.unobserve(old);
@@ -542,7 +558,7 @@ function discover(state) {
   const nextVisuals = new Set(state.scope.querySelectorAll(VISUALS));
   for (const old of state.visuals) if (!nextVisuals.has(old)) state.resize.unobserve(old);
   for (const visual of nextVisuals) if (!state.visuals.has(visual)) {
-    state.resize.observe(visual);
+    watch(state, visual);
     state.dirty.add(visual);
   }
   state.visuals = nextVisuals;
@@ -594,6 +610,9 @@ function flush(state) {
     // Batch the ring writes above before diagnostics read the layout.
     let debug = false;
     for (const ring of rings) if (attempt(() => diagnose(ring))) debug = true;
+    // The browser reports the size of each new element once, after this
+    // batch. Keep the size it is drawn at, to tell that report from a change.
+    for (const element of state.fresh) state.sizes.set(element, boxSize(element));
     // DOM order matters for cumulative arcs, including reorders and removals.
     const arcStacks = new Map();
     for (const visual of state.visuals) if (visuals.has(visual) && visual.update) {
@@ -616,6 +635,7 @@ function flush(state) {
     // change starts a new one.
     state.dirty = new Set();
     state.all = false;
+    state.fresh.clear();
     if (!state.disposed) state.observer.observe(state.scope, OBSERVE);
   }
   // Tell listeners after the whole batch, with observation back on, so they

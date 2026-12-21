@@ -127,7 +127,17 @@ function revealFocus(ring) {
   if (left || top) ring.scrollBy({ left, top, behavior: 'instant' });
 }
 
-function layout(ring, entry, view) {
+// What packing reads of an element: its border box, and the padding box of
+// the one that holds the ring.
+function measured(element) {
+  if (element.offsetWidth == null) {
+    const rect = element.getBoundingClientRect();
+    return rect.width + ' ' + rect.height;
+  }
+  return element.offsetWidth + ' ' + element.offsetHeight + ' ' + element.clientWidth + ' ' + element.clientHeight;
+}
+
+function layout(ring, entry, view, sizes) {
   const { items: members, box, direct } = entry;
   const input = ring.getAttribute('o-fit-gap')?.trim();
   const explicit = input && Number.isFinite(+input) && +input >= 0;
@@ -139,6 +149,7 @@ function layout(ring, entry, view) {
   const top = direct ? parseFloat(style.paddingTop) : 0;
   const boxWidth = box?.clientWidth ?? view.innerWidth;
   const boxHeight = box?.clientHeight ?? view.innerHeight;
+  if (box) sizes.set(box, measured(box));
   // Resolve percentages and shrink-to-fit sizes against the actual absolute
   // containing block before packing. Measuring flex boxes here can alternate
   // between fallback and radial placement on every ResizeObserver callback.
@@ -172,6 +183,7 @@ function layout(ring, entry, view) {
     // Inline SVG roots have CSS boxes but no offsetWidth or offsetHeight.
     const rect = element.offsetWidth == null ? element.getBoundingClientRect() : null;
     const ew = rect ? rect.width : element.offsetWidth, eh = rect ? rect.height : element.offsetHeight;
+    sizes.set(element, measured(element));
     if (!ew || !eh) { place(element, null); continue; }
     const childStyle = direct && view.getComputedStyle(element);
     // A stronger CSS rule may still keep a child in normal flow. Applying
@@ -278,9 +290,13 @@ export function updateFit(state, rings, flows) {
   state.fit ??= {
     members: new Map(),
     targets: new Map(),
+    sizes: new WeakMap(),
     resize: new state.view.ResizeObserver(entries => {
       const dirty = new Set();
       for (const { target } of entries) {
+        // A report of the size the last packing used is no change. The
+        // browser sends one for each element when it is first watched.
+        if (state.fit?.sizes.get(target) === measured(target)) continue;
         for (const ring of state.fit?.targets.get(target) || []) dirty.add(ring);
       }
       for (const ring of dirty) state.invalidate(ring);
@@ -301,6 +317,6 @@ export function updateFit(state, rings, flows) {
     for (const item of items) watch(fit, ring, item);
     fit.members.set(ring, { ...fit.members.get(ring), box, items, direct });
   }
-  for (const ring of active) layout(ring, fit.members.get(ring), state.view);
+  for (const ring of active) layout(ring, fit.members.get(ring), state.view, fit.sizes);
   if (!fit.members.size) disposeFit(state);
 }
