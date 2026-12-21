@@ -17,7 +17,7 @@ npm run docs
 | --- | --- |
 | `src/scss/` | Geometry and appearance. `_bigbang.scss` and `_gravity-spot.scss` define the universe model; `_orbit-class.scss` the lanes; `_satellite.scss`, `_vector.scss`, `_side.scss` the elements; `_utilities.scss` the helper classes. |
 | `src/scss/_depth.scss`, `_spatial.scss` | Layer offsets, tilted rings, the shared camera, spheres, helices and lit markers. |
-| `src/js/orbit-layout.js` | Discovers rings, assigns indices and weighted spacing, and batches DOM updates per frame. |
+| `src/js/orbit-layout.js` | Discovers rings, assigns indices and weighted spacing, and batches DOM updates per frame. It also decides what a change redraws: `node test/invalidation.mjs` counts the drawings. |
 | `src/js/orbit-dom.js`, `orbit-repeat.js`, `orbit-diagnostics.js` | Shared DOM helpers, expansion of `o-repeat` and developer checks for collisions and 3D controls. |
 | `src/orbit-dev.js`, `src/js/orbit-inspector.js`, `orbit-guides.js` | Optional inspector entry, measurements and SVG. Run `node test/dev.mjs` after compiling. |
 | `src/js/orbit-geometry.js`, `orbit-camera.js` | Mark positions, projection, local pointer coordinates and both camera entry points, `o-camera` and `Orbit.camera()`. |
@@ -29,6 +29,7 @@ npm run docs
 | `src/types/` | TypeScript declarations, copied to `dist/`. Update them with any public API change. |
 | `src/elements.mjs` | Attributes and CSS properties of the custom elements. The build turns it into `custom-elements.json` and the VS Code data file. |
 | `docs/` | The documentation site (plain HTML, GitHub Pages). `docs/demos/` has the full-page examples. `npm run docs:sync` copies the build into `docs/orbit/`. |
+| `scripts/version.mjs` | Points the CDN snippets of the docs and the skill at the version in `package.json`. `npm run test:skill` fails when one names another version. |
 | [`docs/layouts.html`](docs/layouts.html) | A weekly schedule that switches between three layouts and a comparison of three color pickers. |
 | [`docs/craft/declarative.html`](docs/craft/declarative.html) | Editable examples for layout switches, fitting, forces, time, the [3D camera](docs/craft/declarative.html#camera), paths and links. |
 | `test/` | Package, browser, shadow DOM, layout, spatial and demo tests. |
@@ -42,6 +43,8 @@ npm run docs
 - Write code, comments and demo text in English.
 - Add a test in `test/` for every fixed bug or new behavior.
 - Keep declarative attributes and ID references scoped to the document or shadow root. Use `--o-layout-*` for runtime position writes so they do not schedule another layout. Release observers, frames and owned styles on teardown.
+- A change redraws the rings and arcs that hold the changed element and the ones inside it. Keep it that way: mark what a change reaches instead of everything, and add the case to `test/invalidation.mjs`.
+- Build SVG and other markup node by node and keep styles in constructed stylesheets, so Orbit runs under a strict Content-Security-Policy. `node test/csp.mjs` checks it.
 
 ## Test
 
@@ -58,12 +61,12 @@ Run `npm run test:demos` separately in a second terminal with the docs server ru
 
 ## Release
 
-Orbit compiles its CSS, JavaScript, types and editor data into `dist/`. Run `npm run compile` to build those files alone. The `prepack` hook runs that compilation automatically for both `npm pack` and `npm publish`.
+Orbit compiles its CSS, JavaScript, types and editor data into `dist/`: a classic script, an ES module and a CommonJS module from the same entry. Run `npm run compile` to build those files alone. The `prepack` hook runs that compilation automatically for both `npm pack` and `npm publish`.
 
 Start on a clean `main` with the latest tags and run the tests.
 
 1. `npm run bump:dry` previews the version change.
-2. `npm run bump` runs the interactive version prompt. `npm version` creates the local version commit and tag, then `postversion` updates `CHANGELOG.md`. Review the entry before continuing.
+2. `npm run bump` runs the interactive version prompt. `npm version` creates the local version commit and tag, then `postversion` updates `CHANGELOG.md`. Review the entry before continuing. Before the commit, the `version` hook compiles, copies the build into `docs/orbit/`, points the CDN snippets at the new version and regenerates the `llms` files, so the commit includes them.
 3. `npm run release` commits only `CHANGELOG.md` and pushes the branch and annotated tags to GitHub.
 4. `npm publish --access public` publishes the package to npm as a separate step.
 

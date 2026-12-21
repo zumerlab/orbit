@@ -64,8 +64,9 @@ Set these on the `.gravity-spot` for the whole system, or on a ring or element f
 | `.orbit` | A ring on the next lane, counted in document order among unnumbered rings. Prefer explicit numbers. |
 | `.range-0` … `.range-360`, `.from-0` … `.from-360` | Whole-degree classes for `--o-range` and `--o-from`. |
 | `.fit-range` | First and last element on the two ends of a partial range. |
-| `.ccw` | Counterclockwise. |
-| `o-repeat="60"` | On a vector, satellite, side or arc directly in the ring. Counts the original. Range 1–10,000, including the product along nested branches. Copies omit IDs. |
+| `.ccw` | Counterclockwise, for satellites, vectors, sides and arcs. Arc slots, values and `start` count backwards; each band and its text still run clockwise. |
+| `hidden` | On an element of the ring: not shown, and its slot goes to the others. `visibility: hidden` and `hidden="until-found"` keep the slot. |
+| `o-repeat="60"` | On a vector, satellite, side or arc directly in the ring. Counts the original. Range 1–10,000, including the product along nested branches. Copies omit IDs, except one the copy refers to itself (`for`, ARIA and `o-*` references): it becomes `name-1`, `name-2` and the reference follows. |
 | `o-weight="2"` | Positive weight of the gap after a satellite or vector. Default 1. With `.fit-range`, the last gap drops out. |
 | `--o-index`, `--o-count`, `--o-fraction` | Runtime outputs per kind on a ring, including manually authored marks. Zero-based index, group size and index divided by (count − 1). A single mark has fraction 0. Placed arcs form their own group. |
 | `.shrink-5` … `.shrink-100` (steps of 5) | Moves the ring toward the previous lane by that percentage of a lane. The elements keep their size. |
@@ -75,7 +76,7 @@ On a mixed ring the side count determines the angular step when there are sides.
 
 ## Layout for ordinary children
 
-In Orbit 3, place `o-layout="orbit"` on a semantic container outside a gravity spot. Each direct HTML child is an item. The first item starts at the top. CSS `gap`, `--o-from`, `--o-range` and `--o-direction` configure spacing and angles. One child may take `.at-center`. Use `display: none` to remove a slot. If items cannot fit, a wrapping flex container keeps them reachable. During radial placement the runtime sets `data-orbit-flow` and uses CSS `translate` on the children.
+In Orbit 3, place `o-layout="orbit"` on a semantic container outside a gravity spot. Each direct HTML child is an item. The first item starts at the top. CSS `gap`, `--o-from`, `--o-range` and `--o-direction` configure spacing and angles. One child may take `.at-center`. Use `hidden` or `display: none` to remove a slot. An `[o-link]` line inside the container takes no slot. If items cannot fit, a wrapping flex container keeps them reachable. During radial placement the runtime sets `data-orbit-flow` and uses CSS `translate` on the children.
 
 Switch that same container to `o-layout="flex"` or `o-layout="grid"` with `o-bind` for native Flexbox or Grid. Style tracks and alignment with CSS. On a lane inside a gravity spot, `grid` still means the satellite preset described below.
 
@@ -89,7 +90,7 @@ See the [editable examples](https://zumerlab.com/orbit/craft/declarative.html). 
 
 - Set `o-layout="ring"` for angular spacing, `list` for one column or `grid` for a matrix. Set `o-columns="3"` to override the grid's default of `ceil(sqrt(count))`. Use `sphere`, `cube` or `helix` under `.gravity-spot.depth` for 3D. Change the attribute to reposition the same satellites.
 - Add `o-transition="400ms"` to animate satellite transforms. The bare attribute uses 500 ms. Reduced motion skips the transition.
-- Bind a button, select or input with `o-bind="pads:o-layout"`. The target must have `id="pads"` in the same document or shadow root. A button sends its value on click and reflects selection with `aria-pressed`. A checkbox toggles attribute presence. Other inputs send their value on input or change. Only `o-*` attributes other than `o-bind` are writable.
+- Bind a button, select or input with `o-bind="pads:o-layout"`. The target must have `id="pads"` in the same document or shadow root. A button sends its value on click and reflects selection with `aria-pressed`. A checkbox toggles attribute presence. Other inputs send their value on input or change. A text or number field is left alone while someone types in it, sends each complete number and shows the target's value again on blur. Only `o-*` attributes other than `o-bind` are writable.
 
 ### Scene layouts
 
@@ -113,7 +114,7 @@ Use `o-layout="fit"` or `.auto-fit` for unequal widths. Orbit measures upright s
 
 ### Forces
 
-Use `o-layout="force"` on a ring for up to 128 satellites. Set `o-gravity` and `o-repel` from 0 to 20 on the ring. Set `o-mass` from 0.1 to 20 on a satellite. All three default to 1. A satellite with `o-attract="hub"` connects to its sibling with `id="hub"` by a spring. Use `o-pin="-.5 0"` to fix the hub half a radius left of center. Positive X goes right and positive Y goes down. Bare `o-pin` fixes the initial position. Reduced motion applies the final positions immediately. Larger groups fall back to the ring.
+Use `o-layout="force"` on a ring for up to 128 satellites. Set `o-gravity` and `o-repel` from 0 to 20 on the ring. Set `o-mass` from 0.1 to 20 on a satellite. All three default to 1. A satellite with `o-attract="hub"` connects to its sibling with `id="hub"` by a spring. Use `o-pin="-.5 0"` to fix the hub half a radius left of center. Positive X goes right and positive Y goes down. Bare `o-pin` fixes the initial position. Reduced motion applies the final positions immediately. Larger groups fall back to the ring. `.at-center`, `.at-value` and hidden satellites stay out of the field.
 
 ### Time
 
@@ -137,7 +138,7 @@ A driving ring makes one turn per `o-period` at `o-speed="1"`. Durations accept 
 </div>
 ```
 
-The example tracks elapsed time from layout. `o-paused` stops a driver and its followers. A paused follower catches up on resume. Hidden pages and reduced motion pause the clock. The CSS `rotate` property turns the entire ring. Use `rotate: calc(-1 * var(--o-time-angle))` inside a capsule to keep a label upright.
+The example tracks elapsed time from layout. `o-paused` stops a driver and its followers. A paused follower catches up on resume. Hidden pages and reduced motion pause the clock. The CSS `rotate` property turns the entire ring. A tilted ring under `.depth` turns in its own plane and its `.orbit-billboard` and `.orbit-lit` satellites keep facing the viewer. On a flat ring, use `rotate: calc(-1 * var(--o-time-angle))` inside a capsule to keep a label upright.
 
 ### Camera
 
@@ -180,7 +181,7 @@ Use unique IDs in one document or shadow root. Targets can live in different uni
 - `o-center="relay"` on a gravity spot moves its origin to the rendered center of `#relay`.
 - `o-aim="relay"` on a satellite or vector sets its bearing toward the target, preserving its radius on a circle or ellipse.
 - For an arc target such as `<o-arc id="gate" value="25"></o-arc>`, add `o-aim="gate" o-anchor="mid"` to the satellite or vector. It follows the midpoint as the arc changes. A missing or zero-length arc leaves the mark at its ordinary position.
-- Place `<span o-link="relay receiver" aria-hidden="true"></span>` before the universes in a shared positioned wrapper. Style the line with `height` and `background`. Call `Orbit.refresh()` after unrelated page changes that shift the endpoints without resizing them.
+- Place `<span o-link="relay receiver" aria-hidden="true"></span>` before the universes in a shared positioned wrapper. Style the line with `height` and `background`. Inside an `o-layout="orbit"` container the line takes no slot. Lines, aims and centers follow CSS transitions and animations frame by frame, and `element.animate()` within a fifth of a second; call `Orbit.refresh()` right after `animate()` to follow it from the first frame, and after unrelated page changes that shift the endpoints without resizing them.
 
 ## Spatial layouts
 
@@ -300,7 +301,7 @@ A `.side` is a straight line between neighbors on a ring. N sides on a ring clos
 | `.ripple` | | Waves grow out of the band. `--o-ripple-color`, `--o-ripple-duration` (`1.6s`), `--o-ripple-scale` (`1.14`). |
 | `--o-size-ratio`, `.grow-*`, `.shrink-*` | `1` | Thickness, in lanes. |
 | `.inner-orbit`, `.outer-orbit`, `.quarter-*-orbit` | | Moves the band in or out from its lane. |
-| `.angle-0` … `.angle-360` | | Starts the arc at that angle. A `range="auto"` arc with a `text-anchor` is anchored there (from 2.3.1). |
+| `.angle-0` … `.angle-360` | | Starts the arc at that angle, clockwise from the top also on a `.ccw` ring. A `range="auto"` arc with a `text-anchor` is anchored there (from 2.3.1). |
 
 ## Curved text
 

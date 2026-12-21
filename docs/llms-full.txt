@@ -894,7 +894,7 @@ import '@zumer/orbit/style';
 import '@zumer/orbit';
 ```
 
-The package is safe to import during server rendering. Import it in the browser entry too, so it can register the elements and watch the page. It exports `Orbit`, `OrbitArc`, `OrbitProgress` and `registerOrbit`; registration happens on import.
+The package is safe to import during server rendering. Import it in the browser entry too, so it can register the elements and watch the page. It exports `Orbit`, `OrbitArc`, `OrbitProgress` and `registerOrbit`; registration happens on import. `require('@zumer/orbit')` returns the same four.
 
 ## From a CDN
 
@@ -912,10 +912,11 @@ The script puts the API on `window.Orbit`. To load it as an ES module instead: `
 Everything lives in `dist/`. You can [browse it on unpkg](https://unpkg.com/browse/@zumer/orbit/dist/).
 
 | File | Import as | What it is |
-| `orbit.css`, `orbit.min.css` | `@zumer/orbit/style` | The stylesheet: geometry, reset, default theme, `theme-cyan`, the color palette and `dev-orbit`. About 22 kB gzipped when minified. |
-| `orbit-properties.css` | `@zumer/orbit/properties` | Only the five `@property` rules, for the page of an app that keeps `orbit.css` inside shadow roots and runs without the runtime. The runtime registers them itself, so with it this file is not needed. |
+| `orbit.css`, `orbit.min.css` | `@zumer/orbit/style` | The stylesheet: geometry, reset, default theme, `theme-cyan`, the color palette and `dev-orbit`. About 19 kB gzipped when minified. |
+| `orbit-properties.css` | `@zumer/orbit/properties` | Only the `@property` rules, for the page of an app that keeps `orbit.css` inside shadow roots and runs without the runtime. The runtime registers them itself, so with it this file is not needed. |
 | `orbit.mjs` | `@zumer/orbit` (import) | The runtime as an ES module. |
-| `orbit.js`, `orbit.min.js` | `@zumer/orbit` (require) | The runtime as a classic script that sets `window.Orbit`. About 26 kB gzipped when minified. |
+| `orbit.cjs` | `@zumer/orbit` (require) | The runtime as a CommonJS module, with the same exports. |
+| `orbit.js`, `orbit.min.js` | `<script src>` | The runtime as a classic script that sets `window.Orbit`. About 30 kB gzipped when minified. A CDN URL without a file name serves `orbit.min.js`. |
 | `orbit-dev.js` | `@zumer/orbit/dev` | Optional [SVG inspector](https://zumerlab.com/orbit/craft/visual-aids.html) for layouts marked `dev-orbit`. Load the runtime too. |
 | `orbit.d.ts`, `dev.d.ts`, `style.d.ts` | | TypeScript types for the API, the elements and the stylesheet import. |
 | `react.d.ts` | `@zumer/orbit/react` | JSX types for `<o-arc>` and `<o-progress>`. Types only, no code. See [React](https://zumerlab.com/orbit/frameworks/react.html). |
@@ -988,6 +989,8 @@ Orbit explains common mistakes in the browser console, in messages that start wi
 | Curved text cut off | The text is longer than its arc. | Shorten it, widen `--o-range`, use `range="auto"`, or `fit-range`. |
 | Everything thin | Elements are one lane thick. | Raise `--o-size-ratio` on the ring or the system. |
 | An arc that ignores clicks | Arcs are decorative by default. | Add `interactive`, and `hit-width` for a bigger target. |
+| The console says *o-layout="…" does nothing on …* | A lane layout such as `ring`, `list` or `spiral` is on a container outside a `.gravity-spot`, or the name is misspelt. | Put it on a ring, or use `orbit`, `flex`, `grid` or a scene layout on the container. See [Declarative layouts](https://zumerlab.com/orbit/craft/declarative.html). |
+| An element with `hidden` still leaves a gap | `visibility: hidden` and `hidden="until-found"` keep the slot. | Use plain `hidden`: the element goes and its siblings share the ring. |
 | The console says *Orbit.resize() has nothing to do here* | The system already scales with its `.bigbang`. | Remove the call. See [Runtime and resizing](https://zumerlab.com/orbit/craft/runtime.html). |
 
 ## Browser support
@@ -995,6 +998,10 @@ Orbit explains common mistakes in the browser console, in messages that start wi
 Orbit needs CSS `sin()`, `cos()` and container query units, which current versions of Chrome, Edge, Firefox and Safari all have. In a browser without trigonometric functions, each `.bigbang` turns into a red box that asks for an update.
 
 Without JavaScript, a CSS fallback still places simple layouts: up to 24 rings and 60 children of each kind per ring. The fallback also needs `:has()` and `:nth-child(… of …)`. `<o-arc>` and `<o-progress>` always need the runtime.
+
+## Content Security Policy
+
+Orbit runs under a strict policy with no exception for it. It adds no inline `<style>` or `<script>` and builds its SVG without HTML strings, so `style-src 'self'` and `require-trusted-types-for 'script'` are enough. A policy without `'unsafe-inline'` also blocks `style="…"` attributes in your own markup: move properties such as `--o-size-ratio` to a class.
 
 ## Next
 
@@ -1423,6 +1430,7 @@ For a CDN, replace both 2.x URLs. These two files pin the same release. If you h
 - **CSS variables.** Orbit now writes [`--o-index`, `--o-count` and `--o-fraction`](https://zumerlab.com/orbit/reference/orbit.html#index) on each mark. Rename any app variables that share these names. For example, change `--o-index` to `--app-index` wherever you set or read it.
 - **Classes.** `.auto-fit` on a ring fits labels. In a `.depth` system, `.sphere` and `.helix` arrange satellites in 3D. Rename those classes if you use them for a different purpose.
 - **Attributes.** Reserve `o-*` for Orbit controls and layouts. If you use `data-orbit-copy` in your HTML, rename it before loading 3.x. Orbit treats those elements as generated copies and removes them when it cannot find the original.
+- **Corrections you made by hand.** Arcs follow `.ccw`, `quarter-inner-orbit` and `quarter-outer-orbit` move a band the way they move a satellite, and with `core-N` a band is one lane thick. A system inside a satellite starts from the defaults for direction, alignment, depth and tilt too. The `hidden` attribute hides an Orbit element and gives its slot to the others. If a layout worked around any of these, for example with a shifted `--o-from` under a counterclockwise arc, remove the workaround.
 - **Upgrading from 2.0 or 2.1?** If a hover or focus rule changes the geometry of an SVG arc, call [`Orbit.refresh(element)`](https://zumerlab.com/orbit/craft/runtime.html) when that state changes. Color changes work through CSS alone.
 
 ### TypeScript mocks
@@ -1947,7 +1955,7 @@ Systems with a fixed px reach can still scale with their container through `Orbi
 
 ## Every system starts fresh
 
-A `.gravity-spot` resets the reach, the angles, the thickness and the spacing to their defaults. A system nested in a satellite does not inherit any of them from the one around it.
+A `.gravity-spot` resets the reach, the angles, the direction, the thickness, the spacing, the lane alignment, the depth and the tilt to their defaults. A system nested in a satellite does not inherit any of them from the one around it.
 
 A satellite is a universe too: a `.gravity-spot` inside one reaches the satellite's edge, so its `orbit-12` is the satellite's outline. Here the outer system makes its planets five lanes thick, and each planet holds a system of its own whose moons start again from one lane and set their own size.
 
@@ -2286,9 +2294,11 @@ A ring spreads its elements evenly. Five satellites on a full ring sit 72° apar
 - `--o-range` is how much of the circle the ring uses (`360deg` by default). `.range-0` to `.range-360` set it in whole degrees.
 - `--o-from` is where the range starts, clockwise from the top. `.from-0` to `.from-360` set it.
 - `.fit-range` puts the first and last element on the two ends of a partial range, instead of leaving one step free at the end.
-- `.ccw` goes counterclockwise.
+- `.ccw` goes counterclockwise. Satellites, vectors, sides and arcs follow it, and so do the values of stacked arcs.
 
 All of them cascade, so you can set them on the `.gravity-spot` for every ring at once. To place one element at an exact angle, use `.angle-N` on it; see [Satellites](https://zumerlab.com/orbit/reference/satellite.html#angle).
+
+An element with the `hidden` attribute is not shown and takes no slot, so the others share the ring. `visibility: hidden` hides it and keeps its place.
 
 ```html
 <main class="stage">
@@ -2325,12 +2335,11 @@ const ring = document.getElementById('ring'), band = document.getElementById('ba
 ring.innerHTML = [1, 2, 3, 4, 5].map(n => `<div class="satellite"><div class="capsule">${n}</div></div>`).join('');
 const $ = id => document.getElementById(id);
 const set = () => {
-  const range = Number($('range').value), from = Number($('from').value), ccw = $('ccw').checked;
+  const angles = `range-${$('range').value} from-${$('from').value}` + ($('ccw').checked ? ' ccw' : '');
   // The ring: what you would write in your markup.
-  ring.className = `orbit-9 range-${range} from-${from}` + ($('fit').checked ? ' fit-range' : '') + (ccw ? ' ccw' : '');
-  // The band always runs clockwise, so a ccw range starts `range` degrees earlier.
-  band.style.setProperty('--o-range', range + 'deg');
-  band.style.setProperty('--o-from', (ccw ? from - range : from) + 'deg');
+  ring.className = 'orbit-9 ' + angles + ($('fit').checked ? ' fit-range' : '');
+  // The band takes the same range, start and direction.
+  band.className = 'orbit-9 band ' + angles;
   $('classes').textContent = ring.className;
 };
 document.querySelectorAll('input').forEach(input => input.addEventListener('input', set));
@@ -2391,7 +2400,7 @@ Repetition works on `.vector`, `.satellite`, `.side` and `<o-arc>` directly insi
 
 For [eight equal segments](https://zumerlab.com/orbit/reference/arc.html), put `<o-arc o-repeat="8"></o-arc>` on its own ring. Omit `value` and `start`. Repeating the same `start` puts every copy at the same angle.
 
-Copies are real DOM nodes. Orbit copies the markup at creation time, omits IDs and keeps existing copies when the count changes. Use classes to style the group and listen for events on the ring. If a framework owns each item’s state, render its list directly. To work with the copies before insertion, call [`Orbit.repeat(fragment)`](https://zumerlab.com/orbit/craft/runtime.html).
+Copies are real DOM nodes. Orbit copies the markup at creation time, omits IDs and keeps existing copies when the count changes. An ID that the copy refers to itself, like an input named by its `<label for>`, gets a number in each copy (`name-1`, `name-2`) and the reference follows it. Use classes to style the group and listen for events on the ring. If a framework owns each item’s state, render its list directly. To work with the copies before insertion, call [`Orbit.repeat(fragment)`](https://zumerlab.com/orbit/craft/runtime.html).
 
 ### Style by position
 
@@ -2597,7 +2606,8 @@ Rings stack in document order: a later ring paints over an earlier one. To stack
 | `--o-range`, `.range-N` | `360deg` | How much of the circle the ring uses. |
 | `--o-from`, `.from-N` | `0deg` | Where the range starts, clockwise from the top. |
 | `.fit-range` | | First and last element on the two ends of the range. |
-| `.ccw` | | Counterclockwise. |
+| `.ccw` | | Counterclockwise, for satellites, vectors, sides and arcs. |
+| `hidden` | | On an element of the ring: not shown, and its slot goes to the others. |
 | `.shrink-5` … `.shrink-100` | | Moves the ring toward the previous lane, by that percentage of a lane. |
 | `--o-ellipse-x` / `--o-ellipse-y` | `1` | Stretch the ring into an ellipse. |
 | `.gooey-fx`, `-medium`, `-max` | | Blends touching elements together. |
@@ -3589,7 +3599,7 @@ gap.addEventListener('input', () => {
 
 Outer ring, clockwise from the top: `outer-orbit`, `quarter-outer-orbit`, default, `quarter-inner-orbit`, `inner-orbit`. Inner ring: `--o-gap`.
 
-Arcs follow the ring's `--o-range`, `--o-from` and `.ccw` (see [Orbits](https://zumerlab.com/orbit/reference/orbit.html#angles)). `.angle-N` on an arc starts it at that angle instead of its turn on the ring.
+Arcs follow the ring's `--o-range`, `--o-from` and `.ccw` (see [Orbits](https://zumerlab.com/orbit/reference/orbit.html#angles)). On a `.ccw` ring the slots, the values and `start` count counterclockwise from the start of the range, while each band, its ending and its text still run clockwise. `.angle-N` on an arc starts it at that angle instead of its turn on the ring, clockwise from the top on any ring.
 
 ## Curved text
 
@@ -4501,6 +4511,8 @@ For a [single scene](https://zumerlab.com/orbit/craft/depth.html#spatial), try `
 
 Use `o-bind="target-id:o-attribute"` on a button, input or select. Supply an ID in the same document or shadow root. The target holds the current value. A button writes its `value` on click and shows its selection with `aria-pressed`. Inside a form use `type="button"`. A checked radio, select or slider writes its value as it changes. Use a checkbox to toggle a boolean attribute such as `o-paused`. Each binding addresses one Orbit attribute. No script expressions are evaluated.
 
+A text or number field can be bound too. While someone types in it Orbit leaves the field alone, sends each complete number and shows the target's value again when the field loses focus.
+
 If the button’s `value` changes, Orbit updates its pressed state. Removing the binding or its target restores the button’s original `aria-pressed` value, if any.
 
 ## Fit labels to a ring
@@ -4706,7 +4718,7 @@ Raise repulsion to spread the particles. Increase gravity to draw them toward th
 | Satellite | `o-attract="alpha"` | Connect this satellite to a sibling with `id="alpha"` by a spring. Both ends can move. A missing target leaves it free. |
 | Satellite | `o-pin="-.5 0"` | Fix a point half a radius left of center. Coordinates are in ring radii, positive right and down. Use `o-pin="0 0"` for the center, or an empty `o-pin` to fix the starting position. |
 
-Each field starts from a deterministic spiral and settles in at most 144 steps. The solver uses the satellite boxes for collisions, so size them to fit their labels. Pinned or crowded discs can overlap. Reduced motion applies the final positions immediately. Each field supports up to 128 satellites. Larger groups use radial positions.
+Each field starts from a deterministic spiral and settles in at most 144 steps. The solver uses the satellite boxes for collisions, so size them to fit their labels. Pinned or crowded discs can overlap. Reduced motion applies the final positions immediately. Each field supports up to 128 satellites. Larger groups use radial positions. `.at-center`, `.at-value` and hidden satellites stay out of the field.
 
 ## Synchronize moving rings
 
@@ -4807,7 +4819,7 @@ For a clockwise follower, `angle = driver angle × ratio + phase`. A countercloc
 
 The clock starts when Orbit lays out the ring. It measures elapsed time, independent of the local time of day. Hidden documents and the system preference for reduced motion pause the clock. To show a still view, set a phase on each driver. A missing driver, a circular chain or an invalid period leaves the ring at its phase and produces a console warning.
 
-Orbit turns the ring and all its contents with the CSS `rotate` property. To keep a label upright, use `rotate: calc(-1 * var(--o-time-angle))` on the label inside a capsule. Remove both `o-period` and `o-sync` to release the ring. The frame loop stops when no drivers are moving.
+Orbit turns the ring and all its contents with the CSS `rotate` property. A tilted ring under `.depth` turns in its own plane, and its `.orbit-billboard` and `.orbit-lit` satellites keep facing the viewer. To keep a label upright on a flat ring, use `rotate: calc(-1 * var(--o-time-angle))` on the label inside a capsule. Remove both `o-period` and `o-sync` to release the ring. The frame loop stops when no drivers are moving.
 
 ### Scrub a CSS animation
 
@@ -5141,9 +5153,9 @@ Pause the relay and drag Phase. The small moon travels with the relay while the 
 
 - `o-center="relay"` on a `.gravity-spot` moves the entire system to the rendered center of the target. Point it at another spot to share an origin or at a moving satellite to follow it. Orbit uses the CSS `translate` property on the spot.
 - `o-aim="relay"` on a `.satellite` or `.vector` overrides the angle on a circular or elliptical ring. The mark keeps its radius and its place in the count. The bearing is measured in the ring’s plane.
-- `o-link="relay receiver"` on an empty element draws a straight line between two rendered centers. Put the element in a positioned wrapper around both systems. Style the line with `background`, `height` and `box-shadow`. Place it before the systems to paint it underneath.
+- `o-link="relay receiver"` on an empty element draws a straight line between two rendered centers. Put the element in a positioned wrapper around both systems. Style the line with `background`, `height` and `box-shadow`. Place it before the systems to paint it underneath. Inside an `o-layout="orbit"` container the line takes no place among the items.
 
-Use unique IDs, with or without a leading `#`, in the same document or shadow root. Keep references one-way. Missing targets or circular references leave the spot or mark in its original position and the line at zero width. Orbit updates the geometry on motion, scroll and resize. If another part of your page shifts a target without resizing it, call `Orbit.refresh()`.
+Use unique IDs, with or without a leading `#`, in the same document or shadow root. Keep references one-way. Missing targets or circular references leave the spot or mark in its original position and the line at zero width. Orbit updates the geometry on motion, scroll and resize. It follows CSS transitions and animations frame by frame, and an animation started with `element.animate()` within a fifth of a second; call `Orbit.refresh()` right after `animate()` to follow it from the first frame. If another part of your page shifts a target without resizing it, call `Orbit.refresh()`.
 
 ### Follow the middle of an arc
 
@@ -6071,7 +6083,9 @@ The `.bigbang` is square and as wide as its parent, and a parent with a height k
 
 ## What the runtime watches
 
-Orbit watches the page for added, removed and reordered elements, for `class` changes, for inline `--o-*` and font properties, for the attributes of `<o-arc>` and `<o-progress>`, and for containers that change size. It batches what it sees into the next animation frame. That is why a framework can re-render a layout, or you can change `value` on an `<o-progress>`, and the drawing follows with no extra call.
+Orbit watches the page for added, removed and reordered elements, for `class` changes, for inline `--o-*` and font properties, for the attributes of `<o-arc>` and `<o-progress>`, for stylesheets that are added, removed or switched with `media` or `disabled`, and for containers that change size. It batches what it sees into the next animation frame. That is why a framework can re-render a layout, or you can change `value` on an `<o-progress>`, and the drawing follows with no extra call.
+
+A change redraws what it can reach: the ring, container or arc that holds the changed element, and the ones inside it. A class on one ring redraws that ring, and a class on `<body>` redraws every layout on the page. A new ring, arc or control draws only itself. On a page with no Orbit element yet, Orbit only waits for the first one.
 
 Orbit also watches `o-repeat` and `o-weight`. Changing a repeat count adds or removes copies. Changing a weight adjusts the share of space after a satellite or vector.
 
@@ -6087,7 +6101,7 @@ fragment.querySelectorAll('.vector').forEach((tick, i) => {
 document.querySelector('.gravity-spot').append(fragment);
 ```
 
-Everything else leaves the drawing alone: another attribute, an inline property Orbit does not read (a `transform`, a custom property of yours), and the pointer or the focus moving over a ring. So hover and focus styles are plain CSS, `o-arc:hover { --o-fill: … }`, and cost no redraw. When a hover, a `data-` attribute or a custom property of yours should change the geometry (`--o-range`, `--o-size-ratio`, `--o-stroke-width`), use a class, or call `Orbit.refresh()` with the element.
+Everything else leaves the drawing alone: another attribute, an inline property Orbit does not read (a `transform`, a custom property of yours), a camera that turns, and the pointer or the focus moving over a ring. So hover and focus styles are plain CSS, `o-arc:hover { --o-fill: … }`, and cost no redraw. When a hover, a `data-` attribute or a custom property of yours should change the geometry (`--o-range`, `--o-size-ratio`, `--o-stroke-width`), use a class, or call `Orbit.refresh()` with the element.
 
 ## Pointer positions and turns
 
@@ -6161,7 +6175,7 @@ Use a ring or another element that positions its absolutely positioned children.
 
 `Orbit.ready()` returns a promise that resolves when every pending layout is drawn. Pass an element, a document or a shadow root to wait only for that part. Use it in tests, or before you measure something.
 
-Each `<o-arc>` and `<o-progress>` also fires an `o-rendered` event after it redraws. It bubbles and crosses shadow roots, so one listener on a container hears all of its arcs.
+Each `<o-arc>` and `<o-progress>` also fires an `o-rendered` event after it redraws: once when it first appears, then once for each change that reaches it. It bubbles and crosses shadow roots, so one listener on a container hears all of its arcs.
 
 ```html
 <div class="bigbang">
@@ -6217,7 +6231,7 @@ Orbit.ready().then(() => console.log('ready'));
 
 ## Updating by hand
 
-Two kinds of change are invisible to the runtime: rules you edit through CSSOM, and CSS that depends on something outside the layout, like a class on `<html>` or a checkbox elsewhere on the page. After one of those, call `Orbit.refresh()` with the part that changed. Without an argument it refreshes the whole document.
+Two kinds of change are invisible to the runtime: rules you edit through CSSOM, and CSS that reaches a layout from somewhere other than its ancestors, like a `:hover` rule, a class on a sibling (`.open ~ .bigbang`) or a checkbox elsewhere on the page. After one of those, call `Orbit.refresh()` with the part that changed. It draws what holds that element and what is inside it before it returns, together with any change made just before the call. Without an argument it refreshes the whole document.
 
 ```js
 sheet.cssRules[0].style.setProperty('--o-range', '180deg');
@@ -6236,7 +6250,7 @@ const stopResizing = Orbit.resize('.wrapper');
 stopResizing();
 ```
 
-It takes a selector or an element and returns a function that stops watching. Calling it again on the same container replaces the previous watcher. It leaves systems without a fixed reach alone, and if it finds none the console says `[orbit] Orbit.resize() has nothing to do here`.
+It takes a selector or an element and returns a function that stops watching. Calling it again on the same container replaces the previous watcher. The systems are drawn again only when the width changes their scale. It leaves systems without a fixed reach alone, and if it finds none the console says `[orbit] Orbit.resize() has nothing to do here`.
 
 Here the same layout has `--o-force: 300px` and `Orbit.resize('.wrapper')`. At 280px wide the reach is 168px (300 × 280 / 500). Drag the corner: only the width counts.
 

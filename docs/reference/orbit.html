@@ -191,9 +191,10 @@ shrink.addEventListener('input', () => {
 <li><code>--o-range</code> is how much of the circle the ring uses (<code>360deg</code> by default). <code>.range-0</code> to <code>.range-360</code> set it in whole degrees.</li>
 <li><code>--o-from</code> is where the range starts, clockwise from the top. <code>.from-0</code> to <code>.from-360</code> set it.</li>
 <li><code>.fit-range</code> puts the first and last element on the two ends of a partial range, instead of leaving one step free at the end.</li>
-<li><code>.ccw</code> goes counterclockwise.</li>
+<li><code>.ccw</code> goes counterclockwise. Satellites, vectors, sides and arcs follow it, and so do the values of stacked arcs.</li>
 </ul>
 <p>All of them cascade, so you can set them on the <code>.gravity-spot</code> for every ring at once. To place one element at an exact angle, use <code>.angle-N</code> on it; see <a href="satellite.html#angle">Satellites</a>.</p>
+<p>An element with the <code>hidden</code> attribute is not shown and takes no slot, so the others share the ring. <code>visibility: hidden</code> hides it and keeps its place.</p>
 <figure class="example" data-height="400">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -228,12 +229,11 @@ const ring = document.getElementById('ring'), band = document.getElementById('ba
 ring.innerHTML = [1, 2, 3, 4, 5].map(n => `<div class="satellite"><div class="capsule">${n}</div></div>`).join('');
 const $ = id => document.getElementById(id);
 const set = () => {
-  const range = Number($('range').value), from = Number($('from').value), ccw = $('ccw').checked;
+  const angles = `range-${$('range').value} from-${$('from').value}` + ($('ccw').checked ? ' ccw' : '');
   // The ring: what you would write in your markup.
-  ring.className = `orbit-9 range-${range} from-${from}` + ($('fit').checked ? ' fit-range' : '') + (ccw ? ' ccw' : '');
-  // The band always runs clockwise, so a ccw range starts `range` degrees earlier.
-  band.style.setProperty('--o-range', range + 'deg');
-  band.style.setProperty('--o-from', (ccw ? from - range : from) + 'deg');
+  ring.className = 'orbit-9 ' + angles + ($('fit').checked ? ' fit-range' : '');
+  // The band takes the same range, start and direction.
+  band.className = 'orbit-9 band ' + angles;
   $('classes').textContent = ring.className;
 };
 document.querySelectorAll('input').forEach(input => input.addEventListener('input', set));
@@ -288,7 +288,7 @@ Orbit.ready().then(() => {
 </figure>
 <p>Repetition works on <code>.vector</code>, <code>.satellite</code>, <code>.side</code> and <code>&lt;o-arc&gt;</code> directly inside a ring. Use an integer from 1 to 10,000. For nested repeats the counts along a branch can multiply to at most 10,000. Invalid counts leave one original and log a warning.</p>
 <p>For <a href="arc.html">eight equal segments</a>, put <code>&lt;o-arc o-repeat="8"&gt;&lt;/o-arc&gt;</code> on its own ring. Omit <code>value</code> and <code>start</code>. Repeating the same <code>start</code> puts every copy at the same angle.</p>
-<p>Copies are real DOM nodes. Orbit copies the markup at creation time, omits IDs and keeps existing copies when the count changes. Use classes to style the group and listen for events on the ring. If a framework owns each item’s state, render its list directly. To work with the copies before insertion, call <a href="../craft/runtime.html"><code>Orbit.repeat(fragment)</code></a>.</p>
+<p>Copies are real DOM nodes. Orbit copies the markup at creation time, omits IDs and keeps existing copies when the count changes. An ID that the copy refers to itself, like an input named by its <code>&lt;label for&gt;</code>, gets a number in each copy (<code>name-1</code>, <code>name-2</code>) and the reference follows it. Use classes to style the group and listen for events on the ring. If a framework owns each item’s state, render its list directly. To work with the copies before insertion, call <a href="../craft/runtime.html"><code>Orbit.repeat(fragment)</code></a>.</p>
 
 <h3 id="index">Style by position</h3>
 <p>The runtime sets three numeric CSS properties on <em>every</em> mark, including those you write by hand. Indices follow document order within each kind on a ring. Satellites, vectors, sides, arcs, arcs with <code>start</code>, and progress bands each have their own count.</p>
@@ -483,7 +483,8 @@ document.getElementById('gooey').addEventListener('change', (event) => ring.clas
 <tr><td><code>--o-range</code>, <code>.range-N</code></td><td><code>360deg</code></td><td>How much of the circle the ring uses.</td></tr>
 <tr><td><code>--o-from</code>, <code>.from-N</code></td><td><code>0deg</code></td><td>Where the range starts, clockwise from the top.</td></tr>
 <tr><td><code>.fit-range</code></td><td></td><td>First and last element on the two ends of the range.</td></tr>
-<tr><td><code>.ccw</code></td><td></td><td>Counterclockwise.</td></tr>
+<tr><td><code>.ccw</code></td><td></td><td>Counterclockwise, for satellites, vectors, sides and arcs.</td></tr>
+<tr><td><code>hidden</code></td><td></td><td>On an element of the ring: not shown, and its slot goes to the others.</td></tr>
 <tr><td><code>.shrink-5</code> … <code>.shrink-100</code></td><td></td><td>Moves the ring toward the previous lane, by that percentage of a lane.</td></tr>
 <tr><td><code>--o-ellipse-x</code> / <code>--o-ellipse-y</code></td><td><code>1</code></td><td>Stretch the ring into an ellipse.</td></tr>
 <tr><td><code>.gooey-fx</code>, <code>-medium</code>, <code>-max</code></td><td></td><td>Blends touching elements together.</td></tr>
