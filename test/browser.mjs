@@ -506,8 +506,11 @@ for (const name of browsers) {
     const measured = () => page.locator('#measured').evaluate(el => el.shadowRoot.querySelector('#orbitShape').getTotalLength());
     const half = await measured();
     assert(half > 100, 'two arcs share the ring');
-    await page.evaluate(() => document.documentElement.replaceChildren(document.head, document.body));
-    assert.equal(await page.locator('html > [data-orbit-measure]').count(), 0, 'the measuring node is gone');
+    // Count in the same task: the next drawing puts the node back.
+    assert.equal(await page.evaluate(() => {
+      document.documentElement.replaceChildren(document.head, document.body);
+      return document.querySelectorAll('html > [data-orbit-measure]').length;
+    }), 0, 'the measuring node is gone');
     await page.locator('#ring').evaluate(el => el.append(document.createElement('o-arc'), document.createElement('o-arc')));
     await settle();
     const quarter = await measured();
