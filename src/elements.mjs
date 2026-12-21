@@ -115,10 +115,10 @@ export function vscodeHtmlData() {
       { name: 'o-transition', description: 'Animate changes in satellite position. Use a CSS duration such as 300ms or 1s. Default 500ms when present.' },
       { name: 'o-fit-gap', description: 'Minimum space in CSS pixels between items on a fit ring. Defaults to --o-fit-gap or 8px.' },
       { name: 'o-position', description: 'Cartesian x y or x y z in scene radii, positive right, down and toward the viewer.' },
-      { name: 'o-reset', description: 'On a button, restore the camera with this ID or rewind a timed lane without a camera.' },
+      { name: 'o-reset', description: 'On a button, restore the camera with this ID. On a timed lane without a camera, go back to its start: the angle of its o-phase, or the o-progress it was written with.' },
       { name: 'o-toggle', description: 'On a button, toggle a boolean Orbit attribute, for example fleet:o-paused.' },
       { name: 'o-progress', description: 'Seek a timed lane from 0 to 1. Exposes progress without rotating the lane.' },
-      { name: 'o-bind', description: 'Connect an input, select or button to an Orbit attribute. Use id:o-attribute, for example dial:o-layout.' },
+      { name: 'o-bind', description: 'Connect an input, select or button to its target. Use id:name, where the name is an o-* attribute (dial:o-layout), a --o-* property (gauge:--o-progress), or the value or max of an o-arc or o-progress (meter:value).' },
 
       { name: 'o-turns', description: 'Number of turns of a spiral or logarithmic layout, from 0 to 100. Default 2.' },
       { name: 'o-path-ratio', description: 'Starting radius of a spiral or logarithmic layout, or tube radius of a torus, as a fraction of the ring radius.' },

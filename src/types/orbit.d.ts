@@ -49,7 +49,11 @@ export interface OrbitArcAttributes {
   'hit-width'?: Numeric;
 }
 
-/** Attributes of `<o-progress>`. */
+/**
+ * Attributes of `<o-progress>`. Directly in a ring it is the band of that ring. Anywhere else
+ * it is a gauge in a box of its own, 5em wide unless you size it, with its content as the label.
+ * With `aria-label`, `aria-labelledby` or `title` it is a progress bar to screen readers.
+ */
 export interface OrbitProgressAttributes {
   /** Progress relative to `max`. `--o-progress` overrides it. */
   value?: Numeric;
