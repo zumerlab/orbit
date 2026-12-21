@@ -40,8 +40,10 @@ function describe(element) {
 function diagnose(ring) {
   if (ring.hasAttribute('data-orbit-scene')) return false;
   const spot = ring.parentElement;
-  // A spot at the top of a shadow root sits in its host.
-  const universe = composedClosest(spot.parentElement || spot.getRootNode().host, '.bigbang, .satellite');
+  // One element can be both the universe and its gravity spot. A spot at the
+  // top of a shadow root sits in its host.
+  const universe = spot.classList.contains('bigbang') ? spot
+    : composedClosest(spot.parentElement || spot.getRootNode().host, '.bigbang, .satellite');
   if (!universe) {
     warnOnce(spot, 'universe', 'A .gravity-spot is not inside a .bigbang, so it measures the viewport. ' +
       'Wrap it: <div class="bigbang"><div class="gravity-spot">…</div></div>.');
