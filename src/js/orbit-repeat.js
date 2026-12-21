@@ -119,8 +119,11 @@ function appendCopies(source, after, count) {
   after.after(fragment);
 }
 
-/** Expand before layout, or on a detached fragment before it is inserted. */
-export function expandRepeats(root = globalThis.document) {
+/**
+ * Expand before layout, or on a detached fragment before it is inserted.
+ * The scheduler passes a set, to learn which parents gained or lost a copy.
+ */
+export function expandRepeats(root = globalThis.document, changed) {
   if (!root) return;
   // Owners survive repeated bundle loads. A deep clone of an expanded tree
   // has no owner links, so discard its stale copies and recreate them below.
@@ -128,6 +131,7 @@ export function expandRepeats(root = globalThis.document) {
   for (const copy of root.querySelectorAll(`[${COPY}]`)) {
     const owner = copy[OWNER];
     if (!owner?.hasAttribute('o-repeat') || owner.parentNode !== copy.parentNode) {
+      changed?.add(copy.parentNode);
       copy.remove();
       continue;
     }
@@ -143,13 +147,20 @@ export function expandRepeats(root = globalThis.document) {
     // Keep the actual nodes, including custom styling, focus and listeners.
     for (const copy of groups.get(source) || []) {
       if (!needed) {
+        changed?.add(copy.parentNode);
         copy.remove();
         continue;
       }
-      if (last.nextElementSibling !== copy) last.after(copy);
+      if (last.nextElementSibling !== copy) {
+        changed?.add(source.parentNode);
+        last.after(copy);
+      }
       last = copy;
       needed--;
     }
-    if (needed) appendCopies(source, last, needed);
+    if (needed) {
+      changed?.add(source.parentNode);
+      appendCopies(source, last, needed);
+    }
   }
 }

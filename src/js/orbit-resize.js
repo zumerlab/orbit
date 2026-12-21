@@ -15,7 +15,7 @@ const Orbit = {
   camera,
   angleDelta,
   lerpAngle,
-  repeat,
+  repeat: root => repeat(root),
   refresh: refreshLayout,
 
   /** A promise that resolves when pending layouts are drawn. */
@@ -38,18 +38,21 @@ const Orbit = {
     const view = parent.ownerDocument.defaultView;
     const applyRatio = width => {
       if (!(width > 0)) return;
-      let fixed = 0;
+      let fixed = 0, scaled = false;
       for (const element of parent.querySelectorAll('.gravity-spot')) {
         if (!FIXED.test(view.getComputedStyle(element).getPropertyValue('--o-force').trim())) continue;
         fixed++;
         const ratio = String(width / 500);
-        if (element.style.getPropertyValue('--o-force-ratio') !== ratio) element.style.setProperty('--o-force-ratio', ratio);
+        if (element.style.getPropertyValue('--o-force-ratio') === ratio) continue;
+        element.style.setProperty('--o-force-ratio', ratio);
+        scaled = true;
       }
       if (!fixed) {
         warnOnce(parent, 'resize', 'Orbit.resize() has nothing to do here: every .bigbang already scales with its container. ' +
           'It only scales systems that set a fixed px --o-force.');
       }
-      refreshLayout(parent);
+      // Draw at the new size in this frame, and only what is inside.
+      if (scaled) refreshLayout(parent);
     };
     const observer = new view.ResizeObserver(entries => {
       for (const entry of entries) applyRatio(entry.contentRect.width);

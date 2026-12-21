@@ -315,6 +315,7 @@ function pruneDisconnected(registry) {
 }
 
 function invalidateDescendants(state, target = state.scope) {
+  if (state.registry.states.size < 2) return;
   for (const other of state.registry.states) {
     if (other !== state && other.scope.host && composedContains(target, other.scope.host)) {
       other.all = true;
@@ -329,16 +330,59 @@ function hasLayoutStructure(node) {
   return !!node.querySelector(STRUCTURE);
 }
 
-function hasStylesheet(node) {
-  return node.nodeType === 1 && (node.matches('style, link[rel~="stylesheet"]') ||
-    !!node.querySelector('style, link[rel~="stylesheet"]'));
+// Most nodes a page adds or removes hold no part of a layout and no
+// stylesheet. One test tells, before the exact ones.
+const NOTABLE = STRUCTURE + ', [class*="orbit-"], style, link';
+
+function notable(nodes, found) {
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    if (node.nodeType === 1 && (node.matches(NOTABLE) || node.querySelector(NOTABLE))) found.push(node);
+  }
+  return found;
 }
+
+/** Only the nodes Orbit measures with came or went. */
+function measuring({ addedNodes, removedNodes }) {
+  for (let i = 0; i < addedNodes.length; i++) if (!addedNodes[i].hasAttribute?.('data-orbit-measure')) return false;
+  for (let i = 0; i < removedNodes.length; i++) if (!removedNodes[i].hasAttribute?.('data-orbit-measure')) return false;
+  return true;
+}
+
+/** An element with an ID came or went: a control or a line may point at it. */
+function namesTarget({ addedNodes, removedNodes }) {
+  for (const nodes of [addedNodes, removedNodes]) {
+    for (let i = 0; i < nodes.length; i++) if (nodes[i].id || nodes[i].querySelector?.('[id]')) return true;
+  }
+  return false;
+}
+
+function hasStylesheet(node) {
+  return node.nodeType === 1 && (node.matches('style, link[rel~="stylesheet" i]') ||
+    !!node.querySelector('style, link[rel~="stylesheet" i]'));
+}
+
+/** A change to the rules of the page: a stylesheet added, removed, rewritten or switched. */
+function stylesheetChanged(record, target, nodes) {
+  if (target.localName === 'style') return true;
+  if (nodes) return nodes.some(hasStylesheet);
+  return target.localName === 'link' && (record.attributeName === 'rel' || target.matches('[rel~="stylesheet" i]'));
+}
+
+// A class is part of the structure when it makes a system or a lane.
+const STRUCTURAL = /(?:^|\s)(?:gravity-spot|orbit(?:-\d+)?)(?!\S)/;
+const structure = classes => classes.split(/\s+/).filter(token => STRUCTURAL.test(token)).sort().join(' ');
 
 // Inherited direction and writing mode can swap logical padding or margins
 // without resizing a border box. Arc text also depends on the font.
 // Moving the camera changes only the projection. Keep drag events out of
 // discovery, slot numbering and SVG redraws, including in shadow trees.
+const CAMERA = ['o-yaw', 'o-pitch', 'o-zoom', 'o-perspective'];
 const READ_INLINE = /^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective)$)|font|letter-spacing|word-spacing|direction$|writing-mode$)/;
+// Most inline styles on a page have none of these. Tell with one test.
+const MAY_READ = /--o-(?!layout-)|font|letter-spacing|word-spacing|direction|writing-mode/;
+// What Orbit writes on an element while it moves: its clock, its lines, its camera.
+const OWN = /--o-(?:layout-[\w-]+|yaw|pitch|zoom|perspective)\s*:[^;]*;?\s*/g;
 
 function readDeclarations(text) {
   const declarations = new Map();
@@ -354,22 +398,30 @@ function readDeclarations(text) {
 /** Did an inline style change touch something the drawing reads? */
 function inlineStyleChanged(before, after) {
   if (before === after) return false;
+  if (!MAY_READ.test(before) && !MAY_READ.test(after)) return false;
   const was = readDeclarations(before), is = readDeclarations(after);
   if (was.size !== is.size) return true;
   for (const [name, value] of was) if (is.get(name) !== value) return true;
   return false;
 }
 
+const authored = text => String(text || '').replace(OWN, '').trim();
+
 // Observe selectors, repeats, weights, inline --o-* and font properties,
 // and the attributes of arcs and progress bands.
 // Anything else, like a transform or a custom property of the page written on
 // an ancestor, leaves the drawing alone.
-function attributeMatters(record, target) {
+function attributeMatters(record, target, state) {
   const name = record.attributeName;
   if (name === 'class' || name === 'id' || name === 'dir' || name.startsWith('o-') || name === 'data-depth') return true;
   if (name === 'style') {
     const after = target.getAttribute('style');
-    if (target.matches('[o-layout="orbit"], [o-layout="orbit"] > *') && record.oldValue !== after) return true;
+    if (record.oldValue === after) return false;
+    // Any declaration on an orbit container or on one of its items can move
+    // the others: a margin, a padding, a font size. What Orbit writes there
+    // itself cannot.
+    if (state.flows.size && (state.flows.has(target) || state.flows.has(target.parentElement)) &&
+        authored(record.oldValue) !== authored(after)) return true;
     return inlineStyleChanged(record.oldValue, after);
   }
   // A hidden child gives its slot to its siblings.
@@ -377,20 +429,109 @@ function attributeMatters(record, target) {
   return !!target.matches?.(VISUALS);
 }
 
+const DISCOVERED = ['o-repeat', 'o-bind', 'o-toggle', 'o-link', 'o-camera', 'o-center', 'o-aim'];
+
+/** Does a changed attribute change what there is to lay out? */
 function needsDiscovery(record, state) {
-  if (record.attributeName === 'o-layout') {
-    return !record.target.parentElement?.classList.contains('gravity-spot') || !state.rings.has(record.target);
+  const name = record.attributeName, element = record.target;
+  if (name === 'o-layout') {
+    return !element.parentElement?.classList.contains('gravity-spot') || !state.rings.has(element);
   }
-  if (record.type === 'childList') {
-    if (record.nextSibling?.hasAttribute?.('data-orbit-copy')) return true;
-    return [...record.addedNodes, ...record.removedNodes].some(hasLayoutStructure);
+  if (DISCOVERED.includes(name)) return true;
+  if (name !== 'class') return false;
+  // A state class on a ring (.is-active) redraws that ring. Only the classes
+  // that make it a ring, and those of a repeat, a camera or an aim, change
+  // what there is to lay out.
+  if (element.hasAttribute('o-repeat') || element.hasAttribute('o-camera') || element.hasAttribute('o-aim')) return true;
+  const before = record.oldValue || '', after = element.getAttribute('class') || '';
+  if (!STRUCTURAL.test(before) && !STRUCTURAL.test(after)) return false;
+  return structure(before) !== structure(after);
+}
+
+/** Mark what a change reaches: the rings, containers and arcs that hold the target, and those inside it. */
+function mark(state, target, includeDescendants = true) {
+  const { scope, doc } = state;
+  if (includeDescendants && (target === scope || target === doc.documentElement || target === doc.head)) {
+    state.all = true;
+    return;
   }
-  if (['o-repeat', 'o-bind', 'o-toggle', 'o-link', 'o-camera', 'o-center', 'o-aim'].includes(record.attributeName)) return true;
-  if (record.attributeName !== 'class') return false;
-  const element = record.target;
-  return state.rings.has(element) || element.matches('[o-repeat], [o-camera], [o-aim]') || element.classList.contains('gravity-spot') ||
-    orbitNumber(element) !== undefined ||
-    (record.oldValue || '').split(/\s+/).some(token => token === 'gravity-spot' || token === 'orbit' || /^orbit-\d+$/.test(token));
+  for (let node = target; node && node !== scope; node = node.parentNode) {
+    if (state.rings.has(node) || state.flows.has(node) || state.visuals.has(node)) state.dirty.add(node);
+  }
+  // Most elements of a page hold nothing of Orbit's.
+  if (!includeDescendants || !state.above.has(target)) return;
+  for (const known of [state.rings, state.flows, state.visuals]) {
+    for (const item of known) if (item !== target && target.contains(item)) state.dirty.add(item);
+  }
+}
+
+/**
+ * Turn what the observer saw into what to draw again. `request` asks for a
+ * frame; a batch that is already drawing passes nothing.
+ */
+function digest(state, records, request) {
+  if (records.some(record => record.type === 'childList')) pruneDisconnected(state.registry);
+  if (state.disposed) return;
+  const styled = new Set();
+  let wake = false;
+  for (const record of records) {
+    const name = record.attributeName;
+    if (name === 'style') {
+      // The first record of an element has its style before every write of
+      // this batch, so it tells the whole change. The others repeat it.
+      if (styled.has(record.target)) continue;
+      styled.add(record.target);
+    }
+    const target = record.target.nodeType === 3 ? record.target.parentElement : record.target;
+    if (!target || target.hasAttribute?.('data-orbit-measure')) continue;
+    const children = record.type === 'childList';
+    // Measuring a plane must not schedule another layout or o-rendered event.
+    if (children && measuring(record)) continue;
+    if (name === 'value' && target.matches('button[o-bind], input[o-bind]')) wake = true;
+    if (name && !attributeMatters(record, target, state)) continue;
+    // Controls and connectors can sit beside a universe. They may not
+    // contain a dirty ring themselves, but still need a scoped sync.
+    if (name === 'id' || name?.startsWith('o-')) wake = true;
+    if (children && !wake && (state.links || state.bindings?.length) && namesTarget(record)) wake = true;
+    if (name === 'o-progress') {
+      const track = state.time?.tracks.get(target);
+      if (track) {
+        track.seek = true;
+        continue;
+      }
+    }
+    // The camera reads its own attributes in the next batch. Nothing it
+    // looks at needs to be laid out or drawn again.
+    if (CAMERA.includes(name) && state.cameras?.has(target)) continue;
+    const found = children ? notable(record.removedNodes, notable(record.addedNodes, [])) : null;
+    if (stylesheetChanged(record, target, found)) {
+      state.all = true;
+      invalidateDescendants(state);
+    } else if (name) invalidateDescendants(state, target);
+    if (name) {
+      if (needsDiscovery(record, state)) state.scan = true;
+      mark(state, target);
+      continue;
+    }
+    // Added, removed or reordered nodes, or new text: whatever holds them
+    // lays out again. The rest of the page stays as it is.
+    mark(state, target, false);
+    if (!children) continue;
+    if (state.rings.has(target)) {
+      const removed = record.removedNodes;
+      for (let i = 0; i < removed.length; i++) {
+        if (removed[i].nodeType === 1 && !removed[i].parentElement?.hasAttribute('data-orbit-ring')) releaseSlot(removed[i]);
+      }
+    }
+    if (record.nextSibling?.hasAttribute?.('data-orbit-copy')) state.scan = true;
+    for (const node of found) {
+      if (!hasLayoutStructure(node)) continue;
+      state.scan = true;
+      // A subtree that moved brings its rings along, to draw where they are now.
+      if (node.isConnected) mark(state, node);
+    }
+  }
+  if (wake || state.all || state.dirty.size || state.scan) request?.();
 }
 
 function createState(scope) {
@@ -400,7 +541,8 @@ function createState(scope) {
   // Components adopted into another document bring the properties along.
   registerProperties(view);
   const state = { scope, doc, view, registry, rings: new Set(), flows: new Set(), visuals: new Set(), dirty: new Set(),
-    scan: true, all: true, frame: 0, disposed: false, listeners: [], waiters: [], fresh: new Set(), sizes: new WeakMap() };
+    scan: true, all: true, frame: 0, disposed: false, listeners: [], waiters: [], fresh: new Set(), sizes: new WeakMap(),
+    above: new Set() };
   const listen = (target, event, listener, options) => {
     target?.addEventListener(event, listener, options);
     state.listeners.push(() => target?.removeEventListener(event, listener, options));
@@ -418,53 +560,10 @@ function createState(scope) {
   state.queue = queue;
   state.flush = () => flush(state);
   state.invalidate = (target = scope, includeDescendants = true) => {
-    if (includeDescendants && (target === scope || target === doc.documentElement || target === doc.head)) state.all = true;
-    else {
-      for (const ring of state.rings) if (ring === target || ring.contains(target) || (includeDescendants && target.contains?.(ring))) state.dirty.add(ring);
-      for (const flow of state.flows) if (flow === target || flow.contains(target) || (includeDescendants && target.contains?.(flow))) state.dirty.add(flow);
-      for (const visual of state.visuals) if (visual === target || visual.contains(target) || (includeDescendants && target.contains?.(visual))) state.dirty.add(visual);
-    }
+    mark(state, target, includeDescendants);
     if (state.all || state.dirty.size || state.scan) queue();
   };
-  state.observer = new view.MutationObserver(records => {
-    if (records.some(record => record.type === 'childList')) pruneDisconnected(registry);
-    if (state.disposed) return;
-    for (const record of records) {
-      const target = record.target.nodeType === 3 ? record.target.parentElement : record.target;
-      if (!target || target.hasAttribute?.('data-orbit-measure')) continue;
-      // Measuring a plane must not schedule another layout or o-rendered event.
-      if (record.type === 'childList' && [...record.addedNodes, ...record.removedNodes]
-        .every(node => node.hasAttribute?.('data-orbit-measure'))) continue;
-      if (record.attributeName === 'value' && target.matches('button[o-bind], input[o-bind]')) queue();
-      if (record.type === 'attributes' && !attributeMatters(record, target)) continue;
-      // Controls and connectors can sit beside a universe. They may not
-      // contain a dirty ring themselves, but still need a scoped sync.
-      if (record.attributeName === 'id' || record.attributeName?.startsWith('o-')) queue();
-      if (record.type === 'childList' && (state.links || state.bindings?.length) &&
-          [...record.addedNodes, ...record.removedNodes].some(node => node.id || node.querySelector?.('[id]'))) queue();
-      if (record.attributeName === 'o-progress') {
-        const track = state.time?.tracks.get(target);
-        if (track) {
-          track.seek = true;
-          continue;
-        }
-      }
-      if (record.type === 'childList' && state.rings.has(target)) {
-        for (const node of record.removedNodes) {
-          if (node.nodeType === 1 && !node.parentElement?.hasAttribute('data-orbit-ring')) releaseSlot(node);
-        }
-      }
-      const structural = needsDiscovery(record, state);
-      if (structural) state.scan = true;
-      const stylesheetChange = record.type === 'childList' &&
-        [...record.addedNodes, ...record.removedNodes].some(hasStylesheet);
-      if (stylesheetChange || target.closest?.('head, style') || target.localName === 'link') {
-        state.all = true;
-        invalidateDescendants(state);
-      } else if (record.type === 'attributes') invalidateDescendants(state, target);
-      state.invalidate(target, record.type === 'attributes' || structural);
-    }
-  });
+  state.observer = new view.MutationObserver(records => digest(state, records, queue));
   state.observer.observe(scope, OBSERVE);
   state.resize = new view.ResizeObserver(entries => {
     for (const { target } of entries) {
@@ -516,8 +615,11 @@ function ensureState(scope) {
   return scope[STATE] || createState(scope);
 }
 
+// Find what there is to lay out. Only what is new, or has a new number, is
+// drawn again: adding one ring or one control leaves the rest of the page alone.
 function discover(state) {
-  expandRepeats(state.scope);
+  const repeated = new Set();
+  expandRepeats(state.scope, repeated);
   const nextRings = new Set();
   const automaticCounts = new Map();
   for (const ring of state.scope.querySelectorAll('.gravity-spot > *')) {
@@ -525,12 +627,14 @@ function discover(state) {
     if (number === undefined) continue;
     let automatic = automaticCounts.get(ring.parentElement) || 0;
     if (ring.classList.contains('orbit')) automaticCounts.set(ring.parentElement, ++automatic);
-    const resolved = number === null ? automatic : number;
-    ring.setAttribute('data-orbit-ring', '');
-    setLayoutProperty(ring, '--o-layout-number', resolved === 0 ? .00001 : resolved);
+    const resolved = String((number === null ? automatic : number) || .00001);
+    if (!state.rings.has(ring)) {
+      watch(state, ring);
+      state.dirty.add(ring);
+    } else if (ring.style.getPropertyValue('--o-layout-number') !== resolved) state.dirty.add(ring);
+    setAttributeIfChanged(ring, 'data-orbit-ring', '');
+    setLayoutProperty(ring, '--o-layout-number', resolved);
     nextRings.add(ring);
-    state.dirty.add(ring);
-    if (!state.rings.has(ring)) watch(state, ring);
   }
   for (const box of state.scope.querySelectorAll('[o-layout]:not(.gravity-spot > *)')) {
     if (!isScene(box)) {
@@ -543,8 +647,9 @@ function discover(state) {
       continue;
     }
     nextRings.add(box);
+    if (state.rings.has(box)) continue;
+    watch(state, box);
     state.dirty.add(box);
-    if (!state.rings.has(box)) watch(state, box);
   }
   for (const old of state.rings) if (!nextRings.has(old)) {
     state.resize.unobserve(old);
@@ -553,8 +658,9 @@ function discover(state) {
   state.rings = nextRings;
   // A semantic container owns its direct children. It has no lane number,
   // gravity spot or required child classes.
-  state.flows = new Set(state.scope.querySelectorAll('[o-layout="orbit"]:not(.gravity-spot > *)'));
-  for (const container of state.flows) state.dirty.add(container);
+  const nextFlows = new Set(state.scope.querySelectorAll('[o-layout="orbit"]:not(.gravity-spot > *)'));
+  for (const container of nextFlows) if (!state.flows.has(container)) state.dirty.add(container);
+  state.flows = nextFlows;
   const nextVisuals = new Set(state.scope.querySelectorAll(VISUALS));
   for (const old of state.visuals) if (!nextVisuals.has(old)) state.resize.unobserve(old);
   for (const visual of nextVisuals) if (!state.visuals.has(visual)) {
@@ -562,6 +668,17 @@ function discover(state) {
     state.dirty.add(visual);
   }
   state.visuals = nextVisuals;
+  // The elements that hold any of these. A change on another element can
+  // reach nothing below it.
+  const above = new Set();
+  for (const known of [state.rings, state.flows, state.visuals]) {
+    for (const item of known) {
+      for (let node = item.parentNode; node && node !== state.scope && !above.has(node); node = node.parentNode) above.add(node);
+    }
+  }
+  state.above = above;
+  // Copies were added and removed while nothing was watching.
+  for (const parent of repeated) mark(state, parent);
   state.scan = false;
 }
 
@@ -663,7 +780,10 @@ export function refreshLayout(root = globalThis.document) {
   for (const current of state.registry.states) {
     if (current !== state && (!current.scope.host || !composedContains(root, current.scope.host))) continue;
     current.scan = true;
-    current.all = true;
+    // The root's own scope draws what holds the root and what is inside it.
+    // A shadow root inside it is drawn whole.
+    if (current === state) mark(current, root);
+    else current.all = true;
     cancel(current);
     current.flush();
   }
