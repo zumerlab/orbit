@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. 
 
+#### [v3.4.0](https://github.com/zumerlab/orbit/compare/v3.3.0...v3.4.0)
+
+> 20 December 2026
+
+**Features**
+
+- compose spatial layouts and bind scene playback to native controls [`185829a`](https://github.com/zumerlab/orbit/commit/185829a980dd8afdfc4fb982f00e5944712158b3)
+
+**Docs**
+
+- simplify Swarm, Filament and molecular models with declarative scenes [`88dd37b`](https://github.com/zumerlab/orbit/commit/88dd37b59abcba465e3b2730e6cdd85e5b83ece7)
+
+**Chores**
+
+- remove the GitHub Actions test workflow [`8506c7a`](https://github.com/zumerlab/orbit/commit/8506c7a5baa8218a3ee5dad9874d8dfc679d56c7)
+
 #### [v3.3.0](https://github.com/zumerlab/orbit/compare/v3.2.0...v3.3.0)
 
 > 20 December 2026
