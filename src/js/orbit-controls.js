@@ -12,6 +12,22 @@ function binding(scope, control) {
 
 const controls = 'button[o-bind], button[o-toggle], select[o-bind], input[o-bind]';
 const pressed = new WeakMap();
+// Fields someone is typing in, with the last value each one sent. The target
+// must not write its value back over a half-typed one ("-" on the way to
+// "-45"), nor a playing lane over a cue.
+const editing = new WeakMap();
+const PICKERS = ['range', 'checkbox', 'radio', 'color', 'file', 'button', 'submit', 'reset', 'image', 'hidden'];
+
+function typed(control) {
+  return control.localName === 'input' && !PICKERS.includes(control.type);
+}
+
+function isEditing(control) {
+  if (!editing.has(control)) return false;
+  if (control.matches(':focus')) return true;
+  editing.delete(control);
+  return false;
+}
 
 function releaseButton(state, button) {
   const saved = pressed.get(button);
@@ -69,6 +85,20 @@ export function bindControls(state, listen) {
       return;
     }
     const { target, name } = ref;
+    if (typed(control)) {
+      const last = editing.get(control);
+      // A number field reports "" for text that is not a number yet, and for
+      // an empty field. Neither is a value to send.
+      const blank = control.validity?.badInput || (control.type === 'number' && !control.value.trim());
+      if (event.type === 'change') {
+        // Enter or leaving the field commits: the target is the truth again.
+        editing.delete(control);
+        state.queue();
+      } else if (control.matches(':focus')) editing.set(control, blank ? last : control.value);
+      // The same value again is not a new one: a trailing "." in a number,
+      // or the change event that follows the last keystroke.
+      if (blank || last === control.value) return;
+    }
     if (control.hasAttribute('o-toggle')) {
       const on = target.hasAttribute(name) && !/^(false|0)$/i.test(target.getAttribute(name).trim());
       const track = state.time?.tracks.get(target);
@@ -94,6 +124,10 @@ export function bindControls(state, listen) {
     }
   };
   for (const event of ['click', 'input', 'change']) listen(state.scope, event, send);
+  // Leaving a field without a change (an unfinished number) shows the target's value again.
+  listen(state.scope, 'focusout', event => {
+    if (editing.delete(event.target)) state.queue();
+  });
 }
 
 // The target remains the source of truth, even after a programmatic change.
@@ -109,7 +143,7 @@ export function syncControls(state, scan, source, ticking = false) {
       releaseButton(state, control);
       continue;
     }
-    if (control.type === 'file' || (source && ref.target !== source)) continue;
+    if (control.type === 'file' || (source && ref.target !== source) || isEditing(control)) continue;
     // Dragging and keyboard input change the projection independently of
     // its initial markup. Reflect the live value without rewriting the DOM.
     const camera = state.cameras?.get(ref.target)?.handle.state;

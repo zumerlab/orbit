@@ -108,7 +108,64 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
     assert.deepEqual(buttons, [
       ['true', 'true'], ['false', 'true'], [null, 'mixed'], ['false', 'true'], [null, 'mixed']
     ], 'pressed state follows the current value and is released when a binding disappears');
+
+    // Typing in a bound field: the target must not write over a half-typed
+    // value, and a playing lane must not write over a cue being typed.
+    const typing = await browser.newPage({ reducedMotion: 'no-preference' });
+    typing.on('pageerror', error => errors.push(error.message));
+    await typing.setContent(`<!doctype html><input id="yaw" type="number" o-bind="scene:o-yaw">
+      <input id="mirror" type="number" o-bind="scene:o-yaw">
+      <input id="cue" type="number" step="any" o-bind="lane:o-progress"><input id="scrub" type="range" o-bind="lane:o-progress">
+      <div id="scene" class="bigbang" o-camera style="width:240px"><div class="gravity-spot depth">
+        <div class="orbit-6" id="lane" o-period="20s" o-progress="0"><div class="satellite"></div></div>
+      </div></div>`);
+    await typing.addStyleTag({ content: css });
+    await typing.evaluate(() => {
+      window.ms = 0;
+      Object.defineProperty(performance, 'now', { value: () => ms });
+    });
+    await typing.addScriptTag({ content: js });
+    const frames = seconds => typing.evaluate(dt => {
+      ms += dt * 1000;
+      return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    }, seconds);
+    const field = id => typing.locator('#' + id).inputValue();
+    await typing.evaluate(() => Orbit.ready());
+    await frames(0);
+    assert.equal(await field('yaw'), '0', 'a bound field shows the camera');
+    await typing.locator('#yaw').focus();
+    await typing.locator('#yaw').evaluate(el => el.select());
+    // Let each keystroke reach the target before the clock moves on.
+    const press = async (key, seconds) => {
+      await typing.keyboard.press(key);
+      await frames(0);
+      await frames(seconds);
+    };
+    for (const key of ['Minus', '4', '5']) await press(key, .1);
+    assert.equal(await field('yaw'), '-45', 'a negative number can be typed');
+    assert.equal(await typing.locator('#scene').getAttribute('o-yaw'), '-45', 'and it reaches the target');
+    assert.equal(await field('mirror'), '-45', 'another field bound to the same target follows');
+    await typing.keyboard.press('End');
+    await press('Minus', .1);
+    assert.equal(await typing.locator('#scene').getAttribute('o-yaw'), '-45', 'text that is not a number is not sent');
+    await press('Tab', .1);
+    assert.equal(await field('yaw'), '-45', 'leaving an unfinished number shows the target again');
+
+    await typing.locator('#cue').focus();
+    await typing.locator('#cue').evaluate(el => el.select());
+    const playing = () => typing.locator('#lane').evaluate(el => Number(getComputedStyle(el).getPropertyValue('--o-time-progress')));
+    await press('0', .5);
+    await press('Period', .5);
+    assert(Math.abs(await playing() - .05) < .001, 'a keystroke that leaves the number as it was is not a new cue');
+    await press('5', .5);
+    assert.equal(await field('cue'), '0.5', 'a playing lane does not write over a cue being typed');
+    assert(Math.abs(await playing() - .525) < .001, 'the lane jumped to the cue and kept playing');
+    assert(Math.abs(Number(await field('scrub')) - 52.5) < .6, 'a range bound to the same lane still follows it');
+    await press('Tab', 1);
+    assert(Math.abs(await playing() - .575) < .001, 'leaving the field does not send the cue again');
+    assert(Math.abs(Number(await field('cue')) - .575) < .001, 'and the field follows the lane again');
+    await typing.close();
     assert.deepEqual(errors, []);
-    console.log(name + ': declarative layout changes, native controls, shared state, shadow scoping and reduced motion passed');
+    console.log(name + ': declarative layout changes, native controls, typing, shared state, shadow scoping and reduced motion passed');
   } finally { await browser.close(); }
 }
