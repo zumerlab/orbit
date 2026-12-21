@@ -84,7 +84,8 @@ export declare class OrbitProgress extends HTMLElement {
   max: number;
   /**
    * Redraw now. The runtime calls this when the progress or its layout changes.
-   * It also writes `--o-value-angle` on its ring, where a `.satellite.at-value` sits.
+   * It also writes `--o-value-angle` on its ring, where a `.satellite.at-value` sits and a
+   * `.vector.at-value` points.
    */
   update(): void;
 }
