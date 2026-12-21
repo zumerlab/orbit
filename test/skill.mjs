@@ -17,7 +17,8 @@ const blocks = lang => [...skill.matchAll(/^```(\w+)\r?\n([\s\S]*?)^```/gm)]
 const [example, ...recipes] = blocks('html')
 
 // Run the published examples offline, serving only the expected CDN assets from dist.
-const cdn = 'https://unpkg.com/@zumer/orbit@3.0.0/dist/'
+const { version } = JSON.parse(read('package.json'))
+const cdn = `https://unpkg.com/@zumer/orbit@${version}/dist/`
 for (const engine of (process.env.BROWSERS || 'chromium').split(',').map(s => s.trim())) {
   const browser = await playwright[engine].launch()
   try {

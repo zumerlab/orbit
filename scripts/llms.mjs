@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { version } from './version.mjs';
 
 const DOCS = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const SITE = 'https://zumerlab.com/orbit/';
@@ -137,8 +138,8 @@ const short = `# Orbit
 Install \`npm install @zumer/orbit@3\`, then \`import '@zumer/orbit/style'\` and \`import '@zumer/orbit'\`. For a standalone page, load matching CSS and JS:
 
 \`\`\`html
-<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.css">
-<script defer src="https://unpkg.com/@zumer/orbit@3.0.0/dist/orbit.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@${version}/dist/orbit.min.css">
+<script defer src="https://unpkg.com/@zumer/orbit@${version}/dist/orbit.min.js"></script>
 \`\`\`
 
 ## Choosing a layout

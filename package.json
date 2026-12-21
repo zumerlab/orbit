@@ -47,7 +47,7 @@
     "test:declarative": "node test/flow.mjs && node test/controls.mjs && node test/fit.mjs && node test/forces.mjs && node test/time.mjs && node test/declarative-camera.mjs && node test/paths.mjs && node test/links.mjs && node test/radial-comparison.mjs",
     "test:spatial": "node test/spatial.mjs && node test/projection.mjs && node test/camera.mjs && node test/scenes.mjs && node test/nesting.mjs",
     "test:layout": "node test/geometry.mjs && node test/repeat.mjs && node test/weights.mjs && node test/diagnostics.mjs && node test/dev.mjs",
-    "test:skill": "node scripts/llms.mjs --check && node test/skill.mjs",
+    "test:skill": "node scripts/version.mjs --check && node scripts/llms.mjs --check && node test/skill.mjs",
     "test:package": "node test/package.mjs",
     "test:browser": "node test/browser.mjs && node test/arcs.mjs && node test/resilience.mjs && node test/csp.mjs && node test/invalidation.mjs",
     "test:shadow": "node test/shadow.mjs",
@@ -56,6 +56,7 @@
     "prepack": "npm run compile",
     "bump:dry": "npx @zumerbox/bump -d",
     "bump": "npx @zumerbox/bump",
+    "version": "npm run compile && node scripts/docs-sync.mjs --orbit && node scripts/version.mjs && node scripts/llms.mjs && git add -u docs skills",
     "postversion": "npx @zumerbox/changelog",
     "release": "git commit --only -m \"Bumped version\" -- CHANGELOG.md && git push --follow-tags",
     "release:push": "npm run release"
