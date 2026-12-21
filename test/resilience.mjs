@@ -218,6 +218,76 @@ for (const name of browsers) {
       `the failure is reported like an uncaught error (${JSON.stringify(errors)})`);
     await page.close();
 
+    // A morph (htmx, Turbo, LiveView, Livewire) sets the live DOM back to the
+    // HTML of the server: every element stays, without the attributes and the
+    // inline styles Orbit wrote on it, and without the copies of a repeat.
+    // The next frame gives them all back, and nothing moves.
+    const morphed = await browser.newPage({ viewport: { width: 900, height: 1200 } });
+    morphed.on('pageerror', error => errors.push(error.message));
+    await morphed.setContent(`<!doctype html><html><head><style>${css}</style><style>body { margin: 0 }</style></head><body><div id="app">
+      <div class="bigbang" id="sky" style="width:320px;height:320px">
+        <div class="gravity-spot">
+          <div class="orbit-3" id="ring" style="border:0"><div class="satellite" id="s1"></div><div class="satellite" o-repeat="3"></div></div>
+          <div class="orbit-5" id="held" o-period="8s" o-phase="45deg" o-paused><div class="satellite" id="h1"></div></div>
+          <div class="orbit-7" id="turning" o-period="2s"><div class="satellite" id="t1"></div></div>
+          <div class="orbit-9" id="field" o-layout="force"><div class="satellite" id="f1"></div><div class="satellite" id="f2"></div><div class="satellite" id="f3"></div></div>
+          <div class="orbit-11" id="band"><o-arc id="arc1" value="30"></o-arc><o-arc id="arc2" value="20"></o-arc></div>
+          <div class="orbit-12" id="dial"><o-progress id="bar" value="40"></o-progress><div class="satellite at-value" id="knob"></div></div>
+          <span id="wire" o-link="s1 h1"></span>
+        </div>
+      </div>
+      <nav o-layout="orbit" id="menu" style="width:300px;height:300px"><button id="b1">One</button><button id="b2">Two</button><button id="b3">Three</button></nav>
+      <div o-layout="sphere" id="cloud" style="width:200px;height:200px"><i id="d1"></i><i id="d2"></i><i id="d3"></i></div>
+    </div></body></html>`);
+    await morphed.evaluate(() => {
+      // The HTML of the server: each element with the attributes it came with.
+      window.authored = new Map([...document.querySelectorAll('#app *')].map(element =>
+        [element, element.getAttributeNames().map(name => [name, element.getAttribute(name)])]));
+      window.morph = () => {
+        for (const element of [...document.querySelectorAll('#app *')]) {
+          const attributes = authored.get(element);
+          if (!attributes) { element.remove(); continue; }
+          for (const name of element.getAttributeNames()) if (!attributes.some(([own]) => own === name)) element.removeAttribute(name);
+          for (const [name, value] of attributes) if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+        }
+      };
+      const place = element => {
+        const box = element.getBoundingClientRect();
+        return `${Math.round(box.left + box.width / 2)},${Math.round(box.top + box.height / 2)}`;
+      };
+      // Where everything is, but the lane that is turning.
+      window.places = () => Object.fromEntries([...document.querySelectorAll('#app .satellite, #app button, #app i, #app o-arc, #wire')]
+        .filter(element => element.id !== 't1').map((element, index) => [element.id || 'copy' + index, place(element) +
+          (element.localName === 'o-arc' ? ' ' + getComputedStyle(element).rotate : '') + (element.id === 'wire' ? ' ' + Math.round(element.getBoundingClientRect().width) : '')]));
+      window.marks = () => [ring, held, turning, field, band, dial].every(lane => lane.hasAttribute('data-orbit-ring') && lane.style.getPropertyValue('--o-layout-number')) &&
+        menu.hasAttribute('data-orbit-flow') && cloud.hasAttribute('data-orbit-scene');
+      window.turn = () => place(t1);
+    });
+    await morphed.addScriptTag({ content: js });
+    // The force layout comes to rest before the places are compared.
+    await morphed.evaluate(() => Orbit.ready());
+    await morphed.waitForTimeout(1500);
+    const before = await morphed.evaluate(() => ({ places: places(), marks: marks(), copies: document.querySelectorAll('#ring > .satellite').length }));
+    assert.equal(before.marks, true);
+    assert.equal(before.copies, 4, 'one satellite and three of a repeat');
+    const after = await morphed.evaluate(async () => {
+      morph();
+      const bare = { marks: marks(), copies: document.querySelectorAll('#ring > .satellite').length, style: held.getAttribute('style') };
+      await Orbit.ready();
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await Orbit.ready();
+      const from = turn();
+      await new Promise(resolve => setTimeout(resolve, 300));
+      return { bare, places: places(), marks: marks(), copies: document.querySelectorAll('#ring > .satellite').length, moved: turn() !== from };
+    });
+    assert.deepEqual(after.bare, { marks: false, copies: 2, style: null }, 'the morph takes away what Orbit wrote');
+    assert.equal(after.marks, true, 'rings, the container and the scene are marked again');
+    assert.equal(after.copies, 4, 'the repeat has its copies again');
+    assert.deepEqual(after.places, before.places, 'everything is where it was: slots, the paused clock, forces, arcs, the knob, the line, items and points');
+    assert.equal(after.moved, true, 'the lane that was turning still turns');
+    assert.deepEqual(errors.filter(message => !message.includes('This arc cannot draw')), []);
+    await morphed.close();
+
     // Without the runtime the stylesheet counts the children that show.
     const still = await browser.newPage({ viewport: { width: 900, height: 900 } });
     await still.setContent(`<!doctype html><html><head></head><body>
@@ -231,7 +301,7 @@ for (const name of browsers) {
     await still.evaluate(install);
     assert.deepEqual(await still.evaluate(() => bearings('#ring', '.satellite')), [0, 120, 240], 'the stylesheet alone skips a hidden satellite');
     assert.deepEqual(await still.evaluate(() => starts('#slots')), [0, 180], 'the stylesheet alone skips a hidden arc');
-    console.log(`${name}: hidden boxes, freed and released slots and failed draws passed`);
+    console.log(`${name}: hidden boxes, freed and released slots, failed draws and a morph of the page passed`);
   } finally {
     await browser.close();
   }
