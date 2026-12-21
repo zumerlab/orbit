@@ -142,7 +142,7 @@ export class OrbitProgress extends OrbitBase {
   }
 
   calculateArcParameters(attrs, full) {
-    const { shape, realRadius, arcHeightPercentage, orbitNumber, strokeWidth, arcHeight } = attrs;
+    const { shape, realRadius, arcHeightPercentage, lanes, strokeWidth, arcHeight } = attrs;
     const arcAngle = this.getProgressAngle(attrs, full);
     if (!(arcAngle > 0) || !(attrs.orbitRadius > 0)) return '';
     
@@ -150,7 +150,7 @@ export class OrbitProgress extends OrbitBase {
       arcAngle, 
       realRadius, 
       arcHeightPercentage, 
-      orbitNumber, 
+      lanes, 
       shape, 
       strokeWidth, 
       arcHeight

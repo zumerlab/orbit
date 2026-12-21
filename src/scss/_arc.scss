@@ -1,7 +1,9 @@
 @use './variables' as *;
 
 o-arc {
-  --o-angle-composite: var(--o-arc-start, var(--o-angle) * var(--o-orbit-child-number) * var(--o-direction, 1));
+  /* A band always runs clockwise, so on a counterclockwise ring (.ccw sets
+     --o-direction: -1) each slot starts one step earlier and ends on its mark. */
+  --o-angle-composite: var(--o-arc-start, var(--o-angle) * (var(--o-orbit-child-number) * var(--o-direction, 1) - (1 - var(--o-direction, 1)) / 2));
   --o_stack: 0;
   display: flex;
   justify-content: center;
