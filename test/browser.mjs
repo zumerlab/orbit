@@ -683,14 +683,15 @@ for (const name of browsers) {
 
     // Problems are explained in the console.
     warnings.length = 0;
-    await fixture('<span style="display:inline-block"><div class="bigbang"><div class="gravity-spot"><div class="orbit-6"></div></div></div></span><div class="bigbang dev-orbit" style="width:200px"><div class="gravity-spot"><div class="orbit-6"><p>loose</p><div class="satellite"><span id="bare">bare</span></div><div class="satellite spin-lock"><span>turned</span></div><o-progress value="lots"></o-progress><o-arc value="5" max="0"></o-arc><o-arc start="soon" value="5"></o-arc><o-progress value="5" style="--o-max: 0"></o-progress></div></div></div>');
+    await fixture('<span style="display:inline-block"><div class="bigbang"><div class="gravity-spot"><div class="orbit-6"></div></div></div></span><div class="bigbang dev-orbit" style="width:200px"><div class="gravity-spot"><div class="orbit-6"><p>loose</p><div class="satellite"><span id="bare">bare</span></div><div class="satellite spin-lock"><span>turned</span></div><div class="satellite" id="holder"><div class="orbit-2" id="stray"></div></div><o-progress value="lots"></o-progress><o-arc value="5" max="0"></o-arc><o-arc start="soon" value="5"></o-arc><o-progress value="5" style="--o-max: 0"></o-progress></div></div></div>');
     await settle();
-    for (const pattern of [/has no size/, /is not placed by its ring/, /<span> sits directly in a \.satellite\.spin-lock/, /value="lots"> is not a number/, /max="0"> must be a positive number/, /start="soon"> is not a number/, /--o-max: 0 on <o-progress> must be a positive number/]) {
+    for (const pattern of [/has no size/, /is not placed by its ring/, /<span> sits directly in a \.satellite\.spin-lock/, /<div \.orbit-2> is a ring directly in a \.satellite/, /value="lots"> is not a number/, /max="0"> must be a positive number/, /start="soon"> is not a number/, /--o-max: 0 on <o-progress> must be a positive number/]) {
       assert(warnings.some(text => pattern.test(text)), `warns: ${pattern}`);
     }
     assert.equal(warnings.filter(text => /sits directly/.test(text)).length, 1, 'content needs no capsule in a satellite that stays upright');
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.satellite')].map(el => getComputedStyle(el).outlineStyle)),
-      ['dashed', 'dotted'], 'and only the satellite that turns is marked');
+      ['dashed', 'dotted', 'dashed'], 'and only the satellite that turns is marked');
+    assert.equal(await page.locator('#stray').evaluate(el => getComputedStyle(el).outlineStyle), 'dotted', 'a ring directly in a satellite is marked');
     const count = warnings.length;
     await page.evaluate(() => window.Orbit.refresh());
     assert.equal(warnings.length, count, 'each problem is reported once');
