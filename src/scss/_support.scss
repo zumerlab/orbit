@@ -59,8 +59,10 @@
       outline: 2px dotted #ef542b;
     }
   }
+  // A ring belongs in a gravity spot, not in another ring or in a satellite.
   // In a satellite that turns with its ring (spin-lock), only a capsule faces the center.
   #{$orbit-selector} > #{$orbit-selector}:not(:focus-visible),
+  #{$orbit-selector} > .satellite > #{$orbit-selector}:not(:focus-visible),
   #{$orbit-selector} > .satellite.spin-lock:not(:focus-visible):has(
     > :not(.gravity-spot, .bigbang, .capsule, [data-orbit-measure], [o-link], [o-bind])
   ) {

@@ -87,11 +87,15 @@ function diagnose(ring) {
     } else if (!child.matches(KINDS)) {
       warnOnce(child, 'ring-child', `${describe(child)} is not placed by its ring. A ring holds only .satellite, .vector, .side, <o-arc> and <o-progress>; ` +
         'wrap content as <div class="satellite">…</div>.');
-    } else if (child.classList.contains('spin-lock')) {
-      // In a satellite that turns with its ring, the capsule is the part that
-      // faces the center: bare content is a quarter turn away, or more with from-N.
+    } else if (child.classList.contains('satellite')) {
+      const turned = child.classList.contains('spin-lock');
       for (const inner of child.children) {
-        if (!inner.matches('.capsule, .gravity-spot, .bigbang, [data-orbit-measure], [o-link], [o-bind]')) {
+        if (orbitNumber(inner) !== undefined) {
+          warnOnce(inner, 'satellite-ring', `${describe(inner)} is a ring directly in a .satellite, with no .gravity-spot to size it. ` +
+            'To nest a system, wrap its rings: <div class="gravity-spot">…</div>.');
+        } else if (turned && !inner.matches('.capsule, .gravity-spot, .bigbang, [data-orbit-measure], [o-link], [o-bind]')) {
+          // In a satellite that turns with its ring, the capsule is the part that
+          // faces the center: bare content is a quarter turn away, or more with from-N.
           warnOnce(inner, 'satellite-child', `${describe(inner)} sits directly in a .satellite.spin-lock, where only a .capsule turns to face the center. ` +
             'Wrap it in a .capsule.');
         }
