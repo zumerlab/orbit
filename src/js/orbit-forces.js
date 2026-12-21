@@ -1,4 +1,4 @@
-import { warnOnce } from './orbit-dom.js';
+import { HIDDEN, warnOnce } from './orbit-dom.js';
 
 // Distances are fractions of the ring radius. A fixed time step makes the
 // equilibrium independent of the frame rate and of reduced-motion settings.
@@ -161,7 +161,8 @@ export function updateForces(state, rings) {
   }
   for (const ring of rings) {
     if (ring.getAttribute('o-layout') !== 'force') continue;
-    const elements = [...ring.children].filter(el => el.classList.contains('satellite'));
+    // The center and the value marker keep their own place, as on a curve.
+    const elements = [...ring.querySelectorAll(`:scope > .satellite:not(.at-center, .at-value, ${HIDDEN})`)];
     const old = systems.get(ring);
     if (elements.length > LIMIT) warnOnce(ring, 'force-count', `Force layout supports up to ${LIMIT} satellites. Using radial positions.`);
     if (!elements.length || elements.length > LIMIT || !ring.clientWidth || !ring.clientHeight) {

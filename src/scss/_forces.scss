@@ -1,6 +1,7 @@
 // The solver works in units of the inscribed radius. Leave depth, facing and
-// the author's extra transform to the ordinary satellite rules.
-[o-layout="force"] > .satellite {
+// the author's extra transform to the ordinary satellite rules, and the
+// center and the value marker where they are.
+[o-layout="force"] > .satellite:where(:not(.at-center, .at-value)) {
   --o-layout-force-x: initial;
   --o-layout-force-y: initial;
   --o-force-x: var(--o-layout-force-x, cos(var(--o-from) + var(--o-angle-composite)));
