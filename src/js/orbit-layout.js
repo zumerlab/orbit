@@ -426,6 +426,8 @@ function attributeMatters(record, target, state) {
   }
   // A hidden child gives its slot to its siblings.
   if (name === 'hidden') return target.parentElement?.matches('[o-layout="orbit"], [data-orbit-scene], [data-orbit-ring]');
+  // media, disabled, href and the like on a stylesheet change its rules.
+  if (target.localName === 'style' || target.localName === 'link') return true;
   return !!target.matches?.(VISUALS);
 }
 
