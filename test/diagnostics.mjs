@@ -162,8 +162,33 @@ for (const name of browsers) {
       Orbit.refresh(root);
     }, { css, markup: system(crowded, '') });
     assert.equal(overlap().length, 1, 'diagnostics follow the host across a shadow boundary');
+
+    // A gravity spot at the top of a shadow root sits in its host.
+    warnings.length = 0;
+    await page.evaluate(css => {
+      const host = document.createElement('div');
+      host.className = 'bigbang';
+      host.style.width = '300px';
+      document.body.replaceChildren(host);
+      const root = host.attachShadow({ mode: 'open' });
+      root.innerHTML = '<style>' + css + '</style><div class="gravity-spot"><div class="orbit-6"><div class="satellite"></div></div></div>';
+      Orbit.refresh(root);
+    }, css);
+    assert.deepEqual(warnings, [], 'a .bigbang host holds the system of its shadow root');
+
+    // An o-layout that does nothing where it is says so, once.
+    await fixture('<ul o-layout="ring"><li>One</li></ul><ul o-layout="orbti"><li>One</li></ul><ul o-layout="orbit"><li>One</li></ul>' +
+      '<ul o-layout="flex"><li>One</li></ul><ul o-layout="grid"><li>One</li></ul><div o-layout="sphere"><i></i></div>' +
+      '<div o-layout="grid cube"><i></i></div>' + system('<div class="orbit-6" o-layout="list"><div class="satellite"></div></div>', ''));
+    assert.equal(warnings.length, 2, warnings.join('\n'));
+    assert(warnings[0].includes('o-layout="ring" does nothing on <ul>') && warnings[0].includes('<div class="orbit" o-layout="ring">'),
+      'a lane layout on a plain container names the structure it needs');
+    assert(warnings[1].includes('o-layout="orbti" does nothing on <ul>') && !warnings[1].includes('lane') &&
+      warnings[1].includes('orbit, flex, grid, sphere, cube, helix, torus or cartesian'), 'a misspelt layout lists the ones a container takes');
+    await page.evaluate(() => Orbit.refresh());
+    assert.equal(warnings.length, 2, 'the same mistake warns once');
     assert.deepEqual(errors, [], `${name} has no page errors`);
-    console.log(`${name}: dev-orbit label, satellite and depth diagnostics passed`);
+    console.log(`${name}: dev-orbit label, satellite, depth and layout diagnostics passed`);
   } finally {
     await browser.close();
   }
