@@ -88,6 +88,15 @@ export function setLayoutProperty(element, name, value) {
   if (element.style.getPropertyValue(name) !== text) element.style.setProperty(name, text);
 }
 
+// An expression of plain numbers and angles, like calc(360deg / 12), has the
+// same value wherever it is resolved. Anything with another unit, a keyword
+// or a function outside these depends on where it is used.
+const NUMBER = '(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?(?:deg|g?rad|turn)?(?![\\w%.])';
+const MATH = '(?:calc|min|max|clamp|round|mod|rem|abs|sign|sin|cos|tan|asin|acos|atan2?|pow|sqrt|hypot|log|exp)\\(';
+const CONSTANT = '(?:pi|e|infinity|nan|nearest|up|down|to-zero)(?![\\w(-])';
+const PURE = new RegExp(`^(?:\\s|[-+*/(),]|${NUMBER}|${MATH}|${CONSTANT})+$`, 'i');
+const RESOLVED = new Map();
+
 /** Resolve calc()/angle units through the browser, without evaluating CSS as JS. */
 export function cssNumber(element, value, fallback = 0, type = 'number') {
   const raw = String(value || '').trim();
@@ -97,8 +106,23 @@ export function cssNumber(element, value, fallback = 0, type = 'number') {
   if (type === 'angle' && angle) {
     return Number(angle[1]) * ({ deg: 1, rad: 180 / Math.PI, grad: .9, turn: 360 }[angle[2]] || 1);
   }
+  // Every arc of a ring reads the same expressions. Asking the browser costs
+  // a style recalculation each time, so ask once for each.
+  const key = type + ' ' + raw;
+  const known = RESOLVED.get(key);
+  if (known !== undefined) return known ?? fallback;
+  const resolved = measure(element, raw, type);
+  if (type !== 'length' && PURE.test(raw)) {
+    // An animated value is a new expression on every frame.
+    if (RESOLVED.size >= 2000) RESOLVED.clear();
+    RESOLVED.set(key, resolved);
+  }
+  return resolved ?? fallback;
+}
+
+function measure(element, raw, type) {
   const doc = element.ownerDocument;
-  if (!doc?.documentElement) return fallback;
+  if (!doc?.documentElement) return null;
   let probe = doc[PROBE];
   if (!probe) {
     probe = doc.createElement('span');
@@ -113,10 +137,10 @@ export function cssNumber(element, value, fallback = 0, type = 'number') {
   const property = type === 'angle' ? 'rotate' : type === 'length' ? 'width' : 'scale';
   probe.style.removeProperty(property);
   probe.style.setProperty(property, raw, 'important');
-  if (!probe.style.getPropertyValue(property)) return fallback;
+  if (!probe.style.getPropertyValue(property)) return null;
   const computed = doc.defaultView.getComputedStyle(probe).getPropertyValue(property);
   const resolved = parseFloat(computed);
-  return Number.isFinite(resolved) ? resolved : fallback;
+  return Number.isFinite(resolved) ? resolved : null;
 }
 
 // What a ring writes on each of its children.
