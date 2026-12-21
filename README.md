@@ -126,7 +126,7 @@ That is all the structure there is. A few rules keep it working:
 
 - Rings are direct children of a `.gravity-spot`, never of another ring.
 - A ring holds only `.satellite`, `.vector`, `.side`, `<o-arc>` and `<o-progress>`.
-- Content goes in a `.satellite`. A `.capsule` inside is optional: add one to turn a label, and in a `.spin-lock` satellite. Centered content goes in `.orbit-0 > .satellite.at-center`.
+- Content goes in a `.satellite`. A `.capsule` inside is optional: add one to turn a label, in a `.spin-lock` satellite, and to stack layers. Centered content goes in `.orbit-0 > .satellite.at-center`.
 - For a flat system, one element can be both the universe and its center: `<div class="bigbang gravity-spot">`.
 
 Add `dev-orbit` to an `o-layout="orbit"` container or a `.bigbang` while you build. CSS outlines the boxes and the runtime checks explicit rings for mistakes, collisions and overflowing labels. With `orbit-dev.js` loaded, the structure of every system on the page is checked without the class.

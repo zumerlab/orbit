@@ -23,10 +23,10 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 - `.bigbang` is the universe: its box is the only size you set. Square by default, as wide as its parent, capped by a parent with a definite height.
 - `.gravity-spot` is the center. Its reach, `--o-force` (default `100cqmin`), is the diameter of `orbit-12`.
 - `.orbit-1` to `.orbit-12` are twelve lanes from the center to the edge; `orbit-0` is the center, `orbit-13` to `orbit-24` stick out.
-- A ring holds `.satellite` (with a `.capsule` for content), `.vector` (rays), `.side` (chords), `<o-arc>` (pieces of a lane, curved text) and `<o-progress>` (a filled lane).
+- A ring holds `.satellite` (content, centered and upright), `.vector` (rays), `.side` (chords), `<o-arc>` (pieces of a lane, curved text) and `<o-progress>` (a filled lane).
 - Everything on a ring is one lane thick; `--o-size-ratio` sets thickness in lanes. A satellite is a universe too: a `.gravity-spot` inside it reaches its edge, and every gravity spot resets the defaults.
 - Angles start at the top and grow clockwise: `--o-range`/`range-N`, `--o-from`/`from-N`, `angle-N`, `ccw`, `fit-range`.
-- Structure: `.bigbang > .gravity-spot > .orbit-N > .satellite > .capsule`. Rings are direct children of a gravity spot, never of another ring. Centered content: `.orbit-0 > .satellite.at-center > .capsule`.
+- Structure: `.bigbang > .gravity-spot > .orbit-N > .satellite`. Rings are direct children of a gravity spot, never of another ring. Centered content: `.orbit-0 > .satellite.at-center`. A `.capsule` inside a satellite is optional: it turns a label, faces the center in a `.spin-lock` satellite and stacks layers.
 - `dev-orbit` on the `.bigbang` outlines lanes. Import @zumer/orbit/dev alongside the runtime for SVG guides, including ordinary containers and fallback reasons. Console messages are prefixed `[orbit]`.
 - Runtime: `Orbit.ready()`, `Orbit.refresh()`, the `o-rendered` event; `Orbit.resize()` only for a fixed px `--o-force`.
 - From 2.x: keep existing rings, upgrade CSS and JS together and check [migration notes](https://zumerlab.com/orbit/migrating.html#from-2-x) for CSS names, Orbit Kit and TypeScript mocks.
@@ -48,7 +48,7 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 - [Gravity spot](https://zumerlab.com/orbit/reference/gravity-spot.html): The .gravity-spot is the center of an Orbit system. Its reach sets the size of every ring.
 - [Orbits](https://zumerlab.com/orbit/reference/orbit.html): Rings (.orbit-N) are the lanes around a gravity spot. Which lane, thickness, spacing, angles and ellipses.
 - [Satellites](https://zumerlab.com/orbit/reference/satellite.html): A .satellite travels a ring and carries your content. Size, shape, position, angle and direction.
-- [Capsules](https://zumerlab.com/orbit/reference/capsule.html): A .capsule holds your content inside a satellite or a side, centered and upright.
+- [Capsules](https://zumerlab.com/orbit/reference/capsule.html): A .capsule gives content a box of its own inside a satellite or a side: the part you turn or stack. In a satellite it is optional.
 - [Vectors](https://zumerlab.com/orbit/reference/vector.html): A .vector is a ray pointing out from the center: ticks, scales and needles.
 - [Sides](https://zumerlab.com/orbit/reference/side.html): A .side is a chord between neighbors on a ring. Several sides close a regular polygon.
 - [Arcs](https://zumerlab.com/orbit/reference/arc.html): <o-arc> draws a piece of a lane: segmented rings, pies, donut charts and curved text.
