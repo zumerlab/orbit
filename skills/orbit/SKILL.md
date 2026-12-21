@@ -38,8 +38,8 @@ This complete page switches the same checkboxes between three layouts. Select a 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repeat days</title>
-<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.4.0/dist/orbit.min.css">
-<script defer src="https://unpkg.com/@zumer/orbit@3.4.0/dist/orbit.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.7.0/dist/orbit.min.css">
+<script defer src="https://unpkg.com/@zumer/orbit@3.7.0/dist/orbit.min.js"></script>
 <style>
   body { font: 1rem system-ui; color: #172554; }
   button[o-bind="days:o-layout"], #days label {
