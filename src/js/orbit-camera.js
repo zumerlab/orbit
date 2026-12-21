@@ -22,22 +22,35 @@ function bindControls(box, state, set, reset) {
   const view = box.ownerDocument.defaultView;
   const controller = new view.AbortController();
   const { signal } = controller;
-  const added = [];
-  const provide = (name, value) => {
-    if (box.hasAttribute(name)) return;
-    box.setAttribute(name, value);
-    added.push([name, value]);
-  };
-  provide('data-orbit-interactive', '');
-  provide('tabindex', '0');
-  provide('role', 'group');
-  if (!box.hasAttribute('aria-labelledby')) provide('aria-label', '3D view');
-  if (!box.hasAttribute('aria-describedby')) {
-    provide('aria-description', 'Use the arrow keys to rotate, plus and minus to zoom, and Home to reset.');
-  }
+  const added = new Map();
   const touch = box.style.getPropertyValue('touch-action');
   const priority = box.style.getPropertyPriority('touch-action');
-  box.style.setProperty('touch-action', 'pinch-zoom');
+  // Give the universe what it lacks. With `check`, only tell whether it lacks something.
+  const provide = check => {
+    let lacking = false;
+    const give = (name, value) => {
+      if (box.hasAttribute(name)) return;
+      lacking = true;
+      if (check) return;
+      box.setAttribute(name, value);
+      added.set(name, value);
+    };
+    give('data-orbit-interactive', '');
+    give('tabindex', '0');
+    give('role', 'group');
+    if (!box.hasAttribute('aria-labelledby')) give('aria-label', '3D view');
+    if (!box.hasAttribute('aria-describedby')) {
+      give('aria-description', 'Use the arrow keys to rotate, plus and minus to zoom, and Home to reset.');
+    }
+    // The author's own touch-action, or none: the drag needs the gesture.
+    if (box.style.getPropertyValue('touch-action') === touch && box.style.getPropertyPriority('touch-action') === priority &&
+        (touch !== 'pinch-zoom' || priority)) {
+      lacking = true;
+      if (!check) box.style.setProperty('touch-action', 'pinch-zoom');
+    }
+    return lacking;
+  };
+  provide();
 
   let endDrag;
   box.addEventListener('pointerdown', event => {
@@ -97,7 +110,7 @@ function bindControls(box, state, set, reset) {
     set({ zoom: event.deltaY < 0 ? state.zoom * 1.1 : state.zoom / 1.1 });
   }, { signal, passive: false });
 
-  return () => {
+  const release = () => {
     endDrag?.();
     controller.abort();
     for (const [name, value] of added) {
@@ -107,6 +120,7 @@ function bindControls(box, state, set, reset) {
       box.style.setProperty('touch-action', touch, priority);
     }
   };
+  return { provide, release };
 }
 
 /** Control a camera with CSS properties on the universe, leaving its geometry unchanged. */
@@ -154,7 +168,28 @@ function createCamera(bigbang, options) {
   set(start);
   initialized = true;
   const reset = () => set(start);
-  const unbind = box && options.interactive !== false ? bindControls(box, state, set, reset) : null;
+  const controls = box && options.interactive !== false ? bindControls(box, state, set, reset) : null;
+
+  // A class or style binding, or a morph of the DOM back to its HTML, takes
+  // away what the camera wrote on its universe. Write again what is back to
+  // the author's value, and leave what the page changed to a value of its own.
+  // With `check`, only tell whether there is something to write.
+  function restore(check) {
+    if (destroyed || !box) return false;
+    let lost = false;
+    if (addClass && !box.classList.contains('orbit-camera')) {
+      lost = true;
+      if (!check) box.classList.add('orbit-camera');
+    }
+    for (const [key, value, priority] of previous) {
+      const property = '--o-' + key;
+      if (value === cssValue(key) || box.style.getPropertyValue(property) !== value ||
+          box.style.getPropertyPriority(property) !== priority) continue;
+      lost = true;
+      if (!check) box.style.setProperty(property, cssValue(key));
+    }
+    return controls?.provide(check) || lost;
+  }
 
   const handle = {
     get state() { return { ...state }; },
@@ -163,7 +198,7 @@ function createCamera(bigbang, options) {
     destroy() {
       if (destroyed) return;
       destroyed = true;
-      unbind?.();
+      controls?.release();
       if (!box) return;
       // A framework may have already applied the next scene's inline styles.
       for (const [key, value, priority] of previous) {
@@ -177,7 +212,7 @@ function createCamera(bigbang, options) {
     },
   };
   if (box) box[CAMERA] = handle;
-  return { handle, start };
+  return { handle, start, restore };
 }
 
 // One controller per opted-in universe. The initial CSS values are the
@@ -194,14 +229,15 @@ export function updateCameras(state, scan) {
     }
     for (const box of boxes) {
       if (cameras.has(box)) continue;
-      const { handle, start } = createCamera(box, {
+      const { handle, start, restore } = createCamera(box, {
         onChange: () => syncControls(state, false, box),
       });
-      cameras.set(box, { handle, start, css: { ...start } });
+      cameras.set(box, { handle, start, restore, css: { ...start } });
     }
   }
   // Reapply only edited parameters. A layout pass must not undo a drag.
-  for (const [box, { handle, start, css }] of state.cameras) {
+  for (const [box, { handle, start, restore, css }] of state.cameras) {
+    restore();
     const next = {};
     for (const key of Object.keys(defaults)) {
       const raw = box.getAttribute('o-' + key)?.trim();
@@ -210,6 +246,11 @@ export function updateCameras(state, scan) {
     }
     handle.set(next);
   }
+}
+
+/** Did something outside take away what the camera of this universe wrote on it? */
+export function cameraLost(state, box) {
+  return !!state.cameras?.get(box)?.restore(true);
 }
 
 export function disposeCameras(state) {

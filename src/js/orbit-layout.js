@@ -11,7 +11,7 @@ import { updatePaths, disposePaths, samples } from './orbit-paths.js';
 import { updateFit, disposeFit } from './orbit-fit.js';
 import { updateForces, disposeForces } from './orbit-forces.js';
 import { updateTime, disposeTime } from './orbit-time.js';
-import { updateCameras, disposeCameras } from './orbit-camera.js';
+import { updateCameras, disposeCameras, cameraLost } from './orbit-camera.js';
 import { updateLinks, disposeLinks } from './orbit-links.js';
 
 const DEV = Symbol.for('zumer.orbit.dev.v1');
@@ -496,6 +496,9 @@ function digest(state, records, request) {
     // Measuring a plane must not schedule another layout or o-rendered event.
     if (children && measuring(record)) continue;
     if (name === 'value' && target.matches('button[o-bind], input[o-bind]')) wake = true;
+    // A binding or a morph that rewrites a camera's universe takes its view
+    // along. The next batch gives it back.
+    if (name && state.cameras?.has(target) && cameraLost(state, target)) wake = true;
     if (name && !attributeMatters(record, target, state)) continue;
     // Controls and connectors can sit beside a universe. They may not
     // contain a dirty ring themselves, but still need a scoped sync.

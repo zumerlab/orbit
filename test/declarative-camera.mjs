@@ -71,6 +71,45 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     assert.equal(await read('zoom'), '1.1');
     assert.equal(await read('pitch'), '19deg');
     assert.equal(await read('yaw'), '12deg');
+
+    // A class binding, a style binding or a morph of the DOM back to its HTML
+    // takes away what the camera wrote on its universe. The next frame gives
+    // it back, with the view the visitor left.
+    const view = () => scene.evaluate(el => [
+      el.classList.contains('orbit-camera'), getComputedStyle(el.firstElementChild).transform !== 'none',
+      ...['yaw', 'pitch', 'zoom', 'perspective'].map(key => el.style.getPropertyValue('--o-' + key)),
+      el.style.touchAction, el.getAttribute('tabindex'), el.getAttribute('role'), el.getAttribute('aria-label'),
+      el.hasAttribute('aria-description'), el.hasAttribute('data-orbit-interactive'),
+    ]);
+    await scene.press('ArrowRight');
+    const turned = [true, true, '17deg', '19deg', '1.1', '1200', 'pinch-zoom', '0', 'group', '3D view', true, true];
+    assert.deepEqual(await view(), turned);
+    await scene.evaluate(el => { el.className = 'bigbang night'; });
+    await ready();
+    assert.deepEqual(await view(), turned, 'a rewritten class keeps the projection');
+    await scene.evaluate(el => {
+      el.setAttribute('style', 'width:360px; --o-pitch:5deg; --o-yaw:12deg');
+      for (const name of ['tabindex', 'role', 'aria-label', 'aria-description', 'data-orbit-interactive']) el.removeAttribute(name);
+    });
+    await ready();
+    assert.deepEqual(await view(), turned, 'the authored HTML written again keeps the view and the keyboard');
+    await scene.press('ArrowRight');
+    assert.equal(await read('yaw'), '22deg', 'the next turn starts from the view on screen');
+    // What the page sets to a value of its own stays as the page left it.
+    await scene.evaluate(el => {
+      el.tabIndex = -1;
+      el.style.setProperty('--o-zoom', '2');
+    });
+    await ready();
+    assert.deepEqual(await scene.evaluate(el => [el.getAttribute('tabindex'), el.style.getPropertyValue('--o-zoom')]), ['-1', '2']);
+    await scene.evaluate(el => {
+      el.removeAttribute('tabindex');
+      el.style.removeProperty('--o-zoom');
+    });
+    await ready();
+    assert.deepEqual(await view(), turned.map((value, i) => i === 2 ? '22deg' : value), 'and comes back once the page lets go');
+    await scene.press('Home');
+    assert.equal(await read('yaw'), '12deg');
     await scene.evaluate(el => {
       el.removeAttribute('o-pitch');
       el.setAttribute('o-yaw', '-20');
