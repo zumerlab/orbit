@@ -117,7 +117,12 @@ export class OrbitArc extends OrbitBase {
       const anchor = attrs.auto && this.hasAttribute('text-anchor')
         ? { middle: -.5, end: -1 }[attrs.textAnchor] || 0
         : 0;
-      setLayoutProperty(this, '--o-arc-start', `${attrs.stackOffset + anchor * attrs.arcAngle}deg`);
+      // The band always runs clockwise. On a counterclockwise ring (.ccw) the
+      // stack grows the other way, so each arc starts where it would end.
+      const start = attrs.ccw
+        ? -(attrs.stackOffset + (1 + anchor) * attrs.arcAngle)
+        : attrs.stackOffset + anchor * attrs.arcAngle;
+      setLayoutProperty(this, '--o-arc-start', `${start}deg`);
       // The same shift on its own, for an arc whose angle comes from angle-N:
       // that class replaces --o-arc-start, and the anchor must survive it.
       if (anchor) setLayoutProperty(this, '--o-arc-anchor', `${anchor * attrs.arcAngle}deg`);
@@ -144,7 +149,11 @@ export class OrbitArc extends OrbitBase {
     const startOffset = { start: '0%', middle: '50%', end: '100%' }[textAnchor];
     if (startOffset) {
       setAttributeIfChanged(textPath, 'startOffset', startOffset);
-      setAttributeIfChanged(textPath, 'text-anchor', textAnchor);
+      // SVG anchors text by its reading direction: under direction: rtl
+      // "start" is the right end of the text. Swap it, so the text keeps its
+      // place on the arc in both directions.
+      const anchor = attrs.rtl ? { start: 'end', end: 'start' }[textAnchor] || textAnchor : textAnchor;
+      setAttributeIfChanged(textPath, 'text-anchor', anchor);
     }
 
     if (fitRange) {
@@ -199,6 +208,8 @@ export class OrbitArc extends OrbitBase {
     const textAnchor = this.getAttribute('text-anchor') || 'middle';
     const fontSize = style.fontSize || '16px';
     const gap = Math.max(0, this.readNumber(style, '--o-gap', 1));
+    const ccw = this.readNumber(style, '--o-direction', 1) < 0;
+    const rtl = style.direction === 'rtl';
     // Font size in viewBox units: the same px size on every ring.
     const svgFontSize = `calc(${fontSize} * (100 / (${length}) * (12 / var(--o-orbit-number)))`;
     const auto = this.getAttribute('range') === 'auto';
@@ -244,7 +255,7 @@ export class OrbitArc extends OrbitBase {
     }
     // How far a ripple grows past the band, so the canvas covers it.
     const reach = this.classList.contains('ripple') ? Math.max(1, this.readNumber(style, '--o-ripple-scale', 1.14)) : 1;
-    return { ...common, gap, max, arcAngle, stackOffset, flip, flipAuto, fitRange, length, fontSize, svgFontSize, textAnchor, auto, placed, stacked, reach };
+    return { ...common, gap, max, arcAngle, stackOffset, flip, flipAuto, fitRange, length, fontSize, svgFontSize, textAnchor, auto, placed, stacked, reach, ccw, rtl };
   }
 
   /** The start attribute: where a placed arc begins, on the ring's scale. */
@@ -272,14 +283,14 @@ export class OrbitArc extends OrbitBase {
   }
 
   calculateArcParameters(attrs) {
-    const { arcAngle, realRadius, arcHeightPercentage, orbitNumber, shape, strokeWidth, arcHeight, gap } = attrs;
+    const { arcAngle, realRadius, arcHeightPercentage, lanes, shape, strokeWidth, arcHeight, gap } = attrs;
     if (!(arcAngle > 0) || !(attrs.orbitRadius > 0)) return { dShape: '' };
     
     const params = super.calculateCommonArcParameters(
       arcAngle, 
       realRadius, 
       arcHeightPercentage, 
-      orbitNumber, 
+      lanes, 
       shape, 
       strokeWidth, 
       arcHeight, 

@@ -1,6 +1,10 @@
 import { cssNumber, requestLayout, setAttributeIfChanged, setLayoutProperty } from './orbit-layout.js';
 import { warnOnce } from './orbit-dom.js';
 
+// quarter-inner-orbit and quarter-outer-orbit: the part of half a band they
+// move it, from the 1/3.75 of a lane in _utilities.scss.
+const QUARTER = 2 / 3.75;
+
 export class OrbitBase extends (globalThis.HTMLElement || class {}) {
   constructor() {
     super();
@@ -94,22 +98,28 @@ export class OrbitBase extends (globalThis.HTMLElement || class {}) {
     const measuredRadius = parseFloat(style.getPropertyValue('r'));
     const orbitRadius = Math.max(0, Number.isFinite(measuredRadius) ? measuredRadius : (element.parentElement?.clientWidth || 0) / 2);
     const orbitNumber = Math.max(.00001, this.readNumber(style, '--o-orbit-number', 1));
+    // A lane is the radius split between the ring's number and the empty core
+    // (core-N), the same division the stylesheet uses for a satellite.
+    const lanes = orbitNumber + Math.max(0, this.readNumber(style, '--o-initial-orbit', 0));
     const size = Math.max(0, this.readNumber(style, '--o-size-ratio', 1));
     const strokeWidth = Math.max(0, this.readNumber(style, '--o-stroke-width', 1));
     const shape = element.getAttribute('shape') || 'none';
     
-    const arcHeight = Math.max(0, orbitRadius / orbitNumber * size - strokeWidth + 0.3);
+    const arcHeight = Math.max(0, orbitRadius / lanes * size - strokeWidth + 0.3);
     const arcHeightPercentage = orbitRadius > 0 ? Math.min(49.999, arcHeight * 25 / orbitRadius) : 0;
     
+    // Outward is positive. inner and outer move the band by half its
+    // thickness, so one edge sits on the lane; the quarter classes move it
+    // 1/3.75 of it, as they move a satellite.
     let innerOuter = 0;
     if (element.classList.contains('outer-orbit')) {
       innerOuter = arcHeightPercentage;
     } else if (element.classList.contains('quarter-outer-orbit')) {
-      innerOuter = arcHeightPercentage * -0.5;
+      innerOuter = arcHeightPercentage * QUARTER;
     } else if (element.classList.contains('inner-orbit')) {
       innerOuter = arcHeightPercentage * -1;
     } else if (element.classList.contains('quarter-inner-orbit')) {
-      innerOuter = arcHeightPercentage * 0.5;
+      innerOuter = arcHeightPercentage * -QUARTER;
     }
     
     const realRadius = 50 + innerOuter;
@@ -122,6 +132,7 @@ export class OrbitBase extends (globalThis.HTMLElement || class {}) {
       shape,
       arcHeightPercentage,
       orbitNumber,
+      lanes,
       size,
       strokeWidth,
       style
@@ -142,13 +153,17 @@ export class OrbitBase extends (globalThis.HTMLElement || class {}) {
     };
   }
 
-  calculateCommonArcParameters(arcAngle, radius, arcHeightPercentage, orbitNumber, shape, strokeWidth, arcHeight, gap = 0) {
+  /**
+   * `lanes` is the ring's number plus the empty core: it keeps a gap the same
+   * size in px on every ring of a system.
+   */
+  calculateCommonArcParameters(arcAngle, radius, arcHeightPercentage, lanes, shape, strokeWidth, arcHeight, gap = 0) {
     const offset = Math.PI / 2;
     const fangle = Math.max(0, Math.min(360, arcAngle)) * Math.PI / 180;
     const bigRadius = radius + arcHeightPercentage;
     const smallRadius = Math.max(.001, radius - arcHeightPercentage);
-    const bigGap = Math.min(fangle * .49, (gap + strokeWidth * 1.25) / orbitNumber / bigRadius);
-    const smallGap = Math.min(fangle * .49, (gap + strokeWidth * 1.25) / orbitNumber / smallRadius);
+    const bigGap = Math.min(fangle * .49, (gap + strokeWidth * 1.25) / lanes / bigRadius);
+    const smallGap = Math.min(fangle * .49, (gap + strokeWidth * 1.25) / lanes / smallRadius);
     const upperAngleStart = bigGap - offset;
     const upperAngleEnd = fangle - bigGap - offset;
     const innerAngleStart = smallGap - offset;
