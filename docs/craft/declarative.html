@@ -142,6 +142,7 @@ button[aria-pressed="true"] { background: #b0f6db; color: #0b2933; }
   &lt;/div&gt;
 &lt;/div&gt;</code></pre>
 <p>Use <code>o-bind="target-id:o-attribute"</code> on a button, input or select. Supply an ID in the same document or shadow root. The target holds the current value. A button writes its <code>value</code> on click and shows its selection with <code>aria-pressed</code>. Inside a form use <code>type="button"</code>. A checked radio, select or slider writes its value as it changes. Use a checkbox to toggle a boolean attribute such as <code>o-paused</code>. Each binding addresses one Orbit attribute. No script expressions are evaluated.</p>
+<p>A text or number field can be bound too. While someone types in it Orbit leaves the field alone, sends each complete number and shows the target's value again when the field loses focus.</p>
 
 <p>If the button’s <code>value</code> changes, Orbit updates its pressed state. Removing the binding or its target restores the button’s original <code>aria-pressed</code> value, if any.</p>
 
@@ -342,7 +343,7 @@ input[type="range"] { width: 104px; accent-color: #67e4d7; }
 <tr><td>Satellite</td><td><code>o-attract="alpha"</code></td><td>Connect this satellite to a sibling with <code>id="alpha"</code> by a spring. Both ends can move. A missing target leaves it free.</td></tr>
 <tr><td>Satellite</td><td><code>o-pin="-.5 0"</code></td><td>Fix a point half a radius left of center. Coordinates are in ring radii, positive right and down. Use <code>o-pin="0 0"</code> for the center, or an empty <code>o-pin</code> to fix the starting position.</td></tr>
 </tbody></table></div>
-<p>Each field starts from a deterministic spiral and settles in at most 144 steps. The solver uses the satellite boxes for collisions, so size them to fit their labels. Pinned or crowded discs can overlap. Reduced motion applies the final positions immediately. Each field supports up to 128 satellites. Larger groups use radial positions.</p>
+<p>Each field starts from a deterministic spiral and settles in at most 144 steps. The solver uses the satellite boxes for collisions, so size them to fit their labels. Pinned or crowded discs can overlap. Reduced motion applies the final positions immediately. Each field supports up to 128 satellites. Larger groups use radial positions. <code>.at-center</code>, <code>.at-value</code> and hidden satellites stay out of the field.</p>
 
 <h2 id="time">Synchronize moving rings</h2>
 <p>Give the driving ring an <code>id</code> and an <code>o-period</code>. A second ring can then follow its angle with <code>o-sync</code>. Both rings use the same clock, even if their centers are in different universes.</p>
@@ -440,7 +441,7 @@ button[aria-pressed="true"] { color: #101721; background: var(--amber); }
 </tbody></table></div>
 <p>For a clockwise follower, <code>angle = driver angle × ratio + phase</code>. A counterclockwise follower negates the product before adding the phase. Orbit keeps track of complete turns, so a minute hand driving an hour hand at <code>1/12</code> can cross twelve without a jump.</p>
 <p>The clock starts when Orbit lays out the ring. It measures elapsed time, independent of the local time of day. Hidden documents and the system preference for reduced motion pause the clock. To show a still view, set a phase on each driver. A missing driver, a circular chain or an invalid period leaves the ring at its phase and produces a console warning.</p>
-<p>Orbit turns the ring and all its contents with the CSS <code>rotate</code> property. To keep a label upright, use <code>rotate: calc(-1 * var(--o-time-angle))</code> on the label inside a capsule. Remove both <code>o-period</code> and <code>o-sync</code> to release the ring. The frame loop stops when no drivers are moving.</p>
+<p>Orbit turns the ring and all its contents with the CSS <code>rotate</code> property. A tilted ring under <code>.depth</code> turns in its own plane, and its <code>.orbit-billboard</code> and <code>.orbit-lit</code> satellites keep facing the viewer. To keep a label upright on a flat ring, use <code>rotate: calc(-1 * var(--o-time-angle))</code> on the label inside a capsule. Remove both <code>o-period</code> and <code>o-sync</code> to release the ring. The frame loop stops when no drivers are moving.</p>
 
 <h3>Scrub a CSS animation</h3>
 <p>Set <code>o-period="16s" o-progress="0"</code> on the driver to run a clock without rotating the ring. Give its children <code>animation: flight var(--o-time) linear</code>. The clock controls the animation delay. A range with <code>o-bind="fleet:o-progress"</code> maps its minimum and maximum to the start and end of the flight. Write <code>o-progress=".5"</code> to jump halfway through.</p>
@@ -757,9 +758,9 @@ input { width: min(22vw, 126px); }
 <ul>
 <li><code>o-center="relay"</code> on a <code>.gravity-spot</code> moves the entire system to the rendered center of the target. Point it at another spot to share an origin or at a moving satellite to follow it. Orbit uses the CSS <code>translate</code> property on the spot.</li>
 <li><code>o-aim="relay"</code> on a <code>.satellite</code> or <code>.vector</code> overrides the angle on a circular or elliptical ring. The mark keeps its radius and its place in the count. The bearing is measured in the ring’s plane.</li>
-<li><code>o-link="relay receiver"</code> on an empty element draws a straight line between two rendered centers. Put the element in a positioned wrapper around both systems. Style the line with <code>background</code>, <code>height</code> and <code>box-shadow</code>. Place it before the systems to paint it underneath.</li>
+<li><code>o-link="relay receiver"</code> on an empty element draws a straight line between two rendered centers. Put the element in a positioned wrapper around both systems. Style the line with <code>background</code>, <code>height</code> and <code>box-shadow</code>. Place it before the systems to paint it underneath. Inside an <code>o-layout="orbit"</code> container the line takes no place among the items.</li>
 </ul>
-<p>Use unique IDs, with or without a leading <code>#</code>, in the same document or shadow root. Keep references one-way. Missing targets or circular references leave the spot or mark in its original position and the line at zero width. Orbit updates the geometry on motion, scroll and resize. If another part of your page shifts a target without resizing it, call <code>Orbit.refresh()</code>.</p>
+<p>Use unique IDs, with or without a leading <code>#</code>, in the same document or shadow root. Keep references one-way. Missing targets or circular references leave the spot or mark in its original position and the line at zero width. Orbit updates the geometry on motion, scroll and resize. It follows CSS transitions and animations frame by frame, and an animation started with <code>element.animate()</code> within a fifth of a second; call <code>Orbit.refresh()</code> right after <code>animate()</code> to follow it from the first frame. If another part of your page shifts a target without resizing it, call <code>Orbit.refresh()</code>.</p>
 
 <h3 id="arc-midpoint">Follow the middle of an arc</h3>
 <p>By default <code>o-aim</code> points to the center of an element’s box. An arc’s box covers its entire ring. Add <code>o-anchor="mid"</code> to the satellite or vector to aim at the middle of the visible band. Put these rings inside the same <code>.gravity-spot</code>.</p>

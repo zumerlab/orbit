@@ -30,7 +30,7 @@
 <pre><code class="language-js">import '@zumer/orbit/style';
 import '@zumer/orbit';
 </code></pre>
-<p>The package is safe to import during server rendering. Import it in the browser entry too, so it can register the elements and watch the page. It exports <code>Orbit</code>, <code>OrbitArc</code>, <code>OrbitProgress</code> and <code>registerOrbit</code>; registration happens on import.</p>
+<p>The package is safe to import during server rendering. Import it in the browser entry too, so it can register the elements and watch the page. It exports <code>Orbit</code>, <code>OrbitArc</code>, <code>OrbitProgress</code> and <code>registerOrbit</code>; registration happens on import. <code>require('@zumer/orbit')</code> returns the same four.</p>
 
 <h2>From a CDN</h2>
 <p>Unversioned URLs load the latest release. Use <code>@zumer/orbit@3</code> to stay on 3.x, or pin both files to the same exact version as shown here.</p>
@@ -44,10 +44,11 @@ import '@zumer/orbit';
 <div class="table-wrap"><table>
 <thead><tr><th>File</th><th>Import as</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>orbit.css</code>, <code>orbit.min.css</code></td><td><code>@zumer/orbit/style</code></td><td>The stylesheet: geometry, reset, default theme, <code>theme-cyan</code>, the color palette and <code>dev-orbit</code>. About 22&nbsp;kB gzipped when minified.</td></tr>
-<tr><td><code>orbit-properties.css</code></td><td><code>@zumer/orbit/properties</code></td><td>Only the five <code>@property</code> rules, for the page of an app that keeps <code>orbit.css</code> inside shadow roots and runs without the runtime. The runtime registers them itself, so with it this file is not needed.</td></tr>
+<tr><td><code>orbit.css</code>, <code>orbit.min.css</code></td><td><code>@zumer/orbit/style</code></td><td>The stylesheet: geometry, reset, default theme, <code>theme-cyan</code>, the color palette and <code>dev-orbit</code>. About 19&nbsp;kB gzipped when minified.</td></tr>
+<tr><td><code>orbit-properties.css</code></td><td><code>@zumer/orbit/properties</code></td><td>Only the <code>@property</code> rules, for the page of an app that keeps <code>orbit.css</code> inside shadow roots and runs without the runtime. The runtime registers them itself, so with it this file is not needed.</td></tr>
 <tr><td><code>orbit.mjs</code></td><td><code>@zumer/orbit</code> (import)</td><td>The runtime as an ES module.</td></tr>
-<tr><td><code>orbit.js</code>, <code>orbit.min.js</code></td><td><code>@zumer/orbit</code> (require)</td><td>The runtime as a classic script that sets <code>window.Orbit</code>. About 26&nbsp;kB gzipped when minified.</td></tr>
+<tr><td><code>orbit.cjs</code></td><td><code>@zumer/orbit</code> (require)</td><td>The runtime as a CommonJS module, with the same exports.</td></tr>
+<tr><td><code>orbit.js</code>, <code>orbit.min.js</code></td><td><code>&lt;script src&gt;</code></td><td>The runtime as a classic script that sets <code>window.Orbit</code>. About 30&nbsp;kB gzipped when minified. A CDN URL without a file name serves <code>orbit.min.js</code>.</td></tr>
 <tr><td><code>orbit-dev.js</code></td><td><code>@zumer/orbit/dev</code></td><td>Optional <a href="craft/visual-aids.html">SVG inspector</a> for layouts marked <code>dev-orbit</code>. Load the runtime too.</td></tr>
 <tr><td><code>orbit.d.ts</code>, <code>dev.d.ts</code>, <code>style.d.ts</code></td><td></td><td>TypeScript types for the API, the elements and the stylesheet import.</td></tr>
 <tr><td><code>react.d.ts</code></td><td><code>@zumer/orbit/react</code></td><td>JSX types for <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code>. Types only, no code. See <a href="frameworks/react.html">React</a>.</td></tr>
@@ -118,6 +119,8 @@ import '@zumer/orbit';
 <tr><td>Curved text cut off</td><td>The text is longer than its arc.</td><td>Shorten it, widen <code>--o-range</code>, use <code>range="auto"</code>, or <code>fit-range</code>.</td></tr>
 <tr><td>Everything thin</td><td>Elements are one lane thick.</td><td>Raise <code>--o-size-ratio</code> on the ring or the system.</td></tr>
 <tr><td>An arc that ignores clicks</td><td>Arcs are decorative by default.</td><td>Add <code>interactive</code>, and <code>hit-width</code> for a bigger target.</td></tr>
+<tr><td>The console says <em>o-layout="…" does nothing on …</em></td><td>A lane layout such as <code>ring</code>, <code>list</code> or <code>spiral</code> is on a container outside a <code>.gravity-spot</code>, or the name is misspelt.</td><td>Put it on a ring, or use <code>orbit</code>, <code>flex</code>, <code>grid</code> or a scene layout on the container. See <a href="craft/declarative.html">Declarative layouts</a>.</td></tr>
+<tr><td>An element with <code>hidden</code> still leaves a gap</td><td><code>visibility: hidden</code> and <code>hidden="until-found"</code> keep the slot.</td><td>Use plain <code>hidden</code>: the element goes and its siblings share the ring.</td></tr>
 <tr><td>The console says <em>Orbit.resize() has nothing to do here</em></td><td>The system already scales with its <code>.bigbang</code>.</td><td>Remove the call. See <a href="craft/runtime.html">Runtime and resizing</a>.</td></tr>
 </tbody>
 </table></div>
@@ -125,6 +128,9 @@ import '@zumer/orbit';
 <h2>Browser support</h2>
 <p>Orbit needs CSS <code>sin()</code>, <code>cos()</code> and container query units, which current versions of Chrome, Edge, Firefox and Safari all have. In a browser without trigonometric functions, each <code>.bigbang</code> turns into a red box that asks for an update.</p>
 <p>Without JavaScript, a CSS fallback still places simple layouts: up to 24 rings and 60 children of each kind per ring. The fallback also needs <code>:has()</code> and <code>:nth-child(… of …)</code>. <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code> always need the runtime.</p>
+
+<h2 id="csp">Content Security Policy</h2>
+<p>Orbit runs under a strict policy with no exception for it. It adds no inline <code>&lt;style&gt;</code> or <code>&lt;script&gt;</code> and builds its SVG without HTML strings, so <code>style-src 'self'</code> and <code>require-trusted-types-for 'script'</code> are enough. A policy without <code>'unsafe-inline'</code> also blocks <code>style="…"</code> attributes in your own markup: move properties such as <code>--o-size-ratio</code> to a class.</p>
 
 <h2>Next</h2>
 <ul>

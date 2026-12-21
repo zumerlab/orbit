@@ -120,7 +120,8 @@ Rings, satellites and capsules are invisible until you style them with plain CSS
 | `--o-range: 240deg`, `.range-0` … `.range-360` | ring or gravity-spot | How much of the circle the ring uses. Default `360deg`. |
 | `--o-from: 240deg`, `.from-0` … `.from-360` | ring or gravity-spot | Where the range starts, clockwise from the top. Default `0deg`. |
 | `.fit-range` | ring | First and last element sit on the two ends of a partial range (scales, ticks). |
-| `.ccw` | ring | Counterclockwise. |
+| `.ccw` | ring | Counterclockwise, for satellites, vectors, sides and arcs. Progress always fills clockwise. |
+| `hidden` | element in a ring or container | Not shown, and its slot goes to the others. `visibility: hidden` keeps the slot. |
 | `.angle-0` … `.angle-360` | satellite, vector, side, arc, progress | An exact angle instead of its turn on the ring. |
 | `.shrink-5` … `.shrink-100` | ring | Moves the ring toward the previous lane by that % of a lane. |
 | `.inner-orbit`, `.outer-orbit` | element | Moves it in or out so its edge sits on the lane. |
@@ -396,12 +397,13 @@ Add `dev-orbit` to the ordinary container or `.bigbang` while building. For the 
 | Non-numeric `value`, or `max` ≤ 0 | Nothing drawn; the console names the attribute | Fix the attribute. |
 | Text longer than its arc | Clipped; `<o-arc> text "…" overflows its arc` | Shorten, widen the range, `range="auto"` or `fit-range`. |
 | Expecting clicks or `:hover` on an arc | Nothing | Add `interactive`. |
+| `o-layout="ring"`, `list`, `spiral` or a misspelt name on an ordinary container | Nothing changes; `o-layout="…" does nothing on …` | Put it on a ring in a `.gravity-spot`, or use `orbit`, `flex`, `grid` or a scene layout on the container. |
 | A sphere, cube or helix looks flat | Its ring lacks a depth context or the view looks down the axis. | Put the ring directly in `.gravity-spot.depth` and tilt it. |
 | A tilted dial tracks the wrong pointer angle | Screen and ring coordinates differ. | Use `Orbit.pointer(ring, event, { space: 'local' })` and handle `null` when edge-on. |
 
 ## Runtime API
 
-The runtime watches added, removed and reordered elements, changes to `class`, `id`, `o-*` attributes, inline Orbit properties, the attributes of `<o-arc>` and `<o-progress>`, and container size. Leave `--o-layout-*` properties to the runtime. Camera changes use CSS transforms and leave the ring layout intact.
+The runtime watches added, removed and reordered elements, changes to `class`, `id`, `o-*` attributes, inline Orbit properties, the attributes of `<o-arc>` and `<o-progress>`, stylesheets added, removed or switched with `media` or `disabled`, and container size. A change redraws the ring, container or arc that holds the changed element and the ones inside it, never a sibling. Leave `--o-layout-*` properties to the runtime. Camera changes use CSS transforms and leave the ring layout intact.
 
 - `Orbit.repeat(fragment)` expands marks synchronously when a detached template needs customization before insertion. Layout expands repeats automatically.
 - `Orbit.pointer(element, event)` returns `{ angle, radius, x, y }` measured from the element’s center. Degrees increase clockwise from north. Distances are in CSS pixels.
@@ -409,8 +411,8 @@ The runtime watches added, removed and reordered elements, changes to `class`, `
 - `Orbit.angleDelta(350, 10)` gives 20 degrees. `Orbit.lerpAngle(350, 10, 0.5)` returns 360 so a needle takes the shortest turn.
 
 - `await Orbit.ready()`: resolves when every pending layout is drawn. Accepts an element, document or shadow root. Use it in tests and before measuring.
-- `o-rendered`: event fired by each `<o-arc>` and `<o-progress>` after it redraws; it bubbles.
-- `Orbit.refresh(element?)`: after a change the runtime cannot see (a stylesheet rule edited through CSSOM, a `:hover` rule or outside class that changes geometry such as `--o-range` or `--o-size-ratio`).
+- `o-rendered`: event fired by each `<o-arc>` and `<o-progress>` after it redraws, once when it first appears; it bubbles.
+- `Orbit.refresh(element?)`: after a change the runtime cannot see (a stylesheet rule edited through CSSOM, a `:hover` rule, or a class on a sibling or elsewhere on the page that changes geometry such as `--o-range` or `--o-size-ratio`). It draws what holds the element and what is inside it before it returns.
 - `Orbit.resize(selectorOrElement)`: only for systems with a fixed px `--o-force`; scales them with the container's width (500px = 1×) and returns a stop function. Do not use it in new layouts.
 
 ## Frameworks
@@ -421,6 +423,8 @@ Same markup everywhere; import the stylesheet and runtime once. Importing on the
 - Vue: `compilerOptions.isCustomElement = (tag) => tag.startsWith('o-')`.
 - Svelte, Astro: no setup. In Astro, import the stylesheet in frontmatter and the runtime in a `<script>` tag.
 - Angular: `CUSTOM_ELEMENTS_SCHEMA`, stylesheet in `angular.json`, bind with `[attr.value]`.
+- CommonJS: `require('@zumer/orbit')` returns the same exports as the import.
+- Strict Content-Security-Policy and Trusted Types need no exception for Orbit. Move your own inline `style` attributes to classes if the policy blocks them.
 - Shadow DOM: include the stylesheet inside each shadow root. Arcs and progress elements register the root. Without them, call `Orbit.refresh(shadowRoot)` after every mount or reconnect, then `await Orbit.ready(shadowRoot)` before measuring.
 
 ## More

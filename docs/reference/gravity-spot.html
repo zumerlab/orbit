@@ -80,7 +80,7 @@ force.addEventListener('input', () => {
 <p>Systems with a fixed px reach can still scale with their container through <code>Orbit.resize()</code>. See <a href="../craft/runtime.html">Runtime and resizing</a>.</p>
 
 <h2>Every system starts fresh</h2>
-<p>A <code>.gravity-spot</code> resets the reach, the angles, the thickness and the spacing to their defaults. A system nested in a satellite does not inherit any of them from the one around it.</p>
+<p>A <code>.gravity-spot</code> resets the reach, the angles, the direction, the thickness, the spacing, the lane alignment, the depth and the tilt to their defaults. A system nested in a satellite does not inherit any of them from the one around it.</p>
 <p>A satellite is a universe too: a <code>.gravity-spot</code> inside one reaches the satellite's edge, so its <code>orbit-12</code> is the satellite's outline. Here the outer system makes its planets five lanes thick, and each planet holds a system of its own whose moons start again from one lane and set their own size.</p>
 <figure class="example" data-height="320">
   <script type="text/plain" data-html>

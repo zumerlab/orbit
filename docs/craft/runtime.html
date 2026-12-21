@@ -67,7 +67,8 @@
 <p>The <code>.bigbang</code> is square and as wide as its parent, and a parent with a height keeps it from growing taller. Here the box is 280 × 200, so the universe is 200px across. Give the <code>.bigbang</code> a <code>width</code>, <code>height</code> or <code>aspect-ratio</code> of its own and the system follows that instead.</p>
 
 <h2>What the runtime watches</h2>
-<p>Orbit watches the page for added, removed and reordered elements, for <code>class</code> changes, for inline <code>--o-*</code> and font properties, for the attributes of <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code>, and for containers that change size. It batches what it sees into the next animation frame. That is why a framework can re-render a layout, or you can change <code>value</code> on an <code>&lt;o-progress&gt;</code>, and the drawing follows with no extra call.</p>
+<p>Orbit watches the page for added, removed and reordered elements, for <code>class</code> changes, for inline <code>--o-*</code> and font properties, for the attributes of <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code>, for stylesheets that are added, removed or switched with <code>media</code> or <code>disabled</code>, and for containers that change size. It batches what it sees into the next animation frame. That is why a framework can re-render a layout, or you can change <code>value</code> on an <code>&lt;o-progress&gt;</code>, and the drawing follows with no extra call.</p>
+<p>A change redraws what it can reach: the ring, container or arc that holds the changed element, and the ones inside it. A class on one ring redraws that ring, and a class on <code>&lt;body&gt;</code> redraws every layout on the page. A new ring, arc or control draws only itself. On a page with no Orbit element yet, Orbit only waits for the first one.</p>
 <p>Orbit also watches <code>o-repeat</code> and <code>o-weight</code>. Changing a repeat count adds or removes copies. Changing a weight adjusts the share of space after a satellite or vector.</p>
 <p>Call <code>Orbit.repeat(root)</code> to expand <a href="../reference/orbit.html#repeat">repeated elements</a> immediately. Without an argument it works on the whole document. Here a template contains a ring with <code>&lt;div class="vector" o-repeat="60"&gt;&lt;/div&gt;</code>. You can mark every fifth tick before inserting the ring.</p>
 <pre><code class="language-js">const template = document.querySelector('#tick-ring');
@@ -78,7 +79,7 @@ fragment.querySelectorAll('.vector').forEach((tick, i) => {
 });
 document.querySelector('.gravity-spot').append(fragment);
 </code></pre>
-<p>Everything else leaves the drawing alone: another attribute, an inline property Orbit does not read (a <code>transform</code>, a custom property of yours), and the pointer or the focus moving over a ring. So hover and focus styles are plain CSS, <code>o-arc:hover { --o-fill: … }</code>, and cost no redraw. When a hover, a <code>data-</code> attribute or a custom property of yours should change the geometry (<code>--o-range</code>, <code>--o-size-ratio</code>, <code>--o-stroke-width</code>), use a class, or call <code>Orbit.refresh()</code> with the element.</p>
+<p>Everything else leaves the drawing alone: another attribute, an inline property Orbit does not read (a <code>transform</code>, a custom property of yours), a camera that turns, and the pointer or the focus moving over a ring. So hover and focus styles are plain CSS, <code>o-arc:hover { --o-fill: … }</code>, and cost no redraw. When a hover, a <code>data-</code> attribute or a custom property of yours should change the geometry (<code>--o-range</code>, <code>--o-size-ratio</code>, <code>--o-stroke-width</code>), use a class, or call <code>Orbit.refresh()</code> with the element.</p>
 
 <h2 id="pointer">Pointer positions and turns</h2>
 <p><code>Orbit.pointer(element, event)</code> measures a point from the center of the element’s bounding box. Pass a pointer event, a mouse event or any object with <code>clientX</code> and <code>clientY</code>. The result has four fields.</p>
@@ -131,7 +132,7 @@ if (plane) {
 
 <h2>Waiting for the drawing</h2>
 <p><code>Orbit.ready()</code> returns a promise that resolves when every pending layout is drawn. Pass an element, a document or a shadow root to wait only for that part. Use it in tests, or before you measure something.</p>
-<p>Each <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code> also fires an <code>o-rendered</code> event after it redraws. It bubbles and crosses shadow roots, so one listener on a container hears all of its arcs.</p>
+<p>Each <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code> also fires an <code>o-rendered</code> event after it redraws: once when it first appears, then once for each change that reaches it. It bubbles and crosses shadow roots, so one listener on a container hears all of its arcs.</p>
 <figure class="example" data-height="320">
   <script type="text/plain" data-html>
 <div class="bigbang">
@@ -185,7 +186,7 @@ Orbit.ready().then(() => console.log('ready'));
 </figure>
 
 <h2>Updating by hand</h2>
-<p>Two kinds of change are invisible to the runtime: rules you edit through CSSOM, and CSS that depends on something outside the layout, like a class on <code>&lt;html&gt;</code> or a checkbox elsewhere on the page. After one of those, call <code>Orbit.refresh()</code> with the part that changed. Without an argument it refreshes the whole document.</p>
+<p>Two kinds of change are invisible to the runtime: rules you edit through CSSOM, and CSS that reaches a layout from somewhere other than its ancestors, like a <code>:hover</code> rule, a class on a sibling (<code>.open ~ .bigbang</code>) or a checkbox elsewhere on the page. After one of those, call <code>Orbit.refresh()</code> with the part that changed. It draws what holds that element and what is inside it before it returns, together with any change made just before the call. Without an argument it refreshes the whole document.</p>
 <pre><code class="language-js">sheet.cssRules[0].style.setProperty('--o-range', '180deg');
 Orbit.refresh(panel);
 </code></pre>
@@ -197,7 +198,7 @@ Orbit.refresh(panel);
 // When the container goes away:
 stopResizing();
 </code></pre>
-<p>It takes a selector or an element and returns a function that stops watching. Calling it again on the same container replaces the previous watcher. It leaves systems without a fixed reach alone, and if it finds none the console says <code>[orbit] Orbit.resize() has nothing to do here</code>.</p>
+<p>It takes a selector or an element and returns a function that stops watching. Calling it again on the same container replaces the previous watcher. The systems are drawn again only when the width changes their scale. It leaves systems without a fixed reach alone, and if it finds none the console says <code>[orbit] Orbit.resize() has nothing to do here</code>.</p>
 <p>Here the same layout has <code>--o-force: 300px</code> and <code>Orbit.resize('.wrapper')</code>. At 280px wide the reach is 168px (300 × 280 / 500). Drag the corner: only the width counts.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
