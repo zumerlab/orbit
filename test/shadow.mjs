@@ -213,6 +213,12 @@ try {
   await settle();
   assert.equal(await page.evaluate(() => progress.ownerDocument === adoptionFrame.contentDocument), true, 'the component was adopted into another document');
   assert.equal(await page.evaluate(() => progress.getAttributes().progress), 75, 'adopted shadow components continue to update');
+  // A constructed stylesheet stays with the document that made it.
+  assert.deepEqual(await page.evaluate(() => {
+    const bar = progress.shadowRoot.querySelector('.progress-bar');
+    const style = adoptionFrame.contentWindow.getComputedStyle(bar);
+    return [style.strokeLinejoin, adoptionFrame.contentWindow.getComputedStyle(bar.ownerSVGElement).position];
+  }), ['round', 'absolute'], 'an adopted component keeps its own styles');
   assert.equal(await page.evaluate(() => innerProgress.getAttributes().range), 135, 'adopted nested scopes use the new document for host invalidation');
   assert.deepEqual(await page.evaluate(() => [activeMutations.size, activeResizes.size]), baseline, 'adoption releases observers from the former document');
   assert.deepEqual(errors, [], 'shadow updates produce no browser errors');

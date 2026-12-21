@@ -1,90 +1,90 @@
 import { OrbitBase } from './orbit-base.js';
 import { setAttributeIfChanged, setLayoutProperty } from './orbit-layout.js';
+import { svgElement } from './orbit-dom.js';
+
+const styles = `
+  :host {
+    --o-fill: var(--o-gray-light);
+    --o-stroke: var(--o-fill);
+    --o-stroke-width: 1;
+    --o-back-fill: transparent;
+    --o-back-stroke: none;
+    --o-back-stroke-width: 1;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+  /* Display element by default: never steals clicks (see orbit-arc).
+     Interaction is opt-in via the "interactive" attribute. */
+  svg * {
+    pointer-events: none;
+  }
+  :host([interactive]) svg * {
+    pointer-events: visiblePainted;
+  }
+  /* The touch area covers the whole track, whatever its colors. */
+  .hit {
+    fill: none;
+    stroke: transparent;
+  }
+  :host([interactive]) .hit {
+    pointer-events: stroke;
+  }
+  :host([interactive]) {
+    cursor: pointer;
+  }
+  .progress-bar {
+    fill: var(--o-fill);
+    stroke: var(--o-stroke);
+    stroke-width: var(--o-stroke-width);
+    transition: fill 0.25s, stroke 0.25s;
+    stroke-linejoin: round;
+  }
+  .progress-bg {
+    fill: var(--o-back-fill);
+    stroke: var(--o-back-stroke);
+    stroke-width: var(--o-back-stroke-width);
+  }
+  /* variant="stroke": the thin, legible gauge.
+     The default band is a FILLED donut wedge, so everyone building a
+     thin gauge tripped on --o-fill/--o-back-fill. With this variant the
+     paths are open arcs and the data color lives where you expect it:
+     --o-stroke for the bar, --o-back-stroke for the track. */
+  /* The stroke variant draws a 2px bar over a gray 1px track unless you
+     set your own values on the element. */
+  :host([variant="stroke"]) {
+    --o-stroke-width: 2;
+    --o-back-stroke: var(--o-gray-light);
+  }
+  :host([variant="stroke"]) .progress-bar {
+    fill: none;
+    stroke: var(--o-stroke);
+    stroke-width: var(--o-stroke-width, 2);
+    stroke-linecap: round;
+  }
+  :host([variant="stroke"]) .progress-bg {
+    fill: none;
+    stroke: var(--o-back-stroke, var(--o-gray-light));
+    stroke-width: var(--o-back-stroke-width, 1);
+    stroke-linecap: round;
+  }
+`;
+
+function content(doc) {
+  const path = (name, attributes) => svgElement(doc, 'path', { class: name, 'vector-effect': 'non-scaling-stroke', ...attributes });
+  const precise = { 'shape-rendering': 'geometricPrecision' };
+  return svgElement(doc, 'svg', { viewBox: '0 0 100 100' }, [path('hit'), path('progress-bg', precise), path('progress-bar', precise)]);
+}
 
 export class OrbitProgress extends OrbitBase {
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' });
-    
-    this.shadowRoot.innerHTML = `
-      <style>
-        :host {
-          --o-fill: var(--o-gray-light);
-          --o-stroke: var(--o-fill);
-          --o-stroke-width: 1;
-          --o-back-fill: transparent;
-          --o-back-stroke: none;
-          --o-back-stroke-width: 1;
-        }
-        svg {
-          position: absolute;
-          inset: 0;
-          width: auto;
-          height: auto;
-          overflow: visible;
-          pointer-events: none;
-        }
-        /* Display element by default: never steals clicks (see orbit-arc).
-           Interaction is opt-in via the "interactive" attribute. */
-        svg * {
-          pointer-events: none;
-        }
-        :host([interactive]) svg * {
-          pointer-events: visiblePainted;
-        }
-        /* The touch area covers the whole track, whatever its colors. */
-        .hit {
-          fill: none;
-          stroke: transparent;
-        }
-        :host([interactive]) .hit {
-          pointer-events: stroke;
-        }
-        :host([interactive]) {
-          cursor: pointer;
-        }
-        .progress-bar {
-          fill: var(--o-fill);
-          stroke: var(--o-stroke);
-          stroke-width: var(--o-stroke-width);
-          transition: fill 0.25s, stroke 0.25s;
-          stroke-linejoin: round;
-        }
-        .progress-bg {
-          fill: var(--o-back-fill);
-          stroke: var(--o-back-stroke);
-          stroke-width: var(--o-back-stroke-width);
-        }
-        /* variant="stroke": the thin, legible gauge.
-           The default band is a FILLED donut wedge, so everyone building a
-           thin gauge tripped on --o-fill/--o-back-fill. With this variant the
-           paths are open arcs and the data color lives where you expect it:
-           --o-stroke for the bar, --o-back-stroke for the track. */
-        /* The stroke variant draws a 2px bar over a gray 1px track unless you
-           set your own values on the element. */
-        :host([variant="stroke"]) {
-          --o-stroke-width: 2;
-          --o-back-stroke: var(--o-gray-light);
-        }
-        :host([variant="stroke"]) .progress-bar {
-          fill: none;
-          stroke: var(--o-stroke);
-          stroke-width: var(--o-stroke-width, 2);
-          stroke-linecap: round;
-        }
-        :host([variant="stroke"]) .progress-bg {
-          fill: none;
-          stroke: var(--o-back-stroke, var(--o-gray-light));
-          stroke-width: var(--o-back-stroke-width, 1);
-          stroke-linecap: round;
-        }
-      </style>
-      <svg viewBox="0 0 100 100">
-        <path class="hit" vector-effect="non-scaling-stroke"></path>
-        <path class="progress-bg" shape-rendering="geometricPrecision" vector-effect="non-scaling-stroke"></path>
-        <path class="progress-bar" shape-rendering="geometricPrecision" vector-effect="non-scaling-stroke"></path>
-      </svg>
-    `;
+    this.buildShadow(styles, content(this.ownerDocument));
   }
 
   update() {
