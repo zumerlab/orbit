@@ -2,6 +2,66 @@
 
 All notable changes to this project will be documented in this file. 
 
+#### [v3.7.0](https://github.com/zumerlab/orbit/compare/v3.4.0...v3.7.0)
+
+> 21 December 2026
+
+**Breaking changes**
+
+- a container splits a partial range as a ring does, and takes .fit-range [`f0862bc`](https://github.com/zumerlab/orbit/commit/f0862bc058560fc3a98accff147bf88b9a7e2902)
+- o-reset takes a timed lane back to its start [`414e9b4`](https://github.com/zumerlab/orbit/commit/414e9b4194cb530ce653fd3b88f538d86094be94)
+- o-progress fills counterclockwise on a .ccw ring, and at-value follows it [`3118a39`](https://github.com/zumerlab/orbit/commit/3118a395e1ac7f54604c71324bc7852524871de4)
+
+**Features**
+
+- o-camera names what the visitor turns by hand, and tells each change of the view [`b266f42`](https://github.com/zumerlab/orbit/commit/b266f423885d87f7c8583cf34f98df7de78991c4)
+- o-progress on its own is a gauge in one tag [`5691590`](https://github.com/zumerlab/orbit/commit/5691590a9f394a53c8bdf806852d1cd9d8590132)
+- o-bind writes the value of an arc or a progress band, and --o-* properties [`730aa07`](https://github.com/zumerlab/orbit/commit/730aa07a3b0312c4bb08c65a5468deda6aefed05)
+- a named o-progress is a progress bar to screen readers, and a needle follows the value [`09e4760`](https://github.com/zumerlab/orbit/commit/09e4760b0eb1c0405d2ce44a62ad63cfa3aa8999)
+- content needs no capsule, and the development build checks structure everywhere [`1816913`](https://github.com/zumerlab/orbit/commit/18169136d5b2c211b48e41b922ea9b6c50785e6d)
+- o-yaw and o-pitch take CSS angles [`55f2ce4`](https://github.com/zumerlab/orbit/commit/55f2ce46d9d89293af9656be6bbdbe12bd25863d)
+- one element can be both the universe and its gravity spot [`4406f85`](https://github.com/zumerlab/orbit/commit/4406f8508514157e6ff18a2c3cb5fbb07dfad78b)
+
+**Fixes**
+
+- load and draw on pages with a strict Content-Security-Policy or Trusted Types [`be04eba`](https://github.com/zumerlab/orbit/commit/be04eba13ff4d384608b8a25630c09d95b50b5a6)
+- draw arcs correctly on counterclockwise rings, core lanes, quarter alignments and right-to-left pages [`13ea914`](https://github.com/zumerlab/orbit/commit/13ea91480a06c1811fbd491f51a09c214c0b8e77)
+- hidden hides Orbit elements and gives their slot to the siblings [`19c2fa4`](https://github.com/zumerlab/orbit/commit/19c2fa46ef671ef40cfd253cd9f9f63484695227)
+- nested systems start over and tilted lanes turn in their own plane [`3b75207`](https://github.com/zumerlab/orbit/commit/3b75207bf8d2eb0502ddf1cfc50a8bb4183833d8)
+- an o-camera scene keeps its view when a framework rewrites its class or style [`2beaade`](https://github.com/zumerlab/orbit/commit/2beaade21769acf0fe3c6cc52f2ed9c09ea0db7c)
+- a layout comes back by itself after a morph or a style binding strips it [`00f306c`](https://github.com/zumerlab/orbit/commit/00f306c97ba89162d0beec1d4c9bdd9c11d68b87)
+- copies made by o-repeat keep labels and controls pointing at their own elements [`88f20ee`](https://github.com/zumerlab/orbit/commit/88f20eea82cdcdadb334a4d2b3bba69b79affbbf)
+- CDN snippets load the release they describe [`d1d8f63`](https://github.com/zumerlab/orbit/commit/d1d8f633b89422104ebb9da65d6069bd925a7355)
+- let people type in fields bound with o-bind [`f1881f1`](https://github.com/zumerlab/orbit/commit/f1881f1ed757a0999d37ff1ae065c2187c4135ef)
+- an angle class that does nothing says why, also on a container and on the elements of a ring [`1727be3`](https://github.com/zumerlab/orbit/commit/1727be3c2c10f17825cab977819efeef04382bfc)
+- require('@zumer/orbit') returns Orbit and the elements [`53e922d`](https://github.com/zumerlab/orbit/commit/53e922dab4956e7ebf95e8539dc4f5dee27cc239)
+- an element that fails to draw no longer blocks the rest of the page [`5672765`](https://github.com/zumerlab/orbit/commit/5672765be5ba622dce325d450e47a8bfebeafba0)
+- lines and aims follow animations started with element.animate() [`d76b9fd`](https://github.com/zumerlab/orbit/commit/d76b9fd360a18ac26440e2511e6757197dc9afe0)
+- arcs and progress write nothing on a parent that is not a ring [`75d265d`](https://github.com/zumerlab/orbit/commit/75d265d8100289e94b7e200ed376ad6e68a3d7bc)
+- say why an o-layout does nothing, and stop a false warning in shadow roots [`bcf2ea8`](https://github.com/zumerlab/orbit/commit/bcf2ea8a2ec122a0dcbaecfb554e1a53b96b04ce)
+- take back what a ring wrote on a child that is hidden or has left it [`77b7760`](https://github.com/zumerlab/orbit/commit/77b776038082028f4f472cd4fe4eb75e2d03e3ee)
+- a line inside an o-layout="orbit" container takes no place among its items [`a4eafcf`](https://github.com/zumerlab/orbit/commit/a4eafcf85c463286384bf7e6ce82982849541270)
+- 216 marks form a cube of six on a side in WebKit, not seven with a level half empty [`5faf272`](https://github.com/zumerlab/orbit/commit/5faf272ffca81fbb4fa4bbf43eb97b2279e514e2)
+- .dev-orbit checks the labels placed directly in a satellite [`f005509`](https://github.com/zumerlab/orbit/commit/f0055099cf8832294c6940237f76efc71129d414)
+- a ring placed directly in a satellite says it needs a gravity spot [`9529cd7`](https://github.com/zumerlab/orbit/commit/9529cd787c0dc896acd31dfcbdd8f6f331a7cec8)
+- the force layout leaves the center, the value marker and hidden satellites alone [`8f591ab`](https://github.com/zumerlab/orbit/commit/8f591aba7cb15ec5ab62b79eb9870103f47f9fc3)
+- keep arcs drawn after a framework re-renders the whole document [`7a9d96a`](https://github.com/zumerlab/orbit/commit/7a9d96a064929d59f1b8bdfe67bd2ef02cd6d7bf)
+- the spin-lock hint says what a capsule does there [`1be7dd7`](https://github.com/zumerlab/orbit/commit/1be7dd7c4ec56316930b263ca3687ffabeac3409)
+- Orbit.refresh() draws changes made just before it [`2388151`](https://github.com/zumerlab/orbit/commit/2388151aa57fb2e342bf8cf28acf718ad5734261)
+- an arc outside a ring says why it shows nothing [`bb6a02d`](https://github.com/zumerlab/orbit/commit/bb6a02df4febc4da4d25789a29a42d4e047e65d3)
+- follow media, disabled and href changes on a stylesheet [`ec77625`](https://github.com/zumerlab/orbit/commit/ec776257ece430ac06580b7180d942939d6d17b7)
+
+**Performance**
+
+- redraw only what a change reaches [`6067cc2`](https://github.com/zumerlab/orbit/commit/6067cc2337f3b751dcee1fd72468811d3622c4d0)
+- draw each arc and progress band once when the page loads [`bf95be5`](https://github.com/zumerlab/orbit/commit/bf95be569cefd54a487f6ea99c69f5c6e93e2108)
+- resolve each calc() expression once [`8c1a921`](https://github.com/zumerlab/orbit/commit/8c1a9211dbb68aa5cf70dc8aa2dbd5445c7e4ef6)
+- the stylesheet is a fifth smaller [`46e4dce`](https://github.com/zumerlab/orbit/commit/46e4dce7e04feaba40dd1761bcc28c00c0dec2d7)
+- a new color draws nothing again [`98aaee9`](https://github.com/zumerlab/orbit/commit/98aaee99863430b8c9d0cc21dc3480c77aed39c8)
+- a page without Orbit elements costs nothing to watch [`db23131`](https://github.com/zumerlab/orbit/commit/db23131ad2e15dfe723252a4f5d6e0527ce0d3f0)
+
+
+
 #### [v3.4.0](https://github.com/zumerlab/orbit/compare/v3.3.0...v3.4.0)
 
 > 20 December 2026
