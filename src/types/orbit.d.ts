@@ -115,7 +115,12 @@ export interface OrbitCameraState {
   perspective: number;
 }
 export interface OrbitCameraOptions extends Partial<OrbitCameraState> {
-  interactive?: boolean;
+  /**
+   * What the visitor changes by hand, as in the `o-camera` attribute: `"yaw"`, `"pitch"`
+   * and `"zoom"`, several of them separated by spaces, or `"none"`. `true` (default) is
+   * all three and `false` adds no pointer or keyboard control.
+   */
+  interactive?: boolean | string;
   onChange?: (state: OrbitCameraState) => void;
 }
 export interface OrbitCamera {
@@ -139,7 +144,10 @@ export interface OrbitApi {
   /** Project a point from local coordinates to the viewport. */
   project(element: HTMLElement, point: OrbitPoint & { z?: number }): OrbitClientPoint | null;
   plane(element: HTMLElement, z?: number): OrbitPlane | null;
-  /** Rotate and zoom a .bigbang with a direct .gravity-spot.depth child. */
+  /**
+   * Rotate and zoom a .bigbang with a direct .gravity-spot.depth child.
+   * Each change of the view fires a bubbling `o-camera` event on it, with the state in `detail`.
+   */
   camera(bigbang: HTMLElement, options?: OrbitCameraOptions): OrbitCamera;
   /** Shortest signed turn in degrees, in [-180, 180). */
   angleDelta(from: number, to: number): number;
@@ -182,5 +190,7 @@ declare global {
   interface HTMLElementEventMap {
     'o-rendered': Event;
     'o-tick': CustomEvent<{ progress: number; seconds: number; duration: number }>;
+    /** A camera changed its view. Fired on its universe; it bubbles. */
+    'o-camera': CustomEvent<OrbitCameraState>;
   }
 }

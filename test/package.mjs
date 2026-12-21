@@ -80,6 +80,7 @@ try {
     assert.deepEqual(options('o-anchor'), ['mid']);
     assert.ok(manifest.modules[0].declarations[0].attributes.some(a => a.name === 'o-repeat'));
     assert.deepEqual(options('o-direction'), ['ccw', 'cw']);
+    assert.deepEqual(options('o-camera'), ['none', 'pitch', 'yaw', 'zoom']);
     assert.deepEqual(options('o-layout'), [
       'bezier', 'cartesian', 'cube', 'fibonacci', 'fit', 'flex', 'force', 'grid', 'helix', 'list', 'logarithmic', 'orbit',
       'path', 'ring', 'sphere', 'spiral', 'superellipse', 'torus',
