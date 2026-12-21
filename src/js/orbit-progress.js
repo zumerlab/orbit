@@ -23,6 +23,12 @@ const styles = `
     pointer-events: none;
     scale: clamp(-1, calc(var(--o-direction, 1) * 100000), 1) 1;
   }
+  /* On its own the element keeps still, so its content stays upright: the
+     band turns to the start of the range in here, under that content. */
+  svg.alone {
+    rotate: var(--o-from, 0deg);
+    z-index: -1;
+  }
   /* Display element by default: never steals clicks (see orbit-arc).
      Interaction is opt-in via the "interactive" attribute. */
   svg * {
@@ -96,6 +102,10 @@ export class OrbitProgress extends OrbitBase {
   constructor() {
     super();
     this.buildShadow(styles, content(this.ownerDocument));
+    // The content of the element is the label of a gauge on its own. On a
+    // ring it is not shown, as before.
+    this._label = this.shadowRoot.appendChild(this.ownerDocument.createElement('slot'));
+    this._label.hidden = true;
     // What a screen reader is told unless the author says otherwise: a role or
     // an aria-* attribute on the element wins over these.
     try {
@@ -105,6 +115,23 @@ export class OrbitProgress extends OrbitBase {
 
   attributeChangedCallback() {
     this.announce();
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    // Known before the first drawing, so the label of a gauge does not blink.
+    this.stand();
+  }
+
+  /**
+   * On a ring the element is the band of that ring. Anywhere else it stands
+   * on its own: a gauge in its box, with its content as the label.
+   */
+  stand() {
+    const alone = !this.lane;
+    this.shadowRoot.querySelector('svg').classList.toggle('alone', alone);
+    if (this._label.hidden === alone) this._label.hidden = !alone;
+    return alone;
   }
 
   /**
@@ -123,6 +150,7 @@ export class OrbitProgress extends OrbitBase {
     const attrs = this.getAttributes();
     this.describe(attrs);
     const isStroke = this.getAttribute('variant') === 'stroke';
+    this.stand();
     const dBg = isStroke ? this.calculateStrokeArc(attrs, true) : this.calculateArcParameters(attrs, true);
     const dBar = isStroke ? this.calculateStrokeArc(attrs, false) : this.calculateArcParameters(attrs, false);
     setAttributeIfChanged(this.shadowRoot.querySelector('.progress-bg'), 'd', dBg);
@@ -171,8 +199,26 @@ export class OrbitProgress extends OrbitBase {
     return this.linePath(realRadius, start, start + arcAngle * Math.PI / 180);
   }
 
+  /**
+   * Outside a ring the element is the gauge: the band lies inside its own
+   * box, a quarter of the radius thick at --o-size-ratio: 1, with its outline
+   * inside too. The thin line of variant="stroke" runs along the edge.
+   */
+  ownGeometry({ size, strokeWidth }) {
+    const width = this.clientWidth, height = this.clientHeight;
+    const orbitRadius = Math.max(0, Math.min(width, height) / 2);
+    const lanes = 4;
+    const arcHeight = Math.max(0, orbitRadius / lanes * size - strokeWidth + 0.3);
+    const units = orbitRadius > 0 ? 25 / orbitRadius : 0;
+    const arcHeightPercentage = Math.min(49.999, arcHeight * units);
+    const inset = this.getAttribute('variant') === 'stroke' ? 0 : arcHeightPercentage;
+    return { orbitRadius, lanes, arcHeight, arcHeightPercentage, realRadius: 50 - inset - strokeWidth * units,
+      margin: [width / 2 - orbitRadius, height / 2 - orbitRadius] };
+  }
+
   getAttributes() {
     const common = super.getCommonAttributes(this);
+    if (!this.lane) Object.assign(common, this.ownGeometry(common));
     const range = Math.max(0, Math.min(360, this.readAngle(common.style, '--o-range', 360)));
     const rawValue = common.style.getPropertyValue('--o-progress').trim();
     const progress = rawValue ? this.readNumber(common.style, '--o-progress', 0) : this.readValue();

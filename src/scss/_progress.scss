@@ -1,3 +1,4 @@
+@use './variables' as *;
 
 o-progress {
   container-name: oprogress;
@@ -16,3 +17,28 @@ o-progress {
   pointer-events: none; /* To avoid events conflicts with other elements */
 }
 
+// On its own, outside a ring, a progress is a gauge in one tag: a box 5em
+// wide unless you size it, with the band inside and its content in the
+// middle. Its start, range and direction are its own: the ones of a system
+// around it lay out that system, not this gauge. This rule weighs as much as
+// the one above, so classes on the element (.range-240, .from-240, .ccw) and
+// your own rules win over it. At the top of a shadow root it has no parent
+// element, and is on its own too.
+o-progress:where(:not(#{$orbit-selector} > *)) {
+  --o-from: 0deg;
+  --o-range: 360deg;
+  --o-direction: 1;
+  --o-size-ratio: 1;
+  position: relative;
+  display: inline-grid;
+  place-content: center;
+  place-items: center;
+  vertical-align: middle;
+  width: 5em;
+  // The band turns inside, so the content stays upright.
+  rotate: none;
+  // The band is painted under the content, over the background of the box.
+  isolation: isolate;
+  text-align: center;
+  pointer-events: auto;
+}

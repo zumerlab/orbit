@@ -379,6 +379,9 @@ export class OrbitBase extends (globalThis.HTMLElement || class {}) {
     const pad = Math.max(0, Math.ceil(outer - attrs.orbitRadius));
     const units = pad / scale;
     setAttributeIfChanged(svg, 'viewBox', `${-units} ${-units} ${100 + 2 * units} ${100 + 2 * units}`);
-    setLayoutProperty(svg, 'inset', `${-pad}px`);
+    // A ring is a square. A gauge on its own may be in a box that is not one
+    // (attrs.margin): it is drawn in the square in the middle of that box.
+    const [x, y] = attrs.margin || [0, 0];
+    setLayoutProperty(svg, 'inset', x || y ? `${y - pad}px ${x - pad}px` : `${-pad}px`);
   }
 }
