@@ -5,6 +5,10 @@
   --o-orbit-number: var(--o-layout-number, 1);
   --o-static-angle: initial;
   --o-angle: var(--o-layout-angle, var(--o-static-angle, 0deg));
+  /* Where --o-progress falls in the range of this ring, for a mark with
+     .at-value. A ring with an <o-progress> gets the angle from it instead,
+     written inline, so its value attribute counts too. */
+  --o-value-angle: calc(clamp(0, var(--o-progress, 0) / var(--o-max, 100), 1) * var(--o-range, 360deg));
 }
 
 .satellite, .side, .vector, o-arc, o-progress {
