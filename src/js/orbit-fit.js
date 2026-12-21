@@ -295,7 +295,7 @@ export function updateFit(state, rings, flows) {
     const direct = state.flows.has(ring);
     const box = direct ? ring : composedClosest(ring.parentElement, '.bigbang, .satellite');
     const items = new Set([...ring.children].filter(item => direct
-      ? !item.matches('script, style, template, [data-orbit-measure]') : item.matches(ITEM)));
+      ? !item.matches('script, style, template, [data-orbit-measure], [o-link]') : item.matches(ITEM)));
     release(fit, ring, { box, items });
     watch(fit, ring, box);
     for (const item of items) watch(fit, ring, item);

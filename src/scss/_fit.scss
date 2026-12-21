@@ -22,7 +22,7 @@
   aspect-ratio: 1;
   gap: var(--o-layout-fit-gap, var(--o-fit-gap, 8px));
   overflow: auto;
-  > * { flex: none; margin: 0; }
+  > :not([o-link]) { flex: none; margin: 0; }
   > [hidden]:not([hidden="until-found" i]) { display: none; }
 }
 
@@ -34,7 +34,7 @@
 
 // Placement must win over a button class that sets position: relative.
 // Removing the marker restores the original rule in the wrapping fallback.
-[o-layout="orbit"][data-orbit-flow] > * {
+[o-layout="orbit"][data-orbit-flow] > :not([o-link]) {
   position: absolute;
   inset: 0 auto auto 0;
   translate:
