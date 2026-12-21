@@ -105,6 +105,34 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     await ready();
     await check();
 
+    // element.animate() fires no event when it starts. The line follows it
+    // all the same, and costs no frames once the animation has ended.
+    const wait = ms => page.evaluate(ms => new Promise(done => setTimeout(done, ms)), ms);
+    await page.locator('#driver').evaluate(node => {
+      window.flight = node.animate([{ translate: '0px 0px' }, { translate: '40px 24px' }], { duration: 900, fill: 'forwards' });
+    });
+    await wait(450);
+    assert.equal(await page.evaluate(() => flight.playState), 'running');
+    await check();
+    await page.evaluate(() => flight.finished);
+    await frame();
+    await check();
+    assert.equal(await page.evaluate(async () => {
+      const request = window.requestAnimationFrame;
+      let frames = 0;
+      window.requestAnimationFrame = callback => { frames++; return request.call(window, callback); };
+      await new Promise(done => setTimeout(done, 700));
+      window.requestAnimationFrame = request;
+      return frames;
+    }), 0, 'an animation that has ended asks for no frames');
+    // A paused animation that a script moves, and one that is cancelled.
+    await page.evaluate(() => { flight.currentTime = 300; flight.pause(); });
+    await wait(350);
+    await check();
+    await page.evaluate(() => flight.cancel());
+    await wait(350);
+    await check();
+
     // The source may be an ordinary DOM element, even one inserted later.
     await page.locator('#follower').evaluate(el => el.setAttribute('o-center', 'anchor'));
     await ready();
@@ -208,7 +236,7 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     assert.equal(await share.getAttribute('data-orbit-aimed'), null);
     assert.equal(await share.evaluate(el => el.style.getPropertyValue('--o-layout-aim')), '');
     assert.deepEqual(errors, []);
-    console.log(name + ': moving centers, bearings and connectors passed');
+    console.log(name + ': moving centers, bearings, animations and connectors passed');
   } finally {
     await browser.close();
   }
