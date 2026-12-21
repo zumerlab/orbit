@@ -234,8 +234,9 @@ Can be used in parent elements or in each orbiter class
 
 /*
   Labels outside their satellite, away from the center (--o-dir-x/-y). Put
-  the class on a capsule or on an element inside one. 50cqw and 50cqh are half
-  the satellite; --o-outward-gap is the space between it and the label.
+  the class on the content of a satellite: an element directly in it, a capsule
+  or an element inside one. 50cqw and 50cqh are half the satellite;
+  --o-outward-gap is the space between it and the label.
 */
 .outward, .outward-y {
   position: absolute;
