@@ -30,21 +30,28 @@ $layer-selector: ':is(#{$orbit-selector}, [data-depth], .layer-front):not(.satel
   transform-style: preserve-3d;
 }
 
+$layer-scale: 'calc((1 + var(--o-depth-grow, 0) * var(--o-depth, 0)) * (1 - var(--o-depth-compensate, 1) * var(--o-z) / var(--o-perspective)))';
+$layer-tilt: 'rotateZ(var(--o-tilt-z, 0deg)) rotateY(var(--o-tilt-y, 0deg)) rotateX(var(--o-tilt-x, 0deg))';
+$layer-timing: 'var(--o-depth-duration, .8s) var(--o-depth-easing, cubic-bezier(.2, .8, .2, 1))';
+
 .depth > #{$layer-selector} {
   --o-z: calc(var(--o-depth, 0) * var(--o-depth-step));
-  transform:
-    translateZ(calc(var(--o-z) * 1px))
-    scale(calc(
-      (1 + var(--o-depth-grow, 0) * var(--o-depth, 0)) *
-      (1 - var(--o-depth-compensate, 1) * var(--o-z) / var(--o-perspective))
-    ))
-    rotateZ(var(--o-tilt-z, 0deg))
-    rotateY(var(--o-tilt-y, 0deg))
-    rotateX(var(--o-tilt-x, 0deg));
+  transform: translateZ(calc(var(--o-z) * 1px)) scale(#{$layer-scale}) #{$layer-tilt};
   transform-style: preserve-3d;
-  transition:
-    transform var(--o-depth-duration, .8s) var(--o-depth-easing, cubic-bezier(.2, .8, .2, 1)),
-    opacity var(--o-depth-duration, .8s) var(--o-depth-easing, cubic-bezier(.2, .8, .2, 1));
+  transition: transform #{$layer-timing}, opacity #{$layer-timing};
+}
+
+/* A lane that turns (o-period, o-sync) spins in its own tilted plane.
+   _time.scss turns it with rotate, which CSS applies before transform: on its
+   own that would swing the tilted plane around the viewer's axis. So the
+   transform undoes that turn outside the tilt and repeats it inside. Depth
+   and its scale move to translate and scale, which CSS applies in that order
+   around rotate, and which still animate a change of depth. */
+.depth > #{$turning-lane} {
+  translate: 0 0 calc(var(--o-z) * 1px);
+  scale: #{$layer-scale};
+  transform: rotateZ(calc(-1 * var(--o-time-angle, 0deg))) #{$layer-tilt} rotateZ(var(--o-time-angle, 0deg));
+  transition: translate #{$layer-timing}, scale #{$layer-timing}, opacity #{$layer-timing};
 }
 
 @for $i from 0 through $max-depth {
@@ -63,7 +70,8 @@ $layer-selector: ':is(#{$orbit-selector}, [data-depth], .layer-front):not(.satel
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .depth > #{$layer-selector} {
+  .depth > #{$layer-selector},
+  .depth > #{$turning-lane} {
     transition: none;
   }
 }

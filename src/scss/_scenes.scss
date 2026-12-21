@@ -11,6 +11,14 @@
   --o-from: 0deg;
   --o-range: 360deg;
   --o-direction: 1;
+  // Like a .gravity-spot, a scene inside a satellite starts over. Its own
+  // tilt, set on this element, still wins over these.
+  --o-offset: initial;
+  --o-alignment: initial;
+  --o-aligment: initial;
+  --o-tilt-x: initial;
+  --o-tilt-y: initial;
+  --o-tilt-z: initial;
   --o-yaw: 0deg;
   --o-pitch: 0deg;
   --o-zoom: 1;

@@ -20,6 +20,16 @@
   --o-angle: 0;
   /* The value that fills a ring's range, for arcs and progress without a max attribute. */
   --o-max: 100;
+  /* A system inside a satellite starts over: the counterclockwise turn, lane
+     offset, depth and tilt of the ring or satellite it lives in stop here.
+     Set them again on this element or on its rings. */
+  --o-offset: initial;
+  --o-alignment: initial;
+  --o-aligment: initial;
+  --o-depth: initial;
+  --o-tilt-x: initial;
+  --o-tilt-y: initial;
+  --o-tilt-z: initial;
   width: 0;
   aspect-ratio: 1;
   position: relative;

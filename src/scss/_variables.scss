@@ -12,3 +12,6 @@ $orbit-selectors: '.orbit', '[data-orbit-ring]';
   $orbit-selectors: list.append($orbit-selectors, '.orbit-#{$i}', comma);
 }
 $orbit-selector: ':is(#{$orbit-selectors})';
+
+// A lane that the clock turns. o-progress and scene poses only run the clock.
+$turning-lane: '[data-orbit-ring]:is([o-period], [o-sync]):not([o-progress], [data-orbit-poses])';
