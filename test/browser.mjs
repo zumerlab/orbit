@@ -511,11 +511,25 @@ for (const name of browsers) {
       document.documentElement.replaceChildren(document.head, document.body);
       return document.querySelectorAll('html > [data-orbit-measure]').length;
     }), 0, 'the measuring node is gone');
-    await page.locator('#ring').evaluate(el => el.append(document.createElement('o-arc'), document.createElement('o-arc')));
+    // Seven arcs: an angle that no earlier ring of this page has asked for.
+    await page.locator('#ring').evaluate(el => el.append(...Array.from({ length: 5 }, () => document.createElement('o-arc'))));
     await settle();
-    const quarter = await measured();
-    assert(quarter > 50 && quarter < half * .7, `arcs are still measured after the document was re-rendered (${half} → ${quarter})`);
+    const seventh = await measured();
+    assert(seventh > 20 && seventh < half * .4, `arcs are still measured after the document was re-rendered (${half} → ${seventh})`);
     assert.equal(await page.locator('html > [data-orbit-measure]').count(), 1, 'one measuring node is back');
+    // The same angle again needs no measuring: the browser is asked once for each expression.
+    const asked = await page.evaluate(async () => {
+      const probe = document.querySelector('html > [data-orbit-measure]');
+      let writes = 0;
+      const observer = new MutationObserver(records => { writes += records.length; });
+      observer.observe(probe, { attributes: true });
+      Orbit.refresh();
+      await Orbit.ready();
+      writes += observer.takeRecords().length;
+      observer.disconnect();
+      return writes;
+    });
+    assert.equal(asked, 0, 'a known expression is not resolved again');
 
     assert.deepEqual(errors, [], `${name} has no browser errors`);
     console.log(`${name}: layout, stacking, zero, responsive SVG, CSS overrides, lifecycle, geometry, universe sizing, cascade, directions, values, placed arcs, ripples, outward labels, reset and diagnostics passed`);
