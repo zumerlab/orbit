@@ -43,6 +43,34 @@ Give each ring a radius and add your own buttons, links or labels. CSS handles t
 
 [Documentation and examples](https://zumerlab.com/orbit/) · [npm](https://www.npmjs.com/package/@zumer/orbit)
 
+## Why Orbit
+
+**Orbit is not a chart library.** It is a third layout mode, next to Flexbox and Grid, for placing real HTML around a center.
+
+### What makes it different
+
+Chart libraries draw on a canvas or in SVG. Orbit places real buttons, links and inputs: they work with the keyboard, a screen reader reads them and ordinary CSS styles them. Doing that by hand takes trigonometry, transforms and a layout that does not break on a narrow screen. That is the part nobody wants to write.
+
+### New since 3.4
+
+These changes bring Orbit closer to that idea.
+
+- **Less structure.** A gauge is one tag, `<o-progress>`. A whole dial follows one value. The smallest explicit structure went from five nested levels to three.
+- **Less JavaScript for you.** `o-bind` now connects a native control, such as a slider, to the value of a gauge. You write no code.
+- **More reliable.** A review found real bugs in geometry, inheritance and measurement. They are fixed and covered by tests. A layout also comes back by itself when htmx, Turbo or LiveView rewrite the DOM.
+- **It explains itself.** Common mistakes show up in the console, with the fix.
+
+### What it is for
+
+All of these already have working examples on the site:
+
+- **Instruments and dashboards.** [Gauges](https://zumerlab.com/orbit/examples/#gauges), [progress rings](https://zumerlab.com/orbit/examples/#01-minimal-gauge) and [status](https://zumerlab.com/orbit/examples/#layered-status-rings); [energy](https://zumerlab.com/orbit/examples/#solar-power), [sleep](https://zumerlab.com/orbit/examples/#sleep) and [telemetry](https://zumerlab.com/orbit/examples/#telemetry).
+- **Controls.** [Knobs](https://zumerlab.com/orbit/examples/#05-knob), [radial menus](https://zumerlab.com/orbit/examples/#03-radial-menu), [time pickers](https://zumerlab.com/orbit/kit/time-picker.html) and [color pickers](https://zumerlab.com/orbit/kit/color-wheel.html).
+- **Time and cycles.** [Clocks](https://zumerlab.com/orbit/examples/#clocks) and [calendars](https://zumerlab.com/orbit/examples/#circular-year-calendar). A cycle is easier to understand when it is drawn as a cycle.
+- **Light charts.** [Donut](https://zumerlab.com/orbit/examples/#donut-chart), [sunburst](https://zumerlab.com/orbit/examples/#sunburst-chart) and [radar](https://zumerlab.com/orbit/kit/radar-chart.html), when there are few values and you want real, accessible text.
+- **Diagrams.** [Molecules](https://zumerlab.com/orbit/examples/#molecular-models), [a solar system](https://zumerlab.com/orbit/examples/#solar-system) and [team maps](https://zumerlab.com/orbit/examples/#07-satellites).
+- **3D scenes in HTML.** [Spheres](https://zumerlab.com/orbit/examples/#wireframe), [helices](https://zumerlab.com/orbit/examples/#filament) and [choreographies](https://zumerlab.com/orbit/examples/#swarm), without WebGL and with elements you can click.
+
 ## Install
 
 ```sh
