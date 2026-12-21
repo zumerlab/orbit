@@ -51,6 +51,18 @@
     .terms li { margin: 0; padding: 16px 18px; border: 1px solid var(--line); background: var(--panel); }
     .terms code { font-size: 15px; }
     .terms p { margin: 6px 0 0; font-size: 15px; }
+    /* Why Orbit: plain paragraphs keep the measure of the lede. The facts are
+       rows like the cards at the end, for text that is not a link; the uses
+       are panels, three across when there is room. */
+    .home > p:not(.closing) { max-width: 680px; }
+    .home .facts { margin: 20px 0 8px; padding: 0; list-style: none; }
+    .facts li { display: grid; grid-template-columns: minmax(10rem, 28%) 1fr; gap: 16px; margin: 0; padding-block: 14px; border-top: 1px solid var(--line); }
+    .facts span { font-size: 15px; }
+    .facts strong, .terms strong { color: var(--text); font-weight: 550; }
+    .home .uses { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+    @media (max-width: 600px) {
+      .facts li { grid-template-columns: 1fr; gap: 2px; }
+    }
     .home h2 { margin-top: 72px; }
     .closing { margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
 
@@ -305,6 +317,32 @@ document.querySelector('input').addEventListener('input', (e) => {
     </script>
     <figcaption>Move the slider to update the ring and its label. Both scale with the size of the universe.</figcaption>
   </figure>
+
+  <h2 id="why">Why Orbit</h2>
+  <p class="lede">Orbit is not a chart library. It is a third layout mode, next to Flexbox and Grid, for placing real HTML around a center.</p>
+
+  <h3>What makes it different</h3>
+  <p>Chart libraries draw on a canvas or in SVG. Orbit places real buttons, links and inputs: they work with the keyboard, a screen reader reads them and ordinary CSS styles them. Doing that by hand takes trigonometry, transforms and a layout that does not break on a narrow screen. That is the part nobody wants to write.</p>
+
+  <h3>New since 3.4</h3>
+  <p>These changes bring Orbit closer to that idea.</p>
+  <ul class="facts">
+    <li><strong>Less structure</strong><span>A gauge is one tag, <code>&lt;o-progress&gt;</code>. A whole dial follows one value. The smallest explicit structure went from five nested levels to three.</span></li>
+    <li><strong>Less JavaScript for you</strong><span><code>o-bind</code> now connects a native control, such as a slider, to the value of a gauge. You write no code.</span></li>
+    <li><strong>More reliable</strong><span>A review found real bugs in geometry, inheritance and measurement. They are fixed and covered by tests. A layout also comes back by itself when htmx, Turbo or LiveView rewrite the DOM.</span></li>
+    <li><strong>It explains itself</strong><span>Common mistakes show up in the console, with the fix.</span></li>
+  </ul>
+
+  <h3>What it is for</h3>
+  <p>All of these already have working examples on this site.</p>
+  <ul class="terms uses">
+    <li><strong>Instruments and dashboards</strong><p><a href="examples/index.html#gauges">Gauges</a>, <a href="examples/index.html#01-minimal-gauge">progress rings</a> and <a href="examples/index.html#layered-status-rings">status</a>; <a href="examples/index.html#solar-power">energy</a>, <a href="examples/index.html#sleep">sleep</a> and <a href="examples/index.html#telemetry">telemetry</a>.</p></li>
+    <li><strong>Controls</strong><p><a href="examples/index.html#05-knob">Knobs</a>, <a href="examples/index.html#03-radial-menu">radial menus</a>, <a href="kit/time-picker.html">time pickers</a> and <a href="kit/color-wheel.html">color pickers</a>.</p></li>
+    <li><strong>Time and cycles</strong><p><a href="examples/index.html#clocks">Clocks</a> and <a href="examples/index.html#circular-year-calendar">calendars</a>. A cycle is easier to understand when it is drawn as a cycle.</p></li>
+    <li><strong>Light charts</strong><p><a href="examples/index.html#donut-chart">Donut</a>, <a href="examples/index.html#sunburst-chart">sunburst</a> and <a href="kit/radar-chart.html">radar</a>, when there are few values and you want real, accessible text.</p></li>
+    <li><strong>Diagrams</strong><p><a href="examples/index.html#molecular-models">Molecules</a>, <a href="examples/index.html#solar-system">a solar system</a> and <a href="examples/index.html#07-satellites">team maps</a>.</p></li>
+    <li><strong>3D scenes in HTML</strong><p><a href="examples/index.html#wireframe">Spheres</a>, <a href="examples/index.html#filament">helices</a> and <a href="examples/index.html#swarm">choreographies</a>, without WebGL and with elements you can click.</p></li>
+  </ul>
 
   <h2>Guides and examples</h2>
   <ul class="cards">

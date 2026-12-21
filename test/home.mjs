@@ -102,8 +102,30 @@ try {
     await page.keyboard.press('Tab');
     assert.ok(await page.locator('.layout-switch button').first().evaluate(el => document.activeElement === el));
   }
+
+  // "What it is for" says each use has a working example. Every name there
+  // must open one: a page of the site, a filter of the catalog or one of its
+  // pieces. A second page, so the catalog runs on the real clock.
+  const uses = await page.locator('.uses a').evaluateAll(links => links.map(a => [a.textContent, a.href]));
+  assert.equal(await page.locator('.uses > li').count(), 6);
+  assert.ok(uses.length >= 6, 'links to examples: ' + uses.length);
+  const visit = await browser.newPage();
+  visit.on('pageerror', error => errors.push(error.message));
+  await visit.route('**/zumerlab.js', route => route.fulfill({ body: '' }));
+  for (const [name, href] of uses) {
+    await visit.goto('about:blank');
+    const response = await visit.goto(href);
+    assert.equal(response.status(), 200, name + ' → ' + href);
+    const target = new URL(href).hash.slice(1);
+    if (!target) continue;
+    // In the catalog a hash names a filter or opens a piece. An unknown one shows everything.
+    const landed = await visit.waitForFunction(hash => document.body.dataset.tab === hash
+      || document.querySelector('dialog#detail[open] h2')?.textContent, target, { timeout: 5000 }).catch(() => null);
+    assert.ok(landed, name + ' opens nothing at ' + href);
+  }
+  await visit.close();
   assert.deepEqual(errors, []);
-  console.log('Home slideshow and first layout navigation passed.');
+  console.log('Home slideshow, first layout navigation and ' + uses.length + ' example links passed.');
 } finally {
   await browser.close();
 }
