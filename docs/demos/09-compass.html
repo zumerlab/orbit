@@ -40,7 +40,7 @@
   <section class="stage">
     <div class="bigbang compass" tabindex="0" role="slider" aria-label="Heading" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
       <div class="gravity-spot">
-        <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="capsule face"></div></div></div>
+        <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="face"></div></div></div>
         <!-- The card: a system nested in the main one, turned as a whole. -->
         <div class="gravity-spot card">
           <div class="orbit-11 minor" id="minor" style="--o-size-ratio: .55"><div class="vector" o-repeat="72"></div></div>
@@ -51,8 +51,8 @@
             <div class="vector"></div><div class="vector"></div><div class="vector"></div><div class="vector"></div>
           </div>
         </div>
-        <div class="orbit-12"><div class="satellite"><div class="capsule lubber"></div></div></div>
-        <div class="orbit-0" style="--o-size-ratio: 6"><div class="satellite at-center"><div class="capsule readout"><strong id="heading">000°</strong><span id="point">N</span></div></div></div>
+        <div class="orbit-12"><div class="satellite"><div class="lubber"></div></div></div>
+        <div class="orbit-0" style="--o-size-ratio: 6"><div class="satellite at-center"><div class="readout"><strong id="heading">000°</strong><span id="point">N</span></div></div></div>
       </div>
     </div>
   </section>
@@ -75,7 +75,7 @@
   const names = { 0: ['N', 'cardinal north'], 90: ['E', 'cardinal'], 180: ['S', 'cardinal'], 270: ['W', 'cardinal'], 45: ['NE', 'inter'], 135: ['SE', 'inter'], 225: ['SW', 'inter'], 315: ['NW', 'inter'] };
   document.getElementById('labels').innerHTML = Array.from({ length: 24 }, (_, i) => {
     const deg = i * 15, [text, kind] = names[deg] || (deg % 30 === 0 ? [deg, 'deg'] : ['', 'deg']);
-    return `<div class="satellite"><div class="capsule ${kind}">${text}</div></div>`;
+    return `<div class="satellite ${kind}">${text}</div>`;
   }).join('');
 
   const compass = document.querySelector('.compass'), input = document.getElementById('value');

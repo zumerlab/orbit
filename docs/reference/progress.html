@@ -29,7 +29,7 @@
         <o-progress id="bar" value="0" shape="rounded" aria-label="Upload"></o-progress>
       </div>
       <div class="orbit-0" style="--o-size-ratio: 12">
-        <div class="satellite at-center"><div class="capsule readout"><strong id="value">0%</strong><span>uploaded</span></div></div>
+        <div class="satellite at-center"><div class="readout"><strong id="value">0%</strong><span>uploaded</span></div></div>
       </div>
     </div>
   </div>
@@ -205,7 +205,7 @@ toggle.addEventListener('click', () => {
         <div class="satellite at-center hub"></div>
       </div>
       <div class="orbit-6" style="--o-size-ratio: 4">
-        <div class="satellite angle-180"><div class="capsule readout"><strong></strong><span>km/h</span></div></div>
+        <div class="satellite angle-180"><div class="readout"><strong></strong><span>km/h</span></div></div>
       </div>
     </div>
   </div>
@@ -246,7 +246,7 @@ o-progress {
         <o-progress id="dial" value="46" interactive hit-width="14" tabindex="0" role="slider" aria-label="Temperature"></o-progress>
         <!-- The knob: it sits on the value of the progress in its ring. -->
         <div class="satellite at-value knob" style="--o-size-ratio: 3">
-          <div class="capsule" id="knob-value">46</div>
+          <div id="knob-value">46</div>
         </div>
       </div>
     </div>
@@ -438,7 +438,7 @@ size.addEventListener('input', () => {
           tabindex="0" role="slider" aria-label="Level"></o-progress>
       </div>
       <div class="orbit-0" style="--o-size-ratio: 10">
-        <div class="satellite at-center"><div class="capsule readout"><strong id="value">30</strong><span>click the ring</span></div></div>
+        <div class="satellite at-center"><div class="readout"><strong id="value">30</strong><span>click the ring</span></div></div>
       </div>
     </div>
   </div>

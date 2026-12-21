@@ -94,7 +94,7 @@ button:hover { background: #222a35; }
 /* Orbit elements in the demos carry no default borders. */
 .stage .satellite { border: none; }
 
-/* Stacked text in a capsule: a number with a caption under it. */
+/* Stacked text: a number with a caption under it. */
 .readout { display: grid; justify-items: center; gap: 2px; white-space: nowrap; text-align: center; }
 .readout strong { font-size: 40px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; }
 .readout span { font-size: 13px; color: var(--muted); }

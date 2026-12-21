@@ -25,7 +25,7 @@
 <div class="stage">
   <div class="bigbang watch" role="img" aria-label="Chronograph">
     <div class="gravity-spot">
-      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="capsule face"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="face"></div></div></div>
       <div class="orbit-11 ticks"></div>
       <!-- Three satellites at 3, 6 and 9 o'clock, six lanes wide.
            Each one holds a system: see the JS tab. -->
@@ -33,7 +33,7 @@
       <div class="orbit-3 hand hour" style="--o-size-ratio: 6.6"><div class="vector"></div></div>
       <div class="orbit-5 hand minute" style="--o-size-ratio: 10.6"><div class="vector"></div></div>
       <div class="orbit-4 hand chrono" style="--o-size-ratio: 13"><div class="vector"></div></div>
-      <div class="orbit-0" style="--o-size-ratio: .7"><div class="satellite at-center"><div class="capsule pin"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: .7"><div class="satellite at-center"><div class="pin"></div></div></div>
     </div>
   </div>
   <div class="controls">
@@ -77,7 +77,7 @@ const ticks = (count, every) => repeat(count, (i) => i % every
 const subdial = (name, count, every, numbers) => `
   <div class="satellite" aria-hidden="true">
     <div class="gravity-spot ${name}">
-      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="capsule face"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="face"></div></div></div>
       <div class="orbit-11 ticks">${ticks(count, every)}</div>
       <div class="orbit-7 numbers" style="--o-size-ratio: 3">
         ${numbers.map((n) => `<div class="satellite"><div class="capsule">${n}</div></div>`).join('')}

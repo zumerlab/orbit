@@ -34,7 +34,7 @@
   <section class="stage">
     <div class="bigbang speedo" role="meter" aria-label="Speed" aria-valuemin="0" aria-valuemax="220" aria-valuenow="0">
       <div class="gravity-spot">
-        <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="capsule face"></div></div></div>
+        <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="face"></div></div></div>
         <!-- One 270° dial: zones, ticks and numbers share range and start. -->
         <div class="orbit-11 range-270 from-225 zones" style="--o-size-ratio: .4; --o-gap: 0">
           <o-arc value="64" style="--o-fill: color-mix(in oklab, var(--accent) 50%, #0c0f13)"></o-arc>
@@ -46,8 +46,8 @@
         <div class="orbit-8 range-270 from-225 fit-range" id="numbers"></div>
         <!-- The needle: a vector 9 lanes long, turned with rotate. -->
         <div class="orbit-5 needle-ring" style="--o-size-ratio: 9"><div class="vector needle"></div></div>
-        <div class="orbit-0" style="--o-size-ratio: 1.6"><div class="satellite at-center"><div class="capsule hub"></div></div></div>
-        <div class="orbit-6"><div class="satellite angle-180"><div class="capsule readout"><strong id="speed">0</strong><span>km/h</span></div></div></div>
+        <div class="orbit-0" style="--o-size-ratio: 1.6"><div class="satellite at-center"><div class="hub"></div></div></div>
+        <div class="orbit-6"><div class="satellite angle-180"><div class="readout"><strong id="speed">0</strong><span>km/h</span></div></div></div>
       </div>
     </div>
   </section>
@@ -71,7 +71,7 @@
   const add = (id, count, html) => document.getElementById(id).insertAdjacentHTML('beforeend', Array.from({ length: count }, (_, i) => html(i)).join(''));
   add('minor', 45, () => '<div class="vector"></div>');
   add('major', 12, () => '<div class="vector"></div>');
-  add('numbers', 12, i => `<div class="satellite"><div class="capsule number">${i * 20}</div></div>`);
+  add('numbers', 12, i => `<div class="satellite number">${i * 20}</div>`);
 
   const dial = document.querySelector('.speedo'), input = document.getElementById('value');
   const set = speed => {

@@ -55,9 +55,8 @@ body { background: #202634; --accent: #f5b282; --muted: #c4c5cf; }
 .planner o-arc:hover { --o-fill: color-mix(in srgb, var(--text) 14%, transparent); }
 .planner o-arc[aria-pressed="true"] { --o-fill: color-mix(in srgb, var(--accent) 70%, transparent); }
 .planner o-arc:focus-visible { outline: none; --o-stroke: var(--accent); --o-stroke-width: 2; }
-.label { pointer-events: none; }
-.label .capsule { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.morning-label .capsule { font-size: 11px; }
+.label { pointer-events: none; font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.morning-label .label { font-size: 11px; }
   </script>
   <script type="text/plain" data-js>
 const $ = (s) => document.querySelector(s);
@@ -73,10 +72,10 @@ $('.morning').innerHTML = [7, 8, 9].map((h) => wedge(h, 3)).join('');
 // One ring of labels per thickness, centered on the wedges (from 15° + 30° per step).
 $('.labels').outerHTML = [0, 1, 2].map((t) => `
   <div class="orbit-${8 + t} from-${15 + 30 * t}" style="--o-size-ratio: 1.6">
-    ${[0, 3, 6, 9].map((k) => `<div class="satellite label"><div class="capsule">${hourName(outer[k + t])}</div></div>`).join('')}
+    ${[0, 3, 6, 9].map((k) => `<div class="satellite label">${hourName(outer[k + t])}</div>`).join('')}
   </div>`).join('') + `
   <div class="orbit-3 shrink-50 from-225 range-60 fit-range morning-label" style="--o-size-ratio: 1.2">
-    ${[7, 8, 9].map((h) => `<div class="satellite label"><div class="capsule">${h}</div></div>`).join('')}
+    ${[7, 8, 9].map((h) => `<div class="satellite label">${h}</div>`).join('')}
   </div>`;
 
 // Click, Enter or Space to plan an hour.

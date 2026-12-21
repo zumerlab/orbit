@@ -38,15 +38,14 @@
 .stage { gap: 12px; align-content: center; }
 .stage > .bigbang { width: min(100%, 100vh - 84px); }
 .orbit-8 { border-color: var(--faint); }
-.satellite { background: var(--accent); }
-.capsule { color: var(--bg); font-weight: 650; font-variant-numeric: tabular-nums; }
+.satellite { background: var(--accent); color: var(--bg); font-weight: 650; font-variant-numeric: tabular-nums; }
   </script>
   <script type="text/plain" data-js>
 const ring = document.getElementById('ring'), count = document.getElementById('count');
 // Orbit spreads whatever is on the ring: change the count, the spacing follows.
 const fill = () => {
   ring.innerHTML = Array.from({ length: count.value }, (_, i) =>
-    `<div class="satellite"><div class="capsule">${i + 1}</div></div>`).join('');
+    `<div class="satellite">${i + 1}</div>`).join('');
   document.getElementById('out').value = count.value;
 };
 count.addEventListener('input', fill);
@@ -157,7 +156,7 @@ fill();
   <div class="bigbang">
     <div class="gravity-spot">
       <div class="orbit-8 lane" style="--o-size-ratio: 3">
-        <div class="satellite angle-45" id="moon"><div class="capsule" id="label">45°</div></div>
+        <div class="satellite angle-45" id="moon"><span id="label">45°</span></div>
       </div>
       <!-- A vector 8 lanes long on orbit-4 starts at the center: a hand pointing at it. -->
       <div class="orbit-4" style="--o-size-ratio: 8">
@@ -175,8 +174,7 @@ fill();
 .stage { gap: 12px; align-content: center; }
 .stage > .bigbang { width: min(100%, 100vh - 84px); }
 .lane { border-color: var(--faint); }
-.satellite { background: var(--accent); }
-.capsule { color: var(--bg); font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.satellite { background: var(--accent); color: var(--bg); font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .vector { height: 2px; background: var(--amber); }
   </script>
   <script type="text/plain" data-js>
@@ -264,7 +262,7 @@ document.getElementById('locked').innerHTML = arrows('spin-lock').repeat(6);
   <script type="text/plain" data-js>
 const points = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 document.getElementById('ring').innerHTML = points.map(p =>
-  `<div class="satellite"><div class="capsule"><span class="label">${p}</span></div></div>`).join('');
+  `<div class="satellite"><span class="label">${p}</span></div>`).join('');
 const push = document.getElementById('push');
 push.addEventListener('input', () => {
   document.querySelector('.bigbang').style.setProperty('--push', push.value + 'px');
@@ -298,7 +296,7 @@ push.addEventListener('input', () => {
   <script type="text/plain" data-js>
 const rooms = [['Kitchen', 'on'], ['Living room', 'on'], ['Office', 'off'], ['Bedroom', 'off'], ['Hall', 'on'], ['Porch', 'off'], ['Garage', 'on']];
 document.getElementById('rooms').innerHTML = rooms.map(([name, state]) =>
-  `<div class="satellite"><div class="capsule"><span class="label outward"><strong>${name}</strong><span>${state}</span></span></div></div>`).join('');
+  `<div class="satellite"><span class="label outward"><strong>${name}</strong><span>${state}</span></span></div>`).join('');
 document.getElementById('vertical').addEventListener('change', event => {
   for (const label of document.querySelectorAll('.label')) {
     label.classList.toggle('outward', !event.target.checked);

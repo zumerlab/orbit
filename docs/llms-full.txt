@@ -78,7 +78,7 @@ Use explicit rings when you need to choose a radius or draw an arc. This progres
     </div>
     <div class="orbit-0" style="--o-size-ratio: 12">
       <div class="satellite at-center">
-        <div class="capsule readout"><strong>72%</strong><span>uploaded</span></div>
+        <div class="readout"><strong>72%</strong><span>uploaded</span></div>
       </div>
     </div>
   </div>
@@ -773,22 +773,22 @@ for (const input of document.querySelectorAll('input')) {
       <!-- Six equal slots on lane 9 put opposite hues 180 degrees apart. -->
       <div class="orbit-9" role="radiogroup" aria-label="Hue">
         <div class="satellite">
-          <div class="capsule"><label><input type="radio" name="hue" value="350">Rose</label></div>
+          <label><input type="radio" name="hue" value="350">Rose</label>
         </div>
         <div class="satellite">
-          <div class="capsule"><label><input type="radio" name="hue" value="50">Gold</label></div>
+          <label><input type="radio" name="hue" value="50">Gold</label>
         </div>
         <div class="satellite">
-          <div class="capsule"><label><input type="radio" name="hue" value="110">Leaf</label></div>
+          <label><input type="radio" name="hue" value="110">Leaf</label>
         </div>
         <div class="satellite">
-          <div class="capsule"><label><input type="radio" name="hue" value="170" checked>Mint</label></div>
+          <label><input type="radio" name="hue" value="170" checked>Mint</label>
         </div>
         <div class="satellite">
-          <div class="capsule"><label><input type="radio" name="hue" value="230">Blue</label></div>
+          <label><input type="radio" name="hue" value="230">Blue</label>
         </div>
         <div class="satellite">
-          <div class="capsule"><label><input type="radio" name="hue" value="290">Plum</label></div>
+          <label><input type="radio" name="hue" value="290">Plum</label>
         </div>
       </div>
 
@@ -796,7 +796,7 @@ for (const input of document.querySelectorAll('input')) {
       <div class="orbit-5"><i class="vector" o-repeat="36"></i></div>
       <div class="orbit-0">
         <div class="satellite at-center">
-          <div class="capsule"><output aria-live="off"></output></div>
+          <output aria-live="off"></output>
         </div>
       </div>
     </div>
@@ -937,18 +937,18 @@ A layout is a `.bigbang` with a `.gravity-spot` inside, and rings inside that. T
 <div class="bigbang">
   <div class="gravity-spot">
     <div class="orbit-0" style="--o-size-ratio: 8">
-      <div class="satellite at-center"><div class="capsule label">Orbit</div></div>
+      <div class="satellite at-center label">Orbit</div>
     </div>
     <!-- Eight satellites: Orbit spreads them around the ring. -->
     <div class="orbit-8" style="--o-size-ratio: 2.5">
-      <div class="satellite"><div class="capsule">1</div></div>
-      <div class="satellite"><div class="capsule">2</div></div>
-      <div class="satellite"><div class="capsule">3</div></div>
-      <div class="satellite"><div class="capsule">4</div></div>
-      <div class="satellite"><div class="capsule">5</div></div>
-      <div class="satellite"><div class="capsule">6</div></div>
-      <div class="satellite"><div class="capsule">7</div></div>
-      <div class="satellite"><div class="capsule">8</div></div>
+      <div class="satellite">1</div>
+      <div class="satellite">2</div>
+      <div class="satellite">3</div>
+      <div class="satellite">4</div>
+      <div class="satellite">5</div>
+      <div class="satellite">6</div>
+      <div class="satellite">7</div>
+      <div class="satellite">8</div>
     </div>
   </div>
 </div>
@@ -1112,7 +1112,7 @@ body {
 
 Rings hold [satellites](https://zumerlab.com/orbit/reference/satellite.html) carrying your content, [ticks](https://zumerlab.com/orbit/reference/vector.html), [chords](https://zumerlab.com/orbit/reference/side.html), [arcs](https://zumerlab.com/orbit/reference/arc.html) and [progress bands](https://zumerlab.com/orbit/reference/progress.html), and Orbit spreads them evenly around their ring. Here: 21 ticks on `orbit-11`, a progress band on `orbit-10` and the number in the middle. The ticks are the same element 21 times, so one line of JavaScript writes them.
 
-Centered content goes in `.orbit-0 > .satellite.at-center`, here with a `.capsule` around the number. Every element on a ring is one lane thick, so the center satellite gets `--o-size-ratio: 6` to make room for the number.
+Centered content goes in `.orbit-0 > .satellite.at-center`. Every element on a ring is one lane thick, so the center satellite gets `--o-size-ratio: 6` to make room for the number.
 
 ```html
 <div class="bigbang knob">
@@ -1123,7 +1123,7 @@ Centered content goes in `.orbit-0 > .satellite.at-center`, here with a `.capsul
     </div>
     <div class="orbit-0" style="--o-size-ratio: 6">
       <div class="satellite at-center">
-        <div class="capsule readout"><strong>64</strong><span>volume</span></div>
+        <div class="readout"><strong>64</strong><span>volume</span></div>
       </div>
     </div>
   </div>
@@ -1173,7 +1173,7 @@ The number moves into the gap: a satellite on `orbit-11` with `angle-180` sits s
     </div>
     <div class="orbit-11">
       <div class="satellite angle-180">
-        <div class="capsule readout"><strong>64</strong><span>volume</span></div>
+        <div class="readout"><strong>64</strong><span>volume</span></div>
       </div>
     </div>
   </div>
@@ -1224,14 +1224,14 @@ With one satellite on a partial range, the dot sits at the start, 225°. Turning
         <div class="capsule body"></div>
         <div class="gravity-spot">
           <div class="orbit-9 range-270 from-225 turn" style="--o-size-ratio: 1.2">
-            <div class="satellite"><div class="capsule dot"></div></div>
+            <div class="satellite"><div class="dot"></div></div>
           </div>
         </div>
       </div>
     </div>
     <div class="orbit-11">
       <div class="satellite angle-180">
-        <div class="capsule readout"><strong>64</strong><span>volume</span></div>
+        <div class="readout"><strong>64</strong><span>volume</span></div>
       </div>
     </div>
   </div>
@@ -1299,14 +1299,14 @@ The `.bigbang` is the control: `role="slider"`, a name and `tabindex="0"`, so it
         <div class="capsule body"></div>
         <div class="gravity-spot">
           <div class="orbit-9 range-270 from-225 turn" style="--o-size-ratio: 1.2">
-            <div class="satellite"><div class="capsule dot"></div></div>
+            <div class="satellite"><div class="dot"></div></div>
           </div>
         </div>
       </div>
     </div>
     <div class="orbit-11">
       <div class="satellite angle-180">
-        <div class="capsule readout"><strong id="level">64</strong><span>volume</span></div>
+        <div class="readout"><strong id="level">64</strong><span>volume</span></div>
       </div>
     </div>
   </div>
@@ -1503,7 +1503,7 @@ Try changing the number of ticks below. The progress ring stays at 70%.
       </div>
       <div class="orbit-0" style="--o-size-ratio: 9">
         <div class="satellite at-center">
-          <div class="capsule readout"><strong>70%</strong><span>Charge</span></div>
+          <div class="readout"><strong>70%</strong><span>Charge</span></div>
         </div>
       </div>
     </div>
@@ -1564,7 +1564,7 @@ Both previews below are the same ring in a 300px-tall frame. The first keeps the
       <o-progress value="70"></o-progress>
     </div>
     <div class="orbit-0" style="--o-size-ratio: 6">
-      <div class="satellite at-center"><div class="capsule readout"><strong>70%</strong><span>1.x size</span></div></div>
+      <div class="satellite at-center"><div class="readout"><strong>70%</strong><span>1.x size</span></div></div>
     </div>
   </div>
 </div>
@@ -1593,7 +1593,7 @@ o-progress {
       <o-progress value="70"></o-progress>
     </div>
     <div class="orbit-0" style="--o-size-ratio: 10">
-      <div class="satellite at-center"><div class="capsule readout"><strong>70%</strong><span>2.0 size</span></div></div>
+      <div class="satellite at-center"><div class="readout"><strong>70%</strong><span>2.0 size</span></div></div>
     </div>
   </div>
 </div>
@@ -1739,10 +1739,10 @@ Every Orbit layout starts with a big bang. The `.bigbang` creates the universe y
 <div class="bigbang">
   <div class="gravity-spot">
     <div class="orbit-12 edge">
-      <div class="satellite angle-62"><div class="capsule"><span class="label">orbit-12</span></div></div>
+      <div class="satellite angle-62"><span class="label">orbit-12</span></div>
     </div>
     <div class="orbit-6 half">
-      <div class="satellite angle-135"><div class="capsule"><span class="label">orbit-6</span></div></div>
+      <div class="satellite angle-135"><span class="label">orbit-6</span></div>
     </div>
     <!-- Two planets, each on a ring that turns. -->
     <div class="orbit-9 turn" style="--o-size-ratio: 1.2"><div class="satellite planet"></div></div>
@@ -2284,8 +2284,8 @@ size.addEventListener('input', () => {
   <!-- Zoomed in: the center sits on the bottom edge, and the reach is twice the box. -->
   <div class="bigbang at-bottom">
     <div class="gravity-spot" style="--o-force: 200cqmin">
-      <div class="orbit-10 lane"><div class="satellite angle-322"><div class="capsule"><span class="label">orbit-10</span></div></div></div>
-      <div class="orbit-9 lane"><div class="satellite angle-38"><div class="capsule"><span class="label">orbit-9</span></div></div></div>
+      <div class="orbit-10 lane"><div class="satellite angle-322"><span class="label">orbit-10</span></div></div>
+      <div class="orbit-9 lane"><div class="satellite angle-38"><span class="label">orbit-9</span></div></div>
       <div class="orbit-10 shrink-40 range-100 from-310 fit-range" id="ring" style="--o-size-ratio: .6">
         <div class="satellite"></div><div class="satellite"></div><div class="satellite"></div>
         <div class="satellite"></div><div class="satellite"></div>
@@ -2363,15 +2363,14 @@ An element with the `hidden` attribute is not shown and takes no slot, so the ot
 .stage > .bigbang { width: min(100%, 100vh - 120px); }
 #ring { border: 1px dashed var(--line); }
 .band o-arc { --o-fill: color-mix(in srgb, var(--accent) 14%, transparent); }
-.satellite { background: var(--accent); }
-.capsule { color: var(--bg); font-weight: 650; font-variant-numeric: tabular-nums; }
+.satellite { background: var(--accent); color: var(--bg); font-weight: 650; font-variant-numeric: tabular-nums; }
 #classes { color: var(--muted); }
 input[type=checkbox] { accent-color: var(--accent); }
 ```
 
 ```js
 const ring = document.getElementById('ring'), band = document.getElementById('band');
-ring.innerHTML = [1, 2, 3, 4, 5].map(n => `<div class="satellite"><div class="capsule">${n}</div></div>`).join('');
+ring.innerHTML = [1, 2, 3, 4, 5].map(n => `<div class="satellite">${n}</div>`).join('');
 const $ = id => document.getElementById(id);
 const set = () => {
   const angles = `range-${$('range').value} from-${$('from').value}` + ($('ccw').checked ? ' ccw' : '');
@@ -2400,7 +2399,7 @@ Put `o-repeat="60"` on a vector to draw a minute scale. Orbit keeps that element
       </div>
       <div class="orbit-0" style="--o-size-ratio: 10">
         <div class="satellite at-center">
-          <div class="capsule readout"><strong id="count"></strong><span>marks</span></div>
+          <div class="readout"><strong id="count"></strong><span>marks</span></div>
         </div>
       </div>
     </div>
@@ -2459,10 +2458,10 @@ Set `o-weight` on a satellite or vector to size the gap *after* it. Each gap nor
   <div class="bigbang">
     <div class="gravity-spot">
       <div class="orbit-9">
-        <div class="satellite" o-weight="3"><div class="capsule">A</div></div>
-        <div class="satellite"><div class="capsule">B</div></div>
-        <div class="satellite"><div class="capsule">C</div></div>
-        <div class="satellite"><div class="capsule">D</div></div>
+        <div class="satellite" o-weight="3">A</div>
+        <div class="satellite">B</div>
+        <div class="satellite">C</div>
+        <div class="satellite">D</div>
       </div>
     </div>
   </div>
@@ -2477,9 +2476,8 @@ Set `o-weight` on a satellite or vector to size the gap *after* it. Each gap nor
 .stage { gap: 8px; align-content: center; }
 .stage > .bigbang { width: min(100%, 100vh - 82px); }
 .orbit-9 { border: 1px dashed var(--faint); }
-.satellite { --o-size-ratio: 2.8; background: var(--accent); }
+.satellite { --o-size-ratio: 2.8; background: var(--accent); color: var(--bg); font-weight: 700; }
 .satellite[o-weight] { background: var(--amber); }
-.capsule { color: var(--bg); font-weight: 700; }
 ```
 
 ```js
@@ -2503,8 +2501,8 @@ Use positive numbers, including decimals. Invalid weights fall back to 1. A weig
 <main class="stage">
   <div class="bigbang">
     <div class="gravity-spot">
-      <div class="orbit-12 guide"><div class="satellite angle-45"><div class="capsule"><span class="label">orbit-12</span></div></div></div>
-      <div class="orbit-6 guide"><div class="satellite angle-45"><div class="capsule"><span class="label">orbit-6</span></div></div></div>
+      <div class="orbit-12 guide"><div class="satellite angle-45"><span class="label">orbit-12</span></div></div>
+      <div class="orbit-6 guide"><div class="satellite angle-45"><span class="label">orbit-6</span></div></div>
       <!-- The center: its --o-size-ratio is a diameter, in lanes. -->
       <div class="orbit-0" id="center" style="--o-size-ratio: 16">
         <div class="satellite at-center disc"></div>
@@ -2678,8 +2676,7 @@ Satellites travel the orbits. A `.satellite` sits on a ring and carries your con
 .stage { gap: 12px; align-content: center; }
 .stage > .bigbang { width: min(100%, 100vh - 84px); }
 .orbit-8 { border-color: var(--faint); }
-.satellite { background: var(--accent); }
-.capsule { color: var(--bg); font-weight: 650; font-variant-numeric: tabular-nums; }
+.satellite { background: var(--accent); color: var(--bg); font-weight: 650; font-variant-numeric: tabular-nums; }
 ```
 
 ```js
@@ -2687,7 +2684,7 @@ const ring = document.getElementById('ring'), count = document.getElementById('c
 // Orbit spreads whatever is on the ring: change the count, the spacing follows.
 const fill = () => {
   ring.innerHTML = Array.from({ length: count.value }, (_, i) =>
-    `<div class="satellite"><div class="capsule">${i + 1}</div></div>`).join('');
+    `<div class="satellite">${i + 1}</div>`).join('');
   document.getElementById('out').value = count.value;
 };
 count.addEventListener('input', fill);
@@ -2804,7 +2801,7 @@ Clockwise from the top: `outer-orbit`, `quarter-outer-orbit`, default, `quarter-
   <div class="bigbang">
     <div class="gravity-spot">
       <div class="orbit-8 lane" style="--o-size-ratio: 3">
-        <div class="satellite angle-45" id="moon"><div class="capsule" id="label">45°</div></div>
+        <div class="satellite angle-45" id="moon"><span id="label">45°</span></div>
       </div>
       <!-- A vector 8 lanes long on orbit-4 starts at the center: a hand pointing at it. -->
       <div class="orbit-4" style="--o-size-ratio: 8">
@@ -2823,8 +2820,7 @@ Clockwise from the top: `outer-orbit`, `quarter-outer-orbit`, default, `quarter-
 .stage { gap: 12px; align-content: center; }
 .stage > .bigbang { width: min(100%, 100vh - 84px); }
 .lane { border-color: var(--faint); }
-.satellite { background: var(--accent); }
-.capsule { color: var(--bg); font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.satellite { background: var(--accent); color: var(--bg); font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .vector { height: 2px; background: var(--amber); }
 ```
 
@@ -2918,7 +2914,7 @@ Each satellite exposes `--o-dir-x` and `--o-dir-y`: the direction from the cente
 ```js
 const points = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 document.getElementById('ring').innerHTML = points.map(p =>
-  `<div class="satellite"><div class="capsule"><span class="label">${p}</span></div></div>`).join('');
+  `<div class="satellite"><span class="label">${p}</span></div>`).join('');
 const push = document.getElementById('push');
 push.addEventListener('input', () => {
   document.querySelector('.bigbang').style.setProperty('--push', push.value + 'px');
@@ -2955,7 +2951,7 @@ For labels there are two classes. Put either on the content of a satellite: an e
 ```js
 const rooms = [['Kitchen', 'on'], ['Living room', 'on'], ['Office', 'off'], ['Bedroom', 'off'], ['Hall', 'on'], ['Porch', 'off'], ['Garage', 'on']];
 document.getElementById('rooms').innerHTML = rooms.map(([name, state]) =>
-  `<div class="satellite"><div class="capsule"><span class="label outward"><strong>${name}</strong><span>${state}</span></span></div></div>`).join('');
+  `<div class="satellite"><span class="label outward"><strong>${name}</strong><span>${state}</span></span></div>`).join('');
 document.getElementById('vertical').addEventListener('change', event => {
   for (const label of document.querySelectorAll('.label')) {
     label.classList.toggle('outward', !event.target.checked);
@@ -3535,9 +3531,9 @@ Without `value`, sibling arcs share the ring equally: a segmented ring, or a pie
       </div>
       <!-- Labels at the middle angle of the three big slices. -->
       <div class="orbit-7">
-        <div class="satellite" o-aim="slice-a" o-anchor="mid"><div class="capsule">50</div></div>
-        <div class="satellite" o-aim="slice-b" o-anchor="mid"><div class="capsule">25</div></div>
-        <div class="satellite" o-aim="slice-c" o-anchor="mid"><div class="capsule">15</div></div>
+        <div class="satellite" o-aim="slice-a" o-anchor="mid">50</div>
+        <div class="satellite" o-aim="slice-b" o-anchor="mid">25</div>
+        <div class="satellite" o-aim="slice-c" o-anchor="mid">15</div>
       </div>
     </div>
   </div>
@@ -3546,7 +3542,7 @@ Without `value`, sibling arcs share the ring equally: a segmented ring, or a pie
 
 ```css
 .slices o-arc { --o-stroke: var(--bg); --o-stroke-width: 2; }
-.capsule {
+.satellite {
   color: var(--bg);
   font-size: 15px;
   font-weight: 700;
@@ -3846,7 +3842,7 @@ With `range="auto"` an arc is as long as its text, with half a letter of room at
         <o-arc interactive range="auto" tabindex="0" role="link">About</o-arc>
       </nav>
       <div class="orbit-0" style="--o-size-ratio: 12">
-        <div class="satellite at-center"><div class="capsule readout"><strong id="page">Home</strong><span>you are here</span></div></div>
+        <div class="satellite at-center"><div class="readout"><strong id="page">Home</strong><span>you are here</span></div></div>
       </div>
     </div>
   </div>
@@ -4050,7 +4046,7 @@ Source: https://zumerlab.com/orbit/reference/progress.html
         <o-progress id="bar" value="0" shape="rounded" aria-label="Upload"></o-progress>
       </div>
       <div class="orbit-0" style="--o-size-ratio: 12">
-        <div class="satellite at-center"><div class="capsule readout"><strong id="value">0%</strong><span>uploaded</span></div></div>
+        <div class="satellite at-center"><div class="readout"><strong id="value">0%</strong><span>uploaded</span></div></div>
       </div>
     </div>
   </div>
@@ -4228,7 +4224,7 @@ A progress fills the ring's range, so a partial range makes a gauge. `range-240 
         <div class="satellite at-center hub"></div>
       </div>
       <div class="orbit-6" style="--o-size-ratio: 4">
-        <div class="satellite angle-180"><div class="capsule readout"><strong></strong><span>km/h</span></div></div>
+        <div class="satellite angle-180"><div class="readout"><strong></strong><span>km/h</span></div></div>
       </div>
     </div>
   </div>
@@ -4272,7 +4268,7 @@ A `.satellite.at-value` in the same ring sits on the value of the progress: the 
         <o-progress id="dial" value="46" interactive hit-width="14" tabindex="0" role="slider" aria-label="Temperature"></o-progress>
         <!-- The knob: it sits on the value of the progress in its ring. -->
         <div class="satellite at-value knob" style="--o-size-ratio: 3">
-          <div class="capsule" id="knob-value">46</div>
+          <div id="knob-value">46</div>
         </div>
       </div>
     </div>
@@ -4474,7 +4470,7 @@ Three rings, their thickness set once on the `.gravity-spot`. At 2 lanes they to
           tabindex="0" role="slider" aria-label="Level"></o-progress>
       </div>
       <div class="orbit-0" style="--o-size-ratio: 10">
-        <div class="satellite at-center"><div class="capsule readout"><strong id="value">30</strong><span>click the ring</span></div></div>
+        <div class="satellite at-center"><div class="readout"><strong id="value">30</strong><span>click the ring</span></div></div>
       </div>
     </div>
   </div>
@@ -4975,7 +4971,7 @@ Add `o-camera` to a `.bigbang` to rotate one 3D scene. Bind a slider to each axi
      o-pitch="28" o-yaw="-12" o-perspective="1050">
   <div class="gravity-spot depth">
     <div class="orbit-0">
-      <div class="satellite orbit-billboard sun"><span class="capsule">Mira</span></div>
+      <div class="satellite orbit-billboard sun">Mira</div>
     </div>
 
     <!-- The rings tilt independently. Each planet faces the camera. -->
@@ -5573,19 +5569,19 @@ Below, three gauges are stacked that way. Click a face to bring it forward, and 
       <div class="gravity-spot layer layer-front" data-depth="0" style="--c: var(--accent)">
         <div class="orbit-10" style="--o-size-ratio: 1.6"><o-progress value="72" shape="rounded"></o-progress></div>
         <div class="orbit-0" style="--o-size-ratio: 14">
-          <div class="satellite at-center"><button class="capsule face" type="button"><strong>72%</strong><span>CPU</span></button></div>
+          <div class="satellite at-center"><button class="face" type="button"><strong>72%</strong><span>CPU</span></button></div>
         </div>
       </div>
       <div class="gravity-spot layer" data-depth="1" style="--c: var(--amber)">
         <div class="orbit-10" style="--o-size-ratio: 1.6"><o-progress value="48" shape="rounded"></o-progress></div>
         <div class="orbit-0" style="--o-size-ratio: 14">
-          <div class="satellite at-center"><button class="capsule face" type="button"><strong>48%</strong><span>Memory</span></button></div>
+          <div class="satellite at-center"><button class="face" type="button"><strong>48%</strong><span>Memory</span></button></div>
         </div>
       </div>
       <div class="gravity-spot layer" data-depth="2" style="--c: var(--violet)">
         <div class="orbit-10" style="--o-size-ratio: 1.6"><o-progress value="91" shape="rounded"></o-progress></div>
         <div class="orbit-0" style="--o-size-ratio: 14">
-          <div class="satellite at-center"><button class="capsule face" type="button"><strong>91%</strong><span>Disk</span></button></div>
+          <div class="satellite at-center"><button class="face" type="button"><strong>91%</strong><span>Disk</span></button></div>
         </div>
       </div>
     </div>
@@ -5737,10 +5733,10 @@ Always on. Satellites have no border or background, arcs and progress bands are 
       <o-arc class="shrink-10 gap-2"></o-arc>
     </div>
     <div class="orbit-5">
-      <div class="satellite"><div class="capsule">A</div></div>
-      <div class="satellite"><div class="capsule">B</div></div>
-      <div class="satellite"><div class="capsule">C</div></div>
-      <div class="satellite"><div class="capsule">D</div></div>
+      <div class="satellite">A</div>
+      <div class="satellite">B</div>
+      <div class="satellite">C</div>
+      <div class="satellite">D</div>
     </div>
     <div class="orbit-8">
       <o-progress shape="arrow" value="67"></o-progress>
@@ -5769,10 +5765,10 @@ Add `theme-cyan` to the `.bigbang`, or to any ancestor. It outlines satellites, 
       <o-arc class="shrink-10 gap-2"></o-arc>
     </div>
     <div class="orbit-5">
-      <div class="satellite"><div class="capsule">A</div></div>
-      <div class="satellite"><div class="capsule">B</div></div>
-      <div class="satellite"><div class="capsule">C</div></div>
-      <div class="satellite"><div class="capsule">D</div></div>
+      <div class="satellite">A</div>
+      <div class="satellite">B</div>
+      <div class="satellite">C</div>
+      <div class="satellite">D</div>
     </div>
     <div class="orbit-8">
       <o-progress shape="arrow" value="67"></o-progress>
@@ -5801,10 +5797,10 @@ Add `dev-orbit` while you build. It outlines the rings and satellites without re
       <o-arc class="shrink-10 gap-2"></o-arc>
     </div>
     <div class="orbit-5">
-      <div class="satellite"><div class="capsule">A</div></div>
-      <div class="satellite"><div class="capsule">B</div></div>
-      <div class="satellite"><div class="capsule">C</div></div>
-      <div class="satellite"><div class="capsule">D</div></div>
+      <div class="satellite">A</div>
+      <div class="satellite">B</div>
+      <div class="satellite">C</div>
+      <div class="satellite">D</div>
     </div>
     <div class="orbit-8">
       <o-progress shape="arrow" value="67"></o-progress>
@@ -5833,10 +5829,10 @@ Style Orbit like anything else: satellites and capsules with ordinary CSS, arcs 
       <o-arc class="shrink-10 gap-2"></o-arc>
     </div>
     <div class="orbit-5">
-      <div class="satellite"><div class="capsule">A</div></div>
-      <div class="satellite"><div class="capsule">B</div></div>
-      <div class="satellite"><div class="capsule">C</div></div>
-      <div class="satellite"><div class="capsule">D</div></div>
+      <div class="satellite">A</div>
+      <div class="satellite">B</div>
+      <div class="satellite">C</div>
+      <div class="satellite">D</div>
     </div>
     <div class="orbit-8">
       <o-progress shape="arrow" value="67"></o-progress>
@@ -5922,7 +5918,7 @@ shades.forEach((shade, i) => {
 });
 
 document.getElementById('names').innerHTML = hues.map((hue) =>
-  `<div class="satellite"><div class="capsule name">${hue}</div></div>`).join('');
+  `<div class="satellite name">${hue}</div>`).join('');
 ```
 
 ## Your own color
@@ -6064,9 +6060,9 @@ A `.gravity-spot` holds rings (`.orbit`, `.orbit-N`) and nested gravity spots, n
 <div class="bigbang dev-orbit">
   <div class="gravity-spot">
     <div class="orbit-8">
-      <div class="satellite"><div class="capsule">A</div></div>
-      <div class="satellite"><div class="capsule">B</div></div>
-      <div class="satellite"><div class="capsule">C</div></div>
+      <div class="satellite">A</div>
+      <div class="satellite">B</div>
+      <div class="satellite">C</div>
     </div>
     <!-- A satellite needs a ring -->
     <div class="satellite"></div>
@@ -6092,12 +6088,12 @@ A satellite holds your content, with or without a `.capsule`, or a nested `.grav
 <div class="bigbang dev-orbit">
   <div class="gravity-spot">
     <div class="orbit-8">
-      <div class="satellite"><div class="capsule">A</div></div>
+      <div class="satellite">A</div>
       <div class="satellite">
         <!-- A ring needs a gravity spot -->
         <div class="orbit-10"></div>
       </div>
-      <div class="satellite"><div class="capsule">C</div></div>
+      <div class="satellite">C</div>
     </div>
   </div>
 </div>
@@ -6129,15 +6125,15 @@ These two labels are too close together. Try changing `angle-8` to `angle-60` to
 <div class="bigbang dev-orbit">
   <div class="gravity-spot">
     <div class="orbit-8">
-      <div class="satellite angle-0"><div class="capsule">North</div></div>
-      <div class="satellite angle-8"><div class="capsule">East</div></div>
+      <div class="satellite angle-0">North</div>
+      <div class="satellite angle-8">East</div>
     </div>
   </div>
 </div>
 ```
 
 ```css
-.capsule {
+.satellite {
   font-size: 16px;
   white-space: nowrap;
 }
@@ -6332,7 +6328,7 @@ Each `<o-arc>` and `<o-progress>` also fires an `o-rendered` event after it redr
     </div>
     <div class="orbit-0" style="--o-size-ratio: 12">
       <div class="satellite at-center">
-        <div class="capsule readout"><strong id="value">40%</strong><span id="draws">waiting</span></div>
+        <div class="readout"><strong id="value">40%</strong><span id="draws">waiting</span></div>
       </div>
     </div>
   </div>
@@ -6488,9 +6484,7 @@ export default function Gauge() {
             <o-progress value={value} shape="rounded"></o-progress>
           </div>
           <div className="orbit-0">
-            <div className="satellite at-center">
-              <div className="capsule">{value}%</div>
-            </div>
+            <div className="satellite at-center">{value}%</div>
           </div>
         </div>
       </div>
@@ -6511,7 +6505,7 @@ export default function Gauge() {
   --o-back-fill: var(--o-cyan-lighter);
   --o-stroke: none;
 }
-.gauge .capsule { font-size: 28px; font-weight: 600; }
+.gauge .satellite { font-size: 28px; font-weight: 600; }
 ```
 
 Sizes go in CSS rather than in `style`, so TypeScript does not complain about custom properties. Lists work as you expect: render satellites with `map()` and Orbit spreads however many there are.
@@ -6524,7 +6518,7 @@ Sizes go in CSS rather than in `style`, so TypeScript does not complain about cu
         <o-progress value="72" shape="rounded"></o-progress>
       </div>
       <div class="orbit-0">
-        <div class="satellite at-center"><div class="capsule">72%</div></div>
+        <div class="satellite at-center">72%</div>
       </div>
     </div>
   </div>
@@ -6546,12 +6540,12 @@ body {
   --o-back-fill: color-mix(in srgb, var(--accent) 14%, transparent);
   --o-stroke: none;
 }
-.gauge .capsule { font-size: 34px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.gauge .satellite { font-size: 34px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 ```
 
 ```js
 const progress = document.querySelector('o-progress');
-const label = document.querySelector('.capsule');
+const label = document.querySelector('.satellite');
 document.querySelector('input').addEventListener('input', (e) => {
   progress.setAttribute('value', e.target.value);
   label.textContent = e.target.value + '%';
@@ -6643,9 +6637,7 @@ const value = ref(72);
           <o-progress :value="value" shape="rounded"></o-progress>
         </div>
         <div class="orbit-0">
-          <div class="satellite at-center">
-            <div class="capsule">{{ value }}%</div>
-          </div>
+          <div class="satellite at-center">{{ value }}%</div>
         </div>
       </div>
     </div>
@@ -6664,7 +6656,7 @@ const value = ref(72);
   --o-back-fill: var(--o-cyan-lighter);
   --o-stroke: none;
 }
-.gauge .capsule { font-size: 28px; font-weight: 600; }
+.gauge .satellite { font-size: 28px; font-weight: 600; }
 ```
 
 Satellites rendered with `v-for` are spread around their ring however many there are.
@@ -6677,7 +6669,7 @@ Satellites rendered with `v-for` are spread around their ring however many there
         <o-progress value="72" shape="rounded"></o-progress>
       </div>
       <div class="orbit-0">
-        <div class="satellite at-center"><div class="capsule">72%</div></div>
+        <div class="satellite at-center">72%</div>
       </div>
     </div>
   </div>
@@ -6699,12 +6691,12 @@ body {
   --o-back-fill: color-mix(in srgb, var(--accent) 14%, transparent);
   --o-stroke: none;
 }
-.gauge .capsule { font-size: 34px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.gauge .satellite { font-size: 34px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 ```
 
 ```js
 const progress = document.querySelector('o-progress');
-const label = document.querySelector('.capsule');
+const label = document.querySelector('.satellite');
 document.querySelector('input').addEventListener('input', (e) => {
   progress.setAttribute('value', e.target.value);
   label.textContent = e.target.value + '%';
@@ -6779,9 +6771,7 @@ A progress ring with its value in the middle, bound to state (Svelte 5):
         <o-progress {value} shape="rounded"></o-progress>
       </div>
       <div class="orbit-0">
-        <div class="satellite at-center">
-          <div class="capsule">{value}%</div>
-        </div>
+        <div class="satellite at-center">{value}%</div>
       </div>
     </div>
   </div>
@@ -6799,7 +6789,7 @@ A progress ring with its value in the middle, bound to state (Svelte 5):
   --o-back-fill: var(--o-cyan-lighter);
   --o-stroke: none;
 }
-.gauge .capsule { font-size: 28px; font-weight: 600; }
+.gauge .satellite { font-size: 28px; font-weight: 600; }
 ```
 
 In Svelte 4, write `let value = 72` instead of `$state(72)`. The CSS can also live in the component's `<style>`: everything it targets is in the markup, so scoping does not get in the way.
@@ -6812,7 +6802,7 @@ In Svelte 4, write `let value = 72` instead of `$state(72)`. The CSS can also li
         <o-progress value="72" shape="rounded"></o-progress>
       </div>
       <div class="orbit-0">
-        <div class="satellite at-center"><div class="capsule">72%</div></div>
+        <div class="satellite at-center">72%</div>
       </div>
     </div>
   </div>
@@ -6834,12 +6824,12 @@ body {
   --o-back-fill: color-mix(in srgb, var(--accent) 14%, transparent);
   --o-stroke: none;
 }
-.gauge .capsule { font-size: 34px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.gauge .satellite { font-size: 34px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 ```
 
 ```js
 const progress = document.querySelector('o-progress');
-const label = document.querySelector('.capsule');
+const label = document.querySelector('.satellite');
 document.querySelector('input').addEventListener('input', (e) => {
   progress.setAttribute('value', e.target.value);
   label.textContent = e.target.value + '%';
@@ -6911,9 +6901,7 @@ export class GaugeComponent {
         <o-progress [attr.value]="value()" shape="rounded"></o-progress>
       </div>
       <div class="orbit-0">
-        <div class="satellite at-center">
-          <div class="capsule">{{ value() }}%</div>
-        </div>
+        <div class="satellite at-center">{{ value() }}%</div>
       </div>
     </div>
   </div>
@@ -6932,7 +6920,7 @@ o-progress {
   --o-back-fill: var(--o-cyan-lighter);
   --o-stroke: none;
 }
-.capsule { font-size: 28px; font-weight: 600; }
+.satellite { font-size: 28px; font-weight: 600; }
 ```
 
 ```html
@@ -6943,7 +6931,7 @@ o-progress {
         <o-progress value="72" shape="rounded"></o-progress>
       </div>
       <div class="orbit-0">
-        <div class="satellite at-center"><div class="capsule">72%</div></div>
+        <div class="satellite at-center">72%</div>
       </div>
     </div>
   </div>
@@ -6965,12 +6953,12 @@ body {
   --o-back-fill: color-mix(in srgb, var(--accent) 14%, transparent);
   --o-stroke: none;
 }
-.gauge .capsule { font-size: 34px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.gauge .satellite { font-size: 34px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 ```
 
 ```js
 const progress = document.querySelector('o-progress');
-const label = document.querySelector('.capsule');
+const label = document.querySelector('.satellite');
 document.querySelector('input').addEventListener('input', (e) => {
   progress.setAttribute('value', e.target.value);
   label.textContent = e.target.value + '%';
@@ -7010,9 +6998,7 @@ const value = 72;
         <o-progress value={value} shape="rounded"></o-progress>
       </div>
       <div class="orbit-0">
-        <div class="satellite at-center">
-          <div class="capsule">{value}%</div>
-        </div>
+        <div class="satellite at-center">{value}%</div>
       </div>
     </div>
   </div>
@@ -7031,7 +7017,7 @@ const value = 72;
     --o-back-fill: var(--o-cyan-lighter);
     --o-stroke: none;
   }
-  .gauge .capsule { font-size: 28px; font-weight: 600; }
+  .gauge .satellite { font-size: 28px; font-weight: 600; }
 </style>
 ```
 
@@ -7045,7 +7031,7 @@ To load Orbit from a CDN instead, put the `<link>` and `<script>` from [Install]
         <o-progress value="72" shape="rounded"></o-progress>
       </div>
       <div class="orbit-0">
-        <div class="satellite at-center"><div class="capsule">72%</div></div>
+        <div class="satellite at-center">72%</div>
       </div>
     </div>
   </div>
@@ -7067,12 +7053,12 @@ body {
   --o-back-fill: color-mix(in srgb, var(--accent) 14%, transparent);
   --o-stroke: none;
 }
-.gauge .capsule { font-size: 34px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.gauge .satellite { font-size: 34px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 ```
 
 ```js
 const progress = document.querySelector('o-progress');
-const label = document.querySelector('.capsule');
+const label = document.querySelector('.satellite');
 document.querySelector('input').addEventListener('input', (e) => {
   progress.setAttribute('value', e.target.value);
   label.textContent = e.target.value + '%';
@@ -10931,10 +10917,10 @@ Run two hands and a rotor from one time source. Slow the mechanism down or pause
     <div class="gravity-spot">
       <div class="orbit-11 minutes"><i class="vector" o-repeat="120"></i></div>
       <div class="orbit-9 numbers">
-        <span class="satellite"><b class="capsule">0</b></span>
-        <span class="satellite"><b class="capsule">15</b></span>
-        <span class="satellite"><b class="capsule">30</b></span>
-        <span class="satellite"><b class="capsule">45</b></span>
+        <span class="satellite"><b>0</b></span>
+        <span class="satellite"><b>15</b></span>
+        <span class="satellite"><b>30</b></span>
+        <span class="satellite"><b>45</b></span>
       </div>
       <div class="orbit-6 rotor" o-sync="drive" o-ratio="-1.5">
         <i class="vector" o-repeat="40"></i>
@@ -11213,8 +11199,8 @@ Adjust gravity and repulsion to redraw the shipping routes between two islands.
     <div class="gravity-spot">
       <div class="orbit-11 edge"><i class="vector" o-repeat="96"></i></div>
       <div class="orbit-10" id="sea" o-layout="force" o-gravity=".6" o-repel="6">
-        <div class="satellite hub" id="north" o-pin="-.38 -.29" o-mass="5"><span class="capsule">N</span></div>
-        <div class="satellite hub" id="south" o-pin=".38 .29" o-mass="5"><span class="capsule">S</span></div>
+        <div class="satellite hub" id="north" o-pin="-.38 -.29" o-mass="5">N</div>
+        <div class="satellite hub" id="south" o-pin=".38 .29" o-mass="5">S</div>
         <i class="satellite" id="a" o-attract="north"></i>
         <i class="satellite" id="b" o-attract="north"></i>
         <i class="satellite" id="c" o-attract="north"></i>
@@ -11384,7 +11370,7 @@ A HUD made of loose pieces: partial arcs and rows of dashes, each ring at its ow
         <o-progress class="shields" value="87" shape="rounded"></o-progress>
       </div>
       <div class="orbit-0" style="--o-z: 20; --o-size-ratio: 6">
-        <div class="satellite at-center"><div class="capsule readout"><strong>87%</strong><span>Shields</span></div></div>
+        <div class="satellite at-center"><div class="readout"><strong>87%</strong><span>Shields</span></div></div>
       </div>
     </div>
   </div>
@@ -11748,7 +11734,7 @@ Nested data, one ring per level: if both rings count out of the same total, each
       <div class="orbit-6 level" id="inner" role="list" aria-label="A week, by category"></div>
       <div class="orbit-10 level" id="outer" role="list" aria-label="A week, by activity"></div>
       <div class="orbit-0" style="--o-size-ratio: 8">
-        <div class="satellite at-center"><div class="capsule readout"><strong id="hours">0 h</strong><span id="what">awake, one week</span></div></div>
+        <div class="satellite at-center"><div class="readout"><strong id="hours">0 h</strong><span id="what">awake, one week</span></div></div>
       </div>
     </div>
   </div>
@@ -11852,14 +11838,14 @@ A knob with discrete steps: eleven LEDs, one per position, lit up to the current
         <div class="satellite at-center">
           <div class="capsule skirt"></div>
           <div class="gravity-spot">
-            <div class="orbit-0" style="--o-size-ratio: 17"><div class="satellite at-center"><div class="capsule cap"></div></div></div>
+            <div class="orbit-0" style="--o-size-ratio: 17"><div class="satellite at-center"><div class="cap"></div></div></div>
             <!-- The pointer turns with the system that holds it. -->
             <div class="orbit-9 turn" style="--o-size-ratio: 4"><div class="vector pointer"></div></div>
           </div>
         </div>
       </div>
       <div class="orbit-11">
-        <div class="satellite angle-180"><div class="capsule readout"><strong id="step">0</strong><span>drive</span></div></div>
+        <div class="satellite angle-180"><div class="readout"><strong id="step">0</strong><span>drive</span></div></div>
       </div>
     </div>
   </div>
@@ -12028,7 +12014,7 @@ A year on one dial: seasons, months and the days of the month on three rings. St
 <div class="stage">
   <div class="bigbang calendar" role="group" aria-label="Year calendar">
     <div class="gravity-spot">
-      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="capsule face"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="face"></div></div></div>
       <!-- Days of the month: one satellite per day, spaced by Orbit. -->
       <div class="orbit-11 days" style="--o-size-ratio: 1.3"></div>
       <!-- How far into the year: a thin progress band. -->
@@ -12043,7 +12029,7 @@ A year on one dial: seasons, months and the days of the month on three rings. St
         <o-arc class="autumn">Autumn</o-arc>
       </div>
       <div class="orbit-0" style="--o-size-ratio: 9">
-        <div class="satellite at-center"><div class="capsule readout" aria-live="polite"><strong class="date"></strong><span class="weekday"></span></div></div>
+        <div class="satellite at-center"><div class="readout" aria-live="polite"><strong class="date"></strong><span class="weekday"></span></div></div>
       </div>
     </div>
   </div>
@@ -12414,7 +12400,7 @@ A star chart where every planet is a system of its own, with its own rings and m
               <div class="satellite moon" style="--o-size-ratio: 2"></div>
             </div>
             <div class="orbit-16 turn" style="--time: 90s; --dir: reverse">
-              <div class="satellite angle-135 label"><div class="capsule">Meridian</div></div>
+              <div class="satellite angle-135 label">Meridian</div>
             </div>
           </div>
         </div>
@@ -12452,7 +12438,7 @@ body { background: #121929; --line: #455579; --faint: #7484a8; --muted: #c7d4e7;
 .planet { background: radial-gradient(circle at 35% 30%, var(--accent), color-mix(in oklab, var(--accent) 40%, black)); }
 .planet.small { background: radial-gradient(circle at 35% 30%, var(--violet), #4b3a87); }
 .moon { background: var(--text); }
-.label .capsule { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.label { font-size: 12px; color: var(--muted); white-space: nowrap; }
 /* Every .turn ring spins; --time and --dir set its speed and way. */
 .turn { animation: spin var(--time) linear infinite var(--dir, normal); }
 .paused .turn { animation-play-state: paused; }
@@ -12584,7 +12570,7 @@ A dashboard screen made of nested systems: a clock and two pods, each a satellit
             <div class="orbit-11 seconds" id="seconds" style="--o-size-ratio: .8"><div class="vector" o-repeat="60"></div></div>
             <div class="orbit-0" style="--o-size-ratio: 18">
               <div class="satellite at-center">
-                <div class="capsule readout clock"><span id="date">Sun 11 Apr</span><strong id="time">6:59</strong><span>12° outside</span></div>
+                <div class="readout clock"><span id="date">Sun 11 Apr</span><strong id="time">6:59</strong><span>12° outside</span></div>
               </div>
             </div>
           </div>
@@ -12596,7 +12582,7 @@ A dashboard screen made of nested systems: a clock and two pods, each a satellit
           <div class="gravity-spot">
             <div class="orbit-10" style="--o-size-ratio: 1.6"><o-progress class="battery" value="63" shape="rounded"></o-progress></div>
             <div class="orbit-0" style="--o-size-ratio: 14">
-              <div class="satellite at-center"><div class="capsule readout"><strong>63%</strong><span>214 km</span></div></div>
+              <div class="satellite at-center"><div class="readout"><strong>63%</strong><span>214 km</span></div></div>
             </div>
           </div>
         </div>
@@ -12605,11 +12591,11 @@ A dashboard screen made of nested systems: a clock and two pods, each a satellit
             <div class="orbit-10 range-270 from-225" style="--o-size-ratio: 1.6"><o-progress class="heat" value="0" shape="rounded"></o-progress></div>
             <!-- Two buttons alone on a ring: one on top, one at the bottom. -->
             <div class="orbit-7" style="--o-size-ratio: 4">
-              <div class="satellite"><div class="capsule"><button data-step=".5" aria-label="Warmer">+</button></div></div>
-              <div class="satellite"><div class="capsule"><button data-step="-.5" aria-label="Cooler">−</button></div></div>
+              <div class="satellite"><button data-step=".5" aria-label="Warmer">+</button></div>
+              <div class="satellite"><button data-step="-.5" aria-label="Cooler">−</button></div>
             </div>
             <div class="orbit-0" style="--o-size-ratio: 8">
-              <div class="satellite at-center"><div class="capsule readout"><strong id="temp" aria-live="polite">21.5°</strong></div></div>
+              <div class="satellite at-center"><div class="readout"><strong id="temp" aria-live="polite">21.5°</strong></div></div>
             </div>
           </div>
         </div>
@@ -12709,7 +12695,7 @@ A two-level menu: each wedge opens its options on an outer ring that covers only
       </div>
       <div class="orbit-10 sub swatches" id="color" style="--o-size-ratio: 3; --o-gap: 3; --o-range: 120deg; --o-from: 240deg" role="menu" aria-label="Color"></div>
       <div class="orbit-0" style="--o-size-ratio: 8">
-        <div class="satellite at-center"><div class="capsule sample" id="sample">Aa</div></div>
+        <div class="satellite at-center"><div class="sample" id="sample">Aa</div></div>
       </div>
     </div>
   </div>
@@ -12853,15 +12839,15 @@ A timer you set by turning a wheel. The numbers, the ticks and the time sector a
 <div class="stage">
   <div class="bigbang timer" tabindex="0" role="slider" aria-label="Timer, seconds" aria-valuemin="0" aria-valuemax="60" aria-valuenow="15">
     <div class="gravity-spot">
-      <div class="orbit-0" style="--o-size-ratio: 21"><div class="satellite at-center"><div class="capsule wheel"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: 21"><div class="satellite at-center"><div class="wheel"></div></div></div>
       <!-- The wheel: every .turn ring gets the same --o-from from the script. -->
       <div class="orbit-5 turn" style="--o-size-ratio: 10"><o-progress class="sector" max="360" value="90"></o-progress></div>
       <div class="orbit-10 turn ticks"></div>
       <div class="orbit-8 turn numbers" style="--o-size-ratio: 1.6"></div>
       <!-- Fixed parts: the pointer at the top and the readout in the middle. -->
-      <div class="orbit-11"><div class="satellite"><div class="capsule pointer"></div></div></div>
+      <div class="orbit-11"><div class="satellite"><div class="pointer"></div></div></div>
       <div class="orbit-0" style="--o-size-ratio: 7">
-        <div class="satellite at-center"><div class="capsule readout hub"><strong class="left">0:15</strong><span>left</span></div></div>
+        <div class="satellite at-center"><div class="readout hub"><strong class="left">0:15</strong><span>left</span></div></div>
       </div>
     </div>
   </div>
@@ -12978,7 +12964,7 @@ Arcs with a `value` follow each other around the ring, so a donut chart is just 
       <div class="orbit-8" id="ring" style="--o-size-ratio: 4; --o-gap: 2"></div>
       <div class="orbit-8" id="shares" aria-hidden="true"></div>
       <div class="orbit-0" style="--o-size-ratio: 11">
-        <div class="satellite at-center"><div class="capsule readout"><strong id="total">0</strong><span>kWh</span></div></div>
+        <div class="satellite at-center"><div class="readout"><strong id="total">0</strong><span>kWh</span></div></div>
       </div>
     </div>
   </div>
@@ -13027,7 +13013,7 @@ const draw = data => {
     ring.children[i].setAttribute('value', share);
     // A share label goes to the middle of its arc: everything before it, plus half of it.
     const middle = Math.round((before + share / 2) * 3.6);
-    if (share >= 6) shares.insertAdjacentHTML('beforeend', `<div class="satellite angle-${middle}"><div class="capsule share">${Math.round(share)}%</div></div>`);
+    if (share >= 6) shares.insertAdjacentHTML('beforeend', `<div class="satellite angle-${middle} share">${Math.round(share)}%</div>`);
     before += share;
     legend.children[i].querySelector('span').textContent = Math.round(kwh) + ' kWh';
   });
@@ -13260,7 +13246,7 @@ A home, a car or a server has channels that compete for attention: climate, ligh
       <div class="orbit-6 segments" data-depth="2" data-name="Security" data-value="6 of 6 closed" id="security"></div>
       <div class="orbit-0" style="--o-size-ratio: 10">
         <div class="satellite at-center">
-          <div class="capsule readout" aria-live="polite"><strong id="value">21.5°</strong><span id="name">Climate</span></div>
+          <div class="readout" aria-live="polite"><strong id="value">21.5°</strong><span id="name">Climate</span></div>
         </div>
       </div>
     </div>
@@ -13380,7 +13366,7 @@ A gain knob whose arc grows from the center position, to the left for cuts and t
         </div>
       </div>
       <div class="orbit-11">
-        <div class="satellite angle-180"><div class="capsule readout"><strong id="db">0 dB</strong><span>gain</span></div></div>
+        <div class="satellite angle-180"><div class="readout"><strong id="db">0 dB</strong><span>gain</span></div></div>
       </div>
     </div>
   </div>
@@ -13483,7 +13469,7 @@ A stepped speedometer: fifteen bands on a 240° arc light up with the speed, eac
       <div class="orbit-9 bands" id="bands" style="--o-size-ratio: 2.4; --o-gap: 3"></div>
       <div class="orbit-0" style="--o-size-ratio: 10">
         <div class="satellite at-center">
-          <div class="capsule readout"><strong id="speed">0</strong><span>km/h</span></div>
+          <div class="readout"><strong id="speed">0</strong><span>km/h</span></div>
         </div>
       </div>
     </div>
@@ -13607,9 +13593,8 @@ body { background: #202634; --accent: #f5b282; --muted: #c4c5cf; }
 .planner o-arc:hover { --o-fill: color-mix(in srgb, var(--text) 14%, transparent); }
 .planner o-arc[aria-pressed="true"] { --o-fill: color-mix(in srgb, var(--accent) 70%, transparent); }
 .planner o-arc:focus-visible { outline: none; --o-stroke: var(--accent); --o-stroke-width: 2; }
-.label { pointer-events: none; }
-.label .capsule { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.morning-label .capsule { font-size: 11px; }
+.label { pointer-events: none; font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.morning-label .label { font-size: 11px; }
 ```
 
 ```js
@@ -13626,10 +13611,10 @@ $('.morning').innerHTML = [7, 8, 9].map((h) => wedge(h, 3)).join('');
 // One ring of labels per thickness, centered on the wedges (from 15° + 30° per step).
 $('.labels').outerHTML = [0, 1, 2].map((t) => `
   <div class="orbit-${8 + t} from-${15 + 30 * t}" style="--o-size-ratio: 1.6">
-    ${[0, 3, 6, 9].map((k) => `<div class="satellite label"><div class="capsule">${hourName(outer[k + t])}</div></div>`).join('')}
+    ${[0, 3, 6, 9].map((k) => `<div class="satellite label">${hourName(outer[k + t])}</div>`).join('')}
   </div>`).join('') + `
   <div class="orbit-3 shrink-50 from-225 range-60 fit-range morning-label" style="--o-size-ratio: 1.2">
-    ${[7, 8, 9].map((h) => `<div class="satellite label"><div class="capsule">${h}</div></div>`).join('')}
+    ${[7, 8, 9].map((h) => `<div class="satellite label">${h}</div>`).join('')}
   </div>`;
 
 // Click, Enter or Space to plan an hour.
@@ -13752,7 +13737,7 @@ Text written along the bezel: the digital time at the top, the date at the botto
 <div class="stage">
   <div class="bigbang watch" role="img" aria-label="Smartwatch face">
     <div class="gravity-spot">
-      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="capsule face"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="face"></div></div></div>
       <!-- Curved text: an arc as long as its text (range="auto"), centered on its ring's from. -->
       <div class="orbit-11 from-0 text time"><o-arc range="auto" text-anchor="middle"></o-arc></div>
       <div class="orbit-11 from-180 text date"><o-arc range="auto" text-anchor="middle" flip></o-arc></div>
@@ -13765,7 +13750,7 @@ Text written along the bezel: the digital time at the top, the date at the botto
       <div class="orbit-3 hand hour" style="--o-size-ratio: 6"><div class="vector"></div></div>
       <div class="orbit-5 hand minute" style="--o-size-ratio: 9.4"><div class="vector"></div></div>
       <div class="orbit-4 hand second" style="--o-size-ratio: 11"><div class="vector"></div></div>
-      <div class="orbit-0" style="--o-size-ratio: .7"><div class="satellite at-center"><div class="capsule pin"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: .7"><div class="satellite at-center"><div class="pin"></div></div></div>
     </div>
   </div>
 </div>
@@ -13851,7 +13836,7 @@ Progress counted in steps, for onboarding, quizzes or streaks: ten arcs split th
       <div class="orbit-10" id="dashes" style="--o-size-ratio: 1.6; --o-gap: 8"></div>
       <div class="orbit-0" style="--o-size-ratio: 14">
         <div class="satellite at-center">
-          <div class="capsule readout"><strong id="done">0 of 10</strong><span id="label">steps done</span></div>
+          <div class="readout"><strong id="done">0 of 10</strong><span id="label">steps done</span></div>
         </div>
       </div>
     </div>
@@ -13970,11 +13955,11 @@ A circular slider: a progress ring and a handle on the same lane, so the handle 
       </div>
       <!-- Same lane, its own ring: turning the ring moves the handle. -->
       <div class="orbit-10 handle-ring" style="--o-size-ratio: 2">
-        <div class="satellite"><div class="capsule handle"></div></div>
+        <div class="satellite"><div class="handle"></div></div>
       </div>
       <div class="orbit-0" style="--o-size-ratio: 14">
         <div class="satellite at-center">
-          <div class="capsule readout"><strong id="level">0%</strong><span>brightness</span></div>
+          <div class="readout"><strong id="level">0%</strong><span>brightness</span></div>
         </div>
       </div>
     </div>
@@ -14062,7 +14047,7 @@ A rating on a half circle: five named zones, a needle, and the zone you are in l
       <!-- The needle: a vector 8 lanes long, turned with rotate. -->
       <div class="orbit-4 needle-ring" style="--o-size-ratio: 8"><div class="vector needle"></div></div>
       <div class="orbit-0" style="--o-size-ratio: 1.4">
-        <div class="satellite at-center"><div class="capsule hub"></div></div>
+        <div class="satellite at-center"><div class="hub"></div></div>
       </div>
     </div>
   </div>
@@ -14145,7 +14130,7 @@ Each sub-dial is a whole clock inside a satellite, with its own center, ticks an
 <div class="stage">
   <div class="bigbang watch" role="img" aria-label="Chronograph">
     <div class="gravity-spot">
-      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="capsule face"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="face"></div></div></div>
       <div class="orbit-11 ticks"></div>
       <!-- Three satellites at 3, 6 and 9 o'clock, six lanes wide.
            Each one holds a system: see the JS tab. -->
@@ -14153,7 +14138,7 @@ Each sub-dial is a whole clock inside a satellite, with its own center, ticks an
       <div class="orbit-3 hand hour" style="--o-size-ratio: 6.6"><div class="vector"></div></div>
       <div class="orbit-5 hand minute" style="--o-size-ratio: 10.6"><div class="vector"></div></div>
       <div class="orbit-4 hand chrono" style="--o-size-ratio: 13"><div class="vector"></div></div>
-      <div class="orbit-0" style="--o-size-ratio: .7"><div class="satellite at-center"><div class="capsule pin"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: .7"><div class="satellite at-center"><div class="pin"></div></div></div>
     </div>
   </div>
   <div class="controls">
@@ -14199,7 +14184,7 @@ const ticks = (count, every) => repeat(count, (i) => i % every
 const subdial = (name, count, every, numbers) => `
   <div class="satellite" aria-hidden="true">
     <div class="gravity-spot ${name}">
-      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="capsule face"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="face"></div></div></div>
       <div class="orbit-11 ticks">${ticks(count, every)}</div>
       <div class="orbit-7 numbers" style="--o-size-ratio: 3">
         ${numbers.map((n) => `<div class="satellite"><div class="capsule">${n}</div></div>`).join('')}
@@ -14285,7 +14270,7 @@ Three metrics around one center, each ring labeled in the open quarter where it 
       <div class="orbit-9 label" style="--o-from: 356deg"><o-arc class="memory" range="auto" text-anchor="end">Memory</o-arc></div>
       <div class="orbit-7 label" style="--o-from: 356deg"><o-arc class="disk" range="auto" text-anchor="end">Disk</o-arc></div>
       <div class="orbit-0" style="--o-size-ratio: 8">
-        <div class="satellite at-center"><div class="capsule readout"><strong>web-01</strong><span>live</span></div></div>
+        <div class="satellite at-center"><div class="readout"><strong>web-01</strong><span>live</span></div></div>
       </div>
     </div>
   </div>
@@ -14355,20 +14340,20 @@ A 90° instrument for a corner of a dashboard: E to F, a red reserve and a needl
       <div class="orbit-11 fit-range minor" id="minor" style="--o-size-ratio: .5"><div class="vector" o-repeat="17"></div></div>
       <div class="orbit-11 fit-range major" id="major" style="--o-size-ratio: 1"><div class="vector" o-repeat="5"></div></div>
       <div class="orbit-9 fit-range">
-        <div class="satellite"><div class="capsule mark">E</div></div>
-        <div class="satellite"><div class="capsule mark">½</div></div>
-        <div class="satellite"><div class="capsule mark">F</div></div>
+        <div class="satellite"><div class="mark">E</div></div>
+        <div class="satellite"><div class="mark">½</div></div>
+        <div class="satellite"><div class="mark">F</div></div>
       </div>
       <!-- The side pieces and the needle go back to a full ring, where angle-N and rotate count from the top. -->
       <div class="orbit-6" style="--o-range: 360deg; --o-from: 0deg">
-        <div class="satellite angle-270"><div class="capsule pump">
+        <div class="satellite angle-270 pump">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10M14 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>
-        </div></div>
-        <div class="satellite angle-90"><div class="capsule readout"><strong id="litres">0 L</strong><span id="range">0 km</span></div></div>
+        </div>
+        <div class="satellite angle-90"><div class="readout"><strong id="litres">0 L</strong><span id="range">0 km</span></div></div>
       </div>
       <div class="orbit-5 needle-ring" style="--o-size-ratio: 10; --o-range: 360deg; --o-from: 0deg"><div class="vector needle"></div></div>
       <div class="orbit-0" style="--o-size-ratio: 1.3">
-        <div class="satellite at-center"><div class="capsule hub"></div></div>
+        <div class="satellite at-center"><div class="hub"></div></div>
       </div>
     </div>
   </div>
@@ -14464,7 +14449,7 @@ On a classic Roman dial each numeral stands along the radius, base toward the ce
 <div class="stage">
   <div class="bigbang clock" role="img" aria-label="Clock">
     <div class="gravity-spot">
-      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="capsule face"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="face"></div></div></div>
       <!-- Railroad minute track: two thin rings with sixty ticks between them. -->
       <div class="orbit-11 rule"></div>
       <div class="orbit-11 shrink-50 rule"></div>
@@ -14473,7 +14458,7 @@ On a classic Roman dial each numeral stands along the radius, base toward the ce
       <div class="orbit-9 numerals" style="--o-size-ratio: 2"></div>
       <div class="orbit-3 hand hour" style="--o-size-ratio: 6"><div class="vector"></div></div>
       <div class="orbit-5 hand minute" style="--o-size-ratio: 10"><div class="vector"></div></div>
-      <div class="orbit-0" style="--o-size-ratio: .8"><div class="satellite at-center"><div class="capsule pin"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: .8"><div class="satellite at-center"><div class="pin"></div></div></div>
     </div>
   </div>
   <div class="controls">
@@ -14538,7 +14523,7 @@ A California dial keeps numerals at XII, III, VI and IX and puts plain marks in 
 <div class="stage">
   <div class="bigbang" role="img" aria-label="California dial">
     <div class="gravity-spot">
-      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="capsule face"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="face"></div></div></div>
       <div class="orbit-9 numerals" style="--o-size-ratio: 2"></div>
     </div>
   </div>
@@ -14576,7 +14561,7 @@ A clock is a ring of ticks, a ring of numbers and three hands that share a cente
 <div class="stage">
   <div class="bigbang clock" role="img" aria-label="Clock">
     <div class="gravity-spot">
-      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="capsule face"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="face"></div></div></div>
       <!-- 60 ticks and 12 numbers, written by the JS tab. -->
       <div class="orbit-11 ticks"></div>
       <div class="orbit-9 numbers" style="--o-size-ratio: 1.6"></div>
@@ -14584,7 +14569,7 @@ A clock is a ring of ticks, a ring of numbers and three hands that share a cente
       <div class="orbit-3 hand hour" style="--o-size-ratio: 6.6"><div class="vector"></div></div>
       <div class="orbit-5 hand minute" style="--o-size-ratio: 10.6"><div class="vector"></div></div>
       <div class="orbit-4 hand second" style="--o-size-ratio: 12"><div class="vector"></div></div>
-      <div class="orbit-0" style="--o-size-ratio: .7"><div class="satellite at-center"><div class="capsule pin"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: .7"><div class="satellite at-center"><div class="pin"></div></div></div>
     </div>
   </div>
 </div>
@@ -14645,7 +14630,7 @@ A quieter dial: no numbers, twelve hour marks and two hands.
 <div class="stage">
   <div class="bigbang clock" role="img" aria-label="Clock">
     <div class="gravity-spot">
-      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="capsule face"></div></div></div>
+      <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="face"></div></div></div>
       <div class="orbit-11 ticks" style="--o-size-ratio: 1.6"></div>
       <div class="orbit-3 hand hour" style="--o-size-ratio: 6"><div class="vector"></div></div>
       <div class="orbit-5 hand minute" style="--o-size-ratio: 10"><div class="vector"></div></div>
@@ -14702,7 +14687,7 @@ The everyday progress ring: one `<o-progress>` draws both the fill and the track
       </div>
       <div class="orbit-0" style="--o-size-ratio: 14">
         <div class="satellite at-center">
-          <div class="capsule readout"><strong id="pct">0%</strong><span id="size">0 of 24 MB</span></div>
+          <div class="readout"><strong id="pct">0%</strong><span id="size">0 of 24 MB</span></div>
         </div>
       </div>
     </div>
@@ -14792,7 +14777,7 @@ for (const dial of document.querySelectorAll('.status')) {
         <o-progress value="${value}" shape="circle" role="progressbar" aria-label="Status" aria-valuenow="${value}"></o-progress>
       </div>
       <div class="orbit-0" style="--o-size-ratio: 14">
-        <div class="satellite at-center"><div class="capsule readout"><strong>${value}%</strong></div></div>
+        <div class="satellite at-center"><div class="readout"><strong>${value}%</strong></div></div>
       </div>
     </div>`;
 }
