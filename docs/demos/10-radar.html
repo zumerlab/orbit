@@ -44,18 +44,18 @@
   <section class="stage">
     <div class="bigbang radar" role="img" aria-label="Radar with five contacts">
       <div class="gravity-spot">
-        <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="capsule scope"></div></div></div>
+        <div class="orbit-0" style="--o-size-ratio: 24"><div class="satellite at-center"><div class="scope"></div></div></div>
         <div class="orbit-4 range"></div><div class="orbit-8 range"></div>
         <!-- Crosshair: four vectors centered on lane 6, twelve lanes long. -->
         <div class="orbit-6 cross" style="--o-size-ratio: 12"><div class="vector"></div><div class="vector"></div><div class="vector"></div><div class="vector"></div></div>
         <div class="orbit-11 minor" id="minor" style="--o-size-ratio: .4"><div class="vector" o-repeat="72"></div></div>
         <div class="orbit-11 major" id="major" style="--o-size-ratio: .9"><div class="vector" o-repeat="12"></div></div>
         <div class="orbit-10" id="bearings"></div>
-        <div class="orbit-4"><div class="satellite angle-45"><div class="capsule distance">10 nm</div></div></div>
-        <div class="orbit-8"><div class="satellite angle-45"><div class="capsule distance">20 nm</div></div></div>
+        <div class="orbit-4"><div class="satellite angle-45"><div class="distance">10 nm</div></div></div>
+        <div class="orbit-8"><div class="satellite angle-45"><div class="distance">20 nm</div></div></div>
         <div class="orbit-12 beam"></div>
         <div id="contacts"></div>
-        <div class="orbit-0" style="--o-size-ratio: 4"><div class="satellite at-center"><div class="capsule readout"><strong>Scan</strong></div></div></div>
+        <div class="orbit-0" style="--o-size-ratio: 4"><div class="satellite at-center"><div class="readout"><strong>Scan</strong></div></div></div>
       </div>
     </div>
   </section>
@@ -72,11 +72,11 @@
   </aside>
 </main>
 <script>
-  document.getElementById('bearings').innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="satellite"><div class="capsule bearing">${String(i * 30).padStart(3, '0')}</div></div>`).join('');
+  document.getElementById('bearings').innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="satellite"><div class="bearing">${String(i * 30).padStart(3, '0')}</div></div>`).join('');
   // bearing (degrees), lane (distance), kind
   const contacts = [[38, 6, 'friendly', 'TANKER'], [112, 9, 'friendly', 'FERRY'], [167, 4, 'hostile', 'UNKNOWN'], [245, 10, 'friendly', 'TRAWLER'], [310, 7, 'friendly', 'PATROL']];
   document.getElementById('contacts').outerHTML = contacts.map(([at, lane, kind]) =>
-    `<div class="orbit-${lane}"><div class="satellite angle-${at}" style="--o-size-ratio: .7"><div class="capsule contact ${kind === 'hostile' ? 'hostile' : ''}" style="--at: ${at}"></div></div></div>`).join('');
+    `<div class="orbit-${lane}"><div class="satellite angle-${at}" style="--o-size-ratio: .7"><div class="contact ${kind === 'hostile' ? 'hostile' : ''}" style="--at: ${at}"></div></div></div>`).join('');
   document.getElementById('list').innerHTML = contacts.map(([at, lane, kind, name]) =>
     `<li class="${kind}"><i></i>${name}<span>${String(at).padStart(3, '0')}°</span><span>${lane * 2.5} nm</span></li>`).join('');
 </script>

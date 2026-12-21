@@ -145,8 +145,8 @@ size.addEventListener('input', () => {
   <!-- Zoomed in: the center sits on the bottom edge, and the reach is twice the box. -->
   <div class="bigbang at-bottom">
     <div class="gravity-spot" style="--o-force: 200cqmin">
-      <div class="orbit-10 lane"><div class="satellite angle-322"><div class="capsule"><span class="label">orbit-10</span></div></div></div>
-      <div class="orbit-9 lane"><div class="satellite angle-38"><div class="capsule"><span class="label">orbit-9</span></div></div></div>
+      <div class="orbit-10 lane"><div class="satellite angle-322"><span class="label">orbit-10</span></div></div>
+      <div class="orbit-9 lane"><div class="satellite angle-38"><span class="label">orbit-9</span></div></div>
       <div class="orbit-10 shrink-40 range-100 from-310 fit-range" id="ring" style="--o-size-ratio: .6">
         <div class="satellite"></div><div class="satellite"></div><div class="satellite"></div>
         <div class="satellite"></div><div class="satellite"></div>
@@ -219,14 +219,13 @@ shrink.addEventListener('input', () => {
 .stage > .bigbang { width: min(100%, 100vh - 120px); }
 #ring { border: 1px dashed var(--line); }
 .band o-arc { --o-fill: color-mix(in srgb, var(--accent) 14%, transparent); }
-.satellite { background: var(--accent); }
-.capsule { color: var(--bg); font-weight: 650; font-variant-numeric: tabular-nums; }
+.satellite { background: var(--accent); color: var(--bg); font-weight: 650; font-variant-numeric: tabular-nums; }
 #classes { color: var(--muted); }
 input[type=checkbox] { accent-color: var(--accent); }
   </script>
   <script type="text/plain" data-js>
 const ring = document.getElementById('ring'), band = document.getElementById('band');
-ring.innerHTML = [1, 2, 3, 4, 5].map(n => `<div class="satellite"><div class="capsule">${n}</div></div>`).join('');
+ring.innerHTML = [1, 2, 3, 4, 5].map(n => `<div class="satellite">${n}</div>`).join('');
 const $ = id => document.getElementById(id);
 const set = () => {
   const angles = `range-${$('range').value} from-${$('from').value}` + ($('ccw').checked ? ' ccw' : '');
@@ -254,7 +253,7 @@ set();
       </div>
       <div class="orbit-0" style="--o-size-ratio: 10">
         <div class="satellite at-center">
-          <div class="capsule readout"><strong id="count"></strong><span>marks</span></div>
+          <div class="readout"><strong id="count"></strong><span>marks</span></div>
         </div>
       </div>
     </div>
@@ -308,10 +307,10 @@ Orbit.ready().then(() => {
   <div class="bigbang">
     <div class="gravity-spot">
       <div class="orbit-9">
-        <div class="satellite" o-weight="3"><div class="capsule">A</div></div>
-        <div class="satellite"><div class="capsule">B</div></div>
-        <div class="satellite"><div class="capsule">C</div></div>
-        <div class="satellite"><div class="capsule">D</div></div>
+        <div class="satellite" o-weight="3">A</div>
+        <div class="satellite">B</div>
+        <div class="satellite">C</div>
+        <div class="satellite">D</div>
       </div>
     </div>
   </div>
@@ -325,9 +324,8 @@ Orbit.ready().then(() => {
 .stage { gap: 8px; align-content: center; }
 .stage > .bigbang { width: min(100%, 100vh - 82px); }
 .orbit-9 { border: 1px dashed var(--faint); }
-.satellite { --o-size-ratio: 2.8; background: var(--accent); }
+.satellite { --o-size-ratio: 2.8; background: var(--accent); color: var(--bg); font-weight: 700; }
 .satellite[o-weight] { background: var(--amber); }
-.capsule { color: var(--bg); font-weight: 700; }
   </script>
   <script type="text/plain" data-js>
 const first = document.querySelector('[o-weight]');
@@ -348,8 +346,8 @@ slider.addEventListener('input', () => {
 <main class="stage">
   <div class="bigbang">
     <div class="gravity-spot">
-      <div class="orbit-12 guide"><div class="satellite angle-45"><div class="capsule"><span class="label">orbit-12</span></div></div></div>
-      <div class="orbit-6 guide"><div class="satellite angle-45"><div class="capsule"><span class="label">orbit-6</span></div></div></div>
+      <div class="orbit-12 guide"><div class="satellite angle-45"><span class="label">orbit-12</span></div></div>
+      <div class="orbit-6 guide"><div class="satellite angle-45"><span class="label">orbit-6</span></div></div>
       <!-- The center: its --o-size-ratio is a diameter, in lanes. -->
       <div class="orbit-0" id="center" style="--o-size-ratio: 16">
         <div class="satellite at-center disc"></div>

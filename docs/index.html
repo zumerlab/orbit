@@ -272,7 +272,7 @@ a:is(:hover, :focus-visible) { background: var(--accent); color: var(--bg); }
     </div>
     <div class="orbit-0" style="--o-size-ratio: 12">
       <div class="satellite at-center">
-        <div class="capsule readout"><strong>72%</strong><span>uploaded</span></div>
+        <div class="readout"><strong>72%</strong><span>uploaded</span></div>
       </div>
     </div>
   </div>
@@ -441,7 +441,7 @@ document.querySelector('input').addEventListener('input', (e) => {
     function build() {
       view = document.createElement('div');
       view.className = 'orbit-view';
-      const dot = (_, i) => `<div class="satellite"><div class="capsule"><button type="button" aria-pressed="false" style="view-transition-name: dot${i}"></button></div></div>`;
+      const dot = (_, i) => `<div class="satellite"><button type="button" aria-pressed="false" style="view-transition-name: dot${i}"></button></div>`;
       view.innerHTML = `
         <nav class="sr" aria-label="Get started"></nav>
         <div class="bigbang sys-l"><div class="gravity-spot">
@@ -452,9 +452,9 @@ document.querySelector('input').addEventListener('input', (e) => {
           <div class="orbit-9 cta-text primary" aria-hidden="true"><o-arc range="auto" text-anchor="middle"></o-arc></div>
           <div class="orbit-9 cta-text" aria-hidden="true" style="--o-from: 120deg"><o-arc range="auto" text-anchor="middle" flip></o-arc></div>
           <div class="orbit-9 cta-text" aria-hidden="true" style="--o-from: 240deg"><o-arc range="auto" text-anchor="middle" flip></o-arc></div>
-          <div class="orbit-0 install"><div class="satellite at-center"><div class="capsule">
+          <div class="orbit-0 install"><div class="satellite at-center">
             <button type="button" aria-label="Copy install command: ${INSTALL}"><span>npm install</span><b>@zumer/orbit</b><i>click to copy</i></button>
-          </div></div></div>
+          </div></div>
         </div></div>
         <div class="words"><p></p></div>
         <div class="bigbang sys-r"><div class="gravity-spot">

@@ -43,7 +43,7 @@
               <div class="satellite moon" style="--o-size-ratio: 2"></div>
             </div>
             <div class="orbit-16 turn" style="--time: 90s; --dir: reverse">
-              <div class="satellite angle-135 label"><div class="capsule">Meridian</div></div>
+              <div class="satellite angle-135 label">Meridian</div>
             </div>
           </div>
         </div>
@@ -80,7 +80,7 @@ body { background: #121929; --line: #455579; --faint: #7484a8; --muted: #c7d4e7;
 .planet { background: radial-gradient(circle at 35% 30%, var(--accent), color-mix(in oklab, var(--accent) 40%, black)); }
 .planet.small { background: radial-gradient(circle at 35% 30%, var(--violet), #4b3a87); }
 .moon { background: var(--text); }
-.label .capsule { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.label { font-size: 12px; color: var(--muted); white-space: nowrap; }
 /* Every .turn ring spins; --time and --dir set its speed and way. */
 .turn { animation: spin var(--time) linear infinite var(--dir, normal); }
 .paused .turn { animation-play-state: paused; }

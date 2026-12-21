@@ -42,7 +42,7 @@
         <div class="orbit-5 ring-5" style="--o-size-ratio: 2.6"></div>
         <div class="orbit-8 ring-8 from-20" style="--o-size-ratio: 2"></div>
         <div class="orbit-11 ring-11 from-8" style="--o-size-ratio: 1.4"></div>
-        <div class="orbit-0" style="--o-size-ratio: 5"><div class="satellite at-center"><div class="capsule me"><div class="readout"><strong id="who">You</strong><span id="role">center</span></div></div></div></div>
+        <div class="orbit-0" style="--o-size-ratio: 5"><div class="satellite at-center"><div class="me"><div class="readout"><strong id="who">You</strong><span id="role">center</span></div></div></div></div>
       </div>
     </div>
   </section>
@@ -70,7 +70,7 @@
     const el = document.querySelector('.' + ring);
     for (const [name, team = 'Company'] of list) {
       const initials = name.split(' ').map(word => word[0]).join('');
-      el.insertAdjacentHTML('beforeend', `<div class="satellite"><div class="capsule avatar" style="--h:${(hue += 47) % 360}" data-name="${name}" data-team="${team}" title="${name}">${initials}</div></div>`);
+      el.insertAdjacentHTML('beforeend', `<div class="satellite"><div class="avatar" style="--h:${(hue += 47) % 360}" data-name="${name}" data-team="${team}" title="${name}">${initials}</div></div>`);
     }
   }
   document.querySelectorAll('.avatar').forEach(face => {

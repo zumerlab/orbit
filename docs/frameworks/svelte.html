@@ -40,9 +40,7 @@
         &lt;o-progress {value} shape="rounded"&gt;&lt;/o-progress&gt;
       &lt;/div&gt;
       &lt;div class="orbit-0"&gt;
-        &lt;div class="satellite at-center"&gt;
-          &lt;div class="capsule"&gt;{value}%&lt;/div&gt;
-        &lt;/div&gt;
+        &lt;div class="satellite at-center"&gt;{value}%&lt;/div&gt;
       &lt;/div&gt;
     &lt;/div&gt;
   &lt;/div&gt;
@@ -58,7 +56,7 @@
   --o-back-fill: var(--o-cyan-lighter);
   --o-stroke: none;
 }
-.gauge .capsule { font-size: 28px; font-weight: 600; }
+.gauge .satellite { font-size: 28px; font-weight: 600; }
 </code></pre>
 <p>In Svelte 4, write <code>let value = 72</code> instead of <code>$state(72)</code>. The CSS can also live in the component's <code>&lt;style&gt;</code>: everything it targets is in the markup, so scoping does not get in the way.</p>
 <figure class="example" data-height="300">
@@ -70,7 +68,7 @@
         <o-progress value="72" shape="rounded"></o-progress>
       </div>
       <div class="orbit-0">
-        <div class="satellite at-center"><div class="capsule">72%</div></div>
+        <div class="satellite at-center">72%</div>
       </div>
     </div>
   </div>
@@ -91,11 +89,11 @@ body {
   --o-back-fill: color-mix(in srgb, var(--accent) 14%, transparent);
   --o-stroke: none;
 }
-.gauge .capsule { font-size: 34px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.gauge .satellite { font-size: 34px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
   </script>
   <script type="text/plain" data-js>
 const progress = document.querySelector('o-progress');
-const label = document.querySelector('.capsule');
+const label = document.querySelector('.satellite');
 document.querySelector('input').addEventListener('input', (e) => {
   progress.setAttribute('value', e.target.value);
   label.textContent = e.target.value + '%';

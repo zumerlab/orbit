@@ -29,7 +29,7 @@
       <div class="orbit-8" id="ring" style="--o-size-ratio: 4; --o-gap: 2"></div>
       <div class="orbit-8" id="shares" aria-hidden="true"></div>
       <div class="orbit-0" style="--o-size-ratio: 11">
-        <div class="satellite at-center"><div class="capsule readout"><strong id="total">0</strong><span>kWh</span></div></div>
+        <div class="satellite at-center"><div class="readout"><strong id="total">0</strong><span>kWh</span></div></div>
       </div>
     </div>
   </div>
@@ -76,7 +76,7 @@ const draw = data => {
     ring.children[i].setAttribute('value', share);
     // A share label goes to the middle of its arc: everything before it, plus half of it.
     const middle = Math.round((before + share / 2) * 3.6);
-    if (share >= 6) shares.insertAdjacentHTML('beforeend', `<div class="satellite angle-${middle}"><div class="capsule share">${Math.round(share)}%</div></div>`);
+    if (share >= 6) shares.insertAdjacentHTML('beforeend', `<div class="satellite angle-${middle} share">${Math.round(share)}%</div>`);
     before += share;
     legend.children[i].querySelector('span').textContent = Math.round(kwh) + ' kWh';
   });

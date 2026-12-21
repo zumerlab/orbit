@@ -110,9 +110,9 @@
       </div>
       <!-- Labels at the middle angle of the three big slices. -->
       <div class="orbit-7">
-        <div class="satellite" o-aim="slice-a" o-anchor="mid"><div class="capsule">50</div></div>
-        <div class="satellite" o-aim="slice-b" o-anchor="mid"><div class="capsule">25</div></div>
-        <div class="satellite" o-aim="slice-c" o-anchor="mid"><div class="capsule">15</div></div>
+        <div class="satellite" o-aim="slice-a" o-anchor="mid">50</div>
+        <div class="satellite" o-aim="slice-b" o-anchor="mid">25</div>
+        <div class="satellite" o-aim="slice-c" o-anchor="mid">15</div>
       </div>
     </div>
   </div>
@@ -120,7 +120,7 @@
   </script>
   <script type="text/plain" data-css>
 .slices o-arc { --o-stroke: var(--bg); --o-stroke-width: 2; }
-.capsule {
+.satellite {
   color: var(--bg);
   font-size: 15px;
   font-weight: 700;
@@ -398,7 +398,7 @@ range.addEventListener('input', () => {
         <o-arc interactive range="auto" tabindex="0" role="link">About</o-arc>
       </nav>
       <div class="orbit-0" style="--o-size-ratio: 12">
-        <div class="satellite at-center"><div class="capsule readout"><strong id="page">Home</strong><span>you are here</span></div></div>
+        <div class="satellite at-center"><div class="readout"><strong id="page">Home</strong><span>you are here</span></div></div>
       </div>
     </div>
   </div>
