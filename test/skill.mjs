@@ -61,6 +61,42 @@ for (const engine of (process.env.BROWSERS || 'chromium').split(',').map(s => s.
       parseFloat(getComputedStyle(el).fontSize) >= 13 && el.scrollWidth <= el.clientWidth)))
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     assert.equal(await page.locator('.gauge .orbit-11 .vector').count(), 11)
+    // One tag is a gauge, and one property drives a whole dial: band, needle and
+    // what assistive technology reads. The sliders show the value and write it.
+    const slide = async (selector, value) => {
+      await page.locator(selector).evaluate((el, next) => {
+        el.value = next
+        el.dispatchEvent(new Event('input', { bubbles: true }))
+      }, value)
+      await page.evaluate(() => Orbit.ready())
+    }
+    const load = page.locator('#load')
+    assert.deepEqual(await load.evaluate(el => [el.offsetWidth, el.offsetHeight, getComputedStyle(el).position]), [80, 80, 'relative'])
+    assert.equal(await page.locator('[o-bind="load:value"]').inputValue(), '72')
+    await slide('[o-bind="load:value"]', 35)
+    assert.deepEqual(await load.evaluate(el => [el.getAttribute('value'), el.getAttributes().progress]), ['35', 35])
+    const needle = () => page.locator('.gauge .needle').evaluate(el => {
+      const { a, b } = new DOMMatrix(getComputedStyle(el).transform)
+      return Math.round((Math.atan2(b, a) * 180 / Math.PI + 450) % 360 * 10) / 10
+    })
+    const band = () => page.locator('.gauge o-progress').evaluate(el => el.getAttributes().progress)
+    assert.equal(await page.locator('[o-bind="speed:--o-progress"]').inputValue(), '64')
+    assert.deepEqual([await needle(), await band()], [33.6, 64])
+    await slide('[o-bind="speed:--o-progress"]', 25)
+    assert.deepEqual([await needle(), await band()], [300, 25])
+    if (engine === 'chromium') {
+      const client = await page.context().newCDPSession(page)
+      const told = async selector => {
+        const { result } = await client.send('Runtime.evaluate', { expression: `document.querySelector('${selector}')` })
+        const { node } = await client.send('DOM.describeNode', { objectId: result.objectId })
+        const { nodes } = await client.send('Accessibility.getPartialAXTree', { backendNodeId: node.backendNodeId, fetchRelatives: false })
+        return [nodes[0].role.value, nodes[0].name?.value, nodes[0].value?.value]
+      }
+      assert.deepEqual(await told('#load'), ['progressbar', 'CPU load', 35])
+      assert.deepEqual(await told('.gauge o-progress'), ['progressbar', 'Speed', 25])
+      assert.deepEqual(await told('.ring o-progress'), ['progressbar', 'Upload', 72])
+      await client.detach()
+    }
     assert.equal(await page.locator('#fleet i[data-orbit-point]').count(), 216)
     assert.ok(await page.locator('#fleet i').first().evaluate(el => getComputedStyle(el).transform !== 'none'))
     assert.equal(await page.locator('#coil .satellite').count(), 48)

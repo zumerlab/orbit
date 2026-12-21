@@ -87,7 +87,7 @@ set(64);
 <li><code>--o-fill</code> colors the fill and <code>--o-back-fill</code> the track. A faint tint of the same color says how much is left without competing with it.</li>
 <li><code>shape="circle"</code> rounds both ends in proportion to the band.</li>
 <li>The readout is a satellite on <code>orbit-0</code>, fourteen lanes wide, centered with <code>.at-center</code>.</li>
-<li><code>role="progressbar"</code> with <code>aria-valuenow</code> gives screen readers the same number as the ring.</li>
+<li>A name is enough for screen readers: with <code>aria-label</code>, an <code>&lt;o-progress&gt;</code> is <a href="../../reference/progress.html#screen-readers">a progress bar that reports its value by itself</a>. Here the role and <code>aria-valuenow</code> are written by hand to report a whole number while the ring fills in fractions.</li>
 </ul>
 <h2>Color by value</h2>
 <p>A status ring changes color with the value. The color is a custom property, so one line of script does it.</p>

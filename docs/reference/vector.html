@@ -19,7 +19,7 @@
   <main class="page">
     <article class="prose">
 <h1>Vectors</h1>
-<p class="lede">A <code>.vector</code> is a ray pointing out from the center, laid across its ring. A ring of vectors is a scale; a long one is a needle.</p>
+<p class="lede">A <code>.vector</code> is a ray pointing out from the center, laid across its ring. A ring of vectors is a scale; a long one is a needle, and with <code>.at-value</code> it <a href="#at-value">follows a value</a>.</p>
 <figure class="example" data-height="320">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -138,6 +138,37 @@ document.getElementById('ticks').innerHTML = '<div class="vector"></div>'.repeat
   <figcaption>On <code>orbit-8</code>: <code>outer-orbit</code> at 0°, default at 90°, <code>inner-orbit</code> at 180°. On <code>orbit-11</code>: seven ticks over 90° from 225°.</figcaption>
 </figure>
 
+<h2 id="at-value">A needle on a value</h2>
+<p>A <code>.vector.at-value</code> points at the value of its ring: the needle of a gauge. The value comes from the <code>&lt;o-progress&gt;</code> in the ring, or from <code>--o-progress</code> on the ring or its system, on the scale of <code>--o-max</code>. It follows the range, the start and <code>.ccw</code> like the band does, so one number moves the band, the needle and a knob together.</p>
+<figure class="example" data-height="330">
+  <script type="text/plain" data-html>
+<div class="controls">
+  <label>Pressure <input type="range" o-bind="pressure:--o-progress"></label>
+</div>
+<main class="stage">
+  <div class="bigbang">
+    <div class="gravity-spot range-240 from-240" id="pressure" style="--o-progress: 40">
+      <div class="orbit-11 fit-range scale"><div class="vector" o-repeat="13"></div></div>
+      <div class="orbit-5 hand"><div class="vector at-value"></div></div>
+      <div class="orbit-0"><div class="satellite at-center hub"></div></div>
+    </div>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+.scale .vector { height: 2px; background: var(--muted); }
+/* 10 lanes long on orbit-5: from the center to lane 10. */
+.hand { --o-size-ratio: 10; }
+.hand .vector { height: 4px; border-radius: 2px; background: var(--amber); }
+.hub { background: var(--text); }
+@media (prefers-reduced-motion: no-preference) {
+  .hand { transition: --o-value-angle .4s; }
+}
+  </script>
+  <figcaption>The slider writes <code>--o-progress</code> on the system. The needle reads it; no script is involved.</figcaption>
+</figure>
+<p>The transition is on <code>--o-value-angle</code>, the angle the ring computes from the value. See <a href="progress.html#gauges">Gauges</a> for the band and a readout on the same number.</p>
+
 <h2>Reference</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Class, property or attribute</th><th>Default</th><th>What it does</th></tr></thead>
@@ -150,6 +181,7 @@ document.getElementById('ticks').innerHTML = '<div class="vector"></div>'.repeat
 <tr><td><code>--o-alignment</code></td><td><code>1px</code></td><td>Any offset from the lane; positive is inward.</td></tr>
 <tr><td><code>o-aim="gate"</code></td><td></td><td>Track a target by ID. Add <a href="../craft/declarative.html#arc-midpoint"><code>o-anchor="mid"</code></a> to follow an arc’s midpoint.</td></tr>
 <tr><td><code>.angle-0</code> … <code>.angle-360</code></td><td></td><td>An exact angle, clockwise from the top.</td></tr>
+<tr><td><code>.at-value</code></td><td></td><td>Points at the value of its ring: the <code>&lt;o-progress&gt;</code> in it, or <code>--o-progress</code>. Follows <code>.ccw</code>.</td></tr>
 </tbody>
 </table></div>
     </article>

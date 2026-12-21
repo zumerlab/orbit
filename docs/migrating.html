@@ -20,9 +20,24 @@
     <article class="prose">
 <h1>Migrating to Orbit&nbsp;3</h1>
 <nav aria-label="Your current version">
+  <a class="button" href="#from-3-4">From 3.4</a>
   <a class="button" href="#from-2-x">From 2.x</a>
   <a class="button" href="#from-1-x">From 1.x</a>
 </nav>
+
+<h2 id="from-3-4">Coming from 3.4</h2>
+<p class="lede">After 3.4, the same words mean the same thing on a ring, on a container and on a band. Four results change with that. Each has a one-line way back.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Markup</th><th>In 3.4</th><th>Now</th><th>To keep the old result</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;o-progress&gt;</code> on a ring or system with <code>.ccw</code></td><td>Filled clockwise from the start of the range.</td><td>Fills counterclockwise, like the satellites, vectors and arcs of that ring. <code>.satellite.at-value</code> sits on the same point.</td><td>Remove <code>.ccw</code> from the ring of the progress.</td></tr>
+<tr><td><code>o-layout="orbit"</code> container with a range below 360°</td><td>The items went from end to end of the range.</td><td>One step for each item from the start, <a href="reference/orbit.html#angles">as on a ring</a>.</td><td>Add <code>.fit-range</code> to the container.</td></tr>
+<tr><td><code>o-reset</code> on a timed lane without a camera</td><td>Rewound the lane to zero.</td><td>Goes back to its start: the angle of its <code>o-phase</code>, or the <code>o-progress</code> it was written with.</td><td>Bind the button to the cue: <code>o-bind="lane:o-progress" value="0"</code>.</td></tr>
+<tr><td><code>&lt;o-progress&gt;</code> outside a ring</td><td>Covered its parent, with a band sized from the system above.</td><td><a href="reference/progress.html#alone">A gauge in a box of its own</a>, 5em wide, with its content as the label.</td><td>Put it directly in a ring.</td></tr>
+</tbody>
+</table></div>
+<p>A full circle, a clockwise ring and a lane without a phase or a cue look the same as before. Everything else added since 3.4 is optional: content needs <a href="reference/capsule.html#optional">no capsule</a>, one element can be <a href="reference/bigbang.html#one-element">the universe and its center</a>, a control can <a href="craft/declarative.html#bind-names">write a value or a property</a>, and a named <code>&lt;o-progress&gt;</code> is <a href="reference/progress.html#screen-readers">a progress bar to screen readers</a>.</p>
+<p class="note">The <a href="kit/index.html">Orbit Kit</a> components on this site use none of these four cases, so they draw the same. In your own components, check any counterclockwise dial and any half-circle menu against the table.</p>
 
 <h2 id="from-2-x">Coming from 2.x</h2>
 <p class="lede">Orbit 3 keeps the sizing, lane numbers and angles of your 2.x rings. You can upgrade a gauge first and simplify its markup later.</p>

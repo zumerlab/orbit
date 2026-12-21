@@ -70,7 +70,7 @@
 </figure>
 <p>The light area is the universe. The preview is wider than it is tall, so the shorter side, 300px, sets the reach. There is also <code>orbit-0</code>, the center itself, and <code>orbit-13</code> to <code>orbit-24</code> past the edge, for things that should stick out.</p>
 <h2>Things on the lanes</h2>
-<p>Rings hold things. A <code>.satellite</code> carries your content in a <code>.capsule</code>; Orbit spreads all the satellites of a ring evenly around it, and the capsule keeps the content upright wherever it ends up.</p>
+<p>Rings hold things. A <code>.satellite</code> carries your content; Orbit spreads all the satellites of a ring evenly around it, and the content stays upright wherever it ends up. A <code>.capsule</code> inside is the part you turn, when you want to.</p>
 <p>Every element on a ring is <strong>one lane thick</strong>. A satellite on <code>orbit-8</code> is a circle one lane across. To make things bigger or smaller, set <code>--o-size-ratio</code>, counted in lanes, on the element, on its ring or on the whole <code>.gravity-spot</code>:</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
@@ -312,7 +312,7 @@ input.addEventListener('input', () => {
 <pre><code>.bigbang                          the universe: its box sets the size
 └── .gravity-spot                 the center; reaches the shorter side
     ├── .orbit-N                  a lane, N twelfths of the way out
-    │   ├── .satellite &gt; .capsule (your content)
+    │   ├── .satellite            your content (a .capsule inside is optional)
     │   ├── .vector · .side       rays and chords
     │   └── &lt;o-arc&gt; · &lt;o-progress&gt;
     └── .orbit-M …
@@ -320,9 +320,10 @@ input.addEventListener('input', () => {
 <ul>
 <li>Rings are direct children of a <code>.gravity-spot</code>, never of another ring.</li>
 <li>A ring holds only <code>.satellite</code>, <code>.vector</code>, <code>.side</code>, <code>&lt;o-arc&gt;</code> and <code>&lt;o-progress&gt;</code>.</li>
-<li>Content goes in a <code>.capsule</code> inside a <code>.satellite</code>. Centered content goes in <code>.orbit-0 &gt; .satellite.at-center &gt; .capsule</code>.</li>
+<li>Content goes in a <code>.satellite</code>. A <a href="reference/capsule.html#optional"><code>.capsule</code></a> inside is optional: it is the part you turn. Centered content goes in <code>.orbit-0 &gt; .satellite.at-center</code>.</li>
+<li>For a flat system, one element can be both: <code>&lt;div class="bigbang gravity-spot"&gt;</code>.</li>
 </ul>
-<p>Add <code>dev-orbit</code> to the <code>.bigbang</code> while you build: it draws the lanes, outlines anything in the wrong place and explains it in the console. More in <a href="craft/visual-aids.html">Visual aids</a>.</p>
+<p>Add <code>dev-orbit</code> to the <code>.bigbang</code> while you build: it draws the lanes, outlines anything in the wrong place and explains it in the console. With <code>orbit-dev.js</code> loaded, the structure of the whole page is checked without the class. More in <a href="craft/visual-aids.html">Visual aids</a>.</p>
     </article>
     <nav data-pager></nav>
   </main>

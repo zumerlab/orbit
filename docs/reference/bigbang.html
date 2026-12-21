@@ -176,14 +176,26 @@ document.getElementById('grid').innerHTML = places.map(place => `
 <h2>A universe inside a system</h2>
 <p>A <code>.bigbang</code> placed directly in a <code>.gravity-spot</code> takes the reach of that system instead of measuring its own box. That is how a whole system becomes one layer of a <a href="../craft/depth.html">depth stack</a>.</p>
 
+<h2 id="one-element">One element for both</h2>
+<p>A flat system needs no wrapper. With both classes, one element is the universe and its center, and the rings are its direct children:</p>
+<pre><code>&lt;div class="bigbang gravity-spot"&gt;
+  &lt;div class="orbit-6"&gt;
+    &lt;button class="satellite" type="button"&gt;Edit&lt;/button&gt;
+    &lt;button class="satellite" type="button"&gt;Save&lt;/button&gt;
+    &lt;button class="satellite" type="button"&gt;Share&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<p>It lays out like the two elements. Keep them apart for a <a href="../craft/depth.html">depth</a> system or a camera, and to move the center with an alignment class.</p>
+
 <h2>Reference</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Class or property</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>.bigbang</code></td><td></td><td>Creates the universe. Holds one or more <code>.gravity-spot</code>.</td></tr>
+<tr><td><code>.bigbang.gravity-spot</code></td><td></td><td>One element as the universe and its center, for a flat system.</td></tr>
 <tr><td><code>width</code> / <code>height</code> / <code>aspect-ratio</code></td><td><code>100%</code> / <code>auto</code> / <code>1</code></td><td>The size of the universe. Capped by a parent with a definite height, and by the viewport directly in <code>&lt;body&gt;</code>.</td></tr>
 <tr><td><code>.at-top-left</code> … <code>.at-bottom-right</code></td><td><code>.at-center</code></td><td>Puts the center of the system on an edge or a corner of the box.</td></tr>
-<tr><td><code>.dev-orbit</code></td><td></td><td>Draws the lanes and explains misplaced elements in the console. See <a href="../craft/visual-aids.html">Visual aids</a>.</td></tr>
+<tr><td><code>.dev-orbit</code></td><td></td><td>Draws the lanes and explains misplaced elements in the console. With <code>orbit-dev.js</code> loaded, the page is checked without it. See <a href="../craft/visual-aids.html">Visual aids</a>.</td></tr>
 </tbody>
 </table></div>
     </article>

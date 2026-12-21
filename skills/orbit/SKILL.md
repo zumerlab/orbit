@@ -10,7 +10,8 @@ Orbit 3 places HTML around a shared center. CSS handles the geometry and a small
 ## Choose the smallest layout that fits
 
 - Use native Flexbox for a row or column and Grid for tracks. Use `o-layout="orbit"` on the same container when the angle or distance from a center has meaning. Preserve the controls and DOM order.
-- Use explicit rings for gauges, tick marks, multiple radii, curved text and depth. Start with attributes, CSS and semantic HTML. Let Orbit place the elements.
+- For one value on a circle, `<o-progress value="72" aria-label="Upload">72%</o-progress>` is a whole gauge and needs no ring.
+- Use explicit rings for tick marks, needles, multiple radii, curved text and depth. Start with attributes, CSS and semantic HTML. Let Orbit place the elements.
 - For a ready-made control or chart, use [Orbit Kit](https://zumerlab.com/orbit/kit/). Kit 2.2.0 supports Orbit 2 and 3. Use core alone if the project calls for it.
 - Use `o-camera` to inspect a single 3D scene. [Zumly](https://zumerlab.com/zumly/agents.html) owns transitions and history between views.
 
@@ -89,7 +90,7 @@ Orbit measures direct children, padding, positive margins and CSS `gap`. It can 
 - `.bigbang` is the universe. **Its box is the only size you set.** It is square by default, as wide as its parent, and capped by a parent with a definite height. Give it or its parent a `width`.
 - `.gravity-spot` is the center. Its reach, `--o-force` (default `100cqmin`, the shorter side of the bigbang), is the diameter of `orbit-12`.
 - `.orbit-1` to `.orbit-12` are twelve lanes from the center to the edge: `orbit-6` is halfway, `orbit-12` touches the edge. `.orbit-0` is the center itself. `.orbit-13` to `.orbit-24` stick out past the edge.
-- A ring holds `.satellite` (content, in a `.capsule`), `.vector` (a ray: ticks, needles), `.side` (a chord: polygons), `<o-arc>` (a piece of the lane, optionally with curved text) and `<o-progress>` (the lane filled up to a value). Marks of different kinds share an angular step. Put 60 ticks and 12 labels on separate sibling rings for independent spacing.
+- A ring holds `.satellite` (your content), `.vector` (a ray: ticks, needles), `.side` (a chord: polygons), `<o-arc>` (a piece of the lane, optionally with curved text) and `<o-progress>` (the lane filled up to a value). Marks of different kinds share an angular step. Put 60 ticks and 12 labels on separate sibling rings for independent spacing.
 - Everything on a ring is **one lane thick** (a twelfth of the radius). `--o-size-ratio`, in lanes, changes that; set it on the element, its ring or the `.gravity-spot`. An element on `orbit-N` reaches half its thickness past lane N, so a band 2 lanes thick on `orbit-11` ends exactly at the edge.
 - Angles start at the top (0deg) and grow clockwise. Every size is a fraction of the bigbang, so layouts are responsive with no code.
 
@@ -99,16 +100,17 @@ Orbit measures direct children, padding, positive margins and CSS `gap`. It can 
 .bigbang
 └── .gravity-spot
     ├── .orbit-N
-    │   ├── .satellite > .capsule   ← your content
+    │   ├── .satellite              ← your content
     │   ├── .vector · .side
     │   └── <o-arc> · <o-progress>
     └── .orbit-M …
 ```
 
 1. Rings are direct children of a `.gravity-spot`, never of another ring, and hold only the five kinds above.
-2. Wrap content in a `.capsule` inside a `.satellite`. A native control can itself be a satellite. In a fit layout, a `button.satellite` can contain plain text.
-3. Centered content is `.orbit-0 > .satellite.at-center > .capsule`; size it with `--o-size-ratio` on `orbit-0` (its diameter in lanes: `12` reaches `orbit-6`).
+2. Put content in a `.satellite`, where it sits centered and upright. A native control can itself be a satellite. A `.capsule` inside is optional: add one to turn a label (`.flip`, `.turn-left`), and in a `.satellite.spin-lock`, where the capsule is the part that turns to face the center.
+3. Centered content is `.orbit-0 > .satellite.at-center`; size it with `--o-size-ratio` on `orbit-0` (its diameter in lanes: `12` reaches `orbit-6`).
 4. To nest a system, put a `.gravity-spot` directly inside a `.satellite`. Its geometry starts from the defaults and reaches the satellite’s edge. Colors and fonts can still inherit.
+5. One element can be both the universe and its center: `<div class="bigbang gravity-spot">`. A depth system or a camera needs the two elements.
 
 Rings, satellites and capsules are invisible until you style them with plain CSS (`border`, `background`, `border-radius`). In a flat system, later rings paint on top. In a depth system, position along Z also affects what you see.
 
@@ -117,10 +119,10 @@ Rings, satellites and capsules are invisible until you style them with plain CSS
 | Control | Where | What it does |
 | --- | --- | --- |
 | `--o-size-ratio: N` | element, ring or gravity-spot | Thickness, diameter or length in lanes. Default `1`. |
-| `--o-range: 240deg`, `.range-0` … `.range-360` | ring or gravity-spot | How much of the circle the ring uses. Default `360deg`. |
-| `--o-from: 240deg`, `.from-0` … `.from-360` | ring or gravity-spot | Where the range starts, clockwise from the top. Default `0deg`. |
-| `.fit-range` | ring | First and last element sit on the two ends of a partial range (scales, ticks). |
-| `.ccw` | ring | Counterclockwise, for satellites, vectors, sides and arcs. Progress always fills clockwise. |
+| `--o-range: 240deg`, `.range-0` … `.range-360` | ring, gravity-spot or container | How much of the circle it uses. Default `360deg`. |
+| `--o-from: 240deg`, `.from-0` … `.from-360` | ring, gravity-spot or container | Where the range starts, clockwise from the top. Default `0deg`. |
+| `.fit-range` | ring or container | First and last element sit on the two ends of a partial range (scales, ticks). |
+| `.ccw` | ring, gravity-spot or container | Counterclockwise, for everything on it: satellites, vectors, sides, arcs and progress. |
 | `hidden` | element in a ring or container | Not shown, and its slot goes to the others. `visibility: hidden` keeps the slot. |
 | `.angle-0` … `.angle-360` | satellite, vector, side, arc, progress | An exact angle instead of its turn on the ring. |
 | `.shrink-5` … `.shrink-100` | ring | Moves the ring toward the previous lane by that % of a lane. |
@@ -132,13 +134,13 @@ Rings, satellites and capsules are invisible until you style them with plain CSS
 | `o-repeat="60"` | vector, satellite, side, arc | Creates 60 marks including the original. Each kind on a ring gets numeric `--o-index` (from 0), `--o-count` and `--o-fraction` (0 to 1). |
 | `o-weight="2"` | satellite, vector | The gap after this mark weighs twice as much as the default gap. |
 
-`--o-range`, `--o-from`, `--o-size-ratio`, `--o-gap` and `--o-max` cascade, so one value on the `.gravity-spot` applies to every ring. A common gauge shape is `range-240 from-240` (gap at the bottom) or `range-270 from-225`; a top half circle is `range-180 from-270`.
+`--o-range`, `--o-from`, `--o-size-ratio`, `--o-gap`, `--o-max` and `--o-progress` cascade, so one value on the `.gravity-spot` applies to every ring. “Container” in the table is an ordinary element with `o-layout="orbit"`: it takes the same classes. A common gauge shape is `range-240 from-240` (gap at the bottom) or `range-270 from-225`; a top half circle is `range-180 from-270`.
 
 More classes and properties (satellite sizes and label placement, capsule orientation, vectors, sides, ellipses, empty core): [references/reference.md](references/reference.md).
 
 ## Declarative layouts and controls
 
-On an explicit ring, keep the same satellites when switching layouts so focus, form values and DOM order survive. Give the ring a unique ID. A native control with `o-bind="id:o-attribute"` updates that attribute in the same document or shadow root. Use a button, input or select. The binding targets `o-*` attributes only. A Kit control’s `value` uses its own API.
+On an explicit ring, keep the same satellites when switching layouts so focus, form values and DOM order survive. Give the ring a unique ID. A native control with `o-bind="id:name"` writes one thing on that element, in the same document or shadow root: an `o-*` attribute (`pads:o-layout`), a `--o-*` property (`gauge:--o-progress`) or the `value` or `max` of an `<o-arc>` or `<o-progress>` (`meter:value`). Use a button, input or select. The control shows what the target has now. A number sent to a property keeps the unit the property has, so a slider bound to `--o-from` writes `120deg`. A Kit control’s `value` uses its own API.
 
 ```html
 <style>
@@ -173,7 +175,7 @@ Choose the behavior by what the user needs. See [attribute details and examples]
 | [Fit different label widths](https://zumerlab.com/orbit/craft/declarative.html#fit) | `o-layout="fit"` on a flat ring. Use `o-fit-gap` for clearance. |
 | [Group related marks](https://zumerlab.com/orbit/craft/declarative.html#forces) | `o-layout="force"` on the ring, `o-attract="hub"` on a satellite with a sibling named `id="hub"`. |
 | [Synchronize motion](https://zumerlab.com/orbit/craft/declarative.html#time) | `id="driver" o-period="60s"` on one ring, `o-sync="driver" o-ratio="1/12"` on another. This measures elapsed time. |
-| [Adjust the 3D camera](https://zumerlab.com/orbit/craft/declarative.html#camera) | Put `o-camera` on the bigbang. Set `o-yaw` and `o-pitch` in degrees, `o-zoom` as optical scale and `o-perspective` in CSS pixels. |
+| [Adjust the 3D camera](https://zumerlab.com/orbit/craft/declarative.html#camera) | Put `o-camera` on the bigbang. Set `o-yaw` and `o-pitch` in degrees or as CSS angles, `o-zoom` as optical scale and `o-perspective` in CSS pixels. `o-camera="yaw"` lets the visitor turn it only sideways, so a vertical swipe still scrolls the page. |
 | [Follow a curve](https://zumerlab.com/orbit/craft/declarative.html#paths) | `o-layout="spiral" o-turns="3"` or `o-layout="path" o-path="M0 0 Q50 80 100 0"` on a ring. |
 | [Place a marker](references/reference.md#paths) | Give a satellite `o-at="0.62"` to put it 62% along a `path` or `bezier` without shifting the other marks. |
 | [Label an arc](references/reference.md#links) | Give the arc an ID such as `gate`. Put `o-aim="gate" o-anchor="mid"` on a satellite or vector to follow the arc’s midpoint. |
@@ -181,7 +183,7 @@ Choose the behavior by what the user needs. See [attribute details and examples]
 
 ## `<o-arc>` and `<o-progress>`
 
-Both go straight into a ring and need the runtime. Both are decorative by default (they ignore the pointer).
+Both need the runtime and are decorative by default (they ignore the pointer). An `<o-arc>` goes straight into a ring. An `<o-progress>` does too, or stands on its own as a gauge.
 
 `<o-arc>`: a piece of the lane.
 
@@ -197,27 +199,45 @@ Both go straight into a ring and need the runtime. Both are decorative by defaul
 
 - `value` (default `0`), `max` (default `100`), `shape` (as above), `variant="stroke"` (thin line instead of a band), `interactive`, `hit-width`.
 - CSS: `--o-fill` (bar), `--o-back-fill` (track, transparent by default), `--o-stroke`, `--o-back-stroke`, `--o-stroke-width`, and `--o-progress` to set the value from CSS (wins over the attribute).
-- A `.satellite.at-value` in the same ring sits on the value and follows it (a knob handle, a marker).
+- A `.satellite.at-value` sits on the value of its ring and a `.vector.at-value` points at it (a knob handle, a needle). They follow the `<o-progress>` of that ring, or `--o-progress` on a ring without one.
 - `--o-max` on a ring or gravity-spot sets the scale for every arc and progress below that has no `max`.
+- On a `.ccw` ring the bar fills counterclockwise from the start of the range.
 - The bar has a 1px outline in its fill color; `--o-stroke: none` removes it. The value does not animate: a CSS `transition` on it jumps.
+- With `aria-label`, `aria-labelledby` or `title` it is a `progressbar` to screen readers, and its value, minimum and maximum follow `value` or `--o-progress` by themselves. Without a name it stays decoration. Your own `role` (`meter`, `slider`) and `aria-*` attributes win.
 
-For screen readers add the role yourself: `role="progressbar"` or `role="meter"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and a label. When an arc or progress acts as a control, you bring `tabindex`, the role and the keyboard handling.
+Outside a ring an `<o-progress>` is a gauge in a box of its own: `5em` wide unless you set `width` or `font-size`, with the band inside the box and its content, upright, in the middle. It takes `.range-N`, `.from-N`, `.ccw`, `shape`, `variant` and `--o-size-ratio` (the thickness of the band: `1` is a quarter of the radius) on itself, and `--o-progress` and `--o-max` from above. The range and start of a system around it are not its own, so it can be an item of an `o-layout="orbit"` container or fill a satellite with `width: 100%`. Its track is a faint ring of the text color; set `--o-back-fill` to change it.
+
+When an arc or progress acts as a control, you bring `tabindex`, the role and the keyboard handling.
 
 ## Recipes
 
 Load the CSS and runtime from the first example. Give each `.bigbang` a sized parent such as `.widget { width: min(100%, 260px) }`.
 
+### Gauge in one tag
+
+```html
+<label>Load <input type="range" o-bind="load:value"></label>
+<o-progress id="load" class="load" value="72" shape="rounded" aria-label="CPU load">CPU</o-progress>
+```
+
+```css
+.load { --o-fill: #3da9fc; --o-stroke: none; font-weight: 600; }
+```
+
+The slider writes `value` and shows it; no script. Screen readers hear a progress bar named “CPU load” with the current value. Set `width` or `font-size` to size the gauge, and `class="range-240 from-240"` for a dial with the gap at the bottom.
+
 ### Progress ring with a center label
+
+The same on explicit rings, when the gauge needs more of them:
 
 ```html
 <div class="bigbang ring">
   <div class="gravity-spot">
     <div class="orbit-10" style="--o-size-ratio: 2">
-      <o-progress value="72" shape="rounded" role="progressbar" aria-label="Upload"
-        aria-valuenow="72" aria-valuemin="0" aria-valuemax="100"></o-progress>
+      <o-progress value="72" shape="rounded" aria-label="Upload"></o-progress>
     </div>
     <div class="orbit-0" style="--o-size-ratio: 12">
-      <div class="satellite at-center"><div class="capsule value">72%</div></div>
+      <div class="satellite at-center value">72%</div>
     </div>
   </div>
 </div>
@@ -228,27 +248,27 @@ Load the CSS and runtime from the first example. Give each `.bigbang` a sized pa
 .ring .value { font-size: 40px; font-weight: 600; }
 ```
 
-Keep `value`, `aria-valuenow` and the visible label in sync. Orbit redraws the band automatically.
+Keep `value` and the visible label in sync. Orbit redraws the band and tells screen readers the new value.
 
 ### Gauge with ticks and a needle
 
 ```html
-<div class="bigbang gauge" style="--value: 64" role="meter" aria-label="Speed"
-     aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
-  <!-- 240° with the gap at the bottom, for every ring. -->
-  <div class="gravity-spot" style="--o-range: 240deg; --o-from: 240deg">
+<label>Speed <input type="range" o-bind="speed:--o-progress"></label>
+<div class="bigbang gauge">
+  <!-- 240° with the gap at the bottom, and one value, for every ring. -->
+  <div class="gravity-spot range-240 from-240" id="speed" style="--o-progress: 64">
     <div class="orbit-11 fit-range">  <!-- 11 ticks, first and last on the ends -->
       <div class="vector" o-repeat="11"></div>
     </div>
     <div class="orbit-9" style="--o-size-ratio: 1.5">
-      <o-progress value="64" shape="rounded"></o-progress>
+      <o-progress shape="rounded" aria-label="Speed"></o-progress>
     </div>
-    <!-- Needle: a vector 8 lanes long on orbit-4 starts at the center. Its ring is turned with rotate. -->
-    <div class="orbit-4 needle-ring" style="--o-size-ratio: 8; --o-from: 0deg">
-      <div class="vector needle"></div>
+    <!-- Needle: a vector 8 lanes long on orbit-4 starts at the center, and points at the value. -->
+    <div class="orbit-4 needle-ring" style="--o-size-ratio: 8">
+      <div class="vector needle at-value"></div>
     </div>
     <div class="orbit-0" style="--o-size-ratio: 1.6">
-      <div class="satellite at-center"><div class="capsule hub"></div></div>
+      <div class="satellite at-center hub"></div>
     </div>
   </div>
 </div>
@@ -258,14 +278,13 @@ Keep `value`, `aria-valuenow` and the visible label in sync. Orbit redraws the b
 .gauge { background: #0f172a; border-radius: 50%; overflow: clip; }
 .gauge o-progress { --o-fill: #2dd4bf; --o-back-fill: #475569; --o-stroke: none; }
 .gauge .vector { height: 2px; background: #cbd5e1; }
-/* start angle + value × (range / max) */
-.gauge .needle-ring { rotate: calc(240deg + var(--value) * 2.4deg); }
-@media (prefers-reduced-motion: no-preference) { .gauge .needle-ring { transition: rotate .4s; } }
 .gauge .needle { height: 3px; border-radius: 2px; background: #f5f7fa; }
-.gauge .hub { width: 100%; aspect-ratio: 1; border-radius: 50%; background: #f5f7fa; }
+.gauge .hub { background: #f5f7fa; }
+/* The needle sweeps to a new value. The band jumps to it. */
+@media (prefers-reduced-motion: no-preference) { .gauge .needle-ring { transition: --o-value-angle .4s; } }
 ```
 
-To update: set `--value` on the `.bigbang`, `value` on the `<o-progress>` and `aria-valuenow`. For a readout, add a centered capsule as in the ring above, or a `.satellite.angle-180` on an inner ring.
+`--o-progress` on the gravity spot is the only value. The band, the needle and what screen readers hear follow it. The slider writes it, and so does `speed.style.setProperty('--o-progress', 80)`. For a readout, add a `.satellite.angle-180` on an inner ring and write the number in it. For whole numbers CSS can draw it: `counter-reset: n var(--o-progress); content: counter(n)` on its `::after`.
 
 ### Radial navigation
 
@@ -356,7 +375,7 @@ Orbit advances the clock and CSS samples it through `var(--o-time)`. The range f
 
 For measured coordinates, use `o-layout="cartesian"` and set `o-position=".5 -.3 .2"` on a child. One unit is the scene radius. Positive X points right, Y down and Z toward the viewer. Omit Z for a flat point. Use `opacity: calc(.6 + .4 * var(--o-view-depth))` to dim distant points.
 
-For multiple layers, put rings inside `.gravity-spot.depth`. Start with the [declarative camera](references/reference.md#camera). Drag or use arrow keys to rotate, +/− for optical zoom and Home to reset. Use `.orbit-billboard` for labels that face the viewer.
+For multiple layers, put rings inside `.gravity-spot.depth`. Start with the [declarative camera](references/reference.md#camera). Drag or use arrow keys to rotate, +/− for optical zoom and Home to reset. Name what the visitor may change in the attribute: `o-camera="yaw"`, `"yaw zoom"` or `"none"`. Each change of the view fires a bubbling `o-camera` event. Use `.orbit-billboard` for labels that face the viewer.
 
 ```html
 <div class="bigbang" id="coil" o-camera o-yaw="20" o-pitch="10"
@@ -377,26 +396,29 @@ Inside a Zumly 1.3 view, the camera marks its own interactive region. Reserve ge
 
 ## Verify the result
 
-1. Await `Orbit.ready()` after mounting. Check the computed geometry and look for `[orbit]` warnings. Keep `--o-layout-*` and `data-orbit-copy` for the runtime. Orphaned generated copies are removed.
+1. Await `Orbit.ready()` after mounting. Check the computed geometry and look for `[orbit]` warnings. Keep `--o-layout-*` and `data-orbit-copy` for the runtime. Orphaned generated copies are removed. When a morph (htmx, Turbo, LiveView) or a style binding strips what Orbit wrote, it writes it again on the next frame.
 2. Try long labels, RTL and small screens. Shrink to trigger fallback, then expand. Check that controls stay reachable, focus and form values survive resize, and the document order makes sense.
 3. Test keyboard operation and reduced motion. Keep native control semantics. Provide equivalent text for a chart and an accessible name and current value for a meter.
 
 ## Mistakes to avoid
 
-Add `dev-orbit` to the ordinary container or `.bigbang` while building. For the optional [SVG inspector](https://zumerlab.com/orbit/craft/visual-aids.html), use a build with the `./dev` export. Add `import '@zumer/orbit/dev'` after the runtime in the development entry or load the matching `dist/orbit-dev.js` script. Hover or focus a mark to inspect its geometry. Check the fallback reason before changing spacing. Read the console for explicit rings. Messages start with `[orbit]`. Structure and collision checks run only in developer mode. Remove the class when done.
+Add `dev-orbit` to the ordinary container or `.bigbang` while building. For the optional [SVG inspector](https://zumerlab.com/orbit/craft/visual-aids.html), use a build with the `./dev` export. Add `import '@zumer/orbit/dev'` after the runtime in the development entry or load the matching `dist/orbit-dev.js` script. Hover or focus a mark to inspect its geometry. Check the fallback reason before changing spacing. Read the console for explicit rings. Messages start with `[orbit]`. Structure checks run inside `.dev-orbit`, and on the whole page once the development build is loaded. Outlines and collision checks stay with the class. Remove the class when done.
 
 | Mistake | What happens | Fix |
 | --- | --- | --- |
 | No width anywhere, or a parent that shrinks to fit | Nothing shows; `… has no size (0×0px)` | Give the `.bigbang` or its parent a width. |
-| `.gravity-spot` without a `.bigbang` | Layout as big as the window; `A .gravity-spot is not inside a .bigbang` | Wrap it. |
-| Content directly in a ring | `… is not placed by its ring` | Wrap as `.satellite > .capsule`. |
-| Content directly in a satellite | Orange dotted outline; `… sits directly in a .satellite` | Put it in a `.capsule`. |
+| `.gravity-spot` without a `.bigbang` | Layout as big as the window; `A .gravity-spot is not inside a .bigbang` | Wrap it, or use one element: `class="bigbang gravity-spot"`. |
+| Content directly in a ring | `… is not placed by its ring` | Wrap it in a `.satellite`. |
+| Content directly in a `.satellite.spin-lock` | It does not face the center like a capsule; orange dotted outline; `… sits directly in a .satellite.spin-lock` | Wrap it in a `.capsule`. |
+| An `<o-arc>` outside a ring | Nothing shows; `<o-arc> is drawn on a ring and its parent is not one` | Put it directly in a ring. An `<o-progress>` works on its own. |
 | A ring inside a ring | `… is inside another ring` | Make it a sibling, or nest via `.satellite > .gravity-spot`. |
+| A ring directly in a satellite | It is not laid out; `… is a ring directly in a .satellite` | Wrap the rings of the nested system in a `.gravity-spot`. |
 | A satellite directly in the gravity-spot | Orange dotted outline | Put it in a ring (`orbit-0` for the center). |
 | Sizing with px, `--o-force: 500px` or `Orbit.resize()` (1.x habits) | Fixed-size layout; `Orbit.resize() has nothing to do here` | Size the `.bigbang`; pick lanes and `--o-size-ratio`. |
 | Non-numeric `value`, or `max` ≤ 0 | Nothing drawn; the console names the attribute | Fix the attribute. |
 | Text longer than its arc | Clipped; `<o-arc> text "…" overflows its arc` | Shorten, widen the range, `range="auto"` or `fit-range`. |
 | Expecting clicks or `:hover` on an arc | Nothing | Add `interactive`. |
+| `o-bind` naming something else (`gauge:width`, `gauge:value` on a `div`) | Nothing changes; the console says what a binding can write | Name an `o-*` attribute, a `--o-*` property, or `value` or `max` of an arc or progress. |
 | `o-layout="ring"`, `list`, `spiral` or a misspelt name on an ordinary container | Nothing changes; `o-layout="…" does nothing on …` | Put it on a ring in a `.gravity-spot`, or use `orbit`, `flex`, `grid` or a scene layout on the container. |
 | A sphere, cube or helix looks flat | Its ring lacks a depth context or the view looks down the axis. | Put the ring directly in `.gravity-spot.depth` and tilt it. |
 | A tilted dial tracks the wrong pointer angle | Screen and ring coordinates differ. | Use `Orbit.pointer(ring, event, { space: 'local' })` and handle `null` when edge-on. |
@@ -412,6 +434,7 @@ The runtime watches added, removed and reordered elements, changes to `class`, `
 
 - `await Orbit.ready()`: resolves when every pending layout is drawn. Accepts an element, document or shadow root. Use it in tests and before measuring.
 - `o-rendered`: event fired by each `<o-arc>` and `<o-progress>` after it redraws, once when it first appears; it bubbles.
+- `o-camera`: event fired by a camera element after each change of its view, whatever made it. `event.detail` has `yaw`, `pitch`, `zoom` and `perspective`; it bubbles.
 - `Orbit.refresh(element?)`: after a change the runtime cannot see (a stylesheet rule edited through CSSOM, a `:hover` rule, or a class on a sibling or elsewhere on the page that changes geometry such as `--o-range` or `--o-size-ratio`). It draws what holds the element and what is inside it before it returns.
 - `Orbit.resize(selectorOrElement)`: only for systems with a fixed px `--o-force`; scales them with the container's width (500px = 1×) and returns a stop function. Do not use it in new layouts.
 
@@ -432,6 +455,7 @@ Same markup everywhere; import the stylesheet and runtime once. Importing on the
 - Docs index: https://zumerlab.com/orbit/llms.txt. Every page as text with example code (large; search it): https://zumerlab.com/orbit/llms-full.txt
 - The model: https://zumerlab.com/orbit/universe.html. Reference, one page per element: https://zumerlab.com/orbit/reference/arc.html (also `bigbang`, `gravity-spot`, `orbit`, `satellite`, `capsule`, `vector`, `side`, `progress`)
 - Depth layers, themes, colors: https://zumerlab.com/orbit/craft/depth.html (also `themes`, `colors`). Examples with code: https://zumerlab.com/orbit/examples/
+- Coming from 3.4: https://zumerlab.com/orbit/migrating.html#from-3-4 (a progress band on a `.ccw` ring, a container with a partial range, `o-reset` on a timed lane, a progress band outside a ring)
 - Coming from 2.x: https://zumerlab.com/orbit/migrating.html#from-2-x
 - Coming from 1.x: https://zumerlab.com/orbit/migrating.html#from-1-x
 

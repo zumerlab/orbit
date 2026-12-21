@@ -108,14 +108,18 @@ import '@zumer/orbit';
 </figure>
 
 <h2 id="console">When something looks wrong</h2>
-<p>Orbit explains common mistakes in the browser console, in messages that start with <code>[orbit]</code>. Enable <code>dev-orbit</code> on the <code>.bigbang</code> to check the structure and spot collisions or labels outside the box. <a href="craft/visual-aids.html">Visual aids</a> shows what <code>dev-orbit</code> draws.</p>
+<p>Orbit explains common mistakes in the browser console, in messages that start with <code>[orbit]</code>. Enable <code>dev-orbit</code> on the <code>.bigbang</code> to check the structure and spot collisions or labels outside the box. With <code>orbit-dev.js</code> loaded while you build, the structure of every system on the page is checked without the class. <a href="craft/visual-aids.html">Visual aids</a> shows what <code>dev-orbit</code> draws.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>You see</th><th>Because</th><th>Fix</th></tr></thead>
 <tbody>
 <tr><td>Nothing, and the console says <em>has no size</em></td><td>The <code>.bigbang</code> is 0px wide or tall, usually in a parent that shrinks to fit.</td><td>Give the <code>.bigbang</code> or its parent a width.</td></tr>
-<tr><td>A layout as big as the window</td><td>The <code>.gravity-spot</code> is not inside a <code>.bigbang</code>, so it measures the viewport.</td><td>Wrap it in a <code>.bigbang</code>.</td></tr>
+<tr><td>A layout as big as the window</td><td>The <code>.gravity-spot</code> is not inside a <code>.bigbang</code>, so it measures the viewport.</td><td>Wrap it in a <code>.bigbang</code>, or put both classes on one element.</td></tr>
 <tr><td>An empty arc or ring</td><td><code>value</code> is not a number, or <code>max</code> is not positive.</td><td>Fix the attribute; the console names it.</td></tr>
-<tr><td>Content overlapping or off the ring</td><td>It sits directly in a ring instead of a <code>.satellite</code>.</td><td>Add <code>dev-orbit</code> to see where, then wrap it.</td></tr>
+<tr><td>An <code>&lt;o-arc&gt;</code> that shows nothing, and the console says <em>its parent is not one</em></td><td>An arc is drawn on a ring, and it sits somewhere else.</td><td>Put it directly in a ring. For one value on a circle, <a href="reference/progress.html#alone"><code>&lt;o-progress&gt;</code></a> works on its own.</td></tr>
+<tr><td>Content overlapping or off the ring</td><td>It sits directly in a ring instead of a <code>.satellite</code>.</td><td>Add <code>dev-orbit</code> to see where, then wrap it in a <code>.satellite</code>.</td></tr>
+<tr><td>A label lying on its side in a <code>.spin-lock</code> satellite</td><td>There, only a <code>.capsule</code> turns to face the center.</td><td>Wrap the content in a <code>.capsule</code>.</td></tr>
+<tr><td>A control that does nothing, and the console quotes its <code>o-bind</code></td><td>The reference is not <code>id:name</code>, the ID is not in the page, or the name cannot be written there.</td><td>Follow the message. A control writes an <code>o-*</code> attribute, a <code>--o-*</code> property, or the <code>value</code> or <code>max</code> of an arc or a progress band. See <a href="craft/declarative.html#controls">Controls</a>.</td></tr>
+<tr><td>A camera that ignores <code>o-yaw</code> or <code>o-pitch</code></td><td>The value is not an angle.</td><td>Use degrees or a CSS angle: <code>20</code>, <code>20deg</code> or <code>.05turn</code>.</td></tr>
 <tr><td>Curved text cut off</td><td>The text is longer than its arc.</td><td>Shorten it, widen <code>--o-range</code>, use <code>range="auto"</code>, or <code>fit-range</code>.</td></tr>
 <tr><td>Everything thin</td><td>Elements are one lane thick.</td><td>Raise <code>--o-size-ratio</code> on the ring or the system.</td></tr>
 <tr><td>An arc that ignores clicks</td><td>Arcs are decorative by default.</td><td>Add <code>interactive</code>, and <code>hit-width</code> for a bigger target.</td></tr>

@@ -25,9 +25,10 @@ Less common classes and properties, by element. This reference targets Orbit 3.x
 | Class or property | Default | What it does |
 | --- | --- | --- |
 | `.bigbang` | | The universe. Holds one or more `.gravity-spot`. A size container, so it is the containing block of `position: fixed` descendants. |
+| `.bigbang.gravity-spot` | | One element as both the universe and its center, for a flat system. A depth system or a camera needs the two elements. |
 | `width` / `height` / `aspect-ratio` | `100%` / `auto` / `1` | Its size. Your own values win (the defaults have zero specificity). Capped by a parent with a definite height, and by the viewport height directly in `<body>`. |
 | `.at-top-left`, `.at-top`, `.at-top-right`, `.at-center-left`, `.at-center-right`, `.at-bottom-left`, `.at-bottom`, `.at-bottom-right` | `.at-center` | Puts the center of the system on that edge or corner of the box. |
-| `.dev-orbit` | | Outlines the lanes and misplaced elements. Enables collision and structure diagnostics. See [the inspector](#svg-inspector). |
+| `.dev-orbit` | | Outlines the lanes and misplaced elements. Enables collision and structure diagnostics. With the development build loaded, the structure diagnostics run on the whole page without the class. See [the inspector](#svg-inspector). |
 
 A half gauge: a 2:1 bigbang with `.at-bottom`, and `--o-force: 100cqw` on the gravity spot so the reach is the width instead of the shorter side.
 
@@ -51,6 +52,7 @@ Set these on the `.gravity-spot` for the whole system, or on a ring or element f
 | `--o-from` | `0deg` | Where the range starts, clockwise from the top. |
 | `--o-gap` | `1` | Space at each end of sibling arcs. |
 | `--o-max` | `100` | Scale for arcs and progress that have no `max` attribute. |
+| `--o-progress` | | The value of every ring below: of its `<o-progress>`, its `.satellite.at-value` and its `.vector.at-value`. |
 | `--o-ellipse-x` / `--o-ellipse-y` | `1` | Stretch the rings into ellipses. Values below 1 stretch along that axis. Satellites and vectors follow; arcs, progress and sides do not. |
 | `.core-1` … `.core-12` | | An empty core N lanes wide; rings sit closer together and `orbit-12` still touches the edge. |
 | `.at-top-left` … `.at-bottom-right` | | Moves the rings toward that edge or corner, so they touch the center instead of surrounding it. |
@@ -64,7 +66,7 @@ Set these on the `.gravity-spot` for the whole system, or on a ring or element f
 | `.orbit` | A ring on the next lane, counted in document order among unnumbered rings. Prefer explicit numbers. |
 | `.range-0` … `.range-360`, `.from-0` … `.from-360` | Whole-degree classes for `--o-range` and `--o-from`. |
 | `.fit-range` | First and last element on the two ends of a partial range. |
-| `.ccw` | Counterclockwise, for satellites, vectors, sides and arcs. Arc slots, values and `start` count backwards; each band and its text still run clockwise. |
+| `.ccw` | Counterclockwise, for satellites, vectors, sides, arcs and progress. Arc slots, values and `start` count backwards; each arc band and its text still run clockwise. A progress bar fills counterclockwise from the start of the range, and `.at-value` marks follow it. |
 | `hidden` | On an element of the ring: not shown, and its slot goes to the others. `visibility: hidden` and `hidden="until-found"` keep the slot. |
 | `o-repeat="60"` | On a vector, satellite, side or arc directly in the ring. Counts the original. Range 1–10,000, including the product along nested branches. Copies omit IDs, except one the copy refers to itself (`for`, ARIA and `o-*` references): it becomes `name-1`, `name-2` and the reference follows. |
 | `o-weight="2"` | Positive weight of the gap after a satellite or vector. Default 1. With `.fit-range`, the last gap drops out. |
@@ -76,11 +78,11 @@ On a mixed ring the side count determines the angular step when there are sides.
 
 ## Layout for ordinary children
 
-In Orbit 3, place `o-layout="orbit"` on a semantic container outside a gravity spot. Each direct HTML child is an item. The first item starts at the top. CSS `gap`, `--o-from`, `--o-range` and `--o-direction` configure spacing and angles. One child may take `.at-center`. Use `hidden` or `display: none` to remove a slot. An `[o-link]` line inside the container takes no slot. If items cannot fit, a wrapping flex container keeps them reachable. During radial placement the runtime sets `data-orbit-flow` and uses CSS `translate` on the children.
+In Orbit 3, place `o-layout="orbit"` on a semantic container outside a gravity spot. Each direct HTML child is an item. The first item starts at the top. CSS `gap` sets the spacing. `.from-N`, `.range-N`, `.ccw` and `.fit-range` (or `--o-from`, `--o-range`, `--o-direction: -1` and `--o-fit-range: 1`) set the angles as they do on a ring: a partial range gives each item one step from its start, and `.fit-range` puts the first and the last item on its two ends. One child may take `.at-center`. Use `hidden` or `display: none` to remove a slot. An `[o-link]` line inside the container takes no slot. If items cannot fit, a wrapping flex container keeps them reachable. During radial placement the runtime sets `data-orbit-flow` and uses CSS `translate` on the children.
 
 Switch that same container to `o-layout="flex"` or `o-layout="grid"` with `o-bind` for native Flexbox or Grid. Style tracks and alignment with CSS. On a lane inside a gravity spot, `grid` still means the satellite preset described below.
 
-Use logical padding and margins for RTL. The sweep stays clockwise unless `--o-direction: -1` reverses it. Use `--o-from: -90deg; --o-range: 180deg` for the upper semicircle. A child with `visibility: hidden` keeps its slot. Leave the positioning and `translate` properties available for the runtime and allow room for focus outlines.
+Use logical padding and margins for RTL. The sweep stays clockwise unless `.ccw` reverses it. Use `class="range-180 from-270 fit-range"` for the upper semicircle with an item at each end. A child with `visibility: hidden` keeps its slot. Leave the positioning and `translate` properties available for the runtime and allow room for focus outlines.
 
 ## Declarative layouts
 
@@ -90,7 +92,8 @@ See the [editable examples](https://zumerlab.com/orbit/craft/declarative.html). 
 
 - Set `o-layout="ring"` for angular spacing, `list` for one column or `grid` for a matrix. Set `o-columns="3"` to override the grid's default of `ceil(sqrt(count))`. Use `sphere`, `cube` or `helix` under `.gravity-spot.depth` for 3D. Change the attribute to reposition the same satellites.
 - Add `o-transition="400ms"` to animate satellite transforms. The bare attribute uses 500 ms. Reduced motion skips the transition.
-- Bind a button, select or input with `o-bind="pads:o-layout"`. The target must have `id="pads"` in the same document or shadow root. A button sends its value on click and reflects selection with `aria-pressed`. A checkbox toggles attribute presence. Other inputs send their value on input or change. A text or number field is left alone while someone types in it, sends each complete number and shows the target's value again on blur. Only `o-*` attributes other than `o-bind` are writable.
+- Bind a button, select or input with `o-bind="pads:o-layout"`. The target must have `id="pads"` in the same document or shadow root. A button sends its value on click and reflects selection with `aria-pressed`. A checkbox toggles attribute presence. Other inputs send their value on input or change. A text or number field is left alone while someone types in it, sends each complete number and shows the target's value again on blur.
+- A binding writes one of three things on its target: an `o-*` attribute, a `--o-*` property (`o-bind="gauge:--o-progress"`), or the `value` or `max` of an `<o-arc>` or `<o-progress>` (`o-bind="meter:value"`). A number sent to a property keeps the unit the property has: a range bound to `--o-from` writes `120deg` and shows `120`. Nothing else is writable, and neither are `o-bind`, `o-toggle`, `o-reset`, the `--o-layout-*` properties or the camera properties of an `o-camera` element (bind `o-yaw` instead). A reference that can never work says why in the console when the page loads; a missing ID says so when the control is used, because its target may still arrive.
 
 ### Scene layouts
 
@@ -98,7 +101,7 @@ See the [editable examples](https://zumerlab.com/orbit/craft/declarative.html). 
 - Set `--o-scene-radius` to a length. It defaults to `40cqmin`. Cartesian points read `o-position="x y z"` in radii, with positive axes right, down and toward the viewer. Z defaults to zero. The origin is the center. Coordinates may extend beyond one radius.
 - List shapes in `o-layout="grid cube sphere"` on a scene or a ring. The first supplies the resting transform. Each point exposes `--o-grid`, `--o-cube` and `--o-sphere` for CSS keyframes. These include the scene camera and any billboard rotation. Lists also accept ring, list, helix, cartesian, torus, spiral, logarithmic, superellipse, fibonacci, path and bezier. A single `grid` on an ordinary container still uses native CSS Grid.
 - `--o-view-depth` measures the resting shape after camera and layer rotations, clamped from −1 (back) to 1 (front). Use the corresponding shape depth, such as `--o-cube-depth`, in each keyframe when animating opacity. For custom offsets on a compact scene, compose `transform: var(--o-view) translateY(-1rem) var(--o-cube-point) var(--o-face)`. The middle transform is local to the scene.
-- A button with `o-reset="view"` restores the authored camera of `#view`. On a timed target without a camera it rewinds to zero. A button with `o-toggle="view:o-paused"` toggles the attribute and reflects it in `aria-pressed`. Both resolve IDs in the current document or shadow root.
+- A button with `o-reset="view"` restores the authored camera of `#view`. On a timed target without a camera it goes back to the start: the angle of its `o-phase`, or the `o-progress` it was written with, at its first speed. To go to zero instead, bind a button to the cue: `<button o-bind="view:o-progress" value="0">`. A button with `o-toggle="view:o-paused"` toggles the attribute and reflects it in `aria-pressed`. Both resolve IDs in the current document or shadow root.
 
 ### Fit
 
@@ -155,7 +158,11 @@ Add [`o-camera`](https://zumerlab.com/orbit/craft/declarative.html#camera) to th
 </div>
 ```
 
-Use unitless numbers for camera attributes and CSS angles for `--o-yaw` and `--o-pitch`. Numeric attributes override CSS defaults. `o-yaw` and `o-pitch` rotate around the Y and X axes in degrees. Pitch ranges from −89 to 89. `o-zoom` sets the optical scale of the scene from 0.1 to 10. A value of `1.1` enlarges it by 10%. `o-perspective` sets the viewing distance from 1 to 100,000 CSS pixels. Drag or use the arrow keys to rotate, + and − to zoom, and Home to restore the projection defined by the attributes.
+`o-yaw` and `o-pitch` rotate around the Y and X axes. They take degrees as a bare number or any CSS angle: `20`, `20deg` or `.25turn`. In CSS, `--o-yaw` and `--o-pitch` need the unit. Attributes override CSS defaults. Pitch ranges from −89 to 89. `o-zoom` sets the optical scale of the scene from 0.1 to 10. A value of `1.1` enlarges it by 10%. `o-perspective` sets the viewing distance from 1 to 100,000 CSS pixels, as `900` or `900px`. A value that is not a number says so in the console and the camera keeps its view. Drag or use the arrow keys to rotate, + and − to zoom, and Home to restore the projection defined by the attributes.
+
+The value of `o-camera` names what the visitor changes by hand: `yaw`, `pitch` and `zoom`, several of them, or `none`. Empty means all three. With `o-camera="yaw"` the scene turns only sideways, a vertical swipe scrolls the page and the up and down arrows are left to it. With `none` the camera moves only through its attributes and its bound controls. The value can change while the page runs.
+
+Every change of the view fires a bubbling `o-camera` event on the element, whether a drag, a key, a control, an attribute or a script made it. `event.detail` has `yaw`, `pitch`, `zoom` and `perspective`.
 
 ### Paths
 
@@ -208,8 +215,8 @@ Use `var(--o-cube-grid)` to spread each vertical stack into a small grid on the 
 
 `Orbit.camera(bigbang, options)` adds `.orbit-camera` if needed. Set `yaw` and `pitch` in degrees, `zoom` as a multiplier and `perspective` in unitless pixels. The initial values come from the options, then CSS (`--o-yaw`, `--o-pitch`, `--o-zoom`, `--o-perspective`), with defaults of 0°, 0°, 1 and 900. In CSS, use angle units for yaw and pitch.
 
-- Read `camera.state`, call `camera.set({ pitch: 25 })` for a partial change or `camera.reset()` for the initial view. Pass `onChange(state)` in the options to receive updates.
-- Input is enabled by default. Set `interactive: false` for programmatic control. Call `camera.destroy()` on teardown to remove handlers and restore prior settings.
+- Read `camera.state`, call `camera.set({ pitch: 25 })` for a partial change or `camera.reset()` for the initial view. Pass `onChange(state)` in the options to receive updates, or listen for the `o-camera` event on the element.
+- Input is enabled by default. Set `interactive: false` for programmatic control, or name what the visitor can change, as in the attribute: `interactive: 'yaw zoom'`. Call `camera.destroy()` on teardown to remove handlers and restore prior settings.
 - After `await Orbit.ready()`, `Orbit.position(mark)` reads `{ x, y, z, angle, radius }` from a connected satellite or vector, before ring tilt and camera projection. The origin is the ring center. X increases rightward, Y downward and Z toward the viewer. Radius is the distance in the XY plane.
 - `Orbit.project(ring, { x, y, z })` returns viewport `{ clientX, clientY }`. The inverse, `Orbit.pointer(ring, event, { space: 'local', z })`, returns local `{ x, y, angle, radius }`. Both default to Z = 0. The two-argument pointer call measures in screen space.
 
@@ -225,7 +232,7 @@ For many points at one depth, capture `const plane = Orbit.plane(ring, z)` once 
 
 ## Satellites
 
-A satellite is a circle one lane across, with no border or background until styled.
+A satellite is a circle one lane across, with no border or background until styled. Content placed in it sits centered and upright.
 
 | Class or property | Default | What it does |
 | --- | --- | --- |
@@ -238,15 +245,15 @@ A satellite is a circle one lane across, with no border or background until styl
 | `.angle-0` … `.angle-360` | | An exact angle, clockwise from the top. Ignores the ring's `--o-from`. |
 | `.spin-lock` | | Turns with its angle, so the top of its content points at the center. |
 | `.at-center` | | In `orbit-0`: the satellite sits at the center of the system. |
-| `.at-value` | | Sits on the value of the `<o-progress>` in its ring. Ignores `ccw`. |
-| `.at-top-left` … `.at-bottom-right` | | Where the capsule sits inside the satellite. |
+| `.at-value` | | Sits on the value of its ring: of the `<o-progress>` there, or else of `--o-progress`. Follows `.ccw`. |
+| `.at-top-left` … `.at-bottom-right` | | Where the content sits inside the satellite. |
 | `--o-dir-x` / `--o-dir-y` | read only | Direction from the center to the satellite, from -1 to 1; `y` grows down. Inherited by its content. |
-| `.outward`, `.outward-y` | | On a capsule or an element inside one: a label just outside the satellite, along its direction, or only above or below. |
+| `.outward`, `.outward-y` | | On the content of a satellite, in a capsule or not: a label just outside the satellite, along its direction, or only above or below. |
 | `--o-outward-gap` | `4px` | Space between the satellite and an `.outward` label. |
 
 ## Capsules
 
-A capsule is as wide as its satellite and as tall as its content, so text wraps at the satellite's width. Give it a `width` for a wider label. It also works inside a `.side`, where it lies along the side.
+A capsule is optional: content sits centered and upright in a satellite without one. Add it to turn a label, and in a `.satellite.spin-lock`, where the capsule is the part that turns to face the center. A capsule is as wide as its satellite and as tall as its content, so text wraps at the satellite's width. Give it a `width` for a wider label. It also works inside a `.side`, where it lies along the side.
 
 | Class | Goes on | What it does |
 | --- | --- | --- |
@@ -264,8 +271,9 @@ A vector is a ray across its ring: one lane long, 1px thick, in the text color. 
 | `height`, `background` | `1px`, `currentcolor` | Thickness and color. `border-radius` for round ends. |
 | `.inner-orbit`, `.outer-orbit`, `.quarter-*-orbit` | | Ends or starts on its lane. |
 | `.angle-0` … `.angle-360` | | Points at an exact angle. |
+| `.at-value` | | Points at the value of its ring, like a needle: of the `<o-progress>` there, or else of `--o-progress`. Follows `.ccw`. |
 
-To move a needle, turn its ring with the CSS `rotate` property.
+A needle is a `.vector.at-value`. Add `transition: --o-value-angle .4s` on its ring and it sweeps to a new value. To point a vector anywhere else, turn its ring with the CSS `rotate` property.
 
 ## Sides
 
@@ -332,6 +340,8 @@ o-arc { --o-fill: transparent; --o-stroke: none; font-size: 13px; letter-spacing
 
 ## Progress
 
+Directly in a ring, an `<o-progress>` fills the range of that ring. Anywhere else it is [a gauge on its own](#progress-on-its-own).
+
 | Attribute | Default | What it does |
 | --- | --- | --- |
 | `value` | `0` | Progress, out of `max`. |
@@ -343,16 +353,33 @@ o-arc { --o-fill: transparent; --o-stroke: none; font-size: 13px; letter-spacing
 | Property or class | Default | What it does |
 | --- | --- | --- |
 | `--o-progress` | | The value, set from CSS. Wins over `value`. |
-| `--o-value-angle` | read only | Written on the ring: the angle of the value from the start of the range. |
+| `--o-value-angle` | read only | On the ring: the angle of the value from the start of the range. It comes from the `<o-progress>` there, or else from `--o-progress`, `--o-max` and `--o-range`. It is a registered angle, so it can take a `transition`. |
 | `--o-fill` | `var(--o-gray-light)` | Bar color. Not used by `variant="stroke"`. |
 | `--o-stroke` | `var(--o-fill)` | Bar outline, or the line color with `stroke`. |
 | `--o-stroke-width` | `1` (`2` with `stroke`) | Outline or line width, in px. |
 | `--o-back-fill` | `transparent` | Track color. Not used by `variant="stroke"`. |
 | `--o-back-stroke` | `none` (gray with `stroke`) | Track outline, or the track line color. |
 | `--o-back-stroke-width` | `1` | Track outline or line width, in px. |
-| `.angle-0` … `.angle-360` | | Starts the bar at that angle instead of the ring's `--o-from`. |
+| `.angle-0` … `.angle-360` | | Starts the bar at that angle instead of the ring's `--o-from`. On its own, use `.from-N`. |
 
-Progress always fills clockwise. A slider: `<o-progress interactive hit-width="14" tabindex="0" role="slider" …>` plus a `.satellite.at-value` handle in the same ring; you write the pointer and keyboard handlers.
+On a `.ccw` ring the bar fills counterclockwise. A slider: `<o-progress interactive hit-width="14" tabindex="0" role="slider" …>` plus a `.satellite.at-value` handle in the same ring; you write the pointer and keyboard handlers.
+
+With `aria-label`, `aria-labelledby` or `title`, a progress has the role `progressbar` and reports its value, minimum (0) and maximum by itself, from `value` or `--o-progress`. Without a name it stays decoration, so the bands of a chart add nothing for a screen reader to stop at. A `role` or an `aria-*` attribute of your own wins, and your role gets the same values.
+
+### Progress on its own
+
+Outside a ring, `<o-progress value="72" aria-label="Upload">72%</o-progress>` is a gauge in a box of its own. Its attributes, colors and `--o-progress` work as above.
+
+| Control | Default | What it does |
+| --- | --- | --- |
+| `width`, `font-size` | `5em` wide, square | The size of the box. The band lies inside it, outline included. In a box that is not square the gauge is drawn in the middle. `width: 100%` fills a satellite. |
+| Content | | Shown upright in the middle, over the band. On a ring the content is not shown. |
+| `.range-N`, `.from-N`, `.ccw` | `360deg`, `0deg`, clockwise | Set on the element. The range, start and direction of a system around it lay out that system, not this gauge. |
+| `--o-size-ratio` | `1` | Thickness of the band. `1` is a quarter of the radius. |
+| `--o-back-fill` | faint, from the text color | The track. |
+| `variant="stroke"` | | A thin line along the edge of the box. |
+
+`--o-progress` and `--o-max` reach it from any ancestor, so one property can drive several gauges. It is an ordinary box for layout: an item of an `o-layout="orbit"`, flex or grid container, or inline in a line of text. Before the script runs, and without it, the content shows in the same box.
 
 ## Themes and colors
 

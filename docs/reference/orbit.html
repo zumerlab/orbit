@@ -191,9 +191,9 @@ shrink.addEventListener('input', () => {
 <li><code>--o-range</code> is how much of the circle the ring uses (<code>360deg</code> by default). <code>.range-0</code> to <code>.range-360</code> set it in whole degrees.</li>
 <li><code>--o-from</code> is where the range starts, clockwise from the top. <code>.from-0</code> to <code>.from-360</code> set it.</li>
 <li><code>.fit-range</code> puts the first and last element on the two ends of a partial range, instead of leaving one step free at the end.</li>
-<li><code>.ccw</code> goes counterclockwise. Satellites, vectors, sides and arcs follow it, and so do the values of stacked arcs.</li>
+<li><code>.ccw</code> goes counterclockwise, for everything on the ring: satellites, vectors, sides, arcs and progress. The values of stacked arcs follow it, and so do a <a href="progress.html#on-the-value">knob or a needle on the value</a>.</li>
 </ul>
-<p>All of them cascade, so you can set them on the <code>.gravity-spot</code> for every ring at once. To place one element at an exact angle, use <code>.angle-N</code> on it; see <a href="satellite.html#angle">Satellites</a>.</p>
+<p>All of them cascade, so you can set them on the <code>.gravity-spot</code> for every ring at once. The same classes work on a container with <a href="../layouts.html#container"><code>o-layout="orbit"</code></a>, with the same result. To place one element at an exact angle, use <code>.angle-N</code> on it; see <a href="satellite.html#angle">Satellites</a>.</p>
 <p>An element with the <code>hidden</code> attribute is not shown and takes no slot, so the others share the ring. <code>visibility: hidden</code> hides it and keeps its place.</p>
 <figure class="example" data-height="400">
   <script type="text/plain" data-html>
@@ -483,7 +483,8 @@ document.getElementById('gooey').addEventListener('change', (event) => ring.clas
 <tr><td><code>--o-range</code>, <code>.range-N</code></td><td><code>360deg</code></td><td>How much of the circle the ring uses.</td></tr>
 <tr><td><code>--o-from</code>, <code>.from-N</code></td><td><code>0deg</code></td><td>Where the range starts, clockwise from the top.</td></tr>
 <tr><td><code>.fit-range</code></td><td></td><td>First and last element on the two ends of the range.</td></tr>
-<tr><td><code>.ccw</code></td><td></td><td>Counterclockwise, for satellites, vectors, sides and arcs.</td></tr>
+<tr><td><code>.ccw</code></td><td></td><td>Counterclockwise, for satellites, vectors, sides, arcs and progress.</td></tr>
+<tr><td><code>--o-progress</code></td><td></td><td>The value of the ring, on the scale of <code>--o-max</code> (100). Read by its <code>&lt;o-progress&gt;</code> and by <code>.at-value</code> marks. See <a href="progress.html#gauges">Gauges</a>.</td></tr>
 <tr><td><code>hidden</code></td><td></td><td>On an element of the ring: not shown, and its slot goes to the others.</td></tr>
 <tr><td><code>.shrink-5</code> … <code>.shrink-100</code></td><td></td><td>Moves the ring toward the previous lane, by that percentage of a lane.</td></tr>
 <tr><td><code>--o-ellipse-x</code> / <code>--o-ellipse-y</code></td><td><code>1</code></td><td>Stretch the ring into an ellipse.</td></tr>

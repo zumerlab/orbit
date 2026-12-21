@@ -268,7 +268,7 @@ a:is(:hover, :focus-visible) { background: var(--accent); color: var(--bg); }
 <div class="bigbang">
   <div class="gravity-spot">
     <div class="orbit-10" style="--o-size-ratio: 2">
-      <o-progress value="72" shape="rounded" role="progressbar" aria-label="Upload" aria-valuenow="72"></o-progress>
+      <o-progress value="72" shape="rounded" aria-label="Upload"></o-progress>
     </div>
     <div class="orbit-0" style="--o-size-ratio: 12">
       <div class="satellite at-center">
@@ -300,7 +300,6 @@ o-progress {
 const ring = document.querySelector('o-progress');
 document.querySelector('input').addEventListener('input', (e) => {
   ring.setAttribute('value', e.target.value);
-  ring.setAttribute('aria-valuenow', e.target.value);
   document.querySelector('strong').textContent = e.target.value + '%';
 });
     </script>

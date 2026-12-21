@@ -138,7 +138,7 @@ const camera = Orbit.camera(scene, { pitch: 32, yaw: -18, perspective: 750 });
   </script>
   <figcaption>Drag or use the arrow keys. Zoom with + and −. Home restores the initial view.</figcaption>
 </figure>
-<p>The camera reads <code>--o-pitch</code> and <code>--o-yaw</code> as CSS angles, <code>--o-zoom</code> as a scale and <code>--o-perspective</code> in unitless pixels. JavaScript accepts numeric degrees. Set <code>interactive: false</code> for external controls or use just the CSS class for a fixed view. Keep the nearest point closer to the center than the camera, especially when zooming in.</p>
+<p>The camera reads <code>--o-pitch</code> and <code>--o-yaw</code> as CSS angles, <code>--o-zoom</code> as a scale and <code>--o-perspective</code> in unitless pixels. JavaScript accepts numeric degrees, and the <code>o-yaw</code> and <code>o-pitch</code> attributes of a <a href="declarative.html#camera">declarative camera</a> take degrees or a CSS angle. Set <code>interactive: false</code> for external controls, or name what the visitor may change by hand, as in <code>interactive: 'yaw zoom'</code>. Use just the CSS class for a fixed view. Each change of the view fires an <code>o-camera</code> event on the element. Keep the nearest point closer to the center than the camera, especially when zooming in.</p>
 <pre><code class="language-js">camera.set({ yaw: camera.state.yaw + 15, zoom: 1.2 })
 camera.reset()   // back to the initial view
 camera.destroy() // remove controls and restore the original inline styles on unmount</code></pre>
