@@ -68,7 +68,8 @@ $lane: ':where(.depth > #{$orbit-selector})';
 }
 
 // Place each satellite at the center of its cell.
-#{$lane}:where(.cube, [o-layout="cube"]) > .satellite:where(:not(.at-center, .at-value)) {
+#{$lane}:where(.cube, [o-layout="cube"]) > .satellite:where(:not(.at-center, .at-value)),
+:where([data-orbit-poses~="cube"]) > [data-orbit-point] {
   --o-cube-x: var(--o-layout-cube-x, 0);
   --o-cube-z: var(--o-layout-cube-z, 0);
   --o-cube-level: var(--o-layout-cube-level, 0);
@@ -80,7 +81,8 @@ $lane: ':where(.depth > #{$orbit-selector})';
     0,
     calc(var(--o-layout-cube-grid-z, 0) * var(--o-cube-grid-size, var(--o-diameter)))
   );
-  --o-cube: translate3d(
+  --o-cube: var(--o-cube-point);
+  --o-cube-point: translate3d(
     calc(var(--o-cube-x) * var(--o-cube-cell)),
     calc(var(--o-cube-y) * var(--o-cube-cell)),
     calc(var(--o-cube-z) * var(--o-cube-cell))
@@ -101,7 +103,8 @@ $lane: ':where(.depth > #{$orbit-selector})';
 
 // Undo the layer and camera rotations in reverse order. Labels and round
 // markers stay readable when a ring is nearly edge-on.
-#{$lane} > :where(.satellite.orbit-billboard, .satellite.orbit-lit) {
+#{$lane} > :where(.satellite.orbit-billboard, .satellite.orbit-lit),
+:where([data-orbit-scene]) > :where([data-orbit-point]) {
   --o-face: rotateX(calc(-1 * var(--o-tilt-x, 0deg)))
     rotateY(calc(-1 * var(--o-tilt-y, 0deg)))
     rotateZ(calc(-1 * var(--o-tilt-z, 0deg)))
@@ -111,7 +114,8 @@ $lane: ':where(.depth > #{$orbit-selector})';
 
 // Lightweight local lighting. Use the spot's direction and altitude to vary
 // the diffuse tint and move the reflected highlight across each marker.
-#{$lane} > :where(.satellite.orbit-lit) {
+#{$lane} > :where(.satellite.orbit-lit),
+:where([data-orbit-scene] > .orbit-lit) {
   --o-nx: calc(var(--o-dir-x) * var(--o-latitude-radius));
   --o-ny: calc(var(--o-dir-y) * var(--o-latitude-radius));
   --o-lx: var(--o-light-x, -.55);

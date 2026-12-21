@@ -1,8 +1,15 @@
 import { warnOnce } from './orbit-dom.js';
+import { syncControls } from './orbit-controls.js';
 import { cssNumber } from './orbit-layout.js';
 
 const TIMED = '[o-period], [o-sync]';
 const ANGLE = '--o-layout-time';
+const PROGRESS = '--o-layout-progress';
+function clearClock(ring) {
+  ring.style.removeProperty(ANGLE);
+  ring.style.removeProperty(PROGRESS);
+  ring.style.removeProperty('--o-layout-duration-time');
+}
 const units = { ms: .001, s: 1, m: 60, h: 3600 };
 
 function invalid(ring, name, expected, fallback) {
@@ -40,6 +47,17 @@ function configure(track) {
   track.sync = ring.getAttribute('o-sync')?.trim().replace(/^#/, '');
   track.ratio = numeric(ring, 'o-ratio', 1);
   track.period = track.sync === undefined ? period(ring) : 0;
+  const cue = ring.getAttribute('o-progress');
+  if (track.period && (track.seek || cue !== track.cue)) {
+    if (track.seek || cue !== null || track.cue != null) {
+      const p = Math.min(1, Math.max(0, numeric(ring, 'o-progress', 0)));
+      track.travel = p * 360 - track.phase;
+      track.endpoint = p === 1;
+      track.painted = undefined;
+    }
+    track.cue = cue;
+  }
+  track.seek = false;
   const speed = numeric(ring, 'o-speed', 1);
   if (track.speed !== speed) track.velocity = speed;
   track.speed = speed;
@@ -69,6 +87,12 @@ function resolve(scope, time) {
     } else track.driver = null;
     visiting.delete(track);
     visited.add(track);
+    const duration = track.driver ? track.driver.duration : track.period;
+    if (track.duration !== duration) {
+      track.duration = duration;
+      track.ring.style.setProperty('--o-layout-duration-time', (duration || 0) + 's');
+      track.painted = undefined;
+    }
     order.push(track);
     return track.valid;
   }
@@ -88,7 +112,7 @@ function advance(state, paint = true) {
     else if (t.driver) {
       // Keep full turns here. A 1/12 follower must not jump back each minute.
       if (!t.paused || t.fresh) t.travel = t.driver.angle * t.ratio * t.sign;
-    } else if (!t.paused && dt) {
+    } else if (!t.paused && dt && (!time.motion.matches || t.manual)) {
       // Integrate constant acceleration analytically, irrespective of frame rate.
       t.travel += t.sign * 360 / t.period * dt * (t.velocity + .5 * t.acceleration * dt);
       t.velocity += t.acceleration * dt;
@@ -99,6 +123,19 @@ function advance(state, paint = true) {
     if (!paint || t.angle === t.painted || !t.ring.isConnected) continue;
     t.ring.style.setProperty(ANGLE, t.angle + 'deg');
     t.painted = t.angle;
+    if (t.angle !== 360) t.endpoint = false;
+    t.progress = t.endpoint ? 1 : ((t.angle % 360) + 360) % 360 / 360;
+    t.ring.style.setProperty(PROGRESS, String(t.progress));
+    if (state.scrubbers?.length) syncControls(state, false, t.ring, true);
+    // Publish after the layout observer has resumed. A listener may seek
+    // another lane or change this track's settings.
+    if (t.ring.hasAttribute('o-progress')) {
+      const progress = t.progress, duration = t.duration || 0;
+      queueMicrotask(() => {
+        if (!t.ring.isConnected || state.time?.tracks.get(t.ring) !== t) return;
+        t.ring.dispatchEvent(new state.view.CustomEvent('o-tick', { detail: { progress, duration, seconds: progress * duration } }));
+      });
+    }
     changed = true;
   }
   return changed;
@@ -106,7 +143,8 @@ function advance(state, paint = true) {
 
 function schedule(state) {
   const time = state.time;
-  time.running = time.moving && !time.motion.matches && !state.doc.hidden;
+  time.running = time.moving && !state.doc.hidden &&
+    (!time.motion.matches || time.order.some(t => t.manual && !t.paused && t.period && (t.velocity || t.acceleration)));
   if (time.running && !time.frame) time.frame = state.view.requestAnimationFrame(time.tick);
   if (!time.running && time.frame) {
     state.view.cancelAnimationFrame(time.frame);
@@ -123,7 +161,8 @@ function createTime(state) {
     schedule(state);
     if (changed) state.onTime?.();
   };
-  const resume = () => {
+  const resume = event => {
+    if (event.type === 'change') for (const track of time.order) track.manual = false;
     const changed = advance(state);
     schedule(state);
     if (changed) state.onTime?.();
@@ -142,7 +181,7 @@ export function disposeTime(state) {
   if (!time) return;
   if (time.frame) state.view.cancelAnimationFrame(time.frame);
   time.detach();
-  for (const ring of time.tracks.keys()) ring.style.removeProperty(ANGLE);
+  for (const ring of time.tracks.keys()) clearClock(ring);
   state.time = null;
 }
 
@@ -154,8 +193,10 @@ export function updateTime(state, rings) {
   for (const ring of time.tracks.keys()) {
     if (state.rings.has(ring) && ring.matches(TIMED)) continue;
     time.tracks.delete(ring);
-    ring.style.removeProperty(ANGLE);
+    clearClock(ring);
   }
+  // A seek changes the clock only, so it need not renumber the scene.
+  for (const track of time.tracks.values()) if (track.seek) configure(track);
   for (const ring of rings) {
     if (!ring.matches(TIMED)) continue;
     const track = time.tracks.get(ring) || { ring, travel: 0, fresh: true };

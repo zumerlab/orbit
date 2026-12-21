@@ -42,6 +42,11 @@ async function checkOrbit(page) {
 }
 
 async function checkExperiment(page) {
+  // macOS WebKit can reserve button traversal for Option+Tab.
+  await page.setContent('<input><button>Next</button><select></select>');
+  await page.locator('input').focus();
+  await page.keyboard.press('Tab');
+  const tab = await page.evaluate(() => document.activeElement.matches('select')) ? 'Alt+Tab' : 'Tab';
   await page.goto(fixture('experiment.html'));
   const supported = await page.locator('#css').isVisible();
   for (const width of [320, 1024]) {
@@ -72,7 +77,7 @@ async function checkExperiment(page) {
   // Mark the existing C button, skip invisible B and preserve the selection.
   await page.selectOption('#state', 'hidden');
   await page.focus('#model button[data-key=A]');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tab);
   assert.equal(await page.evaluate(() => document.activeElement.dataset.key), 'C');
   await page.keyboard.press('Space');
   await page.selectOption('#state', 'none');

@@ -181,5 +181,6 @@ declare global {
   }
   interface HTMLElementEventMap {
     'o-rendered': Event;
+    'o-tick': CustomEvent<{ progress: number; seconds: number; duration: number }>;
   }
 }

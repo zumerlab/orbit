@@ -111,7 +111,7 @@ function drawRing(ctx, ring, direct) {
   const fit = state.fit?.members.get(ring);
   if (!visible(rect) || rect.right < 0 || rect.bottom < 0 ||
       rect.left > state.view.innerWidth || rect.top > state.view.innerHeight) return;
-  const spatial = !direct && !!helpers.composedClosest(ring, '.depth, .orbit-camera');
+  const spatial = !direct && !!helpers.composedClosest(ring, '.depth, .orbit-camera, [data-orbit-scene]');
   const layout = ring.getAttribute('o-layout') || (fit ? 'fit' : ring.matches('.helix') ? 'helix' :
     ring.matches('.sphere') ? 'sphere' : ring.matches('.cube') ? 'cube' : 'ring');
   if (fit?.reason) {
@@ -140,11 +140,11 @@ function drawRing(ctx, ring, direct) {
     const points = trace(helpers.samples, ring, state.paths.get(ring));
     layer.path(line(points.map(([angle, k]) => point(start + direction * angle, rx * k, ry * k)), project),
       ink.lane, 'curve', true);
-  } else if (!fit && !['grid', 'list', 'force', 'sphere', 'cube', 'helix', 'torus', 'fibonacci'].includes(layout)) {
+  } else if (!fit && !ring.hasAttribute('data-orbit-poses') && !['grid', 'list', 'force', 'sphere', 'cube', 'helix', 'torus', 'fibonacci'].includes(layout)) {
     lane(rx, ry);
   }
   const radii = new Set();
-  const marks = direct ? [...fit.items] : [...ring.querySelectorAll(':scope > .satellite, :scope > .vector, :scope > .side')];
+  const marks = direct ? [...fit.items] : [...ring.querySelectorAll(':scope > .satellite, :scope > .vector, :scope > .side, :scope > [data-orbit-point]')];
   const centers = [], controls = [];
   const small = marks.length <= 16;
   let dots = '';

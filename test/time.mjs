@@ -112,6 +112,23 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     await ready();
     assert.equal(await shadowAngle(), '', 'disconnecting a shadow host disposes its time loop');
 
+    // Rewinding a normal clock must leave automatic rotation enabled.
+    await page.evaluate(() => {
+      const button = document.body.appendChild(document.createElement('button'));
+      button.setAttribute('o-reset', 'lead');
+      button.click();
+    });
+    await ready();
+    near(await read('lead'), 0);
+    await tick(1);
+    near(await read('lead'), -12);
+    await edit('lead', 'o-progress', '.5');
+    near(await page.evaluate(() => +getComputedStyle(document.getElementById('lead')).getPropertyValue('--o-time-progress')), .5);
+    near(await read('half'), 0);
+    await tick(1);
+    await edit('lead', 'o-progress', '.5');
+    near(await read('half'), 0);
+    await edit('lead', 'o-progress', null);
     await edit('lead', 'o-period', '0s');
     await edit('half', 'o-sync', 'echo');
     await edit('runner', 'o-sync', 'missing');

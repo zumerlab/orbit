@@ -102,7 +102,7 @@ function checkDepth(ring) {
   const depth = spot.classList.contains('depth');
   const shapes = spatialShapes.filter(name => ring.classList.contains(name));
   const layout = ring.getAttribute('o-layout');
-  if (!depth && spatialShapes.includes(layout ?? shapes[0])) {
+  if (!depth && (layout ? layout.split(/\s+/).some(name => name === 'cartesian' || spatialShapes.includes(name)) : shapes.length)) {
     const shape = layout ? `o-layout="${layout}"` : '.' + shapes[0];
     warnOnce(ring, 'shape-depth', `${shape} on .${lane(ring)} needs a .gravity-spot.depth parent. Add .depth to the gravity spot.`);
   }
@@ -149,6 +149,7 @@ export function checkCollisions(rings, report) {
   const systems = new Map();
   for (const ring of rings) {
     if (!ring.isConnected || !composedClosest(ring, '.dev-orbit')) continue;
+    if (ring.hasAttribute('data-orbit-scene')) continue;
     checkDepth(ring);
     // Points at different depths can share screen coordinates by design.
     if (composedClosest(ring, '.gravity-spot.depth, .bigbang.orbit-camera')) continue;

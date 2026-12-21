@@ -4,7 +4,7 @@
 const shapes = ['none', 'rounded', 'circle', 'circle-a', 'circle-b', 'bullet', 'arrow', 'slash', 'backslash', 'zigzag'];
 
 const layouts = [
-  'orbit', 'flex', 'ring', 'grid', 'list', 'fit', 'force', 'sphere', 'cube', 'helix', 'spiral',
+  'orbit', 'flex', 'ring', 'grid', 'list', 'fit', 'force', 'sphere', 'cube', 'cartesian', 'helix', 'spiral',
   'logarithmic', 'superellipse', 'torus', 'fibonacci', 'bezier', 'path',
 ];
 
@@ -108,12 +108,16 @@ export function vscodeHtmlData() {
   return {
     version: 1.1,
     globalAttributes: [
-      { name: 'o-repeat', description: 'Total number of .vector, .satellite, .side or <o-arc> elements to create on a ring, including this one. Integer from 1 to 10000.' },
+      { name: 'o-repeat', description: 'Total number of scene points or ring elements (.vector, .satellite, .side or <o-arc>), including this one. Integer from 1 to 10000.' },
       { name: 'o-weight', description: 'Relative size of the gap after a .satellite or .vector. Positive number, default 1.' },
-      { name: 'o-layout', description: 'Use orbit, flex or grid on an ordinary container. On a gravity spot lane, choose how to place its satellites (default ring).', values: layouts.map(name => ({ name })) },
+      { name: 'o-layout', description: 'Choose a layout for a container or lane. Space-separated scene layouts expose CSS transforms such as --o-cube and --o-sphere. The first is the resting shape.', values: layouts.map(name => ({ name })) },
       { name: 'o-columns', description: 'Positive number of columns for a grid. Defaults to the square root of the satellite count, rounded up.' },
       { name: 'o-transition', description: 'Animate changes in satellite position. Use a CSS duration such as 300ms or 1s. Default 500ms when present.' },
       { name: 'o-fit-gap', description: 'Minimum space in CSS pixels between items on a fit ring. Defaults to --o-fit-gap or 8px.' },
+      { name: 'o-position', description: 'Cartesian x y or x y z in scene radii, positive right, down and toward the viewer.' },
+      { name: 'o-reset', description: 'On a button, restore the camera with this ID or rewind a timed lane without a camera.' },
+      { name: 'o-toggle', description: 'On a button, toggle a boolean Orbit attribute, for example fleet:o-paused.' },
+      { name: 'o-progress', description: 'Seek a timed lane from 0 to 1. Exposes progress without rotating the lane.' },
       { name: 'o-bind', description: 'Connect an input, select or button to an Orbit attribute. Use id:o-attribute, for example dial:o-layout.' },
 
       { name: 'o-turns', description: 'Number of turns of a spiral or logarithmic layout, from 0 to 100. Default 2.' },
@@ -143,7 +147,7 @@ export function vscodeHtmlData() {
       { name: 'o-sync', description: 'Follow the angle of the timed ring with this ID in the same document or shadow root.' },
       { name: 'o-ratio', description: 'Turns per turn of the driving ring. Use a signed number or a fraction such as 1/12. Default 1.' },
 
-      { name: 'o-camera', description: 'Rotate and scale the 3D projection of one .bigbang.', valueSet: 'v' },
+      { name: 'o-camera', description: 'Rotate and scale the 3D projection of one .bigbang or compact scene.', valueSet: 'v' },
       { name: 'o-yaw', description: 'Initial camera rotation around the vertical axis in degrees.' },
       { name: 'o-pitch', description: 'Initial camera tilt around the horizontal axis in degrees, from -89 to 89.' },
       { name: 'o-zoom', description: 'Initial camera magnification from 0.1 to 10.' },

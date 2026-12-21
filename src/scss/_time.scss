@@ -4,3 +4,13 @@
   --o-time-angle: var(--o-layout-time, 0deg);
   rotate: var(--o-time-angle);
 }
+
+// Clock-only playback leaves the lane's orientation to the scene.
+:where([data-orbit-ring], [data-orbit-scene]):where([o-period], [o-sync]) {
+  --o-time-progress: var(--o-layout-progress, 0);
+  --o-time-duration: var(--o-layout-duration-time, 0s);
+  --o-time: var(--o-time-duration) calc(-1 * var(--o-time-progress) * var(--o-time-duration)) both paused;
+}
+:where([data-orbit-ring]):where([o-progress], [data-orbit-poses]) {
+  rotate: none;
+}

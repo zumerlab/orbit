@@ -72,7 +72,10 @@ try {
   await settle();
   assert.equal(await page.evaluate(() => progress.getAttributes().range), 180, 'host CSS changes refresh the shadow SVG');
   // The stylesheet is inside the shadow root, where @property registers nothing: the runtime registers the properties.
-  assert.equal(propertyNames.length, 5, 'properties.scss holds the five properties');
+  assert.deepEqual(propertyNames.slice().sort(), [
+    '--o-dir-x', '--o-dir-y', '--o-ellipse-x', '--o-ellipse-y', '--o-sphere-x', '--o-sphere-y', '--o-sphere-z',
+    '--o-value-angle', '--o-view-depth', '--o-view-x', '--o-view-y', '--o-view-z',
+  ]);
   assert.deepEqual(await page.evaluate(names => names.filter(name => {
     try { CSS.registerProperty({ name, syntax: '*', inherits: false, initialValue: '' }); return true; } catch (e) { return false; }
   }), propertyNames), [], 'every property of properties.scss is registered by the runtime');

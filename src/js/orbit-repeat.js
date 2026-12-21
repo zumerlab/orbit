@@ -1,3 +1,4 @@
+import { isScene, sceneChild } from './orbit-scenes.js';
 import { orbitNumber, warnOnce } from './orbit-dom.js';
 
 const COPY = 'data-orbit-copy';
@@ -16,8 +17,9 @@ function countFor(source) {
     if (!source.closest(`[${COPY}]`)) warnOnce(source, 'o-repeat', message);
     return 1;
   };
-  if (!source.matches('.vector, .satellite, .side, o-arc') || !source.parentElement ||
-      orbitNumber(source.parentElement) === undefined) {
+  const parentRing = source.parentElement;
+  if (!(isScene(parentRing) && sceneChild(source)) &&
+      (!source.matches('.vector, .satellite, .side, o-arc') || !parentRing || orbitNumber(parentRing) === undefined)) {
     return warn('Put o-repeat on a .vector, .satellite, .side or <o-arc> directly inside .orbit or .orbit-N.');
   }
   const count = parseCount(source);

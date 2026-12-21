@@ -1,0 +1,129 @@
+// A single spatial lane without wrappers. Projection lives on the points
+// so even a compositor that flattens intermediate layers retains their Z.
+:where([data-orbit-scene]) {
+  container-type: size;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  --o-from: 0deg;
+  --o-range: 360deg;
+  --o-direction: 1;
+  --o-yaw: 0deg;
+  --o-pitch: 0deg;
+  --o-zoom: 1;
+  --o-perspective: 900;
+  perspective: calc(var(--o-perspective) * 1px);
+  --o-view: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
+    rotateX(var(--o-pitch)) rotateY(var(--o-yaw))
+    rotateZ(var(--o-tilt-z, 0deg)) rotateY(var(--o-tilt-y, 0deg)) rotateX(var(--o-tilt-x, 0deg));
+}
+
+:where([data-orbit-scene]) > [data-orbit-point] {
+  position: absolute;
+  --o-orbit-number: 12;
+  --o-radius: var(--o-scene-radius, 40cqmin);
+  --o-diameter: calc(2 * var(--o-radius));
+  --o-z: 0;
+  --o-latitude-radius: 1;
+  --o-normal-z: var(--o-view-depth);
+}
+:where([data-orbit-scene] > i[data-orbit-point]) {
+  width: calc(var(--o-size-ratio, 1) * 2cqmin);
+  aspect-ratio: 1;
+  background-color: currentColor;
+  border-radius: 50%;
+}
+:where([data-orbit-poses]:not([data-orbit-scene])) { --o-view: initial; }
+
+// The Z row of the scene's rotation matrix, in local coordinates. The
+// camera translation and the zoom do not change normalized depth.
+:where([data-orbit-poses], .depth > :is(.sphere, .cube, .helix, [o-layout="sphere"], [o-layout="cube"], [o-layout="helix"])) {
+  --o-vx: calc(-1 * cos(var(--o-pitch, 0deg)) * sin(var(--o-yaw, 0deg)));
+  --o-vy: sin(var(--o-pitch, 0deg));
+  --o-vz: calc(cos(var(--o-pitch, 0deg)) * cos(var(--o-yaw, 0deg)));
+  --o-rx: calc(var(--o-vx) * cos(var(--o-tilt-z, 0deg)) + var(--o-vy) * sin(var(--o-tilt-z, 0deg)));
+  --o-ry: calc(var(--o-vy) * cos(var(--o-tilt-z, 0deg)) - var(--o-vx) * sin(var(--o-tilt-z, 0deg)));
+  --o-rz: calc(var(--o-rx) * sin(var(--o-tilt-y, 0deg)) + var(--o-vz) * cos(var(--o-tilt-y, 0deg)));
+  --o-view-x: calc(var(--o-rx) * cos(var(--o-tilt-y, 0deg)) - var(--o-vz) * sin(var(--o-tilt-y, 0deg)));
+  --o-view-y: calc(var(--o-ry) * cos(var(--o-tilt-x, 0deg)) + var(--o-rz) * sin(var(--o-tilt-x, 0deg)));
+  --o-view-z: calc(var(--o-rz) * cos(var(--o-tilt-x, 0deg)) - var(--o-ry) * sin(var(--o-tilt-x, 0deg)));
+}
+
+[data-orbit-poses] > [data-orbit-point] {
+  --o-view-depth: var(--o-layout-pose-depth);
+  --o-unit: calc(var(--o-radius) - var(--o-alignment, 0px));
+  transform: var(--o-layout-pose-default) var(--o-transform-custom, rotate(0deg));
+}
+
+@mixin pose($name, $x, $y, $z, $unit: 'var(--o-unit)') {
+  --o-#{$name}-depth: clamp(-1, (#{$x}) * var(--o-view-x) + (#{$y}) * var(--o-view-y) + (#{$z}) * var(--o-view-z), 1);
+  --o-#{$name}-point: translate3d(calc((#{$x}) * #{$unit}), calc((#{$y}) * #{$unit}), calc((#{$z}) * #{$unit} + var(--o-z, 0) * 1px));
+  --o-#{$name}: var(--o-view,) var(--o-#{$name}-point) var(--o-face,);
+  @at-root [data-orbit-scene][data-orbit-poses^="#{$name}"] > [data-orbit-point] {
+    --o-dir-x: #{$x};
+    --o-dir-y: #{$y};
+  }
+}
+
+@each $name in grid, list, cartesian, torus, fibonacci, spiral, logarithmic, superellipse, path, bezier {
+  [data-orbit-poses~="#{$name}"] > [data-orbit-point] {
+    @include pose($name, 'var(--o-layout-pose-#{$name}-x)', 'var(--o-layout-pose-#{$name}-y)', 'var(--o-layout-pose-#{$name}-z, 0)');
+  }
+}
+
+[data-orbit-poses~="ring"] > [data-orbit-point] {
+  --o-ring-angle: calc(var(--o-from) + (var(--o-index) * var(--o-range) / var(--o-count) + var(--o-offset, 270deg)) * var(--o-direction));
+  @include pose(ring, 'cos(var(--o-ring-angle))', 'sin(var(--o-ring-angle))', '0');
+}
+
+[data-orbit-poses~="sphere"] > [data-orbit-point] {
+  --o-sphere-z: calc(1 - (2 * var(--o-index) + 1) / var(--o-count));
+  --o-sphere-radius: sqrt(max(0, 1 - var(--o-sphere-z) * var(--o-sphere-z)));
+  --o-sphere-angle: calc(var(--o-from) + (137.50776405deg * var(--o-index) + var(--o-offset, 270deg)) * var(--o-direction));
+  --o-sphere-x: calc(var(--o-sphere-radius) * cos(var(--o-sphere-angle)));
+  --o-sphere-y: calc(var(--o-sphere-radius) * sin(var(--o-sphere-angle)));
+  @include pose(sphere, 'var(--o-sphere-x)', 'var(--o-sphere-y)', 'var(--o-sphere-z)');
+}
+
+[data-orbit-poses~="helix"] > [data-orbit-point] {
+  --o-helix-angle: calc(var(--o-from) + (360deg * var(--o-turns, 2) * var(--o-fraction) + var(--o-offset, 270deg)) * var(--o-direction));
+  --o-helix-z: calc((var(--o-fraction) - .5 * min(1, var(--o-count) - 1)) * var(--o-turns, 2));
+  @include pose(helix, 'cos(var(--o-helix-angle))', 'sin(var(--o-helix-angle))', 'var(--o-helix-z) * .75');
+  --o-helix-point: translate3d(calc(var(--o-unit) * cos(var(--o-helix-angle))), calc(var(--o-unit) * sin(var(--o-helix-angle))),
+    calc(var(--o-helix-z) * var(--o-rise, var(--o-radius) * .75) + var(--o-z, 0) * 1px));
+}
+
+[data-orbit-scene][data-orbit-poses^="cube"] > [data-orbit-point] {
+  --o-dir-x: calc(2 * var(--o-cube-x) / var(--o-layout-cube-side));
+  --o-dir-y: calc(2 * var(--o-cube-y) / var(--o-layout-cube-side));
+}
+
+[data-orbit-poses~="cube"] > [data-orbit-point],
+:where(.depth > :is(.cube:not([o-layout]), [o-layout="cube"])) > .satellite {
+  --o-cube-depth: clamp(-1, 2 * (var(--o-cube-x) * var(--o-view-x) + var(--o-cube-y) * var(--o-view-y) +
+    var(--o-cube-z) * var(--o-view-z)) / var(--o-layout-cube-side), 1);
+}
+[data-orbit-poses~="cube"] > [data-orbit-point] {
+  --o-cube: var(--o-view,) var(--o-cube-point) var(--o-face,);
+}
+
+:where(.depth > :is(.cube:not([o-layout]), [o-layout="cube"])) > .satellite {
+  --o-view-depth: var(--o-cube-depth);
+}
+:where(.depth > :is(.sphere:not([o-layout]), [o-layout="sphere"])) > .satellite {
+  --o-view-depth: clamp(-1, var(--o-latitude-radius) * (var(--o-dir-x) * var(--o-view-x) +
+    var(--o-dir-y) * var(--o-view-y)) + var(--o-normal-z) * var(--o-view-z), 1);
+}
+:where(.depth > :is(.helix:not([o-layout]), [o-layout="helix"])) > .satellite {
+  --o-view-depth: clamp(-1, var(--o-dir-x) * var(--o-view-x) + var(--o-dir-y) * var(--o-view-y) +
+    var(--o-normal-z) * .375 * var(--o-turns, 2) * var(--o-view-z), 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-orbit-scene][o-transition]) > [data-orbit-point] {
+    transition: transform var(--o-layout-duration, 500ms) cubic-bezier(.22,.72,.21,1);
+  }
+}

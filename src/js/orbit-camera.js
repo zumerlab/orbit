@@ -184,11 +184,11 @@ function createCamera(bigbang, options) {
 // fallback when an attribute is removed. Home restores the authored settings.
 export function updateCameras(state, scan) {
   if (scan) {
-    const boxes = state.scope.querySelectorAll('.bigbang[o-camera]');
+    const boxes = state.scope.querySelectorAll(':is(.bigbang, [data-orbit-scene])[o-camera]');
     if (!boxes.length) return disposeCameras(state);
     const cameras = state.cameras ??= new Map();
     for (const [box, instance] of cameras) {
-      if (box.matches('.bigbang[o-camera]') && box.getRootNode() === state.scope) continue;
+      if (box.matches(':is(.bigbang, [data-orbit-scene])[o-camera]') && box.getRootNode() === state.scope) continue;
       instance.handle.destroy();
       cameras.delete(box);
     }

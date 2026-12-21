@@ -18,9 +18,12 @@ function number(ring, name, fallback, min, max) {
 
 // All coordinates are in units of the ring radius. CSS owns the actual
 // dimensions, projection and bearing, even during a resize or animation.
-export function samples(ring, layout, count) {
+export function samples(ring, layout, count, marks) {
   const points = [];
-  if (layout === 'path' || layout === 'bezier') return curve(ring, layout, distances(ring, layout, Array(count).fill(null)));
+  if (layout === 'path' || layout === 'bezier') {
+    const fractions = marks ? marks.map(pathFraction) : Array(count).fill(null);
+    return curve(ring, layout, distances(ring, layout, fractions));
+  }
   if (layout === 'spiral' || layout === 'logarithmic') {
     const turns = number(ring, 'o-turns', 2, 0, 100);
     const log = layout === 'logarithmic';
@@ -155,7 +158,7 @@ export function updatePaths(state, rings) {
   for (const ring of rings) {
     const layout = ring.getAttribute('o-layout');
     const previous = state.paths?.get(ring);
-    if (!layouts.has(layout)) {
+    if (!layouts.has(layout) || ring.hasAttribute('data-orbit-poses')) {
       if (previous) {
         release(ring, previous);
         state.paths.delete(ring);

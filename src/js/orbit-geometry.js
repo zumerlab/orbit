@@ -37,10 +37,22 @@ function translationScale(mark, view) {
 // therefore gives local XYZ, before ancestor tilt, camera and perspective.
 export function position(mark) {
   const view = mark?.ownerDocument?.defaultView;
-  if (!view || !mark.isConnected || !mark.matches('.satellite, .vector')) return null;
+  if (!view || !mark.isConnected || !mark.matches('.satellite, .vector, [data-orbit-point]')) return null;
   const transform = view.getComputedStyle(mark).transform;
   if (!transform || transform === 'none') return null;
-  const { m41: x, m42: y, m43: z } = new view.DOMMatrixReadOnly(transform);
+  let matrix = new view.DOMMatrixReadOnly(transform);
+  const scene = mark.parentElement;
+  if (scene?.hasAttribute('data-orbit-scene')) {
+    // Compact scenes compose the camera directly onto each point. Undo
+    // that prefix so the public coordinates stay local, even mid-flight.
+    const probe = probeFor(mark.ownerDocument, 'var(--o-view)');
+    try {
+      scene.append(probe);
+      const camera = new view.DOMMatrixReadOnly(view.getComputedStyle(probe).transform);
+      matrix = camera.inverse().multiply(matrix);
+    } finally { probe.remove(); }
+  }
+  const { m41: x, m42: y, m43: z } = matrix;
   const scale = translationScale(mark, view);
   return { ...polar(x / scale, y / scale), z: z / scale };
 }
@@ -63,8 +75,9 @@ function measure(element, z, half) {
   const style = doc.defaultView.getComputedStyle(element);
   const dx = (parseFloat(style.borderRightWidth) - parseFloat(style.borderLeftWidth)) / 2;
   const dy = (parseFloat(style.borderBottomWidth) - parseFloat(style.borderTopWidth)) / 2;
+  const prefix = element.hasAttribute('data-orbit-scene') ? 'var(--o-view) ' : '';
   const probes = [[-half, -half], [half, -half], [-half, half], [half, half]].map(([x, y]) =>
-    probeFor(doc, `translate3d(${x + dx}px,${y + dy}px,${z}px)`));
+    probeFor(doc, `${prefix}translate3d(${x + dx}px,${y + dy}px,${z}px)`));
   try {
     element.append(...probes);
     if (probes[0].offsetParent !== element) return null;

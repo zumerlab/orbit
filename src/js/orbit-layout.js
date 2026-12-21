@@ -3,9 +3,10 @@
 // Shared across repeated classic-script loads and ESM/classic entrypoints.
 import { composedClosest, orbitNumber, warnOnce } from './orbit-dom.js';
 import { registerProperties } from './orbit-properties.js';
+import { isScene, sceneChild, sceneModes, configureLayout, releaseScene, releaseCube } from './orbit-scenes.js';
 import { expandRepeats } from './orbit-repeat.js';
 import { boxIssues, checkCollisions } from './orbit-diagnostics.js';
-import { bindControls, releaseControls, syncControls, configureLayout, releaseCube } from './orbit-controls.js';
+import { bindControls, releaseControls, syncControls } from './orbit-controls.js';
 import { updatePaths, disposePaths, samples } from './orbit-paths.js';
 import { updateFit, disposeFit } from './orbit-fit.js';
 import { updateForces, disposeForces } from './orbit-forces.js';
@@ -21,7 +22,7 @@ const VISUALS = 'o-arc, o-progress';
 const OBSERVE = { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true };
 
 const STRUCTURE = '.gravity-spot, .orbit, [data-orbit-ring], o-arc, o-progress, [o-repeat], [data-orbit-copy], ' +
-  '[o-bind], [o-link], [o-center], [o-aim], [o-camera], [o-layout="orbit"]';
+  '[o-bind], [o-toggle], [o-link], [o-center], [o-aim], [o-camera], [o-layout]';
 const KINDS = '.satellite, .vector, .side, o-arc, o-progress';
 
 function describe(element) {
@@ -31,6 +32,7 @@ function describe(element) {
 
 /** Explain empty or broken layouts: the usual reasons nothing shows up. */
 function diagnose(ring) {
+  if (ring.hasAttribute('data-orbit-scene')) return false;
   const spot = ring.parentElement;
   const universe = composedClosest(spot.parentElement, '.bigbang, .satellite');
   if (!universe) {
@@ -148,12 +150,17 @@ function weightedSlots(items, steps, fitSteps) {
 }
 
 function layoutRing(ring) {
+  const poses = sceneModes(ring);
+  const compact = !!poses && !ring.hasAttribute('data-orbit-ring');
   const groups = { arc: [], satellite: [], vector: [], side: [], placed: [], progress: [] };
   for (const child of ring.children) {
-    const kind = group(child);
+    const kind = compact ? (sceneChild(child) ? 'satellite' : null) : group(child);
     if (kind) groups[kind].push(child);
   }
-  configureLayout(ring, groups.satellite, setLayoutProperty);
+  if (poses && !compact) {
+    groups.satellite = groups.satellite.filter(mark => !mark.matches('.at-center, .at-value'));
+  }
+  configureLayout(ring, groups.satellite, poses, compact);
   const count = Math.max(groups.arc.length, groups.satellite.length, groups.vector.length, 1);
   // Preserve Orbit's existing mixed-group convention. Sides close a polygon
   // and therefore never subtract the fit-range endpoint. fit-range puts points
@@ -217,6 +224,8 @@ export function layoutOwner(element) {
 function releaseRing(state, ring) {
   const owner = layoutOwner(ring);
   if (owner !== state && owner?.rings.has(ring)) return;
+  releaseScene(ring);
+  ring.style.removeProperty('--o-layout-duration');
   ring.removeAttribute('data-orbit-ring');
   if (ring.style.getPropertyValue('--o-layout-cube-side')) releaseCube(ring);
   for (const name of ['--o-layout-number', '--o-layout-angle']) ring.style.removeProperty(name);
@@ -311,19 +320,19 @@ function attributeMatters(record, target) {
     if (target.matches('[o-layout="orbit"], [o-layout="orbit"] > *') && record.oldValue !== after) return true;
     return inlineStyleChanged(record.oldValue, after);
   }
-  if (name === 'hidden') return target.parentElement?.matches('[o-layout="orbit"]');
+  if (name === 'hidden') return target.parentElement?.matches('[o-layout="orbit"], [data-orbit-scene]');
   return !!target.matches?.(VISUALS);
 }
 
 function needsDiscovery(record, state) {
   if (record.attributeName === 'o-layout') {
-    return record.oldValue === 'orbit' || record.target.getAttribute('o-layout') === 'orbit';
+    return !record.target.parentElement?.classList.contains('gravity-spot') || !state.rings.has(record.target);
   }
   if (record.type === 'childList') {
     if (record.nextSibling?.hasAttribute?.('data-orbit-copy')) return true;
     return [...record.addedNodes, ...record.removedNodes].some(hasLayoutStructure);
   }
-  if (['o-repeat', 'o-bind', 'o-link', 'o-camera', 'o-center', 'o-aim'].includes(record.attributeName)) return true;
+  if (['o-repeat', 'o-bind', 'o-toggle', 'o-link', 'o-camera', 'o-center', 'o-aim'].includes(record.attributeName)) return true;
   if (record.attributeName !== 'class') return false;
   const element = record.target;
   return state.rings.has(element) || element.matches('[o-repeat], [o-camera], [o-aim]') || element.classList.contains('gravity-spot') ||
@@ -380,6 +389,13 @@ function createState(scope) {
       if (record.attributeName === 'id' || record.attributeName?.startsWith('o-')) queue();
       if (record.type === 'childList' && (state.links || state.bindings?.length) &&
           [...record.addedNodes, ...record.removedNodes].some(node => node.id || node.querySelector?.('[id]'))) queue();
+      if (record.attributeName === 'o-progress') {
+        const track = state.time?.tracks.get(target);
+        if (track) {
+          track.seek = true;
+          continue;
+        }
+      }
       const structural = needsDiscovery(record, state);
       if (structural) state.scan = true;
       const stylesheetChange = record.type === 'childList' &&
@@ -452,6 +468,12 @@ function discover(state) {
     nextRings.add(ring);
     state.dirty.add(ring);
     if (!state.rings.has(ring)) state.resize.observe(ring);
+  }
+  for (const box of state.scope.querySelectorAll('[o-layout]:not(.gravity-spot > *)')) {
+    if (!isScene(box)) continue;
+    nextRings.add(box);
+    state.dirty.add(box);
+    if (!state.rings.has(box)) state.resize.observe(box);
   }
   for (const old of state.rings) if (!nextRings.has(old)) {
     state.resize.unobserve(old);
