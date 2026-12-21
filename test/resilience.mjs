@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import * as playwright from 'playwright';
+
+const css = await readFile(new URL('../dist/orbit.css', import.meta.url), 'utf8');
+const js = await readFile(new URL('../dist/orbit.js', import.meta.url), 'utf8');
+const browsers = (process.env.BROWSERS || 'chromium').split(',').map(name => name.trim());
+
+const fixture = `
+  <div class="bigbang" id="big" style="width:400px;height:400px">
+    <div class="gravity-spot" id="spot">
+      <div class="orbit-4" id="ring" style="border:0">
+        <div class="satellite chip" id="s1"><div class="capsule" id="capsule">1</div></div>
+        <div class="satellite" id="s2"></div>
+        <div class="satellite" id="s3"></div>
+        <div class="satellite" id="s4"></div>
+      </div>
+      <div class="orbit-3" id="stack">
+        <o-arc id="a1" value="20"></o-arc>
+        <o-arc id="a2" value="30"></o-arc>
+        <o-arc id="a3" value="10"></o-arc>
+        <o-progress id="progress" value="25"></o-progress>
+      </div>
+      <div class="orbit-2" id="slots">
+        <o-arc id="p1"></o-arc>
+        <o-arc id="p2"></o-arc>
+        <o-arc id="p3"></o-arc>
+      </div>
+      <div class="orbit-5" id="lines"><div class="vector" id="vector"></div><div class="side" id="side"></div></div>
+      <div class="orbit-6" id="spiral" o-layout="spiral">
+        <i class="satellite" id="m1"></i><i class="satellite" id="m2"></i><i class="satellite" id="m3"></i><i class="satellite" id="m4"></i>
+      </div>
+    </div>
+  </div>
+  <nav o-layout="orbit" id="menu" style="width:300px;height:300px"><button id="b1">One</button><button id="b2">Two</button><button id="b3">Three</button></nav>
+  <ul o-layout="flex" id="flex"><li>One</li></ul>
+  <ul o-layout="grid" id="grid"><li>One</li></ul>
+  <div o-layout="sphere" id="scene" style="width:200px;height:200px"><i id="d1"></i><i id="d2"></i><i id="d3"></i></div>
+`;
+
+// Where each element sits on its ring, in degrees clockwise from the top.
+function install() {
+  const center = element => {
+    const box = element.getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  };
+  window.bearings = (ring, selector) => [...document.querySelectorAll(`${ring} > ${selector}`)]
+    .filter(element => element.getClientRects().length)
+    .map(element => {
+      const origin = center(element.parentElement), own = center(element);
+      return Math.round((Math.atan2(own.x - origin.x, origin.y - own.y) * 180 / Math.PI + 360) % 360) % 360;
+    });
+  window.starts = ring => [...document.querySelectorAll(`${ring} > o-arc`)]
+    .filter(arc => arc.getClientRects().length)
+    .map(arc => Math.round(parseFloat(getComputedStyle(arc).rotate) || 0));
+  window.shown = selector => getComputedStyle(document.querySelector(selector)).display !== 'none';
+}
+
+for (const name of browsers) {
+  assert(playwright[name], `Unknown browser: ${name}`);
+  const browser = await playwright[name].launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 900, height: 900 } });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.setContent(`<!doctype html><html><head></head><body>${fixture}</body></html>`);
+    await page.addStyleTag({ content: css });
+    // A page's own display rule on a satellite must not defeat hidden.
+    await page.addStyleTag({ content: '.chip { display: grid; } .shown[hidden] { display: block; }' });
+    await page.addScriptTag({ content: js });
+    await page.evaluate(install);
+    const ready = () => page.evaluate(() => Orbit.ready());
+    const set = (selector, value) => page.evaluate(([selector, value]) => {
+      const element = document.querySelector(selector);
+      if (value === null) element.removeAttribute('hidden');
+      else element.setAttribute('hidden', value);
+    }, [selector, value]);
+    await ready();
+
+    // hidden hides every box Orbit styles.
+    const boxes = ['#big', '#spot', '#ring', '#s1', '#capsule', '#vector', '#side', '#a1', '#progress', '#menu', '#flex', '#grid', '#scene'];
+    for (const selector of boxes) {
+      assert.equal(await page.evaluate(selector => shown(selector), selector), true, `${selector} shows at first`);
+      await set(selector, '');
+      assert.equal(await page.evaluate(selector => shown(selector), selector), false, `${selector} hides with hidden`);
+      await set(selector, 'until-found');
+      assert.equal(await page.evaluate(selector => shown(selector), selector), true, `${selector} keeps its box with hidden="until-found"`);
+      await set(selector, null);
+    }
+    await page.evaluate(() => { s1.setAttribute('hidden', ''); s1.classList.add('shown'); });
+    assert.equal(await page.evaluate(() => shown('#s1')), true, 'a page can still show a hidden element with its own [hidden] rule');
+    await page.evaluate(() => { s1.removeAttribute('hidden'); s1.classList.remove('shown'); });
+    await ready();
+
+    // A hidden child gives its slot to its siblings, and takes it back.
+    assert.deepEqual(await page.evaluate(() => bearings('#ring', '.satellite')), [0, 90, 180, 270]);
+    await set('#s2', '');
+    await ready();
+    assert.deepEqual(await page.evaluate(() => bearings('#ring', '.satellite')), [0, 120, 240], 'three satellites share the ring while one is hidden');
+    await set('#s2', 'until-found');
+    await ready();
+    assert.deepEqual(await page.evaluate(() => bearings('#ring', '.satellite')), [0, 90, 180, 270], 'hidden="until-found" keeps its slot');
+    await set('#s2', null);
+    await ready();
+    assert.deepEqual(await page.evaluate(() => bearings('#ring', '.satellite')), [0, 90, 180, 270], 'the slot comes back');
+
+    // Arcs with a value follow each other: a hidden one leaves no hole.
+    assert.deepEqual(await page.evaluate(() => starts('#stack')), [0, 72, 180]);
+    await set('#a2', '');
+    await ready();
+    assert.deepEqual(await page.evaluate(() => starts('#stack')), [0, 72], 'the next arc starts where the hidden one would');
+    await set('#a2', null);
+    await ready();
+    assert.deepEqual(await page.evaluate(() => starts('#stack')), [0, 72, 180]);
+    // Plain arcs share the ring in equal slots.
+    assert.deepEqual(await page.evaluate(() => starts('#slots')), [0, 120, 240]);
+    await set('#p2', '');
+    await ready();
+    assert.deepEqual(await page.evaluate(() => starts('#slots')), [0, 180], 'two plain arcs share the ring while one is hidden');
+    assert.equal(await page.evaluate(() => Math.round(p1.shadowRoot.querySelector('#orbitShape').getTotalLength()) >
+      Math.round(a1.shadowRoot.querySelector('#orbitShape').getTotalLength())), true);
+    await set('#p2', null);
+    await ready();
+
+    // Points of a curve and of a scene, and the items of a plain container.
+    const spiral = () => page.evaluate(() => [...document.querySelectorAll('#spiral > .satellite')]
+      .map(mark => mark.style.getPropertyValue('--o-path-angle')));
+    const whole = await spiral();
+    assert.equal(whole.filter(Boolean).length, 4);
+    await set('#m2', '');
+    await ready();
+    const fewer = await spiral();
+    assert.deepEqual([!!fewer[0], fewer[1], !!fewer[2], !!fewer[3]], [true, '', true, true], 'a hidden satellite takes no point of the curve');
+    assert.notEqual(fewer[2], whole[2], 'the points that show share the whole curve');
+    await set('#m2', null);
+    await set('#d2', '');
+    await set('#b2', '');
+    await ready();
+    assert.equal(await page.evaluate(() => document.querySelectorAll('#scene > [data-orbit-point]').length), 2, 'a hidden child takes no point of a scene');
+    assert.deepEqual(await page.evaluate(() => bearings('#menu', 'button')), [0, 180], 'a hidden item takes no place on a plain container');
+    await set('#d2', 'until-found');
+    await ready();
+    assert.equal(await page.evaluate(() => document.querySelectorAll('#scene > [data-orbit-point]').length), 3, 'hidden="until-found" keeps its point of a scene');
+    await set('#d2', null);
+    await set('#b2', null);
+    await ready();
+    assert.deepEqual(errors, [], 'no errors while hiding and showing');
+
+    await page.close();
+
+    // Without the runtime the stylesheet counts the children that show.
+    const still = await browser.newPage({ viewport: { width: 900, height: 900 } });
+    await still.setContent(`<!doctype html><html><head></head><body>
+      <div class="bigbang" style="width:400px;height:400px"><div class="gravity-spot">
+        <div class="orbit-4" id="ring" style="border:0">
+          <div class="satellite"></div><div class="satellite" hidden></div><div class="satellite"></div><div class="satellite"></div>
+        </div>
+        <div class="orbit-2" id="slots"><o-arc></o-arc><o-arc hidden></o-arc><o-arc></o-arc></div>
+      </div></div></body></html>`);
+    await still.addStyleTag({ content: css });
+    await still.evaluate(install);
+    assert.deepEqual(await still.evaluate(() => bearings('#ring', '.satellite')), [0, 120, 240], 'the stylesheet alone skips a hidden satellite');
+    assert.deepEqual(await still.evaluate(() => starts('#slots')), [0, 180], 'the stylesheet alone skips a hidden arc');
+    console.log(`${name}: hidden boxes and freed slots passed`);
+  } finally {
+    await browser.close();
+  }
+}

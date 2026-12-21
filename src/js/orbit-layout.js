@@ -1,7 +1,7 @@
 // CSS owns presentation; this scheduler owns discovery, ordering and invalidation.
 // One observer per document batches related changes into one animation frame.
 // Shared across repeated classic-script loads and ESM/classic entrypoints.
-import { composedClosest, orbitNumber, warnOnce } from './orbit-dom.js';
+import { HIDDEN, composedClosest, orbitNumber, warnOnce } from './orbit-dom.js';
 import { registerProperties } from './orbit-properties.js';
 import { isScene, sceneChild, sceneModes, configureLayout, releaseScene, releaseCube } from './orbit-scenes.js';
 import { expandRepeats } from './orbit-repeat.js';
@@ -117,6 +117,7 @@ export function cssNumber(element, value, fallback = 0, type = 'number') {
 }
 
 function group(element) {
+  if (element.hasAttribute('hidden') && element.matches(HIDDEN)) return null;
   // An arc with start is placed on the ring's scale: it takes no slot.
   if (element.localName === 'o-arc') return element.hasAttribute('start') ? 'placed' : 'arc';
   if (element.localName === 'o-progress') return 'progress';
@@ -322,7 +323,8 @@ function attributeMatters(record, target) {
     if (target.matches('[o-layout="orbit"], [o-layout="orbit"] > *') && record.oldValue !== after) return true;
     return inlineStyleChanged(record.oldValue, after);
   }
-  if (name === 'hidden') return target.parentElement?.matches('[o-layout="orbit"], [data-orbit-scene]');
+  // A hidden child gives its slot to its siblings.
+  if (name === 'hidden') return target.parentElement?.matches('[o-layout="orbit"], [data-orbit-scene], [data-orbit-ring]');
   return !!target.matches?.(VISUALS);
 }
 

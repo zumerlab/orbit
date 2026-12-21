@@ -1,6 +1,6 @@
 // A compact scene is both the viewport and its one lane. Keep authored
 // children in place, including focusable controls and repeat sources.
-import { warnOnce } from './orbit-dom.js';
+import { HIDDEN, warnOnce } from './orbit-dom.js';
 import { samples } from './orbit-paths.js';
 import { setAttributeIfChanged, setLayoutProperty as write } from './orbit-layout.js';
 
@@ -25,7 +25,7 @@ export function isScene(el) {
 }
 
 export function sceneChild(el) {
-  return el.style && !el.matches('script, style, template, link, .at-center, .at-value, [data-orbit-measure], [o-link], [hidden]');
+  return el.style && !el.matches('script, style, template, link, .at-center, .at-value, [data-orbit-measure], [o-link], ' + HIDDEN);
 }
 
 function clear(point, compact) {
