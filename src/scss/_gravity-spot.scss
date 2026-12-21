@@ -39,3 +39,9 @@
   border: none; 
 }
 
+/* One element can be both the universe and its gravity spot, for a flat
+   system. It takes the box of a universe. A class of yours still wins. */
+.gravity-spot:where(.bigbang) {
+  width: 100%;
+}
+

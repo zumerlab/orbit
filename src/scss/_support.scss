@@ -47,7 +47,7 @@
 // CSS-only structural hints. Avoid inserting content, changing border boxes,
 // dimming descendants or taking over a focus indicator.
 .dev-orbit {
-  &:is(.bigbang), .bigbang {
+  &:is(.bigbang:not(.gravity-spot)), .bigbang:not(.gravity-spot) {
     > :not(.gravity-spot, [o-link], [data-orbit-measure], :focus-visible) {
       outline: 2px dotted #ef542b;
     }
