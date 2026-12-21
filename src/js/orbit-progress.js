@@ -81,14 +81,43 @@ function content(doc) {
   return svgElement(doc, 'svg', { viewBox: '0 0 100 100' }, [path('hit'), path('progress-bg', precise), path('progress-bar', precise)]);
 }
 
+// What gives the element a name, and with it the role of a progress bar.
+const NAMES = ['aria-label', 'aria-labelledby', 'title'];
+
 export class OrbitProgress extends OrbitBase {
+  static get observedAttributes() {
+    return NAMES;
+  }
+
   constructor() {
     super();
     this.buildShadow(styles, content(this.ownerDocument));
+    // What a screen reader is told unless the author says otherwise: a role or
+    // an aria-* attribute on the element wins over these.
+    try {
+      this._internals = this.attachInternals();
+    } catch (error) { /* No default semantics in this browser: the author's attributes still work. */ }
+  }
+
+  attributeChangedCallback() {
+    this.announce();
+  }
+
+  /**
+   * A named progress is a progress bar to assistive technology, as a named
+   * <section> is a region. Without a name it stays decoration, so the bands of
+   * a chart or a clock add no unnamed progress bars to the page.
+   */
+  announce() {
+    const internals = this._internals;
+    if (!internals || !('role' in internals)) return;
+    const role = NAMES.some(name => this.hasAttribute(name)) ? 'progressbar' : null;
+    if (internals.role !== role) internals.role = role;
   }
 
   update() {
     const attrs = this.getAttributes();
+    this.describe(attrs);
     const isStroke = this.getAttribute('variant') === 'stroke';
     const dBg = isStroke ? this.calculateStrokeArc(attrs, true) : this.calculateArcParameters(attrs, true);
     const dBar = isStroke ? this.calculateStrokeArc(attrs, false) : this.calculateArcParameters(attrs, false);
@@ -107,6 +136,23 @@ export class OrbitProgress extends OrbitBase {
     super.disconnectedCallback();
     this._valueRing?.style.removeProperty('--o-value-angle');
     this._valueRing = null;
+  }
+
+  /**
+   * The value as assistive technology reads it: from 0 to the max, wherever it
+   * comes from. It is there for the default role and for one the author sets.
+   */
+  describe({ progress, maxValue }) {
+    const internals = this._internals;
+    if (!internals || !('ariaValueNow' in internals)) return;
+    const max = maxValue > 0 ? maxValue : 100;
+    const now = Math.min(max, Math.max(0, Number.isFinite(progress) ? progress : 0));
+    const told = `${now}/${max}`;
+    if (this._told === told) return;
+    this._told = told;
+    internals.ariaValueMin = '0';
+    internals.ariaValueMax = String(max);
+    internals.ariaValueNow = String(now);
   }
 
   /**

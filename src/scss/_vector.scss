@@ -31,3 +31,9 @@
     calc(var(--o-from) + var(--o-angle-composite))
   )
 }
+
+/* Points at the value of its ring, like the needle of a gauge: the value of
+   the <o-progress> there, or else --o-progress. */
+.vector.at-value {
+  --o-angle-composite: calc(var(--o-value-angle) + 270deg);
+}

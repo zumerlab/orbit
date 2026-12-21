@@ -450,6 +450,65 @@ for (const name of browsers) {
     await settle();
     assert.equal(await page.locator('#dial').evaluate(el => el.style.getPropertyValue('--o-value-angle')), '', 'a removed progress takes its angle with it');
 
+    // One property drives a whole gauge: --o-progress on the system moves the
+    // band, the knob on its ring and a needle (.vector.at-value) on another.
+    await fixture('<div class="bigbang" style="width:400px"><div class="gravity-spot" id="gauge" style="--o-range:240deg; --o-from:240deg; --o-progress:25">' +
+      '<div class="orbit-8"><o-progress id="gauge-bar" aria-label="Speed"></o-progress><div class="satellite at-value" id="gauge-knob"></div></div>' +
+      '<div class="orbit-4" id="needle-ring" style="--o-size-ratio:8"><div class="vector at-value" id="needle"></div></div>' +
+      '<div class="orbit-2" id="own-max" style="--o-max:50"><div class="vector at-value" id="short"></div></div></div></div>');
+    const bearing = id => page.evaluate(id => {
+      const center = document.getElementById('gauge').getBoundingClientRect();
+      const mark = document.getElementById(id).getBoundingClientRect();
+      const x = mark.left + mark.width / 2 - center.left, y = mark.top + mark.height / 2 - center.top;
+      return Math.round((Math.atan2(x, -y) * 180 / Math.PI + 360) % 360);
+    }, id);
+    const turned = id => page.locator('#' + id).evaluate(el => {
+      const { a, b } = new DOMMatrix(getComputedStyle(el).transform);
+      return Math.round((Math.atan2(b, a) * 180 / Math.PI + 450) % 360);
+    });
+    assert.equal(await page.locator('#needle-ring').evaluate(el => getComputedStyle(el).getPropertyValue('--o-value-angle')), '60deg');
+    assert.deepEqual([await bearing('gauge-knob'), await turned('needle'), await turned('short')], [300, 300, 0],
+      'a quarter of 240° from 240°, and half of its own scale on the ring with --o-max: 50');
+    await page.locator('#gauge').evaluate(el => el.style.setProperty('--o-progress', '75'));
+    await settle();
+    assert.deepEqual([await bearing('gauge-knob'), await turned('needle'), await turned('short')], [60, 60, 120], 'they all follow the property; the short scale stops at its end');
+    // A named progress is a progress bar to assistive technology, with its
+    // value and no other attribute. Unnamed it stays decoration. A role or a
+    // value the author writes wins.
+    if (name === 'chromium') {
+      const client = await page.context().newCDPSession(page);
+      const told = async id => {
+        const { node } = await client.send('DOM.describeNode', { objectId: (await client.send('Runtime.evaluate', { expression: `document.getElementById('${id}')` })).result.objectId });
+        const { nodes } = await client.send('Accessibility.getPartialAXTree', { backendNodeId: node.backendNodeId, fetchRelatives: false });
+        const property = key => nodes[0].properties?.find(entry => entry.name === key)?.value.value;
+        return [nodes[0].role.value, nodes[0].name?.value, nodes[0].value?.value, property('valuemin'), property('valuemax')];
+      };
+      assert.deepEqual(await told('gauge-bar'), ['progressbar', 'Speed', 75, 0, 100]);
+      await page.locator('#gauge-bar').evaluate(el => el.removeAttribute('aria-label'));
+      assert.notEqual((await told('gauge-bar'))[0], 'progressbar', 'an unnamed band is decoration');
+      await page.locator('#gauge-bar').evaluate(el => el.setAttribute('title', 'Speed'));
+      assert.deepEqual(await told('gauge-bar'), ['progressbar', 'Speed', 75, 0, 100], 'a title names it too');
+      await page.locator('#gauge-bar').evaluate(el => {
+        el.style.setProperty('--o-progress', 'initial');
+        el.setAttribute('value', '900');
+        el.setAttribute('max', '400');
+      });
+      await settle();
+      assert.deepEqual(await told('gauge-bar'), ['progressbar', 'Speed', 400, 0, 400], 'the value attribute, kept within its max');
+      await page.locator('#gauge-bar').evaluate(el => {
+        el.setAttribute('role', 'meter');
+        el.setAttribute('aria-valuenow', '5');
+      });
+      assert.deepEqual(await told('gauge-bar'), ['meter', 'Speed', 5, 0, 400], 'what the author writes wins');
+      await page.locator('#gauge-bar').evaluate(el => {
+        el.removeAttribute('title');
+        el.removeAttribute('aria-valuenow');
+        el.setAttribute('aria-label', 'Load');
+      });
+      assert.deepEqual(await told('gauge-bar'), ['meter', 'Load', 400, 0, 400], 'a role of the author takes the value from the element');
+      await client.detach();
+    }
+
     // --o-max sets the scale of a ring or system; a max attribute still wins.
     await fixture('<div class="bigbang" style="width:400px"><div class="gravity-spot" style="--o-max:12"><div class="orbit-8"><o-progress id="hours" value="6"></o-progress><o-arc id="own-max" value="6" max="24"></o-arc></div></div></div>');
     assert.equal(await page.locator('#hours').evaluate(el => el.getAttributes().maxValue), 12, '--o-max reaches progress');
