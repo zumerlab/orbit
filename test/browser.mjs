@@ -509,6 +509,29 @@ for (const name of browsers) {
       await client.detach();
     }
 
+    // On a counterclockwise system the band fills the other way from the
+    // start of the range, and the knob and the needle go with it.
+    await fixture('<div class="bigbang" style="width:400px"><div class="gravity-spot ccw" id="gauge" style="--o-progress:25">' +
+      '<div class="orbit-8"><o-progress id="back-bar" shape="arrow"></o-progress><div class="satellite at-value" id="back-knob"></div></div>' +
+      '<div class="orbit-4" style="--o-size-ratio:8"><div class="vector at-value" id="back-needle"></div></div></div></div>');
+    // The quarter of the system the band is painted in: [-1, -1] is the top left.
+    const quarter = () => page.locator('#back-bar').evaluate(el => {
+      const band = el.shadowRoot.querySelector('.progress-bar').getBoundingClientRect();
+      const center = document.getElementById('gauge').getBoundingClientRect();
+      return [Math.sign(Math.round(band.left + band.width / 2 - center.left)), Math.sign(Math.round(band.top + band.height / 2 - center.top))];
+    });
+    assert.deepEqual([await quarter(), await bearing('back-knob'), await turned('back-needle')], [[-1, -1], 270, 270], 'a quarter turn, counterclockwise from the top');
+    await page.locator('#gauge').evaluate(el => {
+      el.style.setProperty('--o-from', '90deg');
+      el.style.setProperty('--o-range', '180deg');
+      el.style.setProperty('--o-progress', '50');
+    });
+    await settle();
+    assert.deepEqual([await quarter(), await bearing('back-knob'), await turned('back-needle')], [[1, -1], 0, 0], 'half of 180° from the right ends at the top');
+    await page.locator('#gauge').evaluate(el => el.classList.remove('ccw'));
+    await settle();
+    assert.deepEqual([await quarter(), await bearing('back-knob'), await turned('back-needle')], [[1, 1], 180, 180], 'and clockwise it ends at the bottom');
+
     // --o-max sets the scale of a ring or system; a max attribute still wins.
     await fixture('<div class="bigbang" style="width:400px"><div class="gravity-spot" style="--o-max:12"><div class="orbit-8"><o-progress id="hours" value="6"></o-progress><o-arc id="own-max" value="6" max="24"></o-arc></div></div></div>');
     assert.equal(await page.locator('#hours').evaluate(el => el.getAttributes().maxValue), 12, '--o-max reaches progress');

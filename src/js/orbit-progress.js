@@ -11,6 +11,9 @@ const styles = `
     --o-back-stroke: none;
     --o-back-stroke-width: 1;
   }
+  /* The band is drawn clockwise from the start of the range. On a
+     counterclockwise ring (.ccw sets --o-direction: -1) it is mirrored, so it
+     fills the other way with its ending on the side that grows. */
   svg {
     position: absolute;
     inset: 0;
@@ -18,6 +21,7 @@ const styles = `
     height: auto;
     overflow: visible;
     pointer-events: none;
+    scale: clamp(-1, calc(var(--o-direction, 1) * 100000), 1) 1;
   }
   /* Display element by default: never steals clicks (see orbit-arc).
      Interaction is opt-in via the "interactive" attribute. */
