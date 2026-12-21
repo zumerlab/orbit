@@ -382,7 +382,9 @@ const structure = classes => classes.split(/\s+/).filter(token => STRUCTURAL.tes
 // Moving the camera changes only the projection. Keep drag events out of
 // discovery, slot numbering and SVG redraws, including in shadow trees.
 const CAMERA = ['o-yaw', 'o-pitch', 'o-zoom', 'o-perspective'];
-const READ_INLINE = /^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective)$)|font|letter-spacing|word-spacing|direction$|writing-mode$)/;
+// The stylesheet paints the colors by itself: a new one needs no new drawing.
+const PAINTED = 'fill|stroke|color|back-fill|back-stroke|ripple-color|ripple-duration';
+const READ_INLINE = new RegExp(`^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective|${PAINTED})$)|font|letter-spacing|word-spacing|direction$|writing-mode$)`);
 // Most inline styles on a page have none of these. Tell with one test.
 const MAY_READ = /--o-(?!layout-)|font|letter-spacing|word-spacing|direction|writing-mode/;
 // What Orbit writes on an element while it moves: its clock, its lines, its camera.
