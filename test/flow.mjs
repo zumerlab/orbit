@@ -156,8 +156,13 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
       await page.keyboard.press(modifier + 'Shift+Tab');
     }
 
+    // A partial range is split as on a ring: one step for each item from the
+    // start, or from end to end with .fit-range.
     await nav.evaluate(el => el.style.cssText = '--o-range:180deg; --o-from:90deg; --o-direction:-1');
+    orbit(await snapshot(), [90, 45, 0, 315]);
+    await nav.evaluate(el => el.classList.add('fit-range'));
     orbit(await snapshot(), [90, 30, 330, 270]);
+    await nav.evaluate(el => el.classList.remove('fit-range'));
     await nav.evaluate(el => el.style.cssText = 'width:112px');
     await ready();
     await native('flex', 'insufficient width falls back to flex');
@@ -326,8 +331,45 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     await ready();
     orbit(await page.locator('section nav').evaluate(read), full);
     await checkFallbackFocus(page);
+
+    // The same classes give the same angles on a container and on a ring.
+    const twins = await browser.newPage();
+    twins.on('pageerror', error => errors.push(error.message));
+    await twins.setContent(`<!doctype html>
+      <div class="bigbang" style="width:300px"><div class="gravity-spot"><div class="orbit-6" id="ring">
+        <div class="satellite"></div><div class="satellite"></div><div class="satellite"></div><div class="satellite"></div>
+      </div></div></div>
+      <nav o-layout="orbit" id="box" style="width:300px"><button>A</button><button>B</button><button>C</button><button>D</button></nav>`);
+    await twins.addStyleTag({ content: css });
+    await twins.addScriptTag({ content: js });
+    const bearings = classes => twins.evaluate(async classes => {
+      const turn = holder => {
+        const box = holder.getBoundingClientRect();
+        return [...holder.children].map(item => {
+          const rect = item.getBoundingClientRect();
+          const x = rect.left + rect.width / 2 - box.left - box.width / 2, y = rect.top + rect.height / 2 - box.top - box.height / 2;
+          return Math.round((Math.atan2(x, -y) * 180 / Math.PI + 360) % 360) % 360;
+        });
+      };
+      const ring = document.getElementById('ring'), box = document.getElementById('box');
+      ring.className = 'orbit-6 ' + classes;
+      box.className = classes;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await Orbit.ready();
+      return [turn(ring), turn(box)];
+    }, classes);
+    for (const [classes, expected] of [
+      ['', [0, 90, 180, 270]],
+      ['range-180 from-270', [270, 315, 0, 45]],
+      ['range-180 from-270 fit-range', [270, 330, 30, 90]],
+      ['range-240 from-240 ccw', [240, 180, 120, 60]],
+      ['range-240 from-240 ccw fit-range', [240, 160, 80, 0]],
+    ]) {
+      assert.deepEqual(await bearings(classes), [expected, expected], `a ring and a container with "${classes}"`);
+    }
+    await twins.close();
     assert.deepEqual(errors, []);
-    console.log(name + ': semantic orbit, native modes, keyboard order, resizing, cleanup and shadow root passed');
+    console.log(name + ': semantic orbit, native modes, keyboard order, resizing, ranges, cleanup and shadow root passed');
   } finally {
     await browser.close();
   }
