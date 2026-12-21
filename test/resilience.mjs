@@ -169,6 +169,31 @@ for (const name of browsers) {
     await ready();
     assert.deepEqual(await page.evaluate(() => bearings('#ring', '.satellite')), [0, 90, 180, 270]);
 
+    // What an arc or a progress band writes for its place on a ring goes with
+    // the ring too, and neither writes on a parent that is not one.
+    await page.evaluate(() => document.body.insertAdjacentHTML('beforeend',
+      '<div class="bigbang" style="width:200px"><div class="gravity-spot"><div class="orbit-6" id="owned">' +
+      '<o-arc id="owned-arc" value="20"></o-arc><o-progress id="owned-bar" value="30"></o-progress></div></div></div><div id="bystander"></div>'));
+    await ready();
+    const written = () => page.evaluate(() => ({
+      ring: owned.style.getPropertyValue('--o-value-angle'),
+      arc: ['--o-arc-start', '--o_stack'].map(name => document.getElementById('owned-arc').style.getPropertyValue(name)).join(' '),
+      bystander: bystander.getAttribute('style'),
+    }));
+    const placed = { ring: '108deg', arc: '0deg 72', bystander: null };
+    const nothing = { ring: '', arc: ' ', bystander: null };
+    assert.deepEqual(await written(), placed);
+    await page.evaluate(() => { owned.className = 'former'; });
+    await ready();
+    assert.deepEqual(await written(), nothing, 'a former ring and its arcs keep nothing of their places on it');
+    await page.evaluate(() => { owned.className = 'orbit-6'; });
+    await ready();
+    assert.deepEqual(await written(), placed, 'they are written again when the ring is back');
+    await page.evaluate(() => bystander.append(document.getElementById('owned-arc'), document.getElementById('owned-bar')));
+    await ready();
+    assert.deepEqual(await written(), nothing, 'an arc and a progress band write nothing outside a ring');
+    assert.deepEqual(errors, [], 'no errors while a ring comes and goes');
+
     // One element that fails to draw leaves the rest of the page drawn, and
     // the batch ends: Orbit.ready() resolves.
     const failed = await page.evaluate(async () => {

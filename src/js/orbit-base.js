@@ -1,5 +1,5 @@
 import { cssNumber, requestLayout, setAttributeIfChanged, setLayoutProperty } from './orbit-layout.js';
-import { adoptStyles, warnOnce } from './orbit-dom.js';
+import { adoptStyles, orbitNumber, warnOnce } from './orbit-dom.js';
 
 // quarter-inner-orbit and quarter-outer-orbit: the part of half a band they
 // move it, from the 1/3.75 of a lane in _utilities.scss.
@@ -61,6 +61,15 @@ export class OrbitBase extends (globalThis.HTMLElement || class {}) {
   disconnectedCallback() {
     if (this._textFrame) this.ownerDocument.defaultView.cancelAnimationFrame(this._textFrame);
     this._textFrame = 0;
+  }
+
+  /**
+   * The ring this element is drawn on: its parent, while that is one. What an
+   * element writes for its place on a ring has no meaning anywhere else.
+   */
+  get lane() {
+    const parent = this.parentElement;
+    return parent && (parent.hasAttribute('data-orbit-ring') || orbitNumber(parent) !== undefined) ? parent : null;
   }
 
   readNumber(style, name, fallback = 0) {

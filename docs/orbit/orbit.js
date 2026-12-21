@@ -2761,6 +2761,14 @@
       if (this._textFrame) this.ownerDocument.defaultView.cancelAnimationFrame(this._textFrame);
       this._textFrame = 0;
     }
+    /**
+     * The ring this element is drawn on: its parent, while that is one. What an
+     * element writes for its place on a ring has no meaning anywhere else.
+     */
+    get lane() {
+      const parent = this.parentElement;
+      return parent && (parent.hasAttribute("data-orbit-ring") || orbitNumber(parent) !== void 0) ? parent : null;
+    }
     readNumber(style, name, fallback = 0) {
       return cssNumber(this, style.getPropertyValue(name), fallback);
     }
@@ -3129,7 +3137,7 @@
       setAttributeIfChanged(this.shadowRoot.querySelector(".progress-bg"), "d", dBg);
       setAttributeIfChanged(this.shadowRoot.querySelector(".progress-bar"), "d", dBar);
       this.updateHitArea(this.shadowRoot.querySelector(".hit"), attrs, 0, attrs.range);
-      const ring = this.parentElement;
+      const ring = this.lane;
       if (this._valueRing && this._valueRing !== ring) this._valueRing.style.removeProperty("--o-value-angle");
       this._valueRing = ring;
       if (ring) setLayoutProperty(ring, "--o-value-angle", `${this.getProgressAngle(attrs, false)}deg`);
@@ -3287,7 +3295,7 @@
       const attrs = this.getAttributes(arcStacks);
       this._midpoint = this.id && attrs.arcAngle > 0 && attrs.orbitRadius > 0 ? this.arcPoint(attrs.realRadius, (attrs.arcAngle / 2 - 90) * Math.PI / 180) : null;
       const { fitRange, stacked } = attrs;
-      if (stacked) {
+      if (stacked && this.lane) {
         const anchor = attrs.auto && this.hasAttribute("text-anchor") ? { middle: -0.5, end: -1 }[attrs.textAnchor] || 0 : 0;
         const start = attrs.ccw ? -(attrs.stackOffset + (1 + anchor) * attrs.arcAngle) : attrs.stackOffset + anchor * attrs.arcAngle;
         setLayoutProperty(this, "--o-arc-start", `${start}deg`);

@@ -96,8 +96,8 @@ export class OrbitProgress extends OrbitBase {
     setAttributeIfChanged(this.shadowRoot.querySelector('.progress-bar'), 'd', dBar);
     this.updateHitArea(this.shadowRoot.querySelector('.hit'), attrs, 0, attrs.range);
     // The angle of the value goes on the ring, so a .satellite.at-value there
-    // sits on it.
-    const ring = this.parentElement;
+    // sits on it. Any other parent gets nothing written on it.
+    const ring = this.lane;
     if (this._valueRing && this._valueRing !== ring) this._valueRing.style.removeProperty('--o-value-angle');
     this._valueRing = ring;
     if (ring) setLayoutProperty(ring, '--o-value-angle', `${this.getProgressAngle(attrs, false)}deg`);
