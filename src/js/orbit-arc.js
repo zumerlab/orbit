@@ -218,7 +218,12 @@ export class OrbitArc extends OrbitBase {
     const stacked = auto || valued || placed;
     const max = this.readMax(style);
     const slot = !auto && !valued ? this.readAngle(style, '--o-angle', 0) : null;
+    // How far a ripple grows past the band, so the canvas covers it.
+    const reach = this.classList.contains('ripple') ? Math.max(1, this.readNumber(style, '--o-ripple-scale', 1.14)) : 1;
     let arcAngle;
+    // The browser lays out text for the size of the canvas on screen. Give
+    // the canvas its final size first, so the first measure is the lasting one.
+    if (auto) this.fitCanvas({ ...common, reach }, this.hitMargin());
     if (auto) arcAngle = this.measureTextAngle(svgFontSize, common.realRadius, gap);
     else if (valued) arcAngle = super.getProgressAngle(range, this.readValue(), max);
     else arcAngle = Math.max(0, Math.min(360, slot));
@@ -254,8 +259,6 @@ export class OrbitArc extends OrbitBase {
       if (stacked) stackOffset = offset;
       arcStacks?.set(this.parentNode, { last: this, end: offset + (this.matches(HIDDEN) ? 0 : slot ?? arcAngle) });
     }
-    // How far a ripple grows past the band, so the canvas covers it.
-    const reach = this.classList.contains('ripple') ? Math.max(1, this.readNumber(style, '--o-ripple-scale', 1.14)) : 1;
     return { ...common, gap, max, arcAngle, stackOffset, flip, flipAuto, fitRange, length, fontSize, svgFontSize, textAnchor, auto, placed, stacked, reach, ccw, rtl };
   }
 

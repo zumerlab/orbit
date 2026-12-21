@@ -340,8 +340,8 @@ export class OrbitBase extends (globalThis.HTMLElement || class {}) {
    * and catches the pointer whatever the fill, so transparent bands work.
    */
   updateHitArea(hit, attrs, from, to) {
-    const extra = Math.max(0, Number(this.getAttribute('hit-width')) || 0);
-    this.fitCanvas(attrs, this.hasAttribute('interactive') ? extra : 0);
+    const extra = this.hitMargin();
+    this.fitCanvas(attrs, extra);
     if (!this.hasAttribute('interactive') || !(to > from) || !(attrs.orbitRadius > 0)) {
       hit.removeAttribute('d');
       return;
@@ -349,6 +349,11 @@ export class OrbitBase extends (globalThis.HTMLElement || class {}) {
     const radians = degrees => (degrees - 90) * Math.PI / 180;
     setAttributeIfChanged(hit, 'd', this.linePath(attrs.realRadius, radians(from), radians(Math.min(to, from + 360))));
     setLayoutProperty(hit, 'stroke-width', `${attrs.arcHeight + attrs.strokeWidth + 2 * extra}px`);
+  }
+
+  /** hit-width: the px an interactive element catches the pointer past each side of its band. */
+  hitMargin() {
+    return this.hasAttribute('interactive') ? Math.max(0, Number(this.getAttribute('hit-width')) || 0) : 0;
   }
 
   /**
