@@ -211,1083 +211,1083 @@
   --o-orbit-number: var(--o-layout-number, 24);
 }
 
-.side:nth-child(1 of :where(.side)) {
+.side:nth-child(1 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, -1);
 }
 
-.side:nth-child(2 of :where(.side)) {
+.side:nth-child(2 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 0);
 }
 
-.side:nth-child(3 of :where(.side)) {
+.side:nth-child(3 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 1);
 }
 
-.side:nth-child(4 of :where(.side)) {
+.side:nth-child(4 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 2);
 }
 
-.side:nth-child(5 of :where(.side)) {
+.side:nth-child(5 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 3);
 }
 
-.side:nth-child(6 of :where(.side)) {
+.side:nth-child(6 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 4);
 }
 
-.side:nth-child(7 of :where(.side)) {
+.side:nth-child(7 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 5);
 }
 
-.side:nth-child(8 of :where(.side)) {
+.side:nth-child(8 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 6);
 }
 
-.side:nth-child(9 of :where(.side)) {
+.side:nth-child(9 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 7);
 }
 
-.side:nth-child(10 of :where(.side)) {
+.side:nth-child(10 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 8);
 }
 
-.side:nth-child(11 of :where(.side)) {
+.side:nth-child(11 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 9);
 }
 
-.side:nth-child(12 of :where(.side)) {
+.side:nth-child(12 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 10);
 }
 
-.side:nth-child(13 of :where(.side)) {
+.side:nth-child(13 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 11);
 }
 
-.side:nth-child(14 of :where(.side)) {
+.side:nth-child(14 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 12);
 }
 
-.side:nth-child(15 of :where(.side)) {
+.side:nth-child(15 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 13);
 }
 
-.side:nth-child(16 of :where(.side)) {
+.side:nth-child(16 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 14);
 }
 
-.side:nth-child(17 of :where(.side)) {
+.side:nth-child(17 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 15);
 }
 
-.side:nth-child(18 of :where(.side)) {
+.side:nth-child(18 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 16);
 }
 
-.side:nth-child(19 of :where(.side)) {
+.side:nth-child(19 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 17);
 }
 
-.side:nth-child(20 of :where(.side)) {
+.side:nth-child(20 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 18);
 }
 
-.side:nth-child(21 of :where(.side)) {
+.side:nth-child(21 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 19);
 }
 
-.side:nth-child(22 of :where(.side)) {
+.side:nth-child(22 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 20);
 }
 
-.side:nth-child(23 of :where(.side)) {
+.side:nth-child(23 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 21);
 }
 
-.side:nth-child(24 of :where(.side)) {
+.side:nth-child(24 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 22);
 }
 
-.side:nth-child(25 of :where(.side)) {
+.side:nth-child(25 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 23);
 }
 
-.side:nth-child(26 of :where(.side)) {
+.side:nth-child(26 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 24);
 }
 
-.side:nth-child(27 of :where(.side)) {
+.side:nth-child(27 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 25);
 }
 
-.side:nth-child(28 of :where(.side)) {
+.side:nth-child(28 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 26);
 }
 
-.side:nth-child(29 of :where(.side)) {
+.side:nth-child(29 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 27);
 }
 
-.side:nth-child(30 of :where(.side)) {
+.side:nth-child(30 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 28);
 }
 
-.side:nth-child(31 of :where(.side)) {
+.side:nth-child(31 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 29);
 }
 
-.side:nth-child(32 of :where(.side)) {
+.side:nth-child(32 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 30);
 }
 
-.side:nth-child(33 of :where(.side)) {
+.side:nth-child(33 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 31);
 }
 
-.side:nth-child(34 of :where(.side)) {
+.side:nth-child(34 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 32);
 }
 
-.side:nth-child(35 of :where(.side)) {
+.side:nth-child(35 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 33);
 }
 
-.side:nth-child(36 of :where(.side)) {
+.side:nth-child(36 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 34);
 }
 
-.side:nth-child(37 of :where(.side)) {
+.side:nth-child(37 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 35);
 }
 
-.side:nth-child(38 of :where(.side)) {
+.side:nth-child(38 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 36);
 }
 
-.side:nth-child(39 of :where(.side)) {
+.side:nth-child(39 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 37);
 }
 
-.side:nth-child(40 of :where(.side)) {
+.side:nth-child(40 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 38);
 }
 
-.side:nth-child(41 of :where(.side)) {
+.side:nth-child(41 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 39);
 }
 
-.side:nth-child(42 of :where(.side)) {
+.side:nth-child(42 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 40);
 }
 
-.side:nth-child(43 of :where(.side)) {
+.side:nth-child(43 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 41);
 }
 
-.side:nth-child(44 of :where(.side)) {
+.side:nth-child(44 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 42);
 }
 
-.side:nth-child(45 of :where(.side)) {
+.side:nth-child(45 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 43);
 }
 
-.side:nth-child(46 of :where(.side)) {
+.side:nth-child(46 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 44);
 }
 
-.side:nth-child(47 of :where(.side)) {
+.side:nth-child(47 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 45);
 }
 
-.side:nth-child(48 of :where(.side)) {
+.side:nth-child(48 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 46);
 }
 
-.side:nth-child(49 of :where(.side)) {
+.side:nth-child(49 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 47);
 }
 
-.side:nth-child(50 of :where(.side)) {
+.side:nth-child(50 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 48);
 }
 
-.side:nth-child(51 of :where(.side)) {
+.side:nth-child(51 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 49);
 }
 
-.side:nth-child(52 of :where(.side)) {
+.side:nth-child(52 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 50);
 }
 
-.side:nth-child(53 of :where(.side)) {
+.side:nth-child(53 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 51);
 }
 
-.side:nth-child(54 of :where(.side)) {
+.side:nth-child(54 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 52);
 }
 
-.side:nth-child(55 of :where(.side)) {
+.side:nth-child(55 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 53);
 }
 
-.side:nth-child(56 of :where(.side)) {
+.side:nth-child(56 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 54);
 }
 
-.side:nth-child(57 of :where(.side)) {
+.side:nth-child(57 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 55);
 }
 
-.side:nth-child(58 of :where(.side)) {
+.side:nth-child(58 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 56);
 }
 
-.side:nth-child(59 of :where(.side)) {
+.side:nth-child(59 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 57);
 }
 
-.side:nth-child(60 of :where(.side)) {
+.side:nth-child(60 of :where(.side:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 58);
 }
 
-.satellite:nth-child(1 of :where(.satellite)),
-o-arc:nth-child(1 of :where(o-arc)),
-.vector:nth-child(1 of :where(.vector)) {
+.satellite:nth-child(1 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(1 of :where(o-arc:not([hidden]))),
+.vector:nth-child(1 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 0);
 }
 
-.satellite:nth-child(2 of :where(.satellite)),
-o-arc:nth-child(2 of :where(o-arc)),
-.vector:nth-child(2 of :where(.vector)) {
+.satellite:nth-child(2 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(2 of :where(o-arc:not([hidden]))),
+.vector:nth-child(2 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 1);
 }
 
-.satellite:nth-child(3 of :where(.satellite)),
-o-arc:nth-child(3 of :where(o-arc)),
-.vector:nth-child(3 of :where(.vector)) {
+.satellite:nth-child(3 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(3 of :where(o-arc:not([hidden]))),
+.vector:nth-child(3 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 2);
 }
 
-.satellite:nth-child(4 of :where(.satellite)),
-o-arc:nth-child(4 of :where(o-arc)),
-.vector:nth-child(4 of :where(.vector)) {
+.satellite:nth-child(4 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(4 of :where(o-arc:not([hidden]))),
+.vector:nth-child(4 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 3);
 }
 
-.satellite:nth-child(5 of :where(.satellite)),
-o-arc:nth-child(5 of :where(o-arc)),
-.vector:nth-child(5 of :where(.vector)) {
+.satellite:nth-child(5 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(5 of :where(o-arc:not([hidden]))),
+.vector:nth-child(5 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 4);
 }
 
-.satellite:nth-child(6 of :where(.satellite)),
-o-arc:nth-child(6 of :where(o-arc)),
-.vector:nth-child(6 of :where(.vector)) {
+.satellite:nth-child(6 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(6 of :where(o-arc:not([hidden]))),
+.vector:nth-child(6 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 5);
 }
 
-.satellite:nth-child(7 of :where(.satellite)),
-o-arc:nth-child(7 of :where(o-arc)),
-.vector:nth-child(7 of :where(.vector)) {
+.satellite:nth-child(7 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(7 of :where(o-arc:not([hidden]))),
+.vector:nth-child(7 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 6);
 }
 
-.satellite:nth-child(8 of :where(.satellite)),
-o-arc:nth-child(8 of :where(o-arc)),
-.vector:nth-child(8 of :where(.vector)) {
+.satellite:nth-child(8 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(8 of :where(o-arc:not([hidden]))),
+.vector:nth-child(8 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 7);
 }
 
-.satellite:nth-child(9 of :where(.satellite)),
-o-arc:nth-child(9 of :where(o-arc)),
-.vector:nth-child(9 of :where(.vector)) {
+.satellite:nth-child(9 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(9 of :where(o-arc:not([hidden]))),
+.vector:nth-child(9 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 8);
 }
 
-.satellite:nth-child(10 of :where(.satellite)),
-o-arc:nth-child(10 of :where(o-arc)),
-.vector:nth-child(10 of :where(.vector)) {
+.satellite:nth-child(10 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(10 of :where(o-arc:not([hidden]))),
+.vector:nth-child(10 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 9);
 }
 
-.satellite:nth-child(11 of :where(.satellite)),
-o-arc:nth-child(11 of :where(o-arc)),
-.vector:nth-child(11 of :where(.vector)) {
+.satellite:nth-child(11 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(11 of :where(o-arc:not([hidden]))),
+.vector:nth-child(11 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 10);
 }
 
-.satellite:nth-child(12 of :where(.satellite)),
-o-arc:nth-child(12 of :where(o-arc)),
-.vector:nth-child(12 of :where(.vector)) {
+.satellite:nth-child(12 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(12 of :where(o-arc:not([hidden]))),
+.vector:nth-child(12 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 11);
 }
 
-.satellite:nth-child(13 of :where(.satellite)),
-o-arc:nth-child(13 of :where(o-arc)),
-.vector:nth-child(13 of :where(.vector)) {
+.satellite:nth-child(13 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(13 of :where(o-arc:not([hidden]))),
+.vector:nth-child(13 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 12);
 }
 
-.satellite:nth-child(14 of :where(.satellite)),
-o-arc:nth-child(14 of :where(o-arc)),
-.vector:nth-child(14 of :where(.vector)) {
+.satellite:nth-child(14 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(14 of :where(o-arc:not([hidden]))),
+.vector:nth-child(14 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 13);
 }
 
-.satellite:nth-child(15 of :where(.satellite)),
-o-arc:nth-child(15 of :where(o-arc)),
-.vector:nth-child(15 of :where(.vector)) {
+.satellite:nth-child(15 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(15 of :where(o-arc:not([hidden]))),
+.vector:nth-child(15 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 14);
 }
 
-.satellite:nth-child(16 of :where(.satellite)),
-o-arc:nth-child(16 of :where(o-arc)),
-.vector:nth-child(16 of :where(.vector)) {
+.satellite:nth-child(16 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(16 of :where(o-arc:not([hidden]))),
+.vector:nth-child(16 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 15);
 }
 
-.satellite:nth-child(17 of :where(.satellite)),
-o-arc:nth-child(17 of :where(o-arc)),
-.vector:nth-child(17 of :where(.vector)) {
+.satellite:nth-child(17 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(17 of :where(o-arc:not([hidden]))),
+.vector:nth-child(17 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 16);
 }
 
-.satellite:nth-child(18 of :where(.satellite)),
-o-arc:nth-child(18 of :where(o-arc)),
-.vector:nth-child(18 of :where(.vector)) {
+.satellite:nth-child(18 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(18 of :where(o-arc:not([hidden]))),
+.vector:nth-child(18 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 17);
 }
 
-.satellite:nth-child(19 of :where(.satellite)),
-o-arc:nth-child(19 of :where(o-arc)),
-.vector:nth-child(19 of :where(.vector)) {
+.satellite:nth-child(19 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(19 of :where(o-arc:not([hidden]))),
+.vector:nth-child(19 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 18);
 }
 
-.satellite:nth-child(20 of :where(.satellite)),
-o-arc:nth-child(20 of :where(o-arc)),
-.vector:nth-child(20 of :where(.vector)) {
+.satellite:nth-child(20 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(20 of :where(o-arc:not([hidden]))),
+.vector:nth-child(20 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 19);
 }
 
-.satellite:nth-child(21 of :where(.satellite)),
-o-arc:nth-child(21 of :where(o-arc)),
-.vector:nth-child(21 of :where(.vector)) {
+.satellite:nth-child(21 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(21 of :where(o-arc:not([hidden]))),
+.vector:nth-child(21 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 20);
 }
 
-.satellite:nth-child(22 of :where(.satellite)),
-o-arc:nth-child(22 of :where(o-arc)),
-.vector:nth-child(22 of :where(.vector)) {
+.satellite:nth-child(22 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(22 of :where(o-arc:not([hidden]))),
+.vector:nth-child(22 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 21);
 }
 
-.satellite:nth-child(23 of :where(.satellite)),
-o-arc:nth-child(23 of :where(o-arc)),
-.vector:nth-child(23 of :where(.vector)) {
+.satellite:nth-child(23 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(23 of :where(o-arc:not([hidden]))),
+.vector:nth-child(23 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 22);
 }
 
-.satellite:nth-child(24 of :where(.satellite)),
-o-arc:nth-child(24 of :where(o-arc)),
-.vector:nth-child(24 of :where(.vector)) {
+.satellite:nth-child(24 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(24 of :where(o-arc:not([hidden]))),
+.vector:nth-child(24 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 23);
 }
 
-.satellite:nth-child(25 of :where(.satellite)),
-o-arc:nth-child(25 of :where(o-arc)),
-.vector:nth-child(25 of :where(.vector)) {
+.satellite:nth-child(25 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(25 of :where(o-arc:not([hidden]))),
+.vector:nth-child(25 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 24);
 }
 
-.satellite:nth-child(26 of :where(.satellite)),
-o-arc:nth-child(26 of :where(o-arc)),
-.vector:nth-child(26 of :where(.vector)) {
+.satellite:nth-child(26 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(26 of :where(o-arc:not([hidden]))),
+.vector:nth-child(26 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 25);
 }
 
-.satellite:nth-child(27 of :where(.satellite)),
-o-arc:nth-child(27 of :where(o-arc)),
-.vector:nth-child(27 of :where(.vector)) {
+.satellite:nth-child(27 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(27 of :where(o-arc:not([hidden]))),
+.vector:nth-child(27 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 26);
 }
 
-.satellite:nth-child(28 of :where(.satellite)),
-o-arc:nth-child(28 of :where(o-arc)),
-.vector:nth-child(28 of :where(.vector)) {
+.satellite:nth-child(28 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(28 of :where(o-arc:not([hidden]))),
+.vector:nth-child(28 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 27);
 }
 
-.satellite:nth-child(29 of :where(.satellite)),
-o-arc:nth-child(29 of :where(o-arc)),
-.vector:nth-child(29 of :where(.vector)) {
+.satellite:nth-child(29 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(29 of :where(o-arc:not([hidden]))),
+.vector:nth-child(29 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 28);
 }
 
-.satellite:nth-child(30 of :where(.satellite)),
-o-arc:nth-child(30 of :where(o-arc)),
-.vector:nth-child(30 of :where(.vector)) {
+.satellite:nth-child(30 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(30 of :where(o-arc:not([hidden]))),
+.vector:nth-child(30 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 29);
 }
 
-.satellite:nth-child(31 of :where(.satellite)),
-o-arc:nth-child(31 of :where(o-arc)),
-.vector:nth-child(31 of :where(.vector)) {
+.satellite:nth-child(31 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(31 of :where(o-arc:not([hidden]))),
+.vector:nth-child(31 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 30);
 }
 
-.satellite:nth-child(32 of :where(.satellite)),
-o-arc:nth-child(32 of :where(o-arc)),
-.vector:nth-child(32 of :where(.vector)) {
+.satellite:nth-child(32 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(32 of :where(o-arc:not([hidden]))),
+.vector:nth-child(32 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 31);
 }
 
-.satellite:nth-child(33 of :where(.satellite)),
-o-arc:nth-child(33 of :where(o-arc)),
-.vector:nth-child(33 of :where(.vector)) {
+.satellite:nth-child(33 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(33 of :where(o-arc:not([hidden]))),
+.vector:nth-child(33 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 32);
 }
 
-.satellite:nth-child(34 of :where(.satellite)),
-o-arc:nth-child(34 of :where(o-arc)),
-.vector:nth-child(34 of :where(.vector)) {
+.satellite:nth-child(34 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(34 of :where(o-arc:not([hidden]))),
+.vector:nth-child(34 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 33);
 }
 
-.satellite:nth-child(35 of :where(.satellite)),
-o-arc:nth-child(35 of :where(o-arc)),
-.vector:nth-child(35 of :where(.vector)) {
+.satellite:nth-child(35 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(35 of :where(o-arc:not([hidden]))),
+.vector:nth-child(35 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 34);
 }
 
-.satellite:nth-child(36 of :where(.satellite)),
-o-arc:nth-child(36 of :where(o-arc)),
-.vector:nth-child(36 of :where(.vector)) {
+.satellite:nth-child(36 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(36 of :where(o-arc:not([hidden]))),
+.vector:nth-child(36 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 35);
 }
 
-.satellite:nth-child(37 of :where(.satellite)),
-o-arc:nth-child(37 of :where(o-arc)),
-.vector:nth-child(37 of :where(.vector)) {
+.satellite:nth-child(37 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(37 of :where(o-arc:not([hidden]))),
+.vector:nth-child(37 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 36);
 }
 
-.satellite:nth-child(38 of :where(.satellite)),
-o-arc:nth-child(38 of :where(o-arc)),
-.vector:nth-child(38 of :where(.vector)) {
+.satellite:nth-child(38 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(38 of :where(o-arc:not([hidden]))),
+.vector:nth-child(38 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 37);
 }
 
-.satellite:nth-child(39 of :where(.satellite)),
-o-arc:nth-child(39 of :where(o-arc)),
-.vector:nth-child(39 of :where(.vector)) {
+.satellite:nth-child(39 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(39 of :where(o-arc:not([hidden]))),
+.vector:nth-child(39 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 38);
 }
 
-.satellite:nth-child(40 of :where(.satellite)),
-o-arc:nth-child(40 of :where(o-arc)),
-.vector:nth-child(40 of :where(.vector)) {
+.satellite:nth-child(40 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(40 of :where(o-arc:not([hidden]))),
+.vector:nth-child(40 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 39);
 }
 
-.satellite:nth-child(41 of :where(.satellite)),
-o-arc:nth-child(41 of :where(o-arc)),
-.vector:nth-child(41 of :where(.vector)) {
+.satellite:nth-child(41 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(41 of :where(o-arc:not([hidden]))),
+.vector:nth-child(41 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 40);
 }
 
-.satellite:nth-child(42 of :where(.satellite)),
-o-arc:nth-child(42 of :where(o-arc)),
-.vector:nth-child(42 of :where(.vector)) {
+.satellite:nth-child(42 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(42 of :where(o-arc:not([hidden]))),
+.vector:nth-child(42 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 41);
 }
 
-.satellite:nth-child(43 of :where(.satellite)),
-o-arc:nth-child(43 of :where(o-arc)),
-.vector:nth-child(43 of :where(.vector)) {
+.satellite:nth-child(43 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(43 of :where(o-arc:not([hidden]))),
+.vector:nth-child(43 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 42);
 }
 
-.satellite:nth-child(44 of :where(.satellite)),
-o-arc:nth-child(44 of :where(o-arc)),
-.vector:nth-child(44 of :where(.vector)) {
+.satellite:nth-child(44 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(44 of :where(o-arc:not([hidden]))),
+.vector:nth-child(44 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 43);
 }
 
-.satellite:nth-child(45 of :where(.satellite)),
-o-arc:nth-child(45 of :where(o-arc)),
-.vector:nth-child(45 of :where(.vector)) {
+.satellite:nth-child(45 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(45 of :where(o-arc:not([hidden]))),
+.vector:nth-child(45 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 44);
 }
 
-.satellite:nth-child(46 of :where(.satellite)),
-o-arc:nth-child(46 of :where(o-arc)),
-.vector:nth-child(46 of :where(.vector)) {
+.satellite:nth-child(46 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(46 of :where(o-arc:not([hidden]))),
+.vector:nth-child(46 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 45);
 }
 
-.satellite:nth-child(47 of :where(.satellite)),
-o-arc:nth-child(47 of :where(o-arc)),
-.vector:nth-child(47 of :where(.vector)) {
+.satellite:nth-child(47 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(47 of :where(o-arc:not([hidden]))),
+.vector:nth-child(47 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 46);
 }
 
-.satellite:nth-child(48 of :where(.satellite)),
-o-arc:nth-child(48 of :where(o-arc)),
-.vector:nth-child(48 of :where(.vector)) {
+.satellite:nth-child(48 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(48 of :where(o-arc:not([hidden]))),
+.vector:nth-child(48 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 47);
 }
 
-.satellite:nth-child(49 of :where(.satellite)),
-o-arc:nth-child(49 of :where(o-arc)),
-.vector:nth-child(49 of :where(.vector)) {
+.satellite:nth-child(49 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(49 of :where(o-arc:not([hidden]))),
+.vector:nth-child(49 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 48);
 }
 
-.satellite:nth-child(50 of :where(.satellite)),
-o-arc:nth-child(50 of :where(o-arc)),
-.vector:nth-child(50 of :where(.vector)) {
+.satellite:nth-child(50 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(50 of :where(o-arc:not([hidden]))),
+.vector:nth-child(50 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 49);
 }
 
-.satellite:nth-child(51 of :where(.satellite)),
-o-arc:nth-child(51 of :where(o-arc)),
-.vector:nth-child(51 of :where(.vector)) {
+.satellite:nth-child(51 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(51 of :where(o-arc:not([hidden]))),
+.vector:nth-child(51 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 50);
 }
 
-.satellite:nth-child(52 of :where(.satellite)),
-o-arc:nth-child(52 of :where(o-arc)),
-.vector:nth-child(52 of :where(.vector)) {
+.satellite:nth-child(52 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(52 of :where(o-arc:not([hidden]))),
+.vector:nth-child(52 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 51);
 }
 
-.satellite:nth-child(53 of :where(.satellite)),
-o-arc:nth-child(53 of :where(o-arc)),
-.vector:nth-child(53 of :where(.vector)) {
+.satellite:nth-child(53 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(53 of :where(o-arc:not([hidden]))),
+.vector:nth-child(53 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 52);
 }
 
-.satellite:nth-child(54 of :where(.satellite)),
-o-arc:nth-child(54 of :where(o-arc)),
-.vector:nth-child(54 of :where(.vector)) {
+.satellite:nth-child(54 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(54 of :where(o-arc:not([hidden]))),
+.vector:nth-child(54 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 53);
 }
 
-.satellite:nth-child(55 of :where(.satellite)),
-o-arc:nth-child(55 of :where(o-arc)),
-.vector:nth-child(55 of :where(.vector)) {
+.satellite:nth-child(55 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(55 of :where(o-arc:not([hidden]))),
+.vector:nth-child(55 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 54);
 }
 
-.satellite:nth-child(56 of :where(.satellite)),
-o-arc:nth-child(56 of :where(o-arc)),
-.vector:nth-child(56 of :where(.vector)) {
+.satellite:nth-child(56 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(56 of :where(o-arc:not([hidden]))),
+.vector:nth-child(56 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 55);
 }
 
-.satellite:nth-child(57 of :where(.satellite)),
-o-arc:nth-child(57 of :where(o-arc)),
-.vector:nth-child(57 of :where(.vector)) {
+.satellite:nth-child(57 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(57 of :where(o-arc:not([hidden]))),
+.vector:nth-child(57 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 56);
 }
 
-.satellite:nth-child(58 of :where(.satellite)),
-o-arc:nth-child(58 of :where(o-arc)),
-.vector:nth-child(58 of :where(.vector)) {
+.satellite:nth-child(58 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(58 of :where(o-arc:not([hidden]))),
+.vector:nth-child(58 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 57);
 }
 
-.satellite:nth-child(59 of :where(.satellite)),
-o-arc:nth-child(59 of :where(o-arc)),
-.vector:nth-child(59 of :where(.vector)) {
+.satellite:nth-child(59 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(59 of :where(o-arc:not([hidden]))),
+.vector:nth-child(59 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 58);
 }
 
-.satellite:nth-child(60 of :where(.satellite)),
-o-arc:nth-child(60 of :where(o-arc)),
-.vector:nth-child(60 of :where(.vector)) {
+.satellite:nth-child(60 of :where(.satellite:not([hidden]))),
+o-arc:nth-child(60 of :where(o-arc:not([hidden]))),
+.vector:nth-child(60 of :where(.vector:not([hidden]))) {
   --o-orbit-child-number: var(--o-layout-index, 59);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(1 of .satellite), > :nth-child(1 of o-arc), > :nth-child(1 of .vector), > :nth-child(1 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(1 of .satellite:not([hidden])), > :nth-child(1 of o-arc:not([hidden])), > :nth-child(1 of .vector:not([hidden])), > :nth-child(1 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 1 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(2 of .satellite), > :nth-child(2 of o-arc), > :nth-child(2 of .vector), > :nth-child(2 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(2 of .satellite:not([hidden])), > :nth-child(2 of o-arc:not([hidden])), > :nth-child(2 of .vector:not([hidden])), > :nth-child(2 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 2 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(3 of .satellite), > :nth-child(3 of o-arc), > :nth-child(3 of .vector), > :nth-child(3 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(3 of .satellite:not([hidden])), > :nth-child(3 of o-arc:not([hidden])), > :nth-child(3 of .vector:not([hidden])), > :nth-child(3 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 3 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(4 of .satellite), > :nth-child(4 of o-arc), > :nth-child(4 of .vector), > :nth-child(4 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(4 of .satellite:not([hidden])), > :nth-child(4 of o-arc:not([hidden])), > :nth-child(4 of .vector:not([hidden])), > :nth-child(4 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 4 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(5 of .satellite), > :nth-child(5 of o-arc), > :nth-child(5 of .vector), > :nth-child(5 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(5 of .satellite:not([hidden])), > :nth-child(5 of o-arc:not([hidden])), > :nth-child(5 of .vector:not([hidden])), > :nth-child(5 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 5 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(6 of .satellite), > :nth-child(6 of o-arc), > :nth-child(6 of .vector), > :nth-child(6 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(6 of .satellite:not([hidden])), > :nth-child(6 of o-arc:not([hidden])), > :nth-child(6 of .vector:not([hidden])), > :nth-child(6 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 6 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(7 of .satellite), > :nth-child(7 of o-arc), > :nth-child(7 of .vector), > :nth-child(7 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(7 of .satellite:not([hidden])), > :nth-child(7 of o-arc:not([hidden])), > :nth-child(7 of .vector:not([hidden])), > :nth-child(7 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 7 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(8 of .satellite), > :nth-child(8 of o-arc), > :nth-child(8 of .vector), > :nth-child(8 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(8 of .satellite:not([hidden])), > :nth-child(8 of o-arc:not([hidden])), > :nth-child(8 of .vector:not([hidden])), > :nth-child(8 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 8 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(9 of .satellite), > :nth-child(9 of o-arc), > :nth-child(9 of .vector), > :nth-child(9 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(9 of .satellite:not([hidden])), > :nth-child(9 of o-arc:not([hidden])), > :nth-child(9 of .vector:not([hidden])), > :nth-child(9 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 9 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(10 of .satellite), > :nth-child(10 of o-arc), > :nth-child(10 of .vector), > :nth-child(10 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(10 of .satellite:not([hidden])), > :nth-child(10 of o-arc:not([hidden])), > :nth-child(10 of .vector:not([hidden])), > :nth-child(10 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 10 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(11 of .satellite), > :nth-child(11 of o-arc), > :nth-child(11 of .vector), > :nth-child(11 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(11 of .satellite:not([hidden])), > :nth-child(11 of o-arc:not([hidden])), > :nth-child(11 of .vector:not([hidden])), > :nth-child(11 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 11 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(12 of .satellite), > :nth-child(12 of o-arc), > :nth-child(12 of .vector), > :nth-child(12 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(12 of .satellite:not([hidden])), > :nth-child(12 of o-arc:not([hidden])), > :nth-child(12 of .vector:not([hidden])), > :nth-child(12 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 12 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(13 of .satellite), > :nth-child(13 of o-arc), > :nth-child(13 of .vector), > :nth-child(13 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(13 of .satellite:not([hidden])), > :nth-child(13 of o-arc:not([hidden])), > :nth-child(13 of .vector:not([hidden])), > :nth-child(13 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 13 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(14 of .satellite), > :nth-child(14 of o-arc), > :nth-child(14 of .vector), > :nth-child(14 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(14 of .satellite:not([hidden])), > :nth-child(14 of o-arc:not([hidden])), > :nth-child(14 of .vector:not([hidden])), > :nth-child(14 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 14 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(15 of .satellite), > :nth-child(15 of o-arc), > :nth-child(15 of .vector), > :nth-child(15 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(15 of .satellite:not([hidden])), > :nth-child(15 of o-arc:not([hidden])), > :nth-child(15 of .vector:not([hidden])), > :nth-child(15 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 15 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(16 of .satellite), > :nth-child(16 of o-arc), > :nth-child(16 of .vector), > :nth-child(16 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(16 of .satellite:not([hidden])), > :nth-child(16 of o-arc:not([hidden])), > :nth-child(16 of .vector:not([hidden])), > :nth-child(16 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 16 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(17 of .satellite), > :nth-child(17 of o-arc), > :nth-child(17 of .vector), > :nth-child(17 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(17 of .satellite:not([hidden])), > :nth-child(17 of o-arc:not([hidden])), > :nth-child(17 of .vector:not([hidden])), > :nth-child(17 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 17 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(18 of .satellite), > :nth-child(18 of o-arc), > :nth-child(18 of .vector), > :nth-child(18 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(18 of .satellite:not([hidden])), > :nth-child(18 of o-arc:not([hidden])), > :nth-child(18 of .vector:not([hidden])), > :nth-child(18 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 18 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(19 of .satellite), > :nth-child(19 of o-arc), > :nth-child(19 of .vector), > :nth-child(19 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(19 of .satellite:not([hidden])), > :nth-child(19 of o-arc:not([hidden])), > :nth-child(19 of .vector:not([hidden])), > :nth-child(19 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 19 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(20 of .satellite), > :nth-child(20 of o-arc), > :nth-child(20 of .vector), > :nth-child(20 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(20 of .satellite:not([hidden])), > :nth-child(20 of o-arc:not([hidden])), > :nth-child(20 of .vector:not([hidden])), > :nth-child(20 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 20 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(21 of .satellite), > :nth-child(21 of o-arc), > :nth-child(21 of .vector), > :nth-child(21 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(21 of .satellite:not([hidden])), > :nth-child(21 of o-arc:not([hidden])), > :nth-child(21 of .vector:not([hidden])), > :nth-child(21 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 21 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(22 of .satellite), > :nth-child(22 of o-arc), > :nth-child(22 of .vector), > :nth-child(22 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(22 of .satellite:not([hidden])), > :nth-child(22 of o-arc:not([hidden])), > :nth-child(22 of .vector:not([hidden])), > :nth-child(22 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 22 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(23 of .satellite), > :nth-child(23 of o-arc), > :nth-child(23 of .vector), > :nth-child(23 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(23 of .satellite:not([hidden])), > :nth-child(23 of o-arc:not([hidden])), > :nth-child(23 of .vector:not([hidden])), > :nth-child(23 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 23 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(24 of .satellite), > :nth-child(24 of o-arc), > :nth-child(24 of .vector), > :nth-child(24 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(24 of .satellite:not([hidden])), > :nth-child(24 of o-arc:not([hidden])), > :nth-child(24 of .vector:not([hidden])), > :nth-child(24 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 24 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(25 of .satellite), > :nth-child(25 of o-arc), > :nth-child(25 of .vector), > :nth-child(25 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(25 of .satellite:not([hidden])), > :nth-child(25 of o-arc:not([hidden])), > :nth-child(25 of .vector:not([hidden])), > :nth-child(25 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 25 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(26 of .satellite), > :nth-child(26 of o-arc), > :nth-child(26 of .vector), > :nth-child(26 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(26 of .satellite:not([hidden])), > :nth-child(26 of o-arc:not([hidden])), > :nth-child(26 of .vector:not([hidden])), > :nth-child(26 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 26 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(27 of .satellite), > :nth-child(27 of o-arc), > :nth-child(27 of .vector), > :nth-child(27 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(27 of .satellite:not([hidden])), > :nth-child(27 of o-arc:not([hidden])), > :nth-child(27 of .vector:not([hidden])), > :nth-child(27 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 27 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(28 of .satellite), > :nth-child(28 of o-arc), > :nth-child(28 of .vector), > :nth-child(28 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(28 of .satellite:not([hidden])), > :nth-child(28 of o-arc:not([hidden])), > :nth-child(28 of .vector:not([hidden])), > :nth-child(28 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 28 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(29 of .satellite), > :nth-child(29 of o-arc), > :nth-child(29 of .vector), > :nth-child(29 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(29 of .satellite:not([hidden])), > :nth-child(29 of o-arc:not([hidden])), > :nth-child(29 of .vector:not([hidden])), > :nth-child(29 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 29 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(30 of .satellite), > :nth-child(30 of o-arc), > :nth-child(30 of .vector), > :nth-child(30 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(30 of .satellite:not([hidden])), > :nth-child(30 of o-arc:not([hidden])), > :nth-child(30 of .vector:not([hidden])), > :nth-child(30 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 30 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(31 of .satellite), > :nth-child(31 of o-arc), > :nth-child(31 of .vector), > :nth-child(31 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(31 of .satellite:not([hidden])), > :nth-child(31 of o-arc:not([hidden])), > :nth-child(31 of .vector:not([hidden])), > :nth-child(31 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 31 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(32 of .satellite), > :nth-child(32 of o-arc), > :nth-child(32 of .vector), > :nth-child(32 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(32 of .satellite:not([hidden])), > :nth-child(32 of o-arc:not([hidden])), > :nth-child(32 of .vector:not([hidden])), > :nth-child(32 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 32 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(33 of .satellite), > :nth-child(33 of o-arc), > :nth-child(33 of .vector), > :nth-child(33 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(33 of .satellite:not([hidden])), > :nth-child(33 of o-arc:not([hidden])), > :nth-child(33 of .vector:not([hidden])), > :nth-child(33 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 33 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(34 of .satellite), > :nth-child(34 of o-arc), > :nth-child(34 of .vector), > :nth-child(34 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(34 of .satellite:not([hidden])), > :nth-child(34 of o-arc:not([hidden])), > :nth-child(34 of .vector:not([hidden])), > :nth-child(34 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 34 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(35 of .satellite), > :nth-child(35 of o-arc), > :nth-child(35 of .vector), > :nth-child(35 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(35 of .satellite:not([hidden])), > :nth-child(35 of o-arc:not([hidden])), > :nth-child(35 of .vector:not([hidden])), > :nth-child(35 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 35 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(36 of .satellite), > :nth-child(36 of o-arc), > :nth-child(36 of .vector), > :nth-child(36 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(36 of .satellite:not([hidden])), > :nth-child(36 of o-arc:not([hidden])), > :nth-child(36 of .vector:not([hidden])), > :nth-child(36 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 36 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(37 of .satellite), > :nth-child(37 of o-arc), > :nth-child(37 of .vector), > :nth-child(37 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(37 of .satellite:not([hidden])), > :nth-child(37 of o-arc:not([hidden])), > :nth-child(37 of .vector:not([hidden])), > :nth-child(37 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 37 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(38 of .satellite), > :nth-child(38 of o-arc), > :nth-child(38 of .vector), > :nth-child(38 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(38 of .satellite:not([hidden])), > :nth-child(38 of o-arc:not([hidden])), > :nth-child(38 of .vector:not([hidden])), > :nth-child(38 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 38 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(39 of .satellite), > :nth-child(39 of o-arc), > :nth-child(39 of .vector), > :nth-child(39 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(39 of .satellite:not([hidden])), > :nth-child(39 of o-arc:not([hidden])), > :nth-child(39 of .vector:not([hidden])), > :nth-child(39 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 39 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(40 of .satellite), > :nth-child(40 of o-arc), > :nth-child(40 of .vector), > :nth-child(40 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(40 of .satellite:not([hidden])), > :nth-child(40 of o-arc:not([hidden])), > :nth-child(40 of .vector:not([hidden])), > :nth-child(40 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 40 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(41 of .satellite), > :nth-child(41 of o-arc), > :nth-child(41 of .vector), > :nth-child(41 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(41 of .satellite:not([hidden])), > :nth-child(41 of o-arc:not([hidden])), > :nth-child(41 of .vector:not([hidden])), > :nth-child(41 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 41 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(42 of .satellite), > :nth-child(42 of o-arc), > :nth-child(42 of .vector), > :nth-child(42 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(42 of .satellite:not([hidden])), > :nth-child(42 of o-arc:not([hidden])), > :nth-child(42 of .vector:not([hidden])), > :nth-child(42 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 42 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(43 of .satellite), > :nth-child(43 of o-arc), > :nth-child(43 of .vector), > :nth-child(43 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(43 of .satellite:not([hidden])), > :nth-child(43 of o-arc:not([hidden])), > :nth-child(43 of .vector:not([hidden])), > :nth-child(43 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 43 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(44 of .satellite), > :nth-child(44 of o-arc), > :nth-child(44 of .vector), > :nth-child(44 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(44 of .satellite:not([hidden])), > :nth-child(44 of o-arc:not([hidden])), > :nth-child(44 of .vector:not([hidden])), > :nth-child(44 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 44 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(45 of .satellite), > :nth-child(45 of o-arc), > :nth-child(45 of .vector), > :nth-child(45 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(45 of .satellite:not([hidden])), > :nth-child(45 of o-arc:not([hidden])), > :nth-child(45 of .vector:not([hidden])), > :nth-child(45 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 45 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(46 of .satellite), > :nth-child(46 of o-arc), > :nth-child(46 of .vector), > :nth-child(46 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(46 of .satellite:not([hidden])), > :nth-child(46 of o-arc:not([hidden])), > :nth-child(46 of .vector:not([hidden])), > :nth-child(46 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 46 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(47 of .satellite), > :nth-child(47 of o-arc), > :nth-child(47 of .vector), > :nth-child(47 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(47 of .satellite:not([hidden])), > :nth-child(47 of o-arc:not([hidden])), > :nth-child(47 of .vector:not([hidden])), > :nth-child(47 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 47 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(48 of .satellite), > :nth-child(48 of o-arc), > :nth-child(48 of .vector), > :nth-child(48 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(48 of .satellite:not([hidden])), > :nth-child(48 of o-arc:not([hidden])), > :nth-child(48 of .vector:not([hidden])), > :nth-child(48 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 48 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(49 of .satellite), > :nth-child(49 of o-arc), > :nth-child(49 of .vector), > :nth-child(49 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(49 of .satellite:not([hidden])), > :nth-child(49 of o-arc:not([hidden])), > :nth-child(49 of .vector:not([hidden])), > :nth-child(49 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 49 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(50 of .satellite), > :nth-child(50 of o-arc), > :nth-child(50 of .vector), > :nth-child(50 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(50 of .satellite:not([hidden])), > :nth-child(50 of o-arc:not([hidden])), > :nth-child(50 of .vector:not([hidden])), > :nth-child(50 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 50 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(51 of .satellite), > :nth-child(51 of o-arc), > :nth-child(51 of .vector), > :nth-child(51 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(51 of .satellite:not([hidden])), > :nth-child(51 of o-arc:not([hidden])), > :nth-child(51 of .vector:not([hidden])), > :nth-child(51 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 51 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(52 of .satellite), > :nth-child(52 of o-arc), > :nth-child(52 of .vector), > :nth-child(52 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(52 of .satellite:not([hidden])), > :nth-child(52 of o-arc:not([hidden])), > :nth-child(52 of .vector:not([hidden])), > :nth-child(52 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 52 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(53 of .satellite), > :nth-child(53 of o-arc), > :nth-child(53 of .vector), > :nth-child(53 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(53 of .satellite:not([hidden])), > :nth-child(53 of o-arc:not([hidden])), > :nth-child(53 of .vector:not([hidden])), > :nth-child(53 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 53 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(54 of .satellite), > :nth-child(54 of o-arc), > :nth-child(54 of .vector), > :nth-child(54 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(54 of .satellite:not([hidden])), > :nth-child(54 of o-arc:not([hidden])), > :nth-child(54 of .vector:not([hidden])), > :nth-child(54 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 54 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(55 of .satellite), > :nth-child(55 of o-arc), > :nth-child(55 of .vector), > :nth-child(55 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(55 of .satellite:not([hidden])), > :nth-child(55 of o-arc:not([hidden])), > :nth-child(55 of .vector:not([hidden])), > :nth-child(55 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 55 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(56 of .satellite), > :nth-child(56 of o-arc), > :nth-child(56 of .vector), > :nth-child(56 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(56 of .satellite:not([hidden])), > :nth-child(56 of o-arc:not([hidden])), > :nth-child(56 of .vector:not([hidden])), > :nth-child(56 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 56 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(57 of .satellite), > :nth-child(57 of o-arc), > :nth-child(57 of .vector), > :nth-child(57 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(57 of .satellite:not([hidden])), > :nth-child(57 of o-arc:not([hidden])), > :nth-child(57 of .vector:not([hidden])), > :nth-child(57 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 57 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(58 of .satellite), > :nth-child(58 of o-arc), > :nth-child(58 of .vector), > :nth-child(58 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(58 of .satellite:not([hidden])), > :nth-child(58 of o-arc:not([hidden])), > :nth-child(58 of .vector:not([hidden])), > :nth-child(58 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 58 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(59 of .satellite), > :nth-child(59 of o-arc), > :nth-child(59 of .vector), > :nth-child(59 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(59 of .satellite:not([hidden])), > :nth-child(59 of o-arc:not([hidden])), > :nth-child(59 of .vector:not([hidden])), > :nth-child(59 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 59 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(60 of .satellite), > :nth-child(60 of o-arc), > :nth-child(60 of .vector), > :nth-child(60 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(60 of .satellite:not([hidden])), > :nth-child(60 of o-arc:not([hidden])), > :nth-child(60 of .vector:not([hidden])), > :nth-child(60 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / max(1, 60 - var(--o-fit-range, 0)));
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(1 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(1 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 1);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(2 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(2 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 2);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(3 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(3 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 3);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(4 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(4 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 4);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(5 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(5 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 5);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(6 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(6 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 6);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(7 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(7 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 7);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(8 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(8 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 8);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(9 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(9 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 9);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(10 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(10 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 10);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(11 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(11 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 11);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(12 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(12 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 12);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(13 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(13 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 13);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(14 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(14 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 14);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(15 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(15 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 15);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(16 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(16 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 16);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(17 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(17 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 17);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(18 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(18 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 18);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(19 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(19 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 19);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(20 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(20 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 20);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(21 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(21 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 21);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(22 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(22 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 22);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(23 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(23 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 23);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(24 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(24 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 24);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(25 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(25 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 25);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(26 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(26 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 26);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(27 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(27 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 27);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(28 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(28 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 28);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(29 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(29 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 29);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(30 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(30 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 30);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(31 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(31 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 31);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(32 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(32 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 32);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(33 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(33 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 33);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(34 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(34 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 34);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(35 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(35 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 35);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(36 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(36 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 36);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(37 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(37 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 37);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(38 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(38 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 38);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(39 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(39 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 39);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(40 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(40 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 40);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(41 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(41 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 41);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(42 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(42 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 42);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(43 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(43 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 43);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(44 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(44 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 44);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(45 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(45 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 45);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(46 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(46 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 46);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(47 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(47 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 47);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(48 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(48 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 48);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(49 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(49 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 49);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(50 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(50 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 50);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(51 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(51 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 51);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(52 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(52 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 52);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(53 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(53 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 53);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(54 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(54 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 54);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(55 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(55 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 55);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(56 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(56 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 56);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(57 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(57 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 57);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(58 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(58 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 58);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(59 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(59 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 59);
 }
 
-:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(60 of .side)) {
+:where(.gravity-spot) > :not([data-orbit-ring]):has(> :nth-child(60 of .side:not([hidden]))) {
   --o-static-angle: calc(var(--o-range) / 60);
 }
 
@@ -1346,6 +1346,16 @@ o-arc:nth-child(60 of :where(o-arc)),
   --o-angle: 0;
   /* The value that fills a ring's range, for arcs and progress without a max attribute. */
   --o-max: 100;
+  /* A system inside a satellite starts over: the counterclockwise turn, lane
+     offset, depth and tilt of the ring or satellite it lives in stop here.
+     Set them again on this element or on its rings. */
+  --o-offset: initial;
+  --o-alignment: initial;
+  --o-aligment: initial;
+  --o-depth: initial;
+  --o-tilt-x: initial;
+  --o-tilt-y: initial;
+  --o-tilt-z: initial;
   width: 0;
   aspect-ratio: 1;
   position: relative;
@@ -1485,7 +1495,9 @@ o-arc:nth-child(60 of :where(o-arc)),
 }
 
 o-arc {
-  --o-angle-composite: var(--o-arc-start, var(--o-angle) * var(--o-orbit-child-number) * var(--o-direction, 1));
+  /* A band always runs clockwise, so on a counterclockwise ring (.ccw sets
+     --o-direction: -1) each slot starts one step earlier and ends on its mark. */
+  --o-angle-composite: var(--o-arc-start, var(--o-angle) * (var(--o-orbit-child-number) * var(--o-direction, 1) - (1 - var(--o-direction, 1)) / 2));
   --o_stack: 0;
   display: flex;
   justify-content: center;
@@ -1559,7 +1571,20 @@ o-progress {
   --o-z: calc(var(--o-depth, 0) * var(--o-depth-step));
   transform: translateZ(calc(var(--o-z) * 1px)) scale(calc((1 + var(--o-depth-grow, 0) * var(--o-depth, 0)) * (1 - var(--o-depth-compensate, 1) * var(--o-z) / var(--o-perspective)))) rotateZ(var(--o-tilt-z, 0deg)) rotateY(var(--o-tilt-y, 0deg)) rotateX(var(--o-tilt-x, 0deg));
   transform-style: preserve-3d;
-  transition: transform var(--o-depth-duration, 0.8s) var(--o-depth-easing, cubic-bezier(0.2, 0.8, 0.2, 1)), opacity var(--o-depth-duration, 0.8s) var(--o-depth-easing, cubic-bezier(0.2, 0.8, 0.2, 1));
+  transition: transform var(--o-depth-duration, .8s) var(--o-depth-easing, cubic-bezier(.2, .8, .2, 1)), opacity var(--o-depth-duration, .8s) var(--o-depth-easing, cubic-bezier(.2, .8, .2, 1));
+}
+
+/* A lane that turns (o-period, o-sync) spins in its own tilted plane.
+   _time.scss turns it with rotate, which CSS applies before transform: on its
+   own that would swing the tilted plane around the viewer's axis. So the
+   transform undoes that turn outside the tilt and repeats it inside. Depth
+   and its scale move to translate and scale, which CSS applies in that order
+   around rotate, and which still animate a change of depth. */
+.depth > [data-orbit-ring]:is([o-period], [o-sync]):not([o-progress], [data-orbit-poses]) {
+  translate: 0 0 calc(var(--o-z) * 1px);
+  scale: calc((1 + var(--o-depth-grow, 0) * var(--o-depth, 0)) * (1 - var(--o-depth-compensate, 1) * var(--o-z) / var(--o-perspective)));
+  transform: rotateZ(calc(-1 * var(--o-time-angle, 0deg))) rotateZ(var(--o-tilt-z, 0deg)) rotateY(var(--o-tilt-y, 0deg)) rotateX(var(--o-tilt-x, 0deg)) rotateZ(var(--o-time-angle, 0deg));
+  transition: translate var(--o-depth-duration, .8s) var(--o-depth-easing, cubic-bezier(.2, .8, .2, 1)), scale var(--o-depth-duration, .8s) var(--o-depth-easing, cubic-bezier(.2, .8, .2, 1)), opacity var(--o-depth-duration, .8s) var(--o-depth-easing, cubic-bezier(.2, .8, .2, 1));
 }
 
 [data-depth="0"] {
@@ -1608,7 +1633,8 @@ o-progress {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .depth > :is(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), [data-depth], .layer-front):not(.satellite, .side, .vector, o-arc, o-progress) {
+  .depth > :is(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), [data-depth], .layer-front):not(.satellite, .side, .vector, o-arc, o-progress),
+  .depth > [data-orbit-ring]:is([o-period], [o-sync]):not([o-progress], [data-orbit-poses]) {
     transition: none;
   }
 }
@@ -1703,11 +1729,11 @@ o-progress {
 
 :where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)) > :where(.satellite.orbit-billboard, .satellite.orbit-lit),
 :where([data-orbit-scene]) > :where([data-orbit-point]) {
-  --o-face: rotateX(calc(-1 * var(--o-tilt-x, 0deg)))
-    rotateY(calc(-1 * var(--o-tilt-y, 0deg)))
-    rotateZ(calc(-1 * var(--o-tilt-z, 0deg)))
-    rotateY(calc(-1 * var(--o-yaw, 0deg)))
-    rotateX(calc(-1 * var(--o-pitch, 0deg)));
+  --o-face: rotateX(calc(-1 * var(--o-tilt-x, 0deg))) rotateY(calc(-1 * var(--o-tilt-y, 0deg))) rotateZ(calc(-1 * var(--o-tilt-z, 0deg))) rotateY(calc(-1 * var(--o-yaw, 0deg))) rotateX(calc(-1 * var(--o-pitch, 0deg)));
+}
+
+:where(.depth > [data-orbit-ring]:is([o-period], [o-sync]):not([o-progress], [data-orbit-poses])) > :where(.satellite.orbit-billboard, .satellite.orbit-lit) {
+  --o-face: rotateZ(calc(-1 * var(--o-time-angle, 0deg))) rotateX(calc(-1 * var(--o-tilt-x, 0deg))) rotateY(calc(-1 * var(--o-tilt-y, 0deg))) rotateZ(calc(-1 * var(--o-tilt-z, 0deg))) rotateY(calc(-1 * var(--o-yaw, 0deg))) rotateX(calc(-1 * var(--o-pitch, 0deg)));
 }
 
 :where(.depth > :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24)) > :where(.satellite.orbit-lit),
@@ -1751,6 +1777,12 @@ o-progress {
   --o-from: 0deg;
   --o-range: 360deg;
   --o-direction: 1;
+  --o-offset: initial;
+  --o-alignment: initial;
+  --o-aligment: initial;
+  --o-tilt-x: initial;
+  --o-tilt-y: initial;
+  --o-tilt-z: initial;
   --o-yaw: 0deg;
   --o-pitch: 0deg;
   --o-zoom: 1;
@@ -2015,11 +2047,11 @@ o-progress {
   gap: var(--o-layout-fit-gap, var(--o-fit-gap, 8px));
   overflow: auto;
 }
-:where([o-layout=orbit]:not(.gravity-spot > *)) > * {
+:where([o-layout=orbit]:not(.gravity-spot > *)) > :not([o-link]) {
   flex: none;
   margin: 0;
 }
-:where([o-layout=orbit]:not(.gravity-spot > *)) > [hidden] {
+:where([o-layout=orbit]:not(.gravity-spot > *)) > [hidden]:not([hidden=until-found i]) {
   display: none;
 }
 
@@ -2027,7 +2059,7 @@ o-progress {
   overflow: visible;
 }
 
-[o-layout=orbit][data-orbit-flow] > * {
+[o-layout=orbit][data-orbit-flow] > :not([o-link]) {
   position: absolute;
   inset: 0 auto auto 0;
   translate: calc(var(--o-layout-fit-cx) - 50% + var(--o-layout-fit-radius) * sin(var(--o-layout-fit-angle))) calc(var(--o-layout-fit-cy) - 50% - var(--o-layout-fit-radius) * cos(var(--o-layout-fit-angle)));
@@ -2062,11 +2094,11 @@ o-progress {
   position: relative;
   width: max-content;
 }
-:is(:where([data-orbit-ring]:not([o-layout])).auto-fit, :where([data-orbit-ring])[o-layout=fit]) > :where(.satellite:not(.at-center, .at-value))[hidden] {
+:is(:where([data-orbit-ring]:not([o-layout])).auto-fit, :where([data-orbit-ring])[o-layout=fit]) > :where(.satellite:not(.at-center, .at-value))[hidden]:not([hidden=until-found i]) {
   display: none;
 }
 
-[o-layout=force] > .satellite {
+[o-layout=force] > .satellite:where(:not(.at-center, .at-value)) {
   --o-layout-force-x: initial;
   --o-layout-force-y: initial;
   --o-force-x: var(--o-layout-force-x, cos(var(--o-from) + var(--o-angle-composite)));
@@ -5116,4337 +5148,1469 @@ o-progress {
   --o-from: 0deg;
 }
 
+/*
+  angle-N puts an element at N degrees, clockwise from the top. Each kind of
+  element counts its turn from its own zero, so one rule for each N adds N to
+  it. A satellite or a vector starts a quarter turn back. A side is turned and
+  then pushed down its own axis, half a turn from a satellite. An arc or a
+  progress band starts at the top.
+  Every element that can carry the class sets its own zero, so it never comes
+  from an ancestor: a satellite inside a side still starts a quarter turn back.
+*/
+:where([class*=angle-]) {
+  --o-angle-zero: -90deg;
+}
+
+.side:where([class*=angle-]) {
+  --o-angle-zero: 180deg;
+}
+
+:is(o-arc, o-progress):where([class*=angle-]) {
+  --o-angle-zero: 0deg;
+}
+
 .angle-0 {
-  --o-angle-composite: calc(0deg - 90deg);
+  --o-angle-composite: calc(0deg + var(--o-angle-zero));
 }
 
 .angle-1 {
-  --o-angle-composite: calc(1deg - 90deg);
+  --o-angle-composite: calc(1deg + var(--o-angle-zero));
 }
 
 .angle-2 {
-  --o-angle-composite: calc(2deg - 90deg);
+  --o-angle-composite: calc(2deg + var(--o-angle-zero));
 }
 
 .angle-3 {
-  --o-angle-composite: calc(3deg - 90deg);
+  --o-angle-composite: calc(3deg + var(--o-angle-zero));
 }
 
 .angle-4 {
-  --o-angle-composite: calc(4deg - 90deg);
+  --o-angle-composite: calc(4deg + var(--o-angle-zero));
 }
 
 .angle-5 {
-  --o-angle-composite: calc(5deg - 90deg);
+  --o-angle-composite: calc(5deg + var(--o-angle-zero));
 }
 
 .angle-6 {
-  --o-angle-composite: calc(6deg - 90deg);
+  --o-angle-composite: calc(6deg + var(--o-angle-zero));
 }
 
 .angle-7 {
-  --o-angle-composite: calc(7deg - 90deg);
+  --o-angle-composite: calc(7deg + var(--o-angle-zero));
 }
 
 .angle-8 {
-  --o-angle-composite: calc(8deg - 90deg);
+  --o-angle-composite: calc(8deg + var(--o-angle-zero));
 }
 
 .angle-9 {
-  --o-angle-composite: calc(9deg - 90deg);
+  --o-angle-composite: calc(9deg + var(--o-angle-zero));
 }
 
 .angle-10 {
-  --o-angle-composite: calc(10deg - 90deg);
+  --o-angle-composite: calc(10deg + var(--o-angle-zero));
 }
 
 .angle-11 {
-  --o-angle-composite: calc(11deg - 90deg);
+  --o-angle-composite: calc(11deg + var(--o-angle-zero));
 }
 
 .angle-12 {
-  --o-angle-composite: calc(12deg - 90deg);
+  --o-angle-composite: calc(12deg + var(--o-angle-zero));
 }
 
 .angle-13 {
-  --o-angle-composite: calc(13deg - 90deg);
+  --o-angle-composite: calc(13deg + var(--o-angle-zero));
 }
 
 .angle-14 {
-  --o-angle-composite: calc(14deg - 90deg);
+  --o-angle-composite: calc(14deg + var(--o-angle-zero));
 }
 
 .angle-15 {
-  --o-angle-composite: calc(15deg - 90deg);
+  --o-angle-composite: calc(15deg + var(--o-angle-zero));
 }
 
 .angle-16 {
-  --o-angle-composite: calc(16deg - 90deg);
+  --o-angle-composite: calc(16deg + var(--o-angle-zero));
 }
 
 .angle-17 {
-  --o-angle-composite: calc(17deg - 90deg);
+  --o-angle-composite: calc(17deg + var(--o-angle-zero));
 }
 
 .angle-18 {
-  --o-angle-composite: calc(18deg - 90deg);
+  --o-angle-composite: calc(18deg + var(--o-angle-zero));
 }
 
 .angle-19 {
-  --o-angle-composite: calc(19deg - 90deg);
+  --o-angle-composite: calc(19deg + var(--o-angle-zero));
 }
 
 .angle-20 {
-  --o-angle-composite: calc(20deg - 90deg);
+  --o-angle-composite: calc(20deg + var(--o-angle-zero));
 }
 
 .angle-21 {
-  --o-angle-composite: calc(21deg - 90deg);
+  --o-angle-composite: calc(21deg + var(--o-angle-zero));
 }
 
 .angle-22 {
-  --o-angle-composite: calc(22deg - 90deg);
+  --o-angle-composite: calc(22deg + var(--o-angle-zero));
 }
 
 .angle-23 {
-  --o-angle-composite: calc(23deg - 90deg);
+  --o-angle-composite: calc(23deg + var(--o-angle-zero));
 }
 
 .angle-24 {
-  --o-angle-composite: calc(24deg - 90deg);
+  --o-angle-composite: calc(24deg + var(--o-angle-zero));
 }
 
 .angle-25 {
-  --o-angle-composite: calc(25deg - 90deg);
+  --o-angle-composite: calc(25deg + var(--o-angle-zero));
 }
 
 .angle-26 {
-  --o-angle-composite: calc(26deg - 90deg);
+  --o-angle-composite: calc(26deg + var(--o-angle-zero));
 }
 
 .angle-27 {
-  --o-angle-composite: calc(27deg - 90deg);
+  --o-angle-composite: calc(27deg + var(--o-angle-zero));
 }
 
 .angle-28 {
-  --o-angle-composite: calc(28deg - 90deg);
+  --o-angle-composite: calc(28deg + var(--o-angle-zero));
 }
 
 .angle-29 {
-  --o-angle-composite: calc(29deg - 90deg);
+  --o-angle-composite: calc(29deg + var(--o-angle-zero));
 }
 
 .angle-30 {
-  --o-angle-composite: calc(30deg - 90deg);
+  --o-angle-composite: calc(30deg + var(--o-angle-zero));
 }
 
 .angle-31 {
-  --o-angle-composite: calc(31deg - 90deg);
+  --o-angle-composite: calc(31deg + var(--o-angle-zero));
 }
 
 .angle-32 {
-  --o-angle-composite: calc(32deg - 90deg);
+  --o-angle-composite: calc(32deg + var(--o-angle-zero));
 }
 
 .angle-33 {
-  --o-angle-composite: calc(33deg - 90deg);
+  --o-angle-composite: calc(33deg + var(--o-angle-zero));
 }
 
 .angle-34 {
-  --o-angle-composite: calc(34deg - 90deg);
+  --o-angle-composite: calc(34deg + var(--o-angle-zero));
 }
 
 .angle-35 {
-  --o-angle-composite: calc(35deg - 90deg);
+  --o-angle-composite: calc(35deg + var(--o-angle-zero));
 }
 
 .angle-36 {
-  --o-angle-composite: calc(36deg - 90deg);
+  --o-angle-composite: calc(36deg + var(--o-angle-zero));
 }
 
 .angle-37 {
-  --o-angle-composite: calc(37deg - 90deg);
+  --o-angle-composite: calc(37deg + var(--o-angle-zero));
 }
 
 .angle-38 {
-  --o-angle-composite: calc(38deg - 90deg);
+  --o-angle-composite: calc(38deg + var(--o-angle-zero));
 }
 
 .angle-39 {
-  --o-angle-composite: calc(39deg - 90deg);
+  --o-angle-composite: calc(39deg + var(--o-angle-zero));
 }
 
 .angle-40 {
-  --o-angle-composite: calc(40deg - 90deg);
+  --o-angle-composite: calc(40deg + var(--o-angle-zero));
 }
 
 .angle-41 {
-  --o-angle-composite: calc(41deg - 90deg);
+  --o-angle-composite: calc(41deg + var(--o-angle-zero));
 }
 
 .angle-42 {
-  --o-angle-composite: calc(42deg - 90deg);
+  --o-angle-composite: calc(42deg + var(--o-angle-zero));
 }
 
 .angle-43 {
-  --o-angle-composite: calc(43deg - 90deg);
+  --o-angle-composite: calc(43deg + var(--o-angle-zero));
 }
 
 .angle-44 {
-  --o-angle-composite: calc(44deg - 90deg);
+  --o-angle-composite: calc(44deg + var(--o-angle-zero));
 }
 
 .angle-45 {
-  --o-angle-composite: calc(45deg - 90deg);
+  --o-angle-composite: calc(45deg + var(--o-angle-zero));
 }
 
 .angle-46 {
-  --o-angle-composite: calc(46deg - 90deg);
+  --o-angle-composite: calc(46deg + var(--o-angle-zero));
 }
 
 .angle-47 {
-  --o-angle-composite: calc(47deg - 90deg);
+  --o-angle-composite: calc(47deg + var(--o-angle-zero));
 }
 
 .angle-48 {
-  --o-angle-composite: calc(48deg - 90deg);
+  --o-angle-composite: calc(48deg + var(--o-angle-zero));
 }
 
 .angle-49 {
-  --o-angle-composite: calc(49deg - 90deg);
+  --o-angle-composite: calc(49deg + var(--o-angle-zero));
 }
 
 .angle-50 {
-  --o-angle-composite: calc(50deg - 90deg);
+  --o-angle-composite: calc(50deg + var(--o-angle-zero));
 }
 
 .angle-51 {
-  --o-angle-composite: calc(51deg - 90deg);
+  --o-angle-composite: calc(51deg + var(--o-angle-zero));
 }
 
 .angle-52 {
-  --o-angle-composite: calc(52deg - 90deg);
+  --o-angle-composite: calc(52deg + var(--o-angle-zero));
 }
 
 .angle-53 {
-  --o-angle-composite: calc(53deg - 90deg);
+  --o-angle-composite: calc(53deg + var(--o-angle-zero));
 }
 
 .angle-54 {
-  --o-angle-composite: calc(54deg - 90deg);
+  --o-angle-composite: calc(54deg + var(--o-angle-zero));
 }
 
 .angle-55 {
-  --o-angle-composite: calc(55deg - 90deg);
+  --o-angle-composite: calc(55deg + var(--o-angle-zero));
 }
 
 .angle-56 {
-  --o-angle-composite: calc(56deg - 90deg);
+  --o-angle-composite: calc(56deg + var(--o-angle-zero));
 }
 
 .angle-57 {
-  --o-angle-composite: calc(57deg - 90deg);
+  --o-angle-composite: calc(57deg + var(--o-angle-zero));
 }
 
 .angle-58 {
-  --o-angle-composite: calc(58deg - 90deg);
+  --o-angle-composite: calc(58deg + var(--o-angle-zero));
 }
 
 .angle-59 {
-  --o-angle-composite: calc(59deg - 90deg);
+  --o-angle-composite: calc(59deg + var(--o-angle-zero));
 }
 
 .angle-60 {
-  --o-angle-composite: calc(60deg - 90deg);
+  --o-angle-composite: calc(60deg + var(--o-angle-zero));
 }
 
 .angle-61 {
-  --o-angle-composite: calc(61deg - 90deg);
+  --o-angle-composite: calc(61deg + var(--o-angle-zero));
 }
 
 .angle-62 {
-  --o-angle-composite: calc(62deg - 90deg);
+  --o-angle-composite: calc(62deg + var(--o-angle-zero));
 }
 
 .angle-63 {
-  --o-angle-composite: calc(63deg - 90deg);
+  --o-angle-composite: calc(63deg + var(--o-angle-zero));
 }
 
 .angle-64 {
-  --o-angle-composite: calc(64deg - 90deg);
+  --o-angle-composite: calc(64deg + var(--o-angle-zero));
 }
 
 .angle-65 {
-  --o-angle-composite: calc(65deg - 90deg);
+  --o-angle-composite: calc(65deg + var(--o-angle-zero));
 }
 
 .angle-66 {
-  --o-angle-composite: calc(66deg - 90deg);
+  --o-angle-composite: calc(66deg + var(--o-angle-zero));
 }
 
 .angle-67 {
-  --o-angle-composite: calc(67deg - 90deg);
+  --o-angle-composite: calc(67deg + var(--o-angle-zero));
 }
 
 .angle-68 {
-  --o-angle-composite: calc(68deg - 90deg);
+  --o-angle-composite: calc(68deg + var(--o-angle-zero));
 }
 
 .angle-69 {
-  --o-angle-composite: calc(69deg - 90deg);
+  --o-angle-composite: calc(69deg + var(--o-angle-zero));
 }
 
 .angle-70 {
-  --o-angle-composite: calc(70deg - 90deg);
+  --o-angle-composite: calc(70deg + var(--o-angle-zero));
 }
 
 .angle-71 {
-  --o-angle-composite: calc(71deg - 90deg);
+  --o-angle-composite: calc(71deg + var(--o-angle-zero));
 }
 
 .angle-72 {
-  --o-angle-composite: calc(72deg - 90deg);
+  --o-angle-composite: calc(72deg + var(--o-angle-zero));
 }
 
 .angle-73 {
-  --o-angle-composite: calc(73deg - 90deg);
+  --o-angle-composite: calc(73deg + var(--o-angle-zero));
 }
 
 .angle-74 {
-  --o-angle-composite: calc(74deg - 90deg);
+  --o-angle-composite: calc(74deg + var(--o-angle-zero));
 }
 
 .angle-75 {
-  --o-angle-composite: calc(75deg - 90deg);
+  --o-angle-composite: calc(75deg + var(--o-angle-zero));
 }
 
 .angle-76 {
-  --o-angle-composite: calc(76deg - 90deg);
+  --o-angle-composite: calc(76deg + var(--o-angle-zero));
 }
 
 .angle-77 {
-  --o-angle-composite: calc(77deg - 90deg);
+  --o-angle-composite: calc(77deg + var(--o-angle-zero));
 }
 
 .angle-78 {
-  --o-angle-composite: calc(78deg - 90deg);
+  --o-angle-composite: calc(78deg + var(--o-angle-zero));
 }
 
 .angle-79 {
-  --o-angle-composite: calc(79deg - 90deg);
+  --o-angle-composite: calc(79deg + var(--o-angle-zero));
 }
 
 .angle-80 {
-  --o-angle-composite: calc(80deg - 90deg);
+  --o-angle-composite: calc(80deg + var(--o-angle-zero));
 }
 
 .angle-81 {
-  --o-angle-composite: calc(81deg - 90deg);
+  --o-angle-composite: calc(81deg + var(--o-angle-zero));
 }
 
 .angle-82 {
-  --o-angle-composite: calc(82deg - 90deg);
+  --o-angle-composite: calc(82deg + var(--o-angle-zero));
 }
 
 .angle-83 {
-  --o-angle-composite: calc(83deg - 90deg);
+  --o-angle-composite: calc(83deg + var(--o-angle-zero));
 }
 
 .angle-84 {
-  --o-angle-composite: calc(84deg - 90deg);
+  --o-angle-composite: calc(84deg + var(--o-angle-zero));
 }
 
 .angle-85 {
-  --o-angle-composite: calc(85deg - 90deg);
+  --o-angle-composite: calc(85deg + var(--o-angle-zero));
 }
 
 .angle-86 {
-  --o-angle-composite: calc(86deg - 90deg);
+  --o-angle-composite: calc(86deg + var(--o-angle-zero));
 }
 
 .angle-87 {
-  --o-angle-composite: calc(87deg - 90deg);
+  --o-angle-composite: calc(87deg + var(--o-angle-zero));
 }
 
 .angle-88 {
-  --o-angle-composite: calc(88deg - 90deg);
+  --o-angle-composite: calc(88deg + var(--o-angle-zero));
 }
 
 .angle-89 {
-  --o-angle-composite: calc(89deg - 90deg);
+  --o-angle-composite: calc(89deg + var(--o-angle-zero));
 }
 
 .angle-90 {
-  --o-angle-composite: calc(90deg - 90deg);
+  --o-angle-composite: calc(90deg + var(--o-angle-zero));
 }
 
 .angle-91 {
-  --o-angle-composite: calc(91deg - 90deg);
+  --o-angle-composite: calc(91deg + var(--o-angle-zero));
 }
 
 .angle-92 {
-  --o-angle-composite: calc(92deg - 90deg);
+  --o-angle-composite: calc(92deg + var(--o-angle-zero));
 }
 
 .angle-93 {
-  --o-angle-composite: calc(93deg - 90deg);
+  --o-angle-composite: calc(93deg + var(--o-angle-zero));
 }
 
 .angle-94 {
-  --o-angle-composite: calc(94deg - 90deg);
+  --o-angle-composite: calc(94deg + var(--o-angle-zero));
 }
 
 .angle-95 {
-  --o-angle-composite: calc(95deg - 90deg);
+  --o-angle-composite: calc(95deg + var(--o-angle-zero));
 }
 
 .angle-96 {
-  --o-angle-composite: calc(96deg - 90deg);
+  --o-angle-composite: calc(96deg + var(--o-angle-zero));
 }
 
 .angle-97 {
-  --o-angle-composite: calc(97deg - 90deg);
+  --o-angle-composite: calc(97deg + var(--o-angle-zero));
 }
 
 .angle-98 {
-  --o-angle-composite: calc(98deg - 90deg);
+  --o-angle-composite: calc(98deg + var(--o-angle-zero));
 }
 
 .angle-99 {
-  --o-angle-composite: calc(99deg - 90deg);
+  --o-angle-composite: calc(99deg + var(--o-angle-zero));
 }
 
 .angle-100 {
-  --o-angle-composite: calc(100deg - 90deg);
+  --o-angle-composite: calc(100deg + var(--o-angle-zero));
 }
 
 .angle-101 {
-  --o-angle-composite: calc(101deg - 90deg);
+  --o-angle-composite: calc(101deg + var(--o-angle-zero));
 }
 
 .angle-102 {
-  --o-angle-composite: calc(102deg - 90deg);
+  --o-angle-composite: calc(102deg + var(--o-angle-zero));
 }
 
 .angle-103 {
-  --o-angle-composite: calc(103deg - 90deg);
+  --o-angle-composite: calc(103deg + var(--o-angle-zero));
 }
 
 .angle-104 {
-  --o-angle-composite: calc(104deg - 90deg);
+  --o-angle-composite: calc(104deg + var(--o-angle-zero));
 }
 
 .angle-105 {
-  --o-angle-composite: calc(105deg - 90deg);
+  --o-angle-composite: calc(105deg + var(--o-angle-zero));
 }
 
 .angle-106 {
-  --o-angle-composite: calc(106deg - 90deg);
+  --o-angle-composite: calc(106deg + var(--o-angle-zero));
 }
 
 .angle-107 {
-  --o-angle-composite: calc(107deg - 90deg);
+  --o-angle-composite: calc(107deg + var(--o-angle-zero));
 }
 
 .angle-108 {
-  --o-angle-composite: calc(108deg - 90deg);
+  --o-angle-composite: calc(108deg + var(--o-angle-zero));
 }
 
 .angle-109 {
-  --o-angle-composite: calc(109deg - 90deg);
+  --o-angle-composite: calc(109deg + var(--o-angle-zero));
 }
 
 .angle-110 {
-  --o-angle-composite: calc(110deg - 90deg);
+  --o-angle-composite: calc(110deg + var(--o-angle-zero));
 }
 
 .angle-111 {
-  --o-angle-composite: calc(111deg - 90deg);
+  --o-angle-composite: calc(111deg + var(--o-angle-zero));
 }
 
 .angle-112 {
-  --o-angle-composite: calc(112deg - 90deg);
+  --o-angle-composite: calc(112deg + var(--o-angle-zero));
 }
 
 .angle-113 {
-  --o-angle-composite: calc(113deg - 90deg);
+  --o-angle-composite: calc(113deg + var(--o-angle-zero));
 }
 
 .angle-114 {
-  --o-angle-composite: calc(114deg - 90deg);
+  --o-angle-composite: calc(114deg + var(--o-angle-zero));
 }
 
 .angle-115 {
-  --o-angle-composite: calc(115deg - 90deg);
+  --o-angle-composite: calc(115deg + var(--o-angle-zero));
 }
 
 .angle-116 {
-  --o-angle-composite: calc(116deg - 90deg);
+  --o-angle-composite: calc(116deg + var(--o-angle-zero));
 }
 
 .angle-117 {
-  --o-angle-composite: calc(117deg - 90deg);
+  --o-angle-composite: calc(117deg + var(--o-angle-zero));
 }
 
 .angle-118 {
-  --o-angle-composite: calc(118deg - 90deg);
+  --o-angle-composite: calc(118deg + var(--o-angle-zero));
 }
 
 .angle-119 {
-  --o-angle-composite: calc(119deg - 90deg);
+  --o-angle-composite: calc(119deg + var(--o-angle-zero));
 }
 
 .angle-120 {
-  --o-angle-composite: calc(120deg - 90deg);
+  --o-angle-composite: calc(120deg + var(--o-angle-zero));
 }
 
 .angle-121 {
-  --o-angle-composite: calc(121deg - 90deg);
+  --o-angle-composite: calc(121deg + var(--o-angle-zero));
 }
 
 .angle-122 {
-  --o-angle-composite: calc(122deg - 90deg);
+  --o-angle-composite: calc(122deg + var(--o-angle-zero));
 }
 
 .angle-123 {
-  --o-angle-composite: calc(123deg - 90deg);
+  --o-angle-composite: calc(123deg + var(--o-angle-zero));
 }
 
 .angle-124 {
-  --o-angle-composite: calc(124deg - 90deg);
+  --o-angle-composite: calc(124deg + var(--o-angle-zero));
 }
 
 .angle-125 {
-  --o-angle-composite: calc(125deg - 90deg);
+  --o-angle-composite: calc(125deg + var(--o-angle-zero));
 }
 
 .angle-126 {
-  --o-angle-composite: calc(126deg - 90deg);
+  --o-angle-composite: calc(126deg + var(--o-angle-zero));
 }
 
 .angle-127 {
-  --o-angle-composite: calc(127deg - 90deg);
+  --o-angle-composite: calc(127deg + var(--o-angle-zero));
 }
 
 .angle-128 {
-  --o-angle-composite: calc(128deg - 90deg);
+  --o-angle-composite: calc(128deg + var(--o-angle-zero));
 }
 
 .angle-129 {
-  --o-angle-composite: calc(129deg - 90deg);
+  --o-angle-composite: calc(129deg + var(--o-angle-zero));
 }
 
 .angle-130 {
-  --o-angle-composite: calc(130deg - 90deg);
+  --o-angle-composite: calc(130deg + var(--o-angle-zero));
 }
 
 .angle-131 {
-  --o-angle-composite: calc(131deg - 90deg);
+  --o-angle-composite: calc(131deg + var(--o-angle-zero));
 }
 
 .angle-132 {
-  --o-angle-composite: calc(132deg - 90deg);
+  --o-angle-composite: calc(132deg + var(--o-angle-zero));
 }
 
 .angle-133 {
-  --o-angle-composite: calc(133deg - 90deg);
+  --o-angle-composite: calc(133deg + var(--o-angle-zero));
 }
 
 .angle-134 {
-  --o-angle-composite: calc(134deg - 90deg);
+  --o-angle-composite: calc(134deg + var(--o-angle-zero));
 }
 
 .angle-135 {
-  --o-angle-composite: calc(135deg - 90deg);
+  --o-angle-composite: calc(135deg + var(--o-angle-zero));
 }
 
 .angle-136 {
-  --o-angle-composite: calc(136deg - 90deg);
+  --o-angle-composite: calc(136deg + var(--o-angle-zero));
 }
 
 .angle-137 {
-  --o-angle-composite: calc(137deg - 90deg);
+  --o-angle-composite: calc(137deg + var(--o-angle-zero));
 }
 
 .angle-138 {
-  --o-angle-composite: calc(138deg - 90deg);
+  --o-angle-composite: calc(138deg + var(--o-angle-zero));
 }
 
 .angle-139 {
-  --o-angle-composite: calc(139deg - 90deg);
+  --o-angle-composite: calc(139deg + var(--o-angle-zero));
 }
 
 .angle-140 {
-  --o-angle-composite: calc(140deg - 90deg);
+  --o-angle-composite: calc(140deg + var(--o-angle-zero));
 }
 
 .angle-141 {
-  --o-angle-composite: calc(141deg - 90deg);
+  --o-angle-composite: calc(141deg + var(--o-angle-zero));
 }
 
 .angle-142 {
-  --o-angle-composite: calc(142deg - 90deg);
+  --o-angle-composite: calc(142deg + var(--o-angle-zero));
 }
 
 .angle-143 {
-  --o-angle-composite: calc(143deg - 90deg);
+  --o-angle-composite: calc(143deg + var(--o-angle-zero));
 }
 
 .angle-144 {
-  --o-angle-composite: calc(144deg - 90deg);
+  --o-angle-composite: calc(144deg + var(--o-angle-zero));
 }
 
 .angle-145 {
-  --o-angle-composite: calc(145deg - 90deg);
+  --o-angle-composite: calc(145deg + var(--o-angle-zero));
 }
 
 .angle-146 {
-  --o-angle-composite: calc(146deg - 90deg);
+  --o-angle-composite: calc(146deg + var(--o-angle-zero));
 }
 
 .angle-147 {
-  --o-angle-composite: calc(147deg - 90deg);
+  --o-angle-composite: calc(147deg + var(--o-angle-zero));
 }
 
 .angle-148 {
-  --o-angle-composite: calc(148deg - 90deg);
+  --o-angle-composite: calc(148deg + var(--o-angle-zero));
 }
 
 .angle-149 {
-  --o-angle-composite: calc(149deg - 90deg);
+  --o-angle-composite: calc(149deg + var(--o-angle-zero));
 }
 
 .angle-150 {
-  --o-angle-composite: calc(150deg - 90deg);
+  --o-angle-composite: calc(150deg + var(--o-angle-zero));
 }
 
 .angle-151 {
-  --o-angle-composite: calc(151deg - 90deg);
+  --o-angle-composite: calc(151deg + var(--o-angle-zero));
 }
 
 .angle-152 {
-  --o-angle-composite: calc(152deg - 90deg);
+  --o-angle-composite: calc(152deg + var(--o-angle-zero));
 }
 
 .angle-153 {
-  --o-angle-composite: calc(153deg - 90deg);
+  --o-angle-composite: calc(153deg + var(--o-angle-zero));
 }
 
 .angle-154 {
-  --o-angle-composite: calc(154deg - 90deg);
+  --o-angle-composite: calc(154deg + var(--o-angle-zero));
 }
 
 .angle-155 {
-  --o-angle-composite: calc(155deg - 90deg);
+  --o-angle-composite: calc(155deg + var(--o-angle-zero));
 }
 
 .angle-156 {
-  --o-angle-composite: calc(156deg - 90deg);
+  --o-angle-composite: calc(156deg + var(--o-angle-zero));
 }
 
 .angle-157 {
-  --o-angle-composite: calc(157deg - 90deg);
+  --o-angle-composite: calc(157deg + var(--o-angle-zero));
 }
 
 .angle-158 {
-  --o-angle-composite: calc(158deg - 90deg);
+  --o-angle-composite: calc(158deg + var(--o-angle-zero));
 }
 
 .angle-159 {
-  --o-angle-composite: calc(159deg - 90deg);
+  --o-angle-composite: calc(159deg + var(--o-angle-zero));
 }
 
 .angle-160 {
-  --o-angle-composite: calc(160deg - 90deg);
+  --o-angle-composite: calc(160deg + var(--o-angle-zero));
 }
 
 .angle-161 {
-  --o-angle-composite: calc(161deg - 90deg);
+  --o-angle-composite: calc(161deg + var(--o-angle-zero));
 }
 
 .angle-162 {
-  --o-angle-composite: calc(162deg - 90deg);
+  --o-angle-composite: calc(162deg + var(--o-angle-zero));
 }
 
 .angle-163 {
-  --o-angle-composite: calc(163deg - 90deg);
+  --o-angle-composite: calc(163deg + var(--o-angle-zero));
 }
 
 .angle-164 {
-  --o-angle-composite: calc(164deg - 90deg);
+  --o-angle-composite: calc(164deg + var(--o-angle-zero));
 }
 
 .angle-165 {
-  --o-angle-composite: calc(165deg - 90deg);
+  --o-angle-composite: calc(165deg + var(--o-angle-zero));
 }
 
 .angle-166 {
-  --o-angle-composite: calc(166deg - 90deg);
+  --o-angle-composite: calc(166deg + var(--o-angle-zero));
 }
 
 .angle-167 {
-  --o-angle-composite: calc(167deg - 90deg);
+  --o-angle-composite: calc(167deg + var(--o-angle-zero));
 }
 
 .angle-168 {
-  --o-angle-composite: calc(168deg - 90deg);
+  --o-angle-composite: calc(168deg + var(--o-angle-zero));
 }
 
 .angle-169 {
-  --o-angle-composite: calc(169deg - 90deg);
+  --o-angle-composite: calc(169deg + var(--o-angle-zero));
 }
 
 .angle-170 {
-  --o-angle-composite: calc(170deg - 90deg);
+  --o-angle-composite: calc(170deg + var(--o-angle-zero));
 }
 
 .angle-171 {
-  --o-angle-composite: calc(171deg - 90deg);
+  --o-angle-composite: calc(171deg + var(--o-angle-zero));
 }
 
 .angle-172 {
-  --o-angle-composite: calc(172deg - 90deg);
+  --o-angle-composite: calc(172deg + var(--o-angle-zero));
 }
 
 .angle-173 {
-  --o-angle-composite: calc(173deg - 90deg);
+  --o-angle-composite: calc(173deg + var(--o-angle-zero));
 }
 
 .angle-174 {
-  --o-angle-composite: calc(174deg - 90deg);
+  --o-angle-composite: calc(174deg + var(--o-angle-zero));
 }
 
 .angle-175 {
-  --o-angle-composite: calc(175deg - 90deg);
+  --o-angle-composite: calc(175deg + var(--o-angle-zero));
 }
 
 .angle-176 {
-  --o-angle-composite: calc(176deg - 90deg);
+  --o-angle-composite: calc(176deg + var(--o-angle-zero));
 }
 
 .angle-177 {
-  --o-angle-composite: calc(177deg - 90deg);
+  --o-angle-composite: calc(177deg + var(--o-angle-zero));
 }
 
 .angle-178 {
-  --o-angle-composite: calc(178deg - 90deg);
+  --o-angle-composite: calc(178deg + var(--o-angle-zero));
 }
 
 .angle-179 {
-  --o-angle-composite: calc(179deg - 90deg);
+  --o-angle-composite: calc(179deg + var(--o-angle-zero));
 }
 
 .angle-180 {
-  --o-angle-composite: calc(180deg - 90deg);
+  --o-angle-composite: calc(180deg + var(--o-angle-zero));
 }
 
 .angle-181 {
-  --o-angle-composite: calc(181deg - 90deg);
+  --o-angle-composite: calc(181deg + var(--o-angle-zero));
 }
 
 .angle-182 {
-  --o-angle-composite: calc(182deg - 90deg);
+  --o-angle-composite: calc(182deg + var(--o-angle-zero));
 }
 
 .angle-183 {
-  --o-angle-composite: calc(183deg - 90deg);
+  --o-angle-composite: calc(183deg + var(--o-angle-zero));
 }
 
 .angle-184 {
-  --o-angle-composite: calc(184deg - 90deg);
+  --o-angle-composite: calc(184deg + var(--o-angle-zero));
 }
 
 .angle-185 {
-  --o-angle-composite: calc(185deg - 90deg);
+  --o-angle-composite: calc(185deg + var(--o-angle-zero));
 }
 
 .angle-186 {
-  --o-angle-composite: calc(186deg - 90deg);
+  --o-angle-composite: calc(186deg + var(--o-angle-zero));
 }
 
 .angle-187 {
-  --o-angle-composite: calc(187deg - 90deg);
+  --o-angle-composite: calc(187deg + var(--o-angle-zero));
 }
 
 .angle-188 {
-  --o-angle-composite: calc(188deg - 90deg);
+  --o-angle-composite: calc(188deg + var(--o-angle-zero));
 }
 
 .angle-189 {
-  --o-angle-composite: calc(189deg - 90deg);
+  --o-angle-composite: calc(189deg + var(--o-angle-zero));
 }
 
 .angle-190 {
-  --o-angle-composite: calc(190deg - 90deg);
+  --o-angle-composite: calc(190deg + var(--o-angle-zero));
 }
 
 .angle-191 {
-  --o-angle-composite: calc(191deg - 90deg);
+  --o-angle-composite: calc(191deg + var(--o-angle-zero));
 }
 
 .angle-192 {
-  --o-angle-composite: calc(192deg - 90deg);
+  --o-angle-composite: calc(192deg + var(--o-angle-zero));
 }
 
 .angle-193 {
-  --o-angle-composite: calc(193deg - 90deg);
+  --o-angle-composite: calc(193deg + var(--o-angle-zero));
 }
 
 .angle-194 {
-  --o-angle-composite: calc(194deg - 90deg);
+  --o-angle-composite: calc(194deg + var(--o-angle-zero));
 }
 
 .angle-195 {
-  --o-angle-composite: calc(195deg - 90deg);
+  --o-angle-composite: calc(195deg + var(--o-angle-zero));
 }
 
 .angle-196 {
-  --o-angle-composite: calc(196deg - 90deg);
+  --o-angle-composite: calc(196deg + var(--o-angle-zero));
 }
 
 .angle-197 {
-  --o-angle-composite: calc(197deg - 90deg);
+  --o-angle-composite: calc(197deg + var(--o-angle-zero));
 }
 
 .angle-198 {
-  --o-angle-composite: calc(198deg - 90deg);
+  --o-angle-composite: calc(198deg + var(--o-angle-zero));
 }
 
 .angle-199 {
-  --o-angle-composite: calc(199deg - 90deg);
+  --o-angle-composite: calc(199deg + var(--o-angle-zero));
 }
 
 .angle-200 {
-  --o-angle-composite: calc(200deg - 90deg);
+  --o-angle-composite: calc(200deg + var(--o-angle-zero));
 }
 
 .angle-201 {
-  --o-angle-composite: calc(201deg - 90deg);
+  --o-angle-composite: calc(201deg + var(--o-angle-zero));
 }
 
 .angle-202 {
-  --o-angle-composite: calc(202deg - 90deg);
+  --o-angle-composite: calc(202deg + var(--o-angle-zero));
 }
 
 .angle-203 {
-  --o-angle-composite: calc(203deg - 90deg);
+  --o-angle-composite: calc(203deg + var(--o-angle-zero));
 }
 
 .angle-204 {
-  --o-angle-composite: calc(204deg - 90deg);
+  --o-angle-composite: calc(204deg + var(--o-angle-zero));
 }
 
 .angle-205 {
-  --o-angle-composite: calc(205deg - 90deg);
+  --o-angle-composite: calc(205deg + var(--o-angle-zero));
 }
 
 .angle-206 {
-  --o-angle-composite: calc(206deg - 90deg);
+  --o-angle-composite: calc(206deg + var(--o-angle-zero));
 }
 
 .angle-207 {
-  --o-angle-composite: calc(207deg - 90deg);
+  --o-angle-composite: calc(207deg + var(--o-angle-zero));
 }
 
 .angle-208 {
-  --o-angle-composite: calc(208deg - 90deg);
+  --o-angle-composite: calc(208deg + var(--o-angle-zero));
 }
 
 .angle-209 {
-  --o-angle-composite: calc(209deg - 90deg);
+  --o-angle-composite: calc(209deg + var(--o-angle-zero));
 }
 
 .angle-210 {
-  --o-angle-composite: calc(210deg - 90deg);
+  --o-angle-composite: calc(210deg + var(--o-angle-zero));
 }
 
 .angle-211 {
-  --o-angle-composite: calc(211deg - 90deg);
+  --o-angle-composite: calc(211deg + var(--o-angle-zero));
 }
 
 .angle-212 {
-  --o-angle-composite: calc(212deg - 90deg);
+  --o-angle-composite: calc(212deg + var(--o-angle-zero));
 }
 
 .angle-213 {
-  --o-angle-composite: calc(213deg - 90deg);
+  --o-angle-composite: calc(213deg + var(--o-angle-zero));
 }
 
 .angle-214 {
-  --o-angle-composite: calc(214deg - 90deg);
+  --o-angle-composite: calc(214deg + var(--o-angle-zero));
 }
 
 .angle-215 {
-  --o-angle-composite: calc(215deg - 90deg);
+  --o-angle-composite: calc(215deg + var(--o-angle-zero));
 }
 
 .angle-216 {
-  --o-angle-composite: calc(216deg - 90deg);
+  --o-angle-composite: calc(216deg + var(--o-angle-zero));
 }
 
 .angle-217 {
-  --o-angle-composite: calc(217deg - 90deg);
+  --o-angle-composite: calc(217deg + var(--o-angle-zero));
 }
 
 .angle-218 {
-  --o-angle-composite: calc(218deg - 90deg);
+  --o-angle-composite: calc(218deg + var(--o-angle-zero));
 }
 
 .angle-219 {
-  --o-angle-composite: calc(219deg - 90deg);
+  --o-angle-composite: calc(219deg + var(--o-angle-zero));
 }
 
 .angle-220 {
-  --o-angle-composite: calc(220deg - 90deg);
+  --o-angle-composite: calc(220deg + var(--o-angle-zero));
 }
 
 .angle-221 {
-  --o-angle-composite: calc(221deg - 90deg);
+  --o-angle-composite: calc(221deg + var(--o-angle-zero));
 }
 
 .angle-222 {
-  --o-angle-composite: calc(222deg - 90deg);
+  --o-angle-composite: calc(222deg + var(--o-angle-zero));
 }
 
 .angle-223 {
-  --o-angle-composite: calc(223deg - 90deg);
+  --o-angle-composite: calc(223deg + var(--o-angle-zero));
 }
 
 .angle-224 {
-  --o-angle-composite: calc(224deg - 90deg);
+  --o-angle-composite: calc(224deg + var(--o-angle-zero));
 }
 
 .angle-225 {
-  --o-angle-composite: calc(225deg - 90deg);
+  --o-angle-composite: calc(225deg + var(--o-angle-zero));
 }
 
 .angle-226 {
-  --o-angle-composite: calc(226deg - 90deg);
+  --o-angle-composite: calc(226deg + var(--o-angle-zero));
 }
 
 .angle-227 {
-  --o-angle-composite: calc(227deg - 90deg);
+  --o-angle-composite: calc(227deg + var(--o-angle-zero));
 }
 
 .angle-228 {
-  --o-angle-composite: calc(228deg - 90deg);
+  --o-angle-composite: calc(228deg + var(--o-angle-zero));
 }
 
 .angle-229 {
-  --o-angle-composite: calc(229deg - 90deg);
+  --o-angle-composite: calc(229deg + var(--o-angle-zero));
 }
 
 .angle-230 {
-  --o-angle-composite: calc(230deg - 90deg);
+  --o-angle-composite: calc(230deg + var(--o-angle-zero));
 }
 
 .angle-231 {
-  --o-angle-composite: calc(231deg - 90deg);
+  --o-angle-composite: calc(231deg + var(--o-angle-zero));
 }
 
 .angle-232 {
-  --o-angle-composite: calc(232deg - 90deg);
+  --o-angle-composite: calc(232deg + var(--o-angle-zero));
 }
 
 .angle-233 {
-  --o-angle-composite: calc(233deg - 90deg);
+  --o-angle-composite: calc(233deg + var(--o-angle-zero));
 }
 
 .angle-234 {
-  --o-angle-composite: calc(234deg - 90deg);
+  --o-angle-composite: calc(234deg + var(--o-angle-zero));
 }
 
 .angle-235 {
-  --o-angle-composite: calc(235deg - 90deg);
+  --o-angle-composite: calc(235deg + var(--o-angle-zero));
 }
 
 .angle-236 {
-  --o-angle-composite: calc(236deg - 90deg);
+  --o-angle-composite: calc(236deg + var(--o-angle-zero));
 }
 
 .angle-237 {
-  --o-angle-composite: calc(237deg - 90deg);
+  --o-angle-composite: calc(237deg + var(--o-angle-zero));
 }
 
 .angle-238 {
-  --o-angle-composite: calc(238deg - 90deg);
+  --o-angle-composite: calc(238deg + var(--o-angle-zero));
 }
 
 .angle-239 {
-  --o-angle-composite: calc(239deg - 90deg);
+  --o-angle-composite: calc(239deg + var(--o-angle-zero));
 }
 
 .angle-240 {
-  --o-angle-composite: calc(240deg - 90deg);
+  --o-angle-composite: calc(240deg + var(--o-angle-zero));
 }
 
 .angle-241 {
-  --o-angle-composite: calc(241deg - 90deg);
+  --o-angle-composite: calc(241deg + var(--o-angle-zero));
 }
 
 .angle-242 {
-  --o-angle-composite: calc(242deg - 90deg);
+  --o-angle-composite: calc(242deg + var(--o-angle-zero));
 }
 
 .angle-243 {
-  --o-angle-composite: calc(243deg - 90deg);
+  --o-angle-composite: calc(243deg + var(--o-angle-zero));
 }
 
 .angle-244 {
-  --o-angle-composite: calc(244deg - 90deg);
+  --o-angle-composite: calc(244deg + var(--o-angle-zero));
 }
 
 .angle-245 {
-  --o-angle-composite: calc(245deg - 90deg);
+  --o-angle-composite: calc(245deg + var(--o-angle-zero));
 }
 
 .angle-246 {
-  --o-angle-composite: calc(246deg - 90deg);
+  --o-angle-composite: calc(246deg + var(--o-angle-zero));
 }
 
 .angle-247 {
-  --o-angle-composite: calc(247deg - 90deg);
+  --o-angle-composite: calc(247deg + var(--o-angle-zero));
 }
 
 .angle-248 {
-  --o-angle-composite: calc(248deg - 90deg);
+  --o-angle-composite: calc(248deg + var(--o-angle-zero));
 }
 
 .angle-249 {
-  --o-angle-composite: calc(249deg - 90deg);
+  --o-angle-composite: calc(249deg + var(--o-angle-zero));
 }
 
 .angle-250 {
-  --o-angle-composite: calc(250deg - 90deg);
+  --o-angle-composite: calc(250deg + var(--o-angle-zero));
 }
 
 .angle-251 {
-  --o-angle-composite: calc(251deg - 90deg);
+  --o-angle-composite: calc(251deg + var(--o-angle-zero));
 }
 
 .angle-252 {
-  --o-angle-composite: calc(252deg - 90deg);
+  --o-angle-composite: calc(252deg + var(--o-angle-zero));
 }
 
 .angle-253 {
-  --o-angle-composite: calc(253deg - 90deg);
+  --o-angle-composite: calc(253deg + var(--o-angle-zero));
 }
 
 .angle-254 {
-  --o-angle-composite: calc(254deg - 90deg);
+  --o-angle-composite: calc(254deg + var(--o-angle-zero));
 }
 
 .angle-255 {
-  --o-angle-composite: calc(255deg - 90deg);
+  --o-angle-composite: calc(255deg + var(--o-angle-zero));
 }
 
 .angle-256 {
-  --o-angle-composite: calc(256deg - 90deg);
+  --o-angle-composite: calc(256deg + var(--o-angle-zero));
 }
 
 .angle-257 {
-  --o-angle-composite: calc(257deg - 90deg);
+  --o-angle-composite: calc(257deg + var(--o-angle-zero));
 }
 
 .angle-258 {
-  --o-angle-composite: calc(258deg - 90deg);
+  --o-angle-composite: calc(258deg + var(--o-angle-zero));
 }
 
 .angle-259 {
-  --o-angle-composite: calc(259deg - 90deg);
+  --o-angle-composite: calc(259deg + var(--o-angle-zero));
 }
 
 .angle-260 {
-  --o-angle-composite: calc(260deg - 90deg);
+  --o-angle-composite: calc(260deg + var(--o-angle-zero));
 }
 
 .angle-261 {
-  --o-angle-composite: calc(261deg - 90deg);
+  --o-angle-composite: calc(261deg + var(--o-angle-zero));
 }
 
 .angle-262 {
-  --o-angle-composite: calc(262deg - 90deg);
+  --o-angle-composite: calc(262deg + var(--o-angle-zero));
 }
 
 .angle-263 {
-  --o-angle-composite: calc(263deg - 90deg);
+  --o-angle-composite: calc(263deg + var(--o-angle-zero));
 }
 
 .angle-264 {
-  --o-angle-composite: calc(264deg - 90deg);
+  --o-angle-composite: calc(264deg + var(--o-angle-zero));
 }
 
 .angle-265 {
-  --o-angle-composite: calc(265deg - 90deg);
+  --o-angle-composite: calc(265deg + var(--o-angle-zero));
 }
 
 .angle-266 {
-  --o-angle-composite: calc(266deg - 90deg);
+  --o-angle-composite: calc(266deg + var(--o-angle-zero));
 }
 
 .angle-267 {
-  --o-angle-composite: calc(267deg - 90deg);
+  --o-angle-composite: calc(267deg + var(--o-angle-zero));
 }
 
 .angle-268 {
-  --o-angle-composite: calc(268deg - 90deg);
+  --o-angle-composite: calc(268deg + var(--o-angle-zero));
 }
 
 .angle-269 {
-  --o-angle-composite: calc(269deg - 90deg);
+  --o-angle-composite: calc(269deg + var(--o-angle-zero));
 }
 
 .angle-270 {
-  --o-angle-composite: calc(270deg - 90deg);
+  --o-angle-composite: calc(270deg + var(--o-angle-zero));
 }
 
 .angle-271 {
-  --o-angle-composite: calc(271deg - 90deg);
+  --o-angle-composite: calc(271deg + var(--o-angle-zero));
 }
 
 .angle-272 {
-  --o-angle-composite: calc(272deg - 90deg);
+  --o-angle-composite: calc(272deg + var(--o-angle-zero));
 }
 
 .angle-273 {
-  --o-angle-composite: calc(273deg - 90deg);
+  --o-angle-composite: calc(273deg + var(--o-angle-zero));
 }
 
 .angle-274 {
-  --o-angle-composite: calc(274deg - 90deg);
+  --o-angle-composite: calc(274deg + var(--o-angle-zero));
 }
 
 .angle-275 {
-  --o-angle-composite: calc(275deg - 90deg);
+  --o-angle-composite: calc(275deg + var(--o-angle-zero));
 }
 
 .angle-276 {
-  --o-angle-composite: calc(276deg - 90deg);
+  --o-angle-composite: calc(276deg + var(--o-angle-zero));
 }
 
 .angle-277 {
-  --o-angle-composite: calc(277deg - 90deg);
+  --o-angle-composite: calc(277deg + var(--o-angle-zero));
 }
 
 .angle-278 {
-  --o-angle-composite: calc(278deg - 90deg);
+  --o-angle-composite: calc(278deg + var(--o-angle-zero));
 }
 
 .angle-279 {
-  --o-angle-composite: calc(279deg - 90deg);
+  --o-angle-composite: calc(279deg + var(--o-angle-zero));
 }
 
 .angle-280 {
-  --o-angle-composite: calc(280deg - 90deg);
+  --o-angle-composite: calc(280deg + var(--o-angle-zero));
 }
 
 .angle-281 {
-  --o-angle-composite: calc(281deg - 90deg);
+  --o-angle-composite: calc(281deg + var(--o-angle-zero));
 }
 
 .angle-282 {
-  --o-angle-composite: calc(282deg - 90deg);
+  --o-angle-composite: calc(282deg + var(--o-angle-zero));
 }
 
 .angle-283 {
-  --o-angle-composite: calc(283deg - 90deg);
+  --o-angle-composite: calc(283deg + var(--o-angle-zero));
 }
 
 .angle-284 {
-  --o-angle-composite: calc(284deg - 90deg);
+  --o-angle-composite: calc(284deg + var(--o-angle-zero));
 }
 
 .angle-285 {
-  --o-angle-composite: calc(285deg - 90deg);
+  --o-angle-composite: calc(285deg + var(--o-angle-zero));
 }
 
 .angle-286 {
-  --o-angle-composite: calc(286deg - 90deg);
+  --o-angle-composite: calc(286deg + var(--o-angle-zero));
 }
 
 .angle-287 {
-  --o-angle-composite: calc(287deg - 90deg);
+  --o-angle-composite: calc(287deg + var(--o-angle-zero));
 }
 
 .angle-288 {
-  --o-angle-composite: calc(288deg - 90deg);
+  --o-angle-composite: calc(288deg + var(--o-angle-zero));
 }
 
 .angle-289 {
-  --o-angle-composite: calc(289deg - 90deg);
+  --o-angle-composite: calc(289deg + var(--o-angle-zero));
 }
 
 .angle-290 {
-  --o-angle-composite: calc(290deg - 90deg);
+  --o-angle-composite: calc(290deg + var(--o-angle-zero));
 }
 
 .angle-291 {
-  --o-angle-composite: calc(291deg - 90deg);
+  --o-angle-composite: calc(291deg + var(--o-angle-zero));
 }
 
 .angle-292 {
-  --o-angle-composite: calc(292deg - 90deg);
+  --o-angle-composite: calc(292deg + var(--o-angle-zero));
 }
 
 .angle-293 {
-  --o-angle-composite: calc(293deg - 90deg);
+  --o-angle-composite: calc(293deg + var(--o-angle-zero));
 }
 
 .angle-294 {
-  --o-angle-composite: calc(294deg - 90deg);
+  --o-angle-composite: calc(294deg + var(--o-angle-zero));
 }
 
 .angle-295 {
-  --o-angle-composite: calc(295deg - 90deg);
+  --o-angle-composite: calc(295deg + var(--o-angle-zero));
 }
 
 .angle-296 {
-  --o-angle-composite: calc(296deg - 90deg);
+  --o-angle-composite: calc(296deg + var(--o-angle-zero));
 }
 
 .angle-297 {
-  --o-angle-composite: calc(297deg - 90deg);
+  --o-angle-composite: calc(297deg + var(--o-angle-zero));
 }
 
 .angle-298 {
-  --o-angle-composite: calc(298deg - 90deg);
+  --o-angle-composite: calc(298deg + var(--o-angle-zero));
 }
 
 .angle-299 {
-  --o-angle-composite: calc(299deg - 90deg);
+  --o-angle-composite: calc(299deg + var(--o-angle-zero));
 }
 
 .angle-300 {
-  --o-angle-composite: calc(300deg - 90deg);
+  --o-angle-composite: calc(300deg + var(--o-angle-zero));
 }
 
 .angle-301 {
-  --o-angle-composite: calc(301deg - 90deg);
+  --o-angle-composite: calc(301deg + var(--o-angle-zero));
 }
 
 .angle-302 {
-  --o-angle-composite: calc(302deg - 90deg);
+  --o-angle-composite: calc(302deg + var(--o-angle-zero));
 }
 
 .angle-303 {
-  --o-angle-composite: calc(303deg - 90deg);
+  --o-angle-composite: calc(303deg + var(--o-angle-zero));
 }
 
 .angle-304 {
-  --o-angle-composite: calc(304deg - 90deg);
+  --o-angle-composite: calc(304deg + var(--o-angle-zero));
 }
 
 .angle-305 {
-  --o-angle-composite: calc(305deg - 90deg);
+  --o-angle-composite: calc(305deg + var(--o-angle-zero));
 }
 
 .angle-306 {
-  --o-angle-composite: calc(306deg - 90deg);
+  --o-angle-composite: calc(306deg + var(--o-angle-zero));
 }
 
 .angle-307 {
-  --o-angle-composite: calc(307deg - 90deg);
+  --o-angle-composite: calc(307deg + var(--o-angle-zero));
 }
 
 .angle-308 {
-  --o-angle-composite: calc(308deg - 90deg);
+  --o-angle-composite: calc(308deg + var(--o-angle-zero));
 }
 
 .angle-309 {
-  --o-angle-composite: calc(309deg - 90deg);
+  --o-angle-composite: calc(309deg + var(--o-angle-zero));
 }
 
 .angle-310 {
-  --o-angle-composite: calc(310deg - 90deg);
+  --o-angle-composite: calc(310deg + var(--o-angle-zero));
 }
 
 .angle-311 {
-  --o-angle-composite: calc(311deg - 90deg);
+  --o-angle-composite: calc(311deg + var(--o-angle-zero));
 }
 
 .angle-312 {
-  --o-angle-composite: calc(312deg - 90deg);
+  --o-angle-composite: calc(312deg + var(--o-angle-zero));
 }
 
 .angle-313 {
-  --o-angle-composite: calc(313deg - 90deg);
+  --o-angle-composite: calc(313deg + var(--o-angle-zero));
 }
 
 .angle-314 {
-  --o-angle-composite: calc(314deg - 90deg);
+  --o-angle-composite: calc(314deg + var(--o-angle-zero));
 }
 
 .angle-315 {
-  --o-angle-composite: calc(315deg - 90deg);
+  --o-angle-composite: calc(315deg + var(--o-angle-zero));
 }
 
 .angle-316 {
-  --o-angle-composite: calc(316deg - 90deg);
+  --o-angle-composite: calc(316deg + var(--o-angle-zero));
 }
 
 .angle-317 {
-  --o-angle-composite: calc(317deg - 90deg);
+  --o-angle-composite: calc(317deg + var(--o-angle-zero));
 }
 
 .angle-318 {
-  --o-angle-composite: calc(318deg - 90deg);
+  --o-angle-composite: calc(318deg + var(--o-angle-zero));
 }
 
 .angle-319 {
-  --o-angle-composite: calc(319deg - 90deg);
+  --o-angle-composite: calc(319deg + var(--o-angle-zero));
 }
 
 .angle-320 {
-  --o-angle-composite: calc(320deg - 90deg);
+  --o-angle-composite: calc(320deg + var(--o-angle-zero));
 }
 
 .angle-321 {
-  --o-angle-composite: calc(321deg - 90deg);
+  --o-angle-composite: calc(321deg + var(--o-angle-zero));
 }
 
 .angle-322 {
-  --o-angle-composite: calc(322deg - 90deg);
+  --o-angle-composite: calc(322deg + var(--o-angle-zero));
 }
 
 .angle-323 {
-  --o-angle-composite: calc(323deg - 90deg);
+  --o-angle-composite: calc(323deg + var(--o-angle-zero));
 }
 
 .angle-324 {
-  --o-angle-composite: calc(324deg - 90deg);
+  --o-angle-composite: calc(324deg + var(--o-angle-zero));
 }
 
 .angle-325 {
-  --o-angle-composite: calc(325deg - 90deg);
+  --o-angle-composite: calc(325deg + var(--o-angle-zero));
 }
 
 .angle-326 {
-  --o-angle-composite: calc(326deg - 90deg);
+  --o-angle-composite: calc(326deg + var(--o-angle-zero));
 }
 
 .angle-327 {
-  --o-angle-composite: calc(327deg - 90deg);
+  --o-angle-composite: calc(327deg + var(--o-angle-zero));
 }
 
 .angle-328 {
-  --o-angle-composite: calc(328deg - 90deg);
+  --o-angle-composite: calc(328deg + var(--o-angle-zero));
 }
 
 .angle-329 {
-  --o-angle-composite: calc(329deg - 90deg);
+  --o-angle-composite: calc(329deg + var(--o-angle-zero));
 }
 
 .angle-330 {
-  --o-angle-composite: calc(330deg - 90deg);
+  --o-angle-composite: calc(330deg + var(--o-angle-zero));
 }
 
 .angle-331 {
-  --o-angle-composite: calc(331deg - 90deg);
+  --o-angle-composite: calc(331deg + var(--o-angle-zero));
 }
 
 .angle-332 {
-  --o-angle-composite: calc(332deg - 90deg);
+  --o-angle-composite: calc(332deg + var(--o-angle-zero));
 }
 
 .angle-333 {
-  --o-angle-composite: calc(333deg - 90deg);
+  --o-angle-composite: calc(333deg + var(--o-angle-zero));
 }
 
 .angle-334 {
-  --o-angle-composite: calc(334deg - 90deg);
+  --o-angle-composite: calc(334deg + var(--o-angle-zero));
 }
 
 .angle-335 {
-  --o-angle-composite: calc(335deg - 90deg);
+  --o-angle-composite: calc(335deg + var(--o-angle-zero));
 }
 
 .angle-336 {
-  --o-angle-composite: calc(336deg - 90deg);
+  --o-angle-composite: calc(336deg + var(--o-angle-zero));
 }
 
 .angle-337 {
-  --o-angle-composite: calc(337deg - 90deg);
+  --o-angle-composite: calc(337deg + var(--o-angle-zero));
 }
 
 .angle-338 {
-  --o-angle-composite: calc(338deg - 90deg);
+  --o-angle-composite: calc(338deg + var(--o-angle-zero));
 }
 
 .angle-339 {
-  --o-angle-composite: calc(339deg - 90deg);
+  --o-angle-composite: calc(339deg + var(--o-angle-zero));
 }
 
 .angle-340 {
-  --o-angle-composite: calc(340deg - 90deg);
+  --o-angle-composite: calc(340deg + var(--o-angle-zero));
 }
 
 .angle-341 {
-  --o-angle-composite: calc(341deg - 90deg);
+  --o-angle-composite: calc(341deg + var(--o-angle-zero));
 }
 
 .angle-342 {
-  --o-angle-composite: calc(342deg - 90deg);
+  --o-angle-composite: calc(342deg + var(--o-angle-zero));
 }
 
 .angle-343 {
-  --o-angle-composite: calc(343deg - 90deg);
+  --o-angle-composite: calc(343deg + var(--o-angle-zero));
 }
 
 .angle-344 {
-  --o-angle-composite: calc(344deg - 90deg);
+  --o-angle-composite: calc(344deg + var(--o-angle-zero));
 }
 
 .angle-345 {
-  --o-angle-composite: calc(345deg - 90deg);
+  --o-angle-composite: calc(345deg + var(--o-angle-zero));
 }
 
 .angle-346 {
-  --o-angle-composite: calc(346deg - 90deg);
+  --o-angle-composite: calc(346deg + var(--o-angle-zero));
 }
 
 .angle-347 {
-  --o-angle-composite: calc(347deg - 90deg);
+  --o-angle-composite: calc(347deg + var(--o-angle-zero));
 }
 
 .angle-348 {
-  --o-angle-composite: calc(348deg - 90deg);
+  --o-angle-composite: calc(348deg + var(--o-angle-zero));
 }
 
 .angle-349 {
-  --o-angle-composite: calc(349deg - 90deg);
+  --o-angle-composite: calc(349deg + var(--o-angle-zero));
 }
 
 .angle-350 {
-  --o-angle-composite: calc(350deg - 90deg);
+  --o-angle-composite: calc(350deg + var(--o-angle-zero));
 }
 
 .angle-351 {
-  --o-angle-composite: calc(351deg - 90deg);
+  --o-angle-composite: calc(351deg + var(--o-angle-zero));
 }
 
 .angle-352 {
-  --o-angle-composite: calc(352deg - 90deg);
+  --o-angle-composite: calc(352deg + var(--o-angle-zero));
 }
 
 .angle-353 {
-  --o-angle-composite: calc(353deg - 90deg);
+  --o-angle-composite: calc(353deg + var(--o-angle-zero));
 }
 
 .angle-354 {
-  --o-angle-composite: calc(354deg - 90deg);
+  --o-angle-composite: calc(354deg + var(--o-angle-zero));
 }
 
 .angle-355 {
-  --o-angle-composite: calc(355deg - 90deg);
+  --o-angle-composite: calc(355deg + var(--o-angle-zero));
 }
 
 .angle-356 {
-  --o-angle-composite: calc(356deg - 90deg);
+  --o-angle-composite: calc(356deg + var(--o-angle-zero));
 }
 
 .angle-357 {
-  --o-angle-composite: calc(357deg - 90deg);
+  --o-angle-composite: calc(357deg + var(--o-angle-zero));
 }
 
 .angle-358 {
-  --o-angle-composite: calc(358deg - 90deg);
+  --o-angle-composite: calc(358deg + var(--o-angle-zero));
 }
 
 .angle-359 {
-  --o-angle-composite: calc(359deg - 90deg);
+  --o-angle-composite: calc(359deg + var(--o-angle-zero));
 }
 
 .angle-360 {
-  --o-angle-composite: calc(360deg - 90deg);
-}
-
-/* A side is turned and then pushed down its own axis, half a turn from a satellite. */
-.side.angle-0 {
-  --o-angle-composite: calc(0deg + 180deg);
-}
-
-.side.angle-1 {
-  --o-angle-composite: calc(1deg + 180deg);
-}
-
-.side.angle-2 {
-  --o-angle-composite: calc(2deg + 180deg);
-}
-
-.side.angle-3 {
-  --o-angle-composite: calc(3deg + 180deg);
-}
-
-.side.angle-4 {
-  --o-angle-composite: calc(4deg + 180deg);
-}
-
-.side.angle-5 {
-  --o-angle-composite: calc(5deg + 180deg);
-}
-
-.side.angle-6 {
-  --o-angle-composite: calc(6deg + 180deg);
-}
-
-.side.angle-7 {
-  --o-angle-composite: calc(7deg + 180deg);
-}
-
-.side.angle-8 {
-  --o-angle-composite: calc(8deg + 180deg);
-}
-
-.side.angle-9 {
-  --o-angle-composite: calc(9deg + 180deg);
-}
-
-.side.angle-10 {
-  --o-angle-composite: calc(10deg + 180deg);
-}
-
-.side.angle-11 {
-  --o-angle-composite: calc(11deg + 180deg);
-}
-
-.side.angle-12 {
-  --o-angle-composite: calc(12deg + 180deg);
-}
-
-.side.angle-13 {
-  --o-angle-composite: calc(13deg + 180deg);
-}
-
-.side.angle-14 {
-  --o-angle-composite: calc(14deg + 180deg);
-}
-
-.side.angle-15 {
-  --o-angle-composite: calc(15deg + 180deg);
-}
-
-.side.angle-16 {
-  --o-angle-composite: calc(16deg + 180deg);
-}
-
-.side.angle-17 {
-  --o-angle-composite: calc(17deg + 180deg);
-}
-
-.side.angle-18 {
-  --o-angle-composite: calc(18deg + 180deg);
-}
-
-.side.angle-19 {
-  --o-angle-composite: calc(19deg + 180deg);
-}
-
-.side.angle-20 {
-  --o-angle-composite: calc(20deg + 180deg);
-}
-
-.side.angle-21 {
-  --o-angle-composite: calc(21deg + 180deg);
-}
-
-.side.angle-22 {
-  --o-angle-composite: calc(22deg + 180deg);
-}
-
-.side.angle-23 {
-  --o-angle-composite: calc(23deg + 180deg);
-}
-
-.side.angle-24 {
-  --o-angle-composite: calc(24deg + 180deg);
-}
-
-.side.angle-25 {
-  --o-angle-composite: calc(25deg + 180deg);
-}
-
-.side.angle-26 {
-  --o-angle-composite: calc(26deg + 180deg);
-}
-
-.side.angle-27 {
-  --o-angle-composite: calc(27deg + 180deg);
-}
-
-.side.angle-28 {
-  --o-angle-composite: calc(28deg + 180deg);
-}
-
-.side.angle-29 {
-  --o-angle-composite: calc(29deg + 180deg);
-}
-
-.side.angle-30 {
-  --o-angle-composite: calc(30deg + 180deg);
-}
-
-.side.angle-31 {
-  --o-angle-composite: calc(31deg + 180deg);
-}
-
-.side.angle-32 {
-  --o-angle-composite: calc(32deg + 180deg);
-}
-
-.side.angle-33 {
-  --o-angle-composite: calc(33deg + 180deg);
-}
-
-.side.angle-34 {
-  --o-angle-composite: calc(34deg + 180deg);
-}
-
-.side.angle-35 {
-  --o-angle-composite: calc(35deg + 180deg);
-}
-
-.side.angle-36 {
-  --o-angle-composite: calc(36deg + 180deg);
-}
-
-.side.angle-37 {
-  --o-angle-composite: calc(37deg + 180deg);
-}
-
-.side.angle-38 {
-  --o-angle-composite: calc(38deg + 180deg);
-}
-
-.side.angle-39 {
-  --o-angle-composite: calc(39deg + 180deg);
-}
-
-.side.angle-40 {
-  --o-angle-composite: calc(40deg + 180deg);
-}
-
-.side.angle-41 {
-  --o-angle-composite: calc(41deg + 180deg);
-}
-
-.side.angle-42 {
-  --o-angle-composite: calc(42deg + 180deg);
-}
-
-.side.angle-43 {
-  --o-angle-composite: calc(43deg + 180deg);
-}
-
-.side.angle-44 {
-  --o-angle-composite: calc(44deg + 180deg);
-}
-
-.side.angle-45 {
-  --o-angle-composite: calc(45deg + 180deg);
-}
-
-.side.angle-46 {
-  --o-angle-composite: calc(46deg + 180deg);
-}
-
-.side.angle-47 {
-  --o-angle-composite: calc(47deg + 180deg);
-}
-
-.side.angle-48 {
-  --o-angle-composite: calc(48deg + 180deg);
-}
-
-.side.angle-49 {
-  --o-angle-composite: calc(49deg + 180deg);
-}
-
-.side.angle-50 {
-  --o-angle-composite: calc(50deg + 180deg);
-}
-
-.side.angle-51 {
-  --o-angle-composite: calc(51deg + 180deg);
-}
-
-.side.angle-52 {
-  --o-angle-composite: calc(52deg + 180deg);
-}
-
-.side.angle-53 {
-  --o-angle-composite: calc(53deg + 180deg);
-}
-
-.side.angle-54 {
-  --o-angle-composite: calc(54deg + 180deg);
-}
-
-.side.angle-55 {
-  --o-angle-composite: calc(55deg + 180deg);
-}
-
-.side.angle-56 {
-  --o-angle-composite: calc(56deg + 180deg);
-}
-
-.side.angle-57 {
-  --o-angle-composite: calc(57deg + 180deg);
-}
-
-.side.angle-58 {
-  --o-angle-composite: calc(58deg + 180deg);
-}
-
-.side.angle-59 {
-  --o-angle-composite: calc(59deg + 180deg);
-}
-
-.side.angle-60 {
-  --o-angle-composite: calc(60deg + 180deg);
-}
-
-.side.angle-61 {
-  --o-angle-composite: calc(61deg + 180deg);
-}
-
-.side.angle-62 {
-  --o-angle-composite: calc(62deg + 180deg);
-}
-
-.side.angle-63 {
-  --o-angle-composite: calc(63deg + 180deg);
-}
-
-.side.angle-64 {
-  --o-angle-composite: calc(64deg + 180deg);
-}
-
-.side.angle-65 {
-  --o-angle-composite: calc(65deg + 180deg);
-}
-
-.side.angle-66 {
-  --o-angle-composite: calc(66deg + 180deg);
-}
-
-.side.angle-67 {
-  --o-angle-composite: calc(67deg + 180deg);
-}
-
-.side.angle-68 {
-  --o-angle-composite: calc(68deg + 180deg);
-}
-
-.side.angle-69 {
-  --o-angle-composite: calc(69deg + 180deg);
-}
-
-.side.angle-70 {
-  --o-angle-composite: calc(70deg + 180deg);
-}
-
-.side.angle-71 {
-  --o-angle-composite: calc(71deg + 180deg);
-}
-
-.side.angle-72 {
-  --o-angle-composite: calc(72deg + 180deg);
-}
-
-.side.angle-73 {
-  --o-angle-composite: calc(73deg + 180deg);
-}
-
-.side.angle-74 {
-  --o-angle-composite: calc(74deg + 180deg);
-}
-
-.side.angle-75 {
-  --o-angle-composite: calc(75deg + 180deg);
-}
-
-.side.angle-76 {
-  --o-angle-composite: calc(76deg + 180deg);
-}
-
-.side.angle-77 {
-  --o-angle-composite: calc(77deg + 180deg);
-}
-
-.side.angle-78 {
-  --o-angle-composite: calc(78deg + 180deg);
-}
-
-.side.angle-79 {
-  --o-angle-composite: calc(79deg + 180deg);
-}
-
-.side.angle-80 {
-  --o-angle-composite: calc(80deg + 180deg);
-}
-
-.side.angle-81 {
-  --o-angle-composite: calc(81deg + 180deg);
-}
-
-.side.angle-82 {
-  --o-angle-composite: calc(82deg + 180deg);
-}
-
-.side.angle-83 {
-  --o-angle-composite: calc(83deg + 180deg);
-}
-
-.side.angle-84 {
-  --o-angle-composite: calc(84deg + 180deg);
-}
-
-.side.angle-85 {
-  --o-angle-composite: calc(85deg + 180deg);
-}
-
-.side.angle-86 {
-  --o-angle-composite: calc(86deg + 180deg);
-}
-
-.side.angle-87 {
-  --o-angle-composite: calc(87deg + 180deg);
-}
-
-.side.angle-88 {
-  --o-angle-composite: calc(88deg + 180deg);
-}
-
-.side.angle-89 {
-  --o-angle-composite: calc(89deg + 180deg);
-}
-
-.side.angle-90 {
-  --o-angle-composite: calc(90deg + 180deg);
-}
-
-.side.angle-91 {
-  --o-angle-composite: calc(91deg + 180deg);
-}
-
-.side.angle-92 {
-  --o-angle-composite: calc(92deg + 180deg);
-}
-
-.side.angle-93 {
-  --o-angle-composite: calc(93deg + 180deg);
-}
-
-.side.angle-94 {
-  --o-angle-composite: calc(94deg + 180deg);
-}
-
-.side.angle-95 {
-  --o-angle-composite: calc(95deg + 180deg);
-}
-
-.side.angle-96 {
-  --o-angle-composite: calc(96deg + 180deg);
-}
-
-.side.angle-97 {
-  --o-angle-composite: calc(97deg + 180deg);
-}
-
-.side.angle-98 {
-  --o-angle-composite: calc(98deg + 180deg);
-}
-
-.side.angle-99 {
-  --o-angle-composite: calc(99deg + 180deg);
-}
-
-.side.angle-100 {
-  --o-angle-composite: calc(100deg + 180deg);
-}
-
-.side.angle-101 {
-  --o-angle-composite: calc(101deg + 180deg);
-}
-
-.side.angle-102 {
-  --o-angle-composite: calc(102deg + 180deg);
-}
-
-.side.angle-103 {
-  --o-angle-composite: calc(103deg + 180deg);
-}
-
-.side.angle-104 {
-  --o-angle-composite: calc(104deg + 180deg);
-}
-
-.side.angle-105 {
-  --o-angle-composite: calc(105deg + 180deg);
-}
-
-.side.angle-106 {
-  --o-angle-composite: calc(106deg + 180deg);
-}
-
-.side.angle-107 {
-  --o-angle-composite: calc(107deg + 180deg);
-}
-
-.side.angle-108 {
-  --o-angle-composite: calc(108deg + 180deg);
-}
-
-.side.angle-109 {
-  --o-angle-composite: calc(109deg + 180deg);
-}
-
-.side.angle-110 {
-  --o-angle-composite: calc(110deg + 180deg);
-}
-
-.side.angle-111 {
-  --o-angle-composite: calc(111deg + 180deg);
-}
-
-.side.angle-112 {
-  --o-angle-composite: calc(112deg + 180deg);
-}
-
-.side.angle-113 {
-  --o-angle-composite: calc(113deg + 180deg);
-}
-
-.side.angle-114 {
-  --o-angle-composite: calc(114deg + 180deg);
-}
-
-.side.angle-115 {
-  --o-angle-composite: calc(115deg + 180deg);
-}
-
-.side.angle-116 {
-  --o-angle-composite: calc(116deg + 180deg);
-}
-
-.side.angle-117 {
-  --o-angle-composite: calc(117deg + 180deg);
-}
-
-.side.angle-118 {
-  --o-angle-composite: calc(118deg + 180deg);
-}
-
-.side.angle-119 {
-  --o-angle-composite: calc(119deg + 180deg);
-}
-
-.side.angle-120 {
-  --o-angle-composite: calc(120deg + 180deg);
-}
-
-.side.angle-121 {
-  --o-angle-composite: calc(121deg + 180deg);
-}
-
-.side.angle-122 {
-  --o-angle-composite: calc(122deg + 180deg);
-}
-
-.side.angle-123 {
-  --o-angle-composite: calc(123deg + 180deg);
-}
-
-.side.angle-124 {
-  --o-angle-composite: calc(124deg + 180deg);
-}
-
-.side.angle-125 {
-  --o-angle-composite: calc(125deg + 180deg);
-}
-
-.side.angle-126 {
-  --o-angle-composite: calc(126deg + 180deg);
-}
-
-.side.angle-127 {
-  --o-angle-composite: calc(127deg + 180deg);
-}
-
-.side.angle-128 {
-  --o-angle-composite: calc(128deg + 180deg);
-}
-
-.side.angle-129 {
-  --o-angle-composite: calc(129deg + 180deg);
-}
-
-.side.angle-130 {
-  --o-angle-composite: calc(130deg + 180deg);
-}
-
-.side.angle-131 {
-  --o-angle-composite: calc(131deg + 180deg);
-}
-
-.side.angle-132 {
-  --o-angle-composite: calc(132deg + 180deg);
-}
-
-.side.angle-133 {
-  --o-angle-composite: calc(133deg + 180deg);
-}
-
-.side.angle-134 {
-  --o-angle-composite: calc(134deg + 180deg);
-}
-
-.side.angle-135 {
-  --o-angle-composite: calc(135deg + 180deg);
-}
-
-.side.angle-136 {
-  --o-angle-composite: calc(136deg + 180deg);
-}
-
-.side.angle-137 {
-  --o-angle-composite: calc(137deg + 180deg);
-}
-
-.side.angle-138 {
-  --o-angle-composite: calc(138deg + 180deg);
-}
-
-.side.angle-139 {
-  --o-angle-composite: calc(139deg + 180deg);
-}
-
-.side.angle-140 {
-  --o-angle-composite: calc(140deg + 180deg);
-}
-
-.side.angle-141 {
-  --o-angle-composite: calc(141deg + 180deg);
-}
-
-.side.angle-142 {
-  --o-angle-composite: calc(142deg + 180deg);
-}
-
-.side.angle-143 {
-  --o-angle-composite: calc(143deg + 180deg);
-}
-
-.side.angle-144 {
-  --o-angle-composite: calc(144deg + 180deg);
-}
-
-.side.angle-145 {
-  --o-angle-composite: calc(145deg + 180deg);
-}
-
-.side.angle-146 {
-  --o-angle-composite: calc(146deg + 180deg);
-}
-
-.side.angle-147 {
-  --o-angle-composite: calc(147deg + 180deg);
-}
-
-.side.angle-148 {
-  --o-angle-composite: calc(148deg + 180deg);
-}
-
-.side.angle-149 {
-  --o-angle-composite: calc(149deg + 180deg);
-}
-
-.side.angle-150 {
-  --o-angle-composite: calc(150deg + 180deg);
-}
-
-.side.angle-151 {
-  --o-angle-composite: calc(151deg + 180deg);
-}
-
-.side.angle-152 {
-  --o-angle-composite: calc(152deg + 180deg);
-}
-
-.side.angle-153 {
-  --o-angle-composite: calc(153deg + 180deg);
-}
-
-.side.angle-154 {
-  --o-angle-composite: calc(154deg + 180deg);
-}
-
-.side.angle-155 {
-  --o-angle-composite: calc(155deg + 180deg);
-}
-
-.side.angle-156 {
-  --o-angle-composite: calc(156deg + 180deg);
-}
-
-.side.angle-157 {
-  --o-angle-composite: calc(157deg + 180deg);
-}
-
-.side.angle-158 {
-  --o-angle-composite: calc(158deg + 180deg);
-}
-
-.side.angle-159 {
-  --o-angle-composite: calc(159deg + 180deg);
-}
-
-.side.angle-160 {
-  --o-angle-composite: calc(160deg + 180deg);
-}
-
-.side.angle-161 {
-  --o-angle-composite: calc(161deg + 180deg);
-}
-
-.side.angle-162 {
-  --o-angle-composite: calc(162deg + 180deg);
-}
-
-.side.angle-163 {
-  --o-angle-composite: calc(163deg + 180deg);
-}
-
-.side.angle-164 {
-  --o-angle-composite: calc(164deg + 180deg);
-}
-
-.side.angle-165 {
-  --o-angle-composite: calc(165deg + 180deg);
-}
-
-.side.angle-166 {
-  --o-angle-composite: calc(166deg + 180deg);
-}
-
-.side.angle-167 {
-  --o-angle-composite: calc(167deg + 180deg);
-}
-
-.side.angle-168 {
-  --o-angle-composite: calc(168deg + 180deg);
-}
-
-.side.angle-169 {
-  --o-angle-composite: calc(169deg + 180deg);
-}
-
-.side.angle-170 {
-  --o-angle-composite: calc(170deg + 180deg);
-}
-
-.side.angle-171 {
-  --o-angle-composite: calc(171deg + 180deg);
-}
-
-.side.angle-172 {
-  --o-angle-composite: calc(172deg + 180deg);
-}
-
-.side.angle-173 {
-  --o-angle-composite: calc(173deg + 180deg);
-}
-
-.side.angle-174 {
-  --o-angle-composite: calc(174deg + 180deg);
-}
-
-.side.angle-175 {
-  --o-angle-composite: calc(175deg + 180deg);
-}
-
-.side.angle-176 {
-  --o-angle-composite: calc(176deg + 180deg);
-}
-
-.side.angle-177 {
-  --o-angle-composite: calc(177deg + 180deg);
-}
-
-.side.angle-178 {
-  --o-angle-composite: calc(178deg + 180deg);
-}
-
-.side.angle-179 {
-  --o-angle-composite: calc(179deg + 180deg);
-}
-
-.side.angle-180 {
-  --o-angle-composite: calc(180deg + 180deg);
-}
-
-.side.angle-181 {
-  --o-angle-composite: calc(181deg + 180deg);
-}
-
-.side.angle-182 {
-  --o-angle-composite: calc(182deg + 180deg);
-}
-
-.side.angle-183 {
-  --o-angle-composite: calc(183deg + 180deg);
-}
-
-.side.angle-184 {
-  --o-angle-composite: calc(184deg + 180deg);
-}
-
-.side.angle-185 {
-  --o-angle-composite: calc(185deg + 180deg);
-}
-
-.side.angle-186 {
-  --o-angle-composite: calc(186deg + 180deg);
-}
-
-.side.angle-187 {
-  --o-angle-composite: calc(187deg + 180deg);
-}
-
-.side.angle-188 {
-  --o-angle-composite: calc(188deg + 180deg);
-}
-
-.side.angle-189 {
-  --o-angle-composite: calc(189deg + 180deg);
-}
-
-.side.angle-190 {
-  --o-angle-composite: calc(190deg + 180deg);
-}
-
-.side.angle-191 {
-  --o-angle-composite: calc(191deg + 180deg);
-}
-
-.side.angle-192 {
-  --o-angle-composite: calc(192deg + 180deg);
-}
-
-.side.angle-193 {
-  --o-angle-composite: calc(193deg + 180deg);
-}
-
-.side.angle-194 {
-  --o-angle-composite: calc(194deg + 180deg);
-}
-
-.side.angle-195 {
-  --o-angle-composite: calc(195deg + 180deg);
-}
-
-.side.angle-196 {
-  --o-angle-composite: calc(196deg + 180deg);
-}
-
-.side.angle-197 {
-  --o-angle-composite: calc(197deg + 180deg);
-}
-
-.side.angle-198 {
-  --o-angle-composite: calc(198deg + 180deg);
-}
-
-.side.angle-199 {
-  --o-angle-composite: calc(199deg + 180deg);
-}
-
-.side.angle-200 {
-  --o-angle-composite: calc(200deg + 180deg);
-}
-
-.side.angle-201 {
-  --o-angle-composite: calc(201deg + 180deg);
-}
-
-.side.angle-202 {
-  --o-angle-composite: calc(202deg + 180deg);
-}
-
-.side.angle-203 {
-  --o-angle-composite: calc(203deg + 180deg);
-}
-
-.side.angle-204 {
-  --o-angle-composite: calc(204deg + 180deg);
-}
-
-.side.angle-205 {
-  --o-angle-composite: calc(205deg + 180deg);
-}
-
-.side.angle-206 {
-  --o-angle-composite: calc(206deg + 180deg);
-}
-
-.side.angle-207 {
-  --o-angle-composite: calc(207deg + 180deg);
-}
-
-.side.angle-208 {
-  --o-angle-composite: calc(208deg + 180deg);
-}
-
-.side.angle-209 {
-  --o-angle-composite: calc(209deg + 180deg);
-}
-
-.side.angle-210 {
-  --o-angle-composite: calc(210deg + 180deg);
-}
-
-.side.angle-211 {
-  --o-angle-composite: calc(211deg + 180deg);
-}
-
-.side.angle-212 {
-  --o-angle-composite: calc(212deg + 180deg);
-}
-
-.side.angle-213 {
-  --o-angle-composite: calc(213deg + 180deg);
-}
-
-.side.angle-214 {
-  --o-angle-composite: calc(214deg + 180deg);
-}
-
-.side.angle-215 {
-  --o-angle-composite: calc(215deg + 180deg);
-}
-
-.side.angle-216 {
-  --o-angle-composite: calc(216deg + 180deg);
-}
-
-.side.angle-217 {
-  --o-angle-composite: calc(217deg + 180deg);
-}
-
-.side.angle-218 {
-  --o-angle-composite: calc(218deg + 180deg);
-}
-
-.side.angle-219 {
-  --o-angle-composite: calc(219deg + 180deg);
-}
-
-.side.angle-220 {
-  --o-angle-composite: calc(220deg + 180deg);
-}
-
-.side.angle-221 {
-  --o-angle-composite: calc(221deg + 180deg);
-}
-
-.side.angle-222 {
-  --o-angle-composite: calc(222deg + 180deg);
-}
-
-.side.angle-223 {
-  --o-angle-composite: calc(223deg + 180deg);
-}
-
-.side.angle-224 {
-  --o-angle-composite: calc(224deg + 180deg);
-}
-
-.side.angle-225 {
-  --o-angle-composite: calc(225deg + 180deg);
-}
-
-.side.angle-226 {
-  --o-angle-composite: calc(226deg + 180deg);
-}
-
-.side.angle-227 {
-  --o-angle-composite: calc(227deg + 180deg);
-}
-
-.side.angle-228 {
-  --o-angle-composite: calc(228deg + 180deg);
-}
-
-.side.angle-229 {
-  --o-angle-composite: calc(229deg + 180deg);
-}
-
-.side.angle-230 {
-  --o-angle-composite: calc(230deg + 180deg);
-}
-
-.side.angle-231 {
-  --o-angle-composite: calc(231deg + 180deg);
-}
-
-.side.angle-232 {
-  --o-angle-composite: calc(232deg + 180deg);
-}
-
-.side.angle-233 {
-  --o-angle-composite: calc(233deg + 180deg);
-}
-
-.side.angle-234 {
-  --o-angle-composite: calc(234deg + 180deg);
-}
-
-.side.angle-235 {
-  --o-angle-composite: calc(235deg + 180deg);
-}
-
-.side.angle-236 {
-  --o-angle-composite: calc(236deg + 180deg);
-}
-
-.side.angle-237 {
-  --o-angle-composite: calc(237deg + 180deg);
-}
-
-.side.angle-238 {
-  --o-angle-composite: calc(238deg + 180deg);
-}
-
-.side.angle-239 {
-  --o-angle-composite: calc(239deg + 180deg);
-}
-
-.side.angle-240 {
-  --o-angle-composite: calc(240deg + 180deg);
-}
-
-.side.angle-241 {
-  --o-angle-composite: calc(241deg + 180deg);
-}
-
-.side.angle-242 {
-  --o-angle-composite: calc(242deg + 180deg);
-}
-
-.side.angle-243 {
-  --o-angle-composite: calc(243deg + 180deg);
-}
-
-.side.angle-244 {
-  --o-angle-composite: calc(244deg + 180deg);
-}
-
-.side.angle-245 {
-  --o-angle-composite: calc(245deg + 180deg);
-}
-
-.side.angle-246 {
-  --o-angle-composite: calc(246deg + 180deg);
-}
-
-.side.angle-247 {
-  --o-angle-composite: calc(247deg + 180deg);
-}
-
-.side.angle-248 {
-  --o-angle-composite: calc(248deg + 180deg);
-}
-
-.side.angle-249 {
-  --o-angle-composite: calc(249deg + 180deg);
-}
-
-.side.angle-250 {
-  --o-angle-composite: calc(250deg + 180deg);
-}
-
-.side.angle-251 {
-  --o-angle-composite: calc(251deg + 180deg);
-}
-
-.side.angle-252 {
-  --o-angle-composite: calc(252deg + 180deg);
-}
-
-.side.angle-253 {
-  --o-angle-composite: calc(253deg + 180deg);
-}
-
-.side.angle-254 {
-  --o-angle-composite: calc(254deg + 180deg);
-}
-
-.side.angle-255 {
-  --o-angle-composite: calc(255deg + 180deg);
-}
-
-.side.angle-256 {
-  --o-angle-composite: calc(256deg + 180deg);
-}
-
-.side.angle-257 {
-  --o-angle-composite: calc(257deg + 180deg);
-}
-
-.side.angle-258 {
-  --o-angle-composite: calc(258deg + 180deg);
-}
-
-.side.angle-259 {
-  --o-angle-composite: calc(259deg + 180deg);
-}
-
-.side.angle-260 {
-  --o-angle-composite: calc(260deg + 180deg);
-}
-
-.side.angle-261 {
-  --o-angle-composite: calc(261deg + 180deg);
-}
-
-.side.angle-262 {
-  --o-angle-composite: calc(262deg + 180deg);
-}
-
-.side.angle-263 {
-  --o-angle-composite: calc(263deg + 180deg);
-}
-
-.side.angle-264 {
-  --o-angle-composite: calc(264deg + 180deg);
-}
-
-.side.angle-265 {
-  --o-angle-composite: calc(265deg + 180deg);
-}
-
-.side.angle-266 {
-  --o-angle-composite: calc(266deg + 180deg);
-}
-
-.side.angle-267 {
-  --o-angle-composite: calc(267deg + 180deg);
-}
-
-.side.angle-268 {
-  --o-angle-composite: calc(268deg + 180deg);
-}
-
-.side.angle-269 {
-  --o-angle-composite: calc(269deg + 180deg);
-}
-
-.side.angle-270 {
-  --o-angle-composite: calc(270deg + 180deg);
-}
-
-.side.angle-271 {
-  --o-angle-composite: calc(271deg + 180deg);
-}
-
-.side.angle-272 {
-  --o-angle-composite: calc(272deg + 180deg);
-}
-
-.side.angle-273 {
-  --o-angle-composite: calc(273deg + 180deg);
-}
-
-.side.angle-274 {
-  --o-angle-composite: calc(274deg + 180deg);
-}
-
-.side.angle-275 {
-  --o-angle-composite: calc(275deg + 180deg);
-}
-
-.side.angle-276 {
-  --o-angle-composite: calc(276deg + 180deg);
-}
-
-.side.angle-277 {
-  --o-angle-composite: calc(277deg + 180deg);
-}
-
-.side.angle-278 {
-  --o-angle-composite: calc(278deg + 180deg);
-}
-
-.side.angle-279 {
-  --o-angle-composite: calc(279deg + 180deg);
-}
-
-.side.angle-280 {
-  --o-angle-composite: calc(280deg + 180deg);
-}
-
-.side.angle-281 {
-  --o-angle-composite: calc(281deg + 180deg);
-}
-
-.side.angle-282 {
-  --o-angle-composite: calc(282deg + 180deg);
-}
-
-.side.angle-283 {
-  --o-angle-composite: calc(283deg + 180deg);
-}
-
-.side.angle-284 {
-  --o-angle-composite: calc(284deg + 180deg);
-}
-
-.side.angle-285 {
-  --o-angle-composite: calc(285deg + 180deg);
-}
-
-.side.angle-286 {
-  --o-angle-composite: calc(286deg + 180deg);
-}
-
-.side.angle-287 {
-  --o-angle-composite: calc(287deg + 180deg);
-}
-
-.side.angle-288 {
-  --o-angle-composite: calc(288deg + 180deg);
-}
-
-.side.angle-289 {
-  --o-angle-composite: calc(289deg + 180deg);
-}
-
-.side.angle-290 {
-  --o-angle-composite: calc(290deg + 180deg);
-}
-
-.side.angle-291 {
-  --o-angle-composite: calc(291deg + 180deg);
-}
-
-.side.angle-292 {
-  --o-angle-composite: calc(292deg + 180deg);
-}
-
-.side.angle-293 {
-  --o-angle-composite: calc(293deg + 180deg);
-}
-
-.side.angle-294 {
-  --o-angle-composite: calc(294deg + 180deg);
-}
-
-.side.angle-295 {
-  --o-angle-composite: calc(295deg + 180deg);
-}
-
-.side.angle-296 {
-  --o-angle-composite: calc(296deg + 180deg);
-}
-
-.side.angle-297 {
-  --o-angle-composite: calc(297deg + 180deg);
-}
-
-.side.angle-298 {
-  --o-angle-composite: calc(298deg + 180deg);
-}
-
-.side.angle-299 {
-  --o-angle-composite: calc(299deg + 180deg);
-}
-
-.side.angle-300 {
-  --o-angle-composite: calc(300deg + 180deg);
-}
-
-.side.angle-301 {
-  --o-angle-composite: calc(301deg + 180deg);
-}
-
-.side.angle-302 {
-  --o-angle-composite: calc(302deg + 180deg);
-}
-
-.side.angle-303 {
-  --o-angle-composite: calc(303deg + 180deg);
-}
-
-.side.angle-304 {
-  --o-angle-composite: calc(304deg + 180deg);
-}
-
-.side.angle-305 {
-  --o-angle-composite: calc(305deg + 180deg);
-}
-
-.side.angle-306 {
-  --o-angle-composite: calc(306deg + 180deg);
-}
-
-.side.angle-307 {
-  --o-angle-composite: calc(307deg + 180deg);
-}
-
-.side.angle-308 {
-  --o-angle-composite: calc(308deg + 180deg);
-}
-
-.side.angle-309 {
-  --o-angle-composite: calc(309deg + 180deg);
-}
-
-.side.angle-310 {
-  --o-angle-composite: calc(310deg + 180deg);
-}
-
-.side.angle-311 {
-  --o-angle-composite: calc(311deg + 180deg);
-}
-
-.side.angle-312 {
-  --o-angle-composite: calc(312deg + 180deg);
-}
-
-.side.angle-313 {
-  --o-angle-composite: calc(313deg + 180deg);
-}
-
-.side.angle-314 {
-  --o-angle-composite: calc(314deg + 180deg);
-}
-
-.side.angle-315 {
-  --o-angle-composite: calc(315deg + 180deg);
-}
-
-.side.angle-316 {
-  --o-angle-composite: calc(316deg + 180deg);
-}
-
-.side.angle-317 {
-  --o-angle-composite: calc(317deg + 180deg);
-}
-
-.side.angle-318 {
-  --o-angle-composite: calc(318deg + 180deg);
-}
-
-.side.angle-319 {
-  --o-angle-composite: calc(319deg + 180deg);
-}
-
-.side.angle-320 {
-  --o-angle-composite: calc(320deg + 180deg);
-}
-
-.side.angle-321 {
-  --o-angle-composite: calc(321deg + 180deg);
-}
-
-.side.angle-322 {
-  --o-angle-composite: calc(322deg + 180deg);
-}
-
-.side.angle-323 {
-  --o-angle-composite: calc(323deg + 180deg);
-}
-
-.side.angle-324 {
-  --o-angle-composite: calc(324deg + 180deg);
-}
-
-.side.angle-325 {
-  --o-angle-composite: calc(325deg + 180deg);
-}
-
-.side.angle-326 {
-  --o-angle-composite: calc(326deg + 180deg);
-}
-
-.side.angle-327 {
-  --o-angle-composite: calc(327deg + 180deg);
-}
-
-.side.angle-328 {
-  --o-angle-composite: calc(328deg + 180deg);
-}
-
-.side.angle-329 {
-  --o-angle-composite: calc(329deg + 180deg);
-}
-
-.side.angle-330 {
-  --o-angle-composite: calc(330deg + 180deg);
-}
-
-.side.angle-331 {
-  --o-angle-composite: calc(331deg + 180deg);
-}
-
-.side.angle-332 {
-  --o-angle-composite: calc(332deg + 180deg);
-}
-
-.side.angle-333 {
-  --o-angle-composite: calc(333deg + 180deg);
-}
-
-.side.angle-334 {
-  --o-angle-composite: calc(334deg + 180deg);
-}
-
-.side.angle-335 {
-  --o-angle-composite: calc(335deg + 180deg);
-}
-
-.side.angle-336 {
-  --o-angle-composite: calc(336deg + 180deg);
-}
-
-.side.angle-337 {
-  --o-angle-composite: calc(337deg + 180deg);
-}
-
-.side.angle-338 {
-  --o-angle-composite: calc(338deg + 180deg);
-}
-
-.side.angle-339 {
-  --o-angle-composite: calc(339deg + 180deg);
-}
-
-.side.angle-340 {
-  --o-angle-composite: calc(340deg + 180deg);
-}
-
-.side.angle-341 {
-  --o-angle-composite: calc(341deg + 180deg);
-}
-
-.side.angle-342 {
-  --o-angle-composite: calc(342deg + 180deg);
-}
-
-.side.angle-343 {
-  --o-angle-composite: calc(343deg + 180deg);
-}
-
-.side.angle-344 {
-  --o-angle-composite: calc(344deg + 180deg);
-}
-
-.side.angle-345 {
-  --o-angle-composite: calc(345deg + 180deg);
-}
-
-.side.angle-346 {
-  --o-angle-composite: calc(346deg + 180deg);
-}
-
-.side.angle-347 {
-  --o-angle-composite: calc(347deg + 180deg);
-}
-
-.side.angle-348 {
-  --o-angle-composite: calc(348deg + 180deg);
-}
-
-.side.angle-349 {
-  --o-angle-composite: calc(349deg + 180deg);
-}
-
-.side.angle-350 {
-  --o-angle-composite: calc(350deg + 180deg);
-}
-
-.side.angle-351 {
-  --o-angle-composite: calc(351deg + 180deg);
-}
-
-.side.angle-352 {
-  --o-angle-composite: calc(352deg + 180deg);
-}
-
-.side.angle-353 {
-  --o-angle-composite: calc(353deg + 180deg);
-}
-
-.side.angle-354 {
-  --o-angle-composite: calc(354deg + 180deg);
-}
-
-.side.angle-355 {
-  --o-angle-composite: calc(355deg + 180deg);
-}
-
-.side.angle-356 {
-  --o-angle-composite: calc(356deg + 180deg);
-}
-
-.side.angle-357 {
-  --o-angle-composite: calc(357deg + 180deg);
-}
-
-.side.angle-358 {
-  --o-angle-composite: calc(358deg + 180deg);
-}
-
-.side.angle-359 {
-  --o-angle-composite: calc(359deg + 180deg);
-}
-
-.side.angle-360 {
-  --o-angle-composite: calc(360deg + 180deg);
-}
-
-o-arc.angle-0, o-progress.angle-0 {
-  --o-angle-composite: calc(0deg);
-}
-
-o-arc.angle-1, o-progress.angle-1 {
-  --o-angle-composite: calc(1deg);
-}
-
-o-arc.angle-2, o-progress.angle-2 {
-  --o-angle-composite: calc(2deg);
-}
-
-o-arc.angle-3, o-progress.angle-3 {
-  --o-angle-composite: calc(3deg);
-}
-
-o-arc.angle-4, o-progress.angle-4 {
-  --o-angle-composite: calc(4deg);
-}
-
-o-arc.angle-5, o-progress.angle-5 {
-  --o-angle-composite: calc(5deg);
-}
-
-o-arc.angle-6, o-progress.angle-6 {
-  --o-angle-composite: calc(6deg);
-}
-
-o-arc.angle-7, o-progress.angle-7 {
-  --o-angle-composite: calc(7deg);
-}
-
-o-arc.angle-8, o-progress.angle-8 {
-  --o-angle-composite: calc(8deg);
-}
-
-o-arc.angle-9, o-progress.angle-9 {
-  --o-angle-composite: calc(9deg);
-}
-
-o-arc.angle-10, o-progress.angle-10 {
-  --o-angle-composite: calc(10deg);
-}
-
-o-arc.angle-11, o-progress.angle-11 {
-  --o-angle-composite: calc(11deg);
-}
-
-o-arc.angle-12, o-progress.angle-12 {
-  --o-angle-composite: calc(12deg);
-}
-
-o-arc.angle-13, o-progress.angle-13 {
-  --o-angle-composite: calc(13deg);
-}
-
-o-arc.angle-14, o-progress.angle-14 {
-  --o-angle-composite: calc(14deg);
-}
-
-o-arc.angle-15, o-progress.angle-15 {
-  --o-angle-composite: calc(15deg);
-}
-
-o-arc.angle-16, o-progress.angle-16 {
-  --o-angle-composite: calc(16deg);
-}
-
-o-arc.angle-17, o-progress.angle-17 {
-  --o-angle-composite: calc(17deg);
-}
-
-o-arc.angle-18, o-progress.angle-18 {
-  --o-angle-composite: calc(18deg);
-}
-
-o-arc.angle-19, o-progress.angle-19 {
-  --o-angle-composite: calc(19deg);
-}
-
-o-arc.angle-20, o-progress.angle-20 {
-  --o-angle-composite: calc(20deg);
-}
-
-o-arc.angle-21, o-progress.angle-21 {
-  --o-angle-composite: calc(21deg);
-}
-
-o-arc.angle-22, o-progress.angle-22 {
-  --o-angle-composite: calc(22deg);
-}
-
-o-arc.angle-23, o-progress.angle-23 {
-  --o-angle-composite: calc(23deg);
-}
-
-o-arc.angle-24, o-progress.angle-24 {
-  --o-angle-composite: calc(24deg);
-}
-
-o-arc.angle-25, o-progress.angle-25 {
-  --o-angle-composite: calc(25deg);
-}
-
-o-arc.angle-26, o-progress.angle-26 {
-  --o-angle-composite: calc(26deg);
-}
-
-o-arc.angle-27, o-progress.angle-27 {
-  --o-angle-composite: calc(27deg);
-}
-
-o-arc.angle-28, o-progress.angle-28 {
-  --o-angle-composite: calc(28deg);
-}
-
-o-arc.angle-29, o-progress.angle-29 {
-  --o-angle-composite: calc(29deg);
-}
-
-o-arc.angle-30, o-progress.angle-30 {
-  --o-angle-composite: calc(30deg);
-}
-
-o-arc.angle-31, o-progress.angle-31 {
-  --o-angle-composite: calc(31deg);
-}
-
-o-arc.angle-32, o-progress.angle-32 {
-  --o-angle-composite: calc(32deg);
-}
-
-o-arc.angle-33, o-progress.angle-33 {
-  --o-angle-composite: calc(33deg);
-}
-
-o-arc.angle-34, o-progress.angle-34 {
-  --o-angle-composite: calc(34deg);
-}
-
-o-arc.angle-35, o-progress.angle-35 {
-  --o-angle-composite: calc(35deg);
-}
-
-o-arc.angle-36, o-progress.angle-36 {
-  --o-angle-composite: calc(36deg);
-}
-
-o-arc.angle-37, o-progress.angle-37 {
-  --o-angle-composite: calc(37deg);
-}
-
-o-arc.angle-38, o-progress.angle-38 {
-  --o-angle-composite: calc(38deg);
-}
-
-o-arc.angle-39, o-progress.angle-39 {
-  --o-angle-composite: calc(39deg);
-}
-
-o-arc.angle-40, o-progress.angle-40 {
-  --o-angle-composite: calc(40deg);
-}
-
-o-arc.angle-41, o-progress.angle-41 {
-  --o-angle-composite: calc(41deg);
-}
-
-o-arc.angle-42, o-progress.angle-42 {
-  --o-angle-composite: calc(42deg);
-}
-
-o-arc.angle-43, o-progress.angle-43 {
-  --o-angle-composite: calc(43deg);
-}
-
-o-arc.angle-44, o-progress.angle-44 {
-  --o-angle-composite: calc(44deg);
-}
-
-o-arc.angle-45, o-progress.angle-45 {
-  --o-angle-composite: calc(45deg);
-}
-
-o-arc.angle-46, o-progress.angle-46 {
-  --o-angle-composite: calc(46deg);
-}
-
-o-arc.angle-47, o-progress.angle-47 {
-  --o-angle-composite: calc(47deg);
-}
-
-o-arc.angle-48, o-progress.angle-48 {
-  --o-angle-composite: calc(48deg);
-}
-
-o-arc.angle-49, o-progress.angle-49 {
-  --o-angle-composite: calc(49deg);
-}
-
-o-arc.angle-50, o-progress.angle-50 {
-  --o-angle-composite: calc(50deg);
-}
-
-o-arc.angle-51, o-progress.angle-51 {
-  --o-angle-composite: calc(51deg);
-}
-
-o-arc.angle-52, o-progress.angle-52 {
-  --o-angle-composite: calc(52deg);
-}
-
-o-arc.angle-53, o-progress.angle-53 {
-  --o-angle-composite: calc(53deg);
-}
-
-o-arc.angle-54, o-progress.angle-54 {
-  --o-angle-composite: calc(54deg);
-}
-
-o-arc.angle-55, o-progress.angle-55 {
-  --o-angle-composite: calc(55deg);
-}
-
-o-arc.angle-56, o-progress.angle-56 {
-  --o-angle-composite: calc(56deg);
-}
-
-o-arc.angle-57, o-progress.angle-57 {
-  --o-angle-composite: calc(57deg);
-}
-
-o-arc.angle-58, o-progress.angle-58 {
-  --o-angle-composite: calc(58deg);
-}
-
-o-arc.angle-59, o-progress.angle-59 {
-  --o-angle-composite: calc(59deg);
-}
-
-o-arc.angle-60, o-progress.angle-60 {
-  --o-angle-composite: calc(60deg);
-}
-
-o-arc.angle-61, o-progress.angle-61 {
-  --o-angle-composite: calc(61deg);
-}
-
-o-arc.angle-62, o-progress.angle-62 {
-  --o-angle-composite: calc(62deg);
-}
-
-o-arc.angle-63, o-progress.angle-63 {
-  --o-angle-composite: calc(63deg);
-}
-
-o-arc.angle-64, o-progress.angle-64 {
-  --o-angle-composite: calc(64deg);
-}
-
-o-arc.angle-65, o-progress.angle-65 {
-  --o-angle-composite: calc(65deg);
-}
-
-o-arc.angle-66, o-progress.angle-66 {
-  --o-angle-composite: calc(66deg);
-}
-
-o-arc.angle-67, o-progress.angle-67 {
-  --o-angle-composite: calc(67deg);
-}
-
-o-arc.angle-68, o-progress.angle-68 {
-  --o-angle-composite: calc(68deg);
-}
-
-o-arc.angle-69, o-progress.angle-69 {
-  --o-angle-composite: calc(69deg);
-}
-
-o-arc.angle-70, o-progress.angle-70 {
-  --o-angle-composite: calc(70deg);
-}
-
-o-arc.angle-71, o-progress.angle-71 {
-  --o-angle-composite: calc(71deg);
-}
-
-o-arc.angle-72, o-progress.angle-72 {
-  --o-angle-composite: calc(72deg);
-}
-
-o-arc.angle-73, o-progress.angle-73 {
-  --o-angle-composite: calc(73deg);
-}
-
-o-arc.angle-74, o-progress.angle-74 {
-  --o-angle-composite: calc(74deg);
-}
-
-o-arc.angle-75, o-progress.angle-75 {
-  --o-angle-composite: calc(75deg);
-}
-
-o-arc.angle-76, o-progress.angle-76 {
-  --o-angle-composite: calc(76deg);
-}
-
-o-arc.angle-77, o-progress.angle-77 {
-  --o-angle-composite: calc(77deg);
-}
-
-o-arc.angle-78, o-progress.angle-78 {
-  --o-angle-composite: calc(78deg);
-}
-
-o-arc.angle-79, o-progress.angle-79 {
-  --o-angle-composite: calc(79deg);
-}
-
-o-arc.angle-80, o-progress.angle-80 {
-  --o-angle-composite: calc(80deg);
-}
-
-o-arc.angle-81, o-progress.angle-81 {
-  --o-angle-composite: calc(81deg);
-}
-
-o-arc.angle-82, o-progress.angle-82 {
-  --o-angle-composite: calc(82deg);
-}
-
-o-arc.angle-83, o-progress.angle-83 {
-  --o-angle-composite: calc(83deg);
-}
-
-o-arc.angle-84, o-progress.angle-84 {
-  --o-angle-composite: calc(84deg);
-}
-
-o-arc.angle-85, o-progress.angle-85 {
-  --o-angle-composite: calc(85deg);
-}
-
-o-arc.angle-86, o-progress.angle-86 {
-  --o-angle-composite: calc(86deg);
-}
-
-o-arc.angle-87, o-progress.angle-87 {
-  --o-angle-composite: calc(87deg);
-}
-
-o-arc.angle-88, o-progress.angle-88 {
-  --o-angle-composite: calc(88deg);
-}
-
-o-arc.angle-89, o-progress.angle-89 {
-  --o-angle-composite: calc(89deg);
-}
-
-o-arc.angle-90, o-progress.angle-90 {
-  --o-angle-composite: calc(90deg);
-}
-
-o-arc.angle-91, o-progress.angle-91 {
-  --o-angle-composite: calc(91deg);
-}
-
-o-arc.angle-92, o-progress.angle-92 {
-  --o-angle-composite: calc(92deg);
-}
-
-o-arc.angle-93, o-progress.angle-93 {
-  --o-angle-composite: calc(93deg);
-}
-
-o-arc.angle-94, o-progress.angle-94 {
-  --o-angle-composite: calc(94deg);
-}
-
-o-arc.angle-95, o-progress.angle-95 {
-  --o-angle-composite: calc(95deg);
-}
-
-o-arc.angle-96, o-progress.angle-96 {
-  --o-angle-composite: calc(96deg);
-}
-
-o-arc.angle-97, o-progress.angle-97 {
-  --o-angle-composite: calc(97deg);
-}
-
-o-arc.angle-98, o-progress.angle-98 {
-  --o-angle-composite: calc(98deg);
-}
-
-o-arc.angle-99, o-progress.angle-99 {
-  --o-angle-composite: calc(99deg);
-}
-
-o-arc.angle-100, o-progress.angle-100 {
-  --o-angle-composite: calc(100deg);
-}
-
-o-arc.angle-101, o-progress.angle-101 {
-  --o-angle-composite: calc(101deg);
-}
-
-o-arc.angle-102, o-progress.angle-102 {
-  --o-angle-composite: calc(102deg);
-}
-
-o-arc.angle-103, o-progress.angle-103 {
-  --o-angle-composite: calc(103deg);
-}
-
-o-arc.angle-104, o-progress.angle-104 {
-  --o-angle-composite: calc(104deg);
-}
-
-o-arc.angle-105, o-progress.angle-105 {
-  --o-angle-composite: calc(105deg);
-}
-
-o-arc.angle-106, o-progress.angle-106 {
-  --o-angle-composite: calc(106deg);
-}
-
-o-arc.angle-107, o-progress.angle-107 {
-  --o-angle-composite: calc(107deg);
-}
-
-o-arc.angle-108, o-progress.angle-108 {
-  --o-angle-composite: calc(108deg);
-}
-
-o-arc.angle-109, o-progress.angle-109 {
-  --o-angle-composite: calc(109deg);
-}
-
-o-arc.angle-110, o-progress.angle-110 {
-  --o-angle-composite: calc(110deg);
-}
-
-o-arc.angle-111, o-progress.angle-111 {
-  --o-angle-composite: calc(111deg);
-}
-
-o-arc.angle-112, o-progress.angle-112 {
-  --o-angle-composite: calc(112deg);
-}
-
-o-arc.angle-113, o-progress.angle-113 {
-  --o-angle-composite: calc(113deg);
-}
-
-o-arc.angle-114, o-progress.angle-114 {
-  --o-angle-composite: calc(114deg);
-}
-
-o-arc.angle-115, o-progress.angle-115 {
-  --o-angle-composite: calc(115deg);
-}
-
-o-arc.angle-116, o-progress.angle-116 {
-  --o-angle-composite: calc(116deg);
-}
-
-o-arc.angle-117, o-progress.angle-117 {
-  --o-angle-composite: calc(117deg);
-}
-
-o-arc.angle-118, o-progress.angle-118 {
-  --o-angle-composite: calc(118deg);
-}
-
-o-arc.angle-119, o-progress.angle-119 {
-  --o-angle-composite: calc(119deg);
-}
-
-o-arc.angle-120, o-progress.angle-120 {
-  --o-angle-composite: calc(120deg);
-}
-
-o-arc.angle-121, o-progress.angle-121 {
-  --o-angle-composite: calc(121deg);
-}
-
-o-arc.angle-122, o-progress.angle-122 {
-  --o-angle-composite: calc(122deg);
-}
-
-o-arc.angle-123, o-progress.angle-123 {
-  --o-angle-composite: calc(123deg);
-}
-
-o-arc.angle-124, o-progress.angle-124 {
-  --o-angle-composite: calc(124deg);
-}
-
-o-arc.angle-125, o-progress.angle-125 {
-  --o-angle-composite: calc(125deg);
-}
-
-o-arc.angle-126, o-progress.angle-126 {
-  --o-angle-composite: calc(126deg);
-}
-
-o-arc.angle-127, o-progress.angle-127 {
-  --o-angle-composite: calc(127deg);
-}
-
-o-arc.angle-128, o-progress.angle-128 {
-  --o-angle-composite: calc(128deg);
-}
-
-o-arc.angle-129, o-progress.angle-129 {
-  --o-angle-composite: calc(129deg);
-}
-
-o-arc.angle-130, o-progress.angle-130 {
-  --o-angle-composite: calc(130deg);
-}
-
-o-arc.angle-131, o-progress.angle-131 {
-  --o-angle-composite: calc(131deg);
-}
-
-o-arc.angle-132, o-progress.angle-132 {
-  --o-angle-composite: calc(132deg);
-}
-
-o-arc.angle-133, o-progress.angle-133 {
-  --o-angle-composite: calc(133deg);
-}
-
-o-arc.angle-134, o-progress.angle-134 {
-  --o-angle-composite: calc(134deg);
-}
-
-o-arc.angle-135, o-progress.angle-135 {
-  --o-angle-composite: calc(135deg);
-}
-
-o-arc.angle-136, o-progress.angle-136 {
-  --o-angle-composite: calc(136deg);
-}
-
-o-arc.angle-137, o-progress.angle-137 {
-  --o-angle-composite: calc(137deg);
-}
-
-o-arc.angle-138, o-progress.angle-138 {
-  --o-angle-composite: calc(138deg);
-}
-
-o-arc.angle-139, o-progress.angle-139 {
-  --o-angle-composite: calc(139deg);
-}
-
-o-arc.angle-140, o-progress.angle-140 {
-  --o-angle-composite: calc(140deg);
-}
-
-o-arc.angle-141, o-progress.angle-141 {
-  --o-angle-composite: calc(141deg);
-}
-
-o-arc.angle-142, o-progress.angle-142 {
-  --o-angle-composite: calc(142deg);
-}
-
-o-arc.angle-143, o-progress.angle-143 {
-  --o-angle-composite: calc(143deg);
-}
-
-o-arc.angle-144, o-progress.angle-144 {
-  --o-angle-composite: calc(144deg);
-}
-
-o-arc.angle-145, o-progress.angle-145 {
-  --o-angle-composite: calc(145deg);
-}
-
-o-arc.angle-146, o-progress.angle-146 {
-  --o-angle-composite: calc(146deg);
-}
-
-o-arc.angle-147, o-progress.angle-147 {
-  --o-angle-composite: calc(147deg);
-}
-
-o-arc.angle-148, o-progress.angle-148 {
-  --o-angle-composite: calc(148deg);
-}
-
-o-arc.angle-149, o-progress.angle-149 {
-  --o-angle-composite: calc(149deg);
-}
-
-o-arc.angle-150, o-progress.angle-150 {
-  --o-angle-composite: calc(150deg);
-}
-
-o-arc.angle-151, o-progress.angle-151 {
-  --o-angle-composite: calc(151deg);
-}
-
-o-arc.angle-152, o-progress.angle-152 {
-  --o-angle-composite: calc(152deg);
-}
-
-o-arc.angle-153, o-progress.angle-153 {
-  --o-angle-composite: calc(153deg);
-}
-
-o-arc.angle-154, o-progress.angle-154 {
-  --o-angle-composite: calc(154deg);
-}
-
-o-arc.angle-155, o-progress.angle-155 {
-  --o-angle-composite: calc(155deg);
-}
-
-o-arc.angle-156, o-progress.angle-156 {
-  --o-angle-composite: calc(156deg);
-}
-
-o-arc.angle-157, o-progress.angle-157 {
-  --o-angle-composite: calc(157deg);
-}
-
-o-arc.angle-158, o-progress.angle-158 {
-  --o-angle-composite: calc(158deg);
-}
-
-o-arc.angle-159, o-progress.angle-159 {
-  --o-angle-composite: calc(159deg);
-}
-
-o-arc.angle-160, o-progress.angle-160 {
-  --o-angle-composite: calc(160deg);
-}
-
-o-arc.angle-161, o-progress.angle-161 {
-  --o-angle-composite: calc(161deg);
-}
-
-o-arc.angle-162, o-progress.angle-162 {
-  --o-angle-composite: calc(162deg);
-}
-
-o-arc.angle-163, o-progress.angle-163 {
-  --o-angle-composite: calc(163deg);
-}
-
-o-arc.angle-164, o-progress.angle-164 {
-  --o-angle-composite: calc(164deg);
-}
-
-o-arc.angle-165, o-progress.angle-165 {
-  --o-angle-composite: calc(165deg);
-}
-
-o-arc.angle-166, o-progress.angle-166 {
-  --o-angle-composite: calc(166deg);
-}
-
-o-arc.angle-167, o-progress.angle-167 {
-  --o-angle-composite: calc(167deg);
-}
-
-o-arc.angle-168, o-progress.angle-168 {
-  --o-angle-composite: calc(168deg);
-}
-
-o-arc.angle-169, o-progress.angle-169 {
-  --o-angle-composite: calc(169deg);
-}
-
-o-arc.angle-170, o-progress.angle-170 {
-  --o-angle-composite: calc(170deg);
-}
-
-o-arc.angle-171, o-progress.angle-171 {
-  --o-angle-composite: calc(171deg);
-}
-
-o-arc.angle-172, o-progress.angle-172 {
-  --o-angle-composite: calc(172deg);
-}
-
-o-arc.angle-173, o-progress.angle-173 {
-  --o-angle-composite: calc(173deg);
-}
-
-o-arc.angle-174, o-progress.angle-174 {
-  --o-angle-composite: calc(174deg);
-}
-
-o-arc.angle-175, o-progress.angle-175 {
-  --o-angle-composite: calc(175deg);
-}
-
-o-arc.angle-176, o-progress.angle-176 {
-  --o-angle-composite: calc(176deg);
-}
-
-o-arc.angle-177, o-progress.angle-177 {
-  --o-angle-composite: calc(177deg);
-}
-
-o-arc.angle-178, o-progress.angle-178 {
-  --o-angle-composite: calc(178deg);
-}
-
-o-arc.angle-179, o-progress.angle-179 {
-  --o-angle-composite: calc(179deg);
-}
-
-o-arc.angle-180, o-progress.angle-180 {
-  --o-angle-composite: calc(180deg);
-}
-
-o-arc.angle-181, o-progress.angle-181 {
-  --o-angle-composite: calc(181deg);
-}
-
-o-arc.angle-182, o-progress.angle-182 {
-  --o-angle-composite: calc(182deg);
-}
-
-o-arc.angle-183, o-progress.angle-183 {
-  --o-angle-composite: calc(183deg);
-}
-
-o-arc.angle-184, o-progress.angle-184 {
-  --o-angle-composite: calc(184deg);
-}
-
-o-arc.angle-185, o-progress.angle-185 {
-  --o-angle-composite: calc(185deg);
-}
-
-o-arc.angle-186, o-progress.angle-186 {
-  --o-angle-composite: calc(186deg);
-}
-
-o-arc.angle-187, o-progress.angle-187 {
-  --o-angle-composite: calc(187deg);
-}
-
-o-arc.angle-188, o-progress.angle-188 {
-  --o-angle-composite: calc(188deg);
-}
-
-o-arc.angle-189, o-progress.angle-189 {
-  --o-angle-composite: calc(189deg);
-}
-
-o-arc.angle-190, o-progress.angle-190 {
-  --o-angle-composite: calc(190deg);
-}
-
-o-arc.angle-191, o-progress.angle-191 {
-  --o-angle-composite: calc(191deg);
-}
-
-o-arc.angle-192, o-progress.angle-192 {
-  --o-angle-composite: calc(192deg);
-}
-
-o-arc.angle-193, o-progress.angle-193 {
-  --o-angle-composite: calc(193deg);
-}
-
-o-arc.angle-194, o-progress.angle-194 {
-  --o-angle-composite: calc(194deg);
-}
-
-o-arc.angle-195, o-progress.angle-195 {
-  --o-angle-composite: calc(195deg);
-}
-
-o-arc.angle-196, o-progress.angle-196 {
-  --o-angle-composite: calc(196deg);
-}
-
-o-arc.angle-197, o-progress.angle-197 {
-  --o-angle-composite: calc(197deg);
-}
-
-o-arc.angle-198, o-progress.angle-198 {
-  --o-angle-composite: calc(198deg);
-}
-
-o-arc.angle-199, o-progress.angle-199 {
-  --o-angle-composite: calc(199deg);
-}
-
-o-arc.angle-200, o-progress.angle-200 {
-  --o-angle-composite: calc(200deg);
-}
-
-o-arc.angle-201, o-progress.angle-201 {
-  --o-angle-composite: calc(201deg);
-}
-
-o-arc.angle-202, o-progress.angle-202 {
-  --o-angle-composite: calc(202deg);
-}
-
-o-arc.angle-203, o-progress.angle-203 {
-  --o-angle-composite: calc(203deg);
-}
-
-o-arc.angle-204, o-progress.angle-204 {
-  --o-angle-composite: calc(204deg);
-}
-
-o-arc.angle-205, o-progress.angle-205 {
-  --o-angle-composite: calc(205deg);
-}
-
-o-arc.angle-206, o-progress.angle-206 {
-  --o-angle-composite: calc(206deg);
-}
-
-o-arc.angle-207, o-progress.angle-207 {
-  --o-angle-composite: calc(207deg);
-}
-
-o-arc.angle-208, o-progress.angle-208 {
-  --o-angle-composite: calc(208deg);
-}
-
-o-arc.angle-209, o-progress.angle-209 {
-  --o-angle-composite: calc(209deg);
-}
-
-o-arc.angle-210, o-progress.angle-210 {
-  --o-angle-composite: calc(210deg);
-}
-
-o-arc.angle-211, o-progress.angle-211 {
-  --o-angle-composite: calc(211deg);
-}
-
-o-arc.angle-212, o-progress.angle-212 {
-  --o-angle-composite: calc(212deg);
-}
-
-o-arc.angle-213, o-progress.angle-213 {
-  --o-angle-composite: calc(213deg);
-}
-
-o-arc.angle-214, o-progress.angle-214 {
-  --o-angle-composite: calc(214deg);
-}
-
-o-arc.angle-215, o-progress.angle-215 {
-  --o-angle-composite: calc(215deg);
-}
-
-o-arc.angle-216, o-progress.angle-216 {
-  --o-angle-composite: calc(216deg);
-}
-
-o-arc.angle-217, o-progress.angle-217 {
-  --o-angle-composite: calc(217deg);
-}
-
-o-arc.angle-218, o-progress.angle-218 {
-  --o-angle-composite: calc(218deg);
-}
-
-o-arc.angle-219, o-progress.angle-219 {
-  --o-angle-composite: calc(219deg);
-}
-
-o-arc.angle-220, o-progress.angle-220 {
-  --o-angle-composite: calc(220deg);
-}
-
-o-arc.angle-221, o-progress.angle-221 {
-  --o-angle-composite: calc(221deg);
-}
-
-o-arc.angle-222, o-progress.angle-222 {
-  --o-angle-composite: calc(222deg);
-}
-
-o-arc.angle-223, o-progress.angle-223 {
-  --o-angle-composite: calc(223deg);
-}
-
-o-arc.angle-224, o-progress.angle-224 {
-  --o-angle-composite: calc(224deg);
-}
-
-o-arc.angle-225, o-progress.angle-225 {
-  --o-angle-composite: calc(225deg);
-}
-
-o-arc.angle-226, o-progress.angle-226 {
-  --o-angle-composite: calc(226deg);
-}
-
-o-arc.angle-227, o-progress.angle-227 {
-  --o-angle-composite: calc(227deg);
-}
-
-o-arc.angle-228, o-progress.angle-228 {
-  --o-angle-composite: calc(228deg);
-}
-
-o-arc.angle-229, o-progress.angle-229 {
-  --o-angle-composite: calc(229deg);
-}
-
-o-arc.angle-230, o-progress.angle-230 {
-  --o-angle-composite: calc(230deg);
-}
-
-o-arc.angle-231, o-progress.angle-231 {
-  --o-angle-composite: calc(231deg);
-}
-
-o-arc.angle-232, o-progress.angle-232 {
-  --o-angle-composite: calc(232deg);
-}
-
-o-arc.angle-233, o-progress.angle-233 {
-  --o-angle-composite: calc(233deg);
-}
-
-o-arc.angle-234, o-progress.angle-234 {
-  --o-angle-composite: calc(234deg);
-}
-
-o-arc.angle-235, o-progress.angle-235 {
-  --o-angle-composite: calc(235deg);
-}
-
-o-arc.angle-236, o-progress.angle-236 {
-  --o-angle-composite: calc(236deg);
-}
-
-o-arc.angle-237, o-progress.angle-237 {
-  --o-angle-composite: calc(237deg);
-}
-
-o-arc.angle-238, o-progress.angle-238 {
-  --o-angle-composite: calc(238deg);
-}
-
-o-arc.angle-239, o-progress.angle-239 {
-  --o-angle-composite: calc(239deg);
-}
-
-o-arc.angle-240, o-progress.angle-240 {
-  --o-angle-composite: calc(240deg);
-}
-
-o-arc.angle-241, o-progress.angle-241 {
-  --o-angle-composite: calc(241deg);
-}
-
-o-arc.angle-242, o-progress.angle-242 {
-  --o-angle-composite: calc(242deg);
-}
-
-o-arc.angle-243, o-progress.angle-243 {
-  --o-angle-composite: calc(243deg);
-}
-
-o-arc.angle-244, o-progress.angle-244 {
-  --o-angle-composite: calc(244deg);
-}
-
-o-arc.angle-245, o-progress.angle-245 {
-  --o-angle-composite: calc(245deg);
-}
-
-o-arc.angle-246, o-progress.angle-246 {
-  --o-angle-composite: calc(246deg);
-}
-
-o-arc.angle-247, o-progress.angle-247 {
-  --o-angle-composite: calc(247deg);
-}
-
-o-arc.angle-248, o-progress.angle-248 {
-  --o-angle-composite: calc(248deg);
-}
-
-o-arc.angle-249, o-progress.angle-249 {
-  --o-angle-composite: calc(249deg);
-}
-
-o-arc.angle-250, o-progress.angle-250 {
-  --o-angle-composite: calc(250deg);
-}
-
-o-arc.angle-251, o-progress.angle-251 {
-  --o-angle-composite: calc(251deg);
-}
-
-o-arc.angle-252, o-progress.angle-252 {
-  --o-angle-composite: calc(252deg);
-}
-
-o-arc.angle-253, o-progress.angle-253 {
-  --o-angle-composite: calc(253deg);
-}
-
-o-arc.angle-254, o-progress.angle-254 {
-  --o-angle-composite: calc(254deg);
-}
-
-o-arc.angle-255, o-progress.angle-255 {
-  --o-angle-composite: calc(255deg);
-}
-
-o-arc.angle-256, o-progress.angle-256 {
-  --o-angle-composite: calc(256deg);
-}
-
-o-arc.angle-257, o-progress.angle-257 {
-  --o-angle-composite: calc(257deg);
-}
-
-o-arc.angle-258, o-progress.angle-258 {
-  --o-angle-composite: calc(258deg);
-}
-
-o-arc.angle-259, o-progress.angle-259 {
-  --o-angle-composite: calc(259deg);
-}
-
-o-arc.angle-260, o-progress.angle-260 {
-  --o-angle-composite: calc(260deg);
-}
-
-o-arc.angle-261, o-progress.angle-261 {
-  --o-angle-composite: calc(261deg);
-}
-
-o-arc.angle-262, o-progress.angle-262 {
-  --o-angle-composite: calc(262deg);
-}
-
-o-arc.angle-263, o-progress.angle-263 {
-  --o-angle-composite: calc(263deg);
-}
-
-o-arc.angle-264, o-progress.angle-264 {
-  --o-angle-composite: calc(264deg);
-}
-
-o-arc.angle-265, o-progress.angle-265 {
-  --o-angle-composite: calc(265deg);
-}
-
-o-arc.angle-266, o-progress.angle-266 {
-  --o-angle-composite: calc(266deg);
-}
-
-o-arc.angle-267, o-progress.angle-267 {
-  --o-angle-composite: calc(267deg);
-}
-
-o-arc.angle-268, o-progress.angle-268 {
-  --o-angle-composite: calc(268deg);
-}
-
-o-arc.angle-269, o-progress.angle-269 {
-  --o-angle-composite: calc(269deg);
-}
-
-o-arc.angle-270, o-progress.angle-270 {
-  --o-angle-composite: calc(270deg);
-}
-
-o-arc.angle-271, o-progress.angle-271 {
-  --o-angle-composite: calc(271deg);
-}
-
-o-arc.angle-272, o-progress.angle-272 {
-  --o-angle-composite: calc(272deg);
-}
-
-o-arc.angle-273, o-progress.angle-273 {
-  --o-angle-composite: calc(273deg);
-}
-
-o-arc.angle-274, o-progress.angle-274 {
-  --o-angle-composite: calc(274deg);
-}
-
-o-arc.angle-275, o-progress.angle-275 {
-  --o-angle-composite: calc(275deg);
-}
-
-o-arc.angle-276, o-progress.angle-276 {
-  --o-angle-composite: calc(276deg);
-}
-
-o-arc.angle-277, o-progress.angle-277 {
-  --o-angle-composite: calc(277deg);
-}
-
-o-arc.angle-278, o-progress.angle-278 {
-  --o-angle-composite: calc(278deg);
-}
-
-o-arc.angle-279, o-progress.angle-279 {
-  --o-angle-composite: calc(279deg);
-}
-
-o-arc.angle-280, o-progress.angle-280 {
-  --o-angle-composite: calc(280deg);
-}
-
-o-arc.angle-281, o-progress.angle-281 {
-  --o-angle-composite: calc(281deg);
-}
-
-o-arc.angle-282, o-progress.angle-282 {
-  --o-angle-composite: calc(282deg);
-}
-
-o-arc.angle-283, o-progress.angle-283 {
-  --o-angle-composite: calc(283deg);
-}
-
-o-arc.angle-284, o-progress.angle-284 {
-  --o-angle-composite: calc(284deg);
-}
-
-o-arc.angle-285, o-progress.angle-285 {
-  --o-angle-composite: calc(285deg);
-}
-
-o-arc.angle-286, o-progress.angle-286 {
-  --o-angle-composite: calc(286deg);
-}
-
-o-arc.angle-287, o-progress.angle-287 {
-  --o-angle-composite: calc(287deg);
-}
-
-o-arc.angle-288, o-progress.angle-288 {
-  --o-angle-composite: calc(288deg);
-}
-
-o-arc.angle-289, o-progress.angle-289 {
-  --o-angle-composite: calc(289deg);
-}
-
-o-arc.angle-290, o-progress.angle-290 {
-  --o-angle-composite: calc(290deg);
-}
-
-o-arc.angle-291, o-progress.angle-291 {
-  --o-angle-composite: calc(291deg);
-}
-
-o-arc.angle-292, o-progress.angle-292 {
-  --o-angle-composite: calc(292deg);
-}
-
-o-arc.angle-293, o-progress.angle-293 {
-  --o-angle-composite: calc(293deg);
-}
-
-o-arc.angle-294, o-progress.angle-294 {
-  --o-angle-composite: calc(294deg);
-}
-
-o-arc.angle-295, o-progress.angle-295 {
-  --o-angle-composite: calc(295deg);
-}
-
-o-arc.angle-296, o-progress.angle-296 {
-  --o-angle-composite: calc(296deg);
-}
-
-o-arc.angle-297, o-progress.angle-297 {
-  --o-angle-composite: calc(297deg);
-}
-
-o-arc.angle-298, o-progress.angle-298 {
-  --o-angle-composite: calc(298deg);
-}
-
-o-arc.angle-299, o-progress.angle-299 {
-  --o-angle-composite: calc(299deg);
-}
-
-o-arc.angle-300, o-progress.angle-300 {
-  --o-angle-composite: calc(300deg);
-}
-
-o-arc.angle-301, o-progress.angle-301 {
-  --o-angle-composite: calc(301deg);
-}
-
-o-arc.angle-302, o-progress.angle-302 {
-  --o-angle-composite: calc(302deg);
-}
-
-o-arc.angle-303, o-progress.angle-303 {
-  --o-angle-composite: calc(303deg);
-}
-
-o-arc.angle-304, o-progress.angle-304 {
-  --o-angle-composite: calc(304deg);
-}
-
-o-arc.angle-305, o-progress.angle-305 {
-  --o-angle-composite: calc(305deg);
-}
-
-o-arc.angle-306, o-progress.angle-306 {
-  --o-angle-composite: calc(306deg);
-}
-
-o-arc.angle-307, o-progress.angle-307 {
-  --o-angle-composite: calc(307deg);
-}
-
-o-arc.angle-308, o-progress.angle-308 {
-  --o-angle-composite: calc(308deg);
-}
-
-o-arc.angle-309, o-progress.angle-309 {
-  --o-angle-composite: calc(309deg);
-}
-
-o-arc.angle-310, o-progress.angle-310 {
-  --o-angle-composite: calc(310deg);
-}
-
-o-arc.angle-311, o-progress.angle-311 {
-  --o-angle-composite: calc(311deg);
-}
-
-o-arc.angle-312, o-progress.angle-312 {
-  --o-angle-composite: calc(312deg);
-}
-
-o-arc.angle-313, o-progress.angle-313 {
-  --o-angle-composite: calc(313deg);
-}
-
-o-arc.angle-314, o-progress.angle-314 {
-  --o-angle-composite: calc(314deg);
-}
-
-o-arc.angle-315, o-progress.angle-315 {
-  --o-angle-composite: calc(315deg);
-}
-
-o-arc.angle-316, o-progress.angle-316 {
-  --o-angle-composite: calc(316deg);
-}
-
-o-arc.angle-317, o-progress.angle-317 {
-  --o-angle-composite: calc(317deg);
-}
-
-o-arc.angle-318, o-progress.angle-318 {
-  --o-angle-composite: calc(318deg);
-}
-
-o-arc.angle-319, o-progress.angle-319 {
-  --o-angle-composite: calc(319deg);
-}
-
-o-arc.angle-320, o-progress.angle-320 {
-  --o-angle-composite: calc(320deg);
-}
-
-o-arc.angle-321, o-progress.angle-321 {
-  --o-angle-composite: calc(321deg);
-}
-
-o-arc.angle-322, o-progress.angle-322 {
-  --o-angle-composite: calc(322deg);
-}
-
-o-arc.angle-323, o-progress.angle-323 {
-  --o-angle-composite: calc(323deg);
-}
-
-o-arc.angle-324, o-progress.angle-324 {
-  --o-angle-composite: calc(324deg);
-}
-
-o-arc.angle-325, o-progress.angle-325 {
-  --o-angle-composite: calc(325deg);
-}
-
-o-arc.angle-326, o-progress.angle-326 {
-  --o-angle-composite: calc(326deg);
-}
-
-o-arc.angle-327, o-progress.angle-327 {
-  --o-angle-composite: calc(327deg);
-}
-
-o-arc.angle-328, o-progress.angle-328 {
-  --o-angle-composite: calc(328deg);
-}
-
-o-arc.angle-329, o-progress.angle-329 {
-  --o-angle-composite: calc(329deg);
-}
-
-o-arc.angle-330, o-progress.angle-330 {
-  --o-angle-composite: calc(330deg);
-}
-
-o-arc.angle-331, o-progress.angle-331 {
-  --o-angle-composite: calc(331deg);
-}
-
-o-arc.angle-332, o-progress.angle-332 {
-  --o-angle-composite: calc(332deg);
-}
-
-o-arc.angle-333, o-progress.angle-333 {
-  --o-angle-composite: calc(333deg);
-}
-
-o-arc.angle-334, o-progress.angle-334 {
-  --o-angle-composite: calc(334deg);
-}
-
-o-arc.angle-335, o-progress.angle-335 {
-  --o-angle-composite: calc(335deg);
-}
-
-o-arc.angle-336, o-progress.angle-336 {
-  --o-angle-composite: calc(336deg);
-}
-
-o-arc.angle-337, o-progress.angle-337 {
-  --o-angle-composite: calc(337deg);
-}
-
-o-arc.angle-338, o-progress.angle-338 {
-  --o-angle-composite: calc(338deg);
-}
-
-o-arc.angle-339, o-progress.angle-339 {
-  --o-angle-composite: calc(339deg);
-}
-
-o-arc.angle-340, o-progress.angle-340 {
-  --o-angle-composite: calc(340deg);
-}
-
-o-arc.angle-341, o-progress.angle-341 {
-  --o-angle-composite: calc(341deg);
-}
-
-o-arc.angle-342, o-progress.angle-342 {
-  --o-angle-composite: calc(342deg);
-}
-
-o-arc.angle-343, o-progress.angle-343 {
-  --o-angle-composite: calc(343deg);
-}
-
-o-arc.angle-344, o-progress.angle-344 {
-  --o-angle-composite: calc(344deg);
-}
-
-o-arc.angle-345, o-progress.angle-345 {
-  --o-angle-composite: calc(345deg);
-}
-
-o-arc.angle-346, o-progress.angle-346 {
-  --o-angle-composite: calc(346deg);
-}
-
-o-arc.angle-347, o-progress.angle-347 {
-  --o-angle-composite: calc(347deg);
-}
-
-o-arc.angle-348, o-progress.angle-348 {
-  --o-angle-composite: calc(348deg);
-}
-
-o-arc.angle-349, o-progress.angle-349 {
-  --o-angle-composite: calc(349deg);
-}
-
-o-arc.angle-350, o-progress.angle-350 {
-  --o-angle-composite: calc(350deg);
-}
-
-o-arc.angle-351, o-progress.angle-351 {
-  --o-angle-composite: calc(351deg);
-}
-
-o-arc.angle-352, o-progress.angle-352 {
-  --o-angle-composite: calc(352deg);
-}
-
-o-arc.angle-353, o-progress.angle-353 {
-  --o-angle-composite: calc(353deg);
-}
-
-o-arc.angle-354, o-progress.angle-354 {
-  --o-angle-composite: calc(354deg);
-}
-
-o-arc.angle-355, o-progress.angle-355 {
-  --o-angle-composite: calc(355deg);
-}
-
-o-arc.angle-356, o-progress.angle-356 {
-  --o-angle-composite: calc(356deg);
-}
-
-o-arc.angle-357, o-progress.angle-357 {
-  --o-angle-composite: calc(357deg);
-}
-
-o-arc.angle-358, o-progress.angle-358 {
-  --o-angle-composite: calc(358deg);
-}
-
-o-arc.angle-359, o-progress.angle-359 {
-  --o-angle-composite: calc(359deg);
-}
-
-o-arc.angle-360, o-progress.angle-360 {
-  --o-angle-composite: calc(360deg);
+  --o-angle-composite: calc(360deg + var(--o-angle-zero));
 }
 
 /* angle-N replaces the turn the runtime gives an arc, which carries the
@@ -10418,6 +7582,10 @@ Can be used in parent elements or in each orbiter class
     text-align: center;
   }
 }
+:where(.bigbang, .gravity-spot, :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .satellite, .capsule, .vector, .side, o-arc, o-progress, [o-layout], [data-orbit-scene])[hidden]:not([hidden=until-found i]) {
+  display: none;
+}
+
 @container not style(--o-ellipse-x: 1) {
   o-arc, o-progress {
     display: none;
@@ -10622,6 +7790,6 @@ Can be used in parent elements or in each orbiter class
   --o-stroke-width: 2;
 }
 
-:where(:root:not(:has(> [data-orbit-inspector]))) .dev-orbit :where(.gravity-spot, :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .satellite):not(:focus-visible), :where(:root:not(:has(> [data-orbit-inspector]))) .dev-orbit:where([o-layout=orbit]) > :not(:focus-visible) {
+:where(:root:not(:has(> [data-orbit-inspector]))) .dev-orbit :where(.gravity-spot, :is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-2, .orbit-3, .orbit-4, .orbit-5, .orbit-6, .orbit-7, .orbit-8, .orbit-9, .orbit-10, .orbit-11, .orbit-12, .orbit-13, .orbit-14, .orbit-15, .orbit-16, .orbit-17, .orbit-18, .orbit-19, .orbit-20, .orbit-21, .orbit-22, .orbit-23, .orbit-24), .satellite):not(:focus-visible), :where(:root:not(:has(> [data-orbit-inspector]))) .dev-orbit:where([o-layout=orbit]) > :not(:focus-visible, [o-link]) {
   outline: 1px dashed var(--o-red-light, #ee5762);
 }
