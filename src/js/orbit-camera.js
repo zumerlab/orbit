@@ -19,35 +19,89 @@ function onControl(event, box) {
   return false;
 }
 
-function bindControls(box, state, set, reset) {
+const AXES = ['yaw', 'pitch', 'zoom'];
+const ALL = { yaw: true, pitch: true, zoom: true };
+const NONE = {};
+
+// What the visitor can change by hand. The value of o-camera names it: "yaw",
+// "pitch" and "zoom", any of them together, or "none". Unnamed: all three.
+function hands(box, value) {
+  if (value === false) return NONE;
+  if (typeof value !== 'string') return ALL;
+  const tokens = value.toLowerCase().split(/\s+/).filter(Boolean);
+  const unknown = tokens.find(token => token !== 'none' && !AXES.includes(token));
+  if (unknown !== undefined) {
+    warnOnce(box, 'o-camera:' + unknown, `"${unknown}" is not a camera option, so it is skipped. ` +
+      'Name what the visitor can change by hand: o-camera="yaw", "pitch", "zoom", several of them, or "none".');
+  }
+  if (tokens.includes('none')) return NONE;
+  const named = AXES.filter(axis => tokens.includes(axis));
+  return named.length ? Object.fromEntries(named.map(axis => [axis, true])) : ALL;
+}
+
+function instructions(hand) {
+  const keys = hand.yaw && hand.pitch ? 'the arrow keys' : hand.yaw ? 'the left and right arrow keys' : 'the up and down arrow keys';
+  const parts = [];
+  if (hand.yaw || hand.pitch) parts.push(keys + ' to rotate');
+  if (hand.zoom) parts.push('plus and minus to zoom');
+  return `Use ${parts.join(', ')}, and Home to reset.`;
+}
+
+function bindControls(box, state, set, reset, can) {
   const view = box.ownerDocument.defaultView;
   const controller = new view.AbortController();
   const { signal } = controller;
   const added = new Map();
   const touch = box.style.getPropertyValue('touch-action');
   const priority = box.style.getPropertyPriority('touch-action');
-  // Give the universe what it lacks. With `check`, only tell whether it lacks something.
+  // The touch-action written here, as the browser gives it back, and what it was written for.
+  let gesture = null, gestureFor = null;
+  // Give the universe what it lacks for the hands it has now, and take back
+  // what they no longer need. With `check`, only tell whether there is something to do.
   const provide = check => {
+    const hand = can();
+    const turns = !!(hand.yaw || hand.pitch), any = turns || !!hand.zoom;
     let lacking = false;
-    const give = (name, value) => {
-      if (box.hasAttribute(name)) return;
+    const keep = (name, value) => {
+      const mine = added.has(name) && box.getAttribute(name) === added.get(name);
+      if (value === undefined ? !mine : box.hasAttribute(name) && !(mine && added.get(name) !== value)) return;
       lacking = true;
       if (check) return;
-      box.setAttribute(name, value);
-      added.set(name, value);
+      if (value === undefined) {
+        box.removeAttribute(name);
+        added.delete(name);
+      } else {
+        box.setAttribute(name, value);
+        added.set(name, value);
+      }
     };
-    give('data-orbit-interactive', '');
-    give('tabindex', '0');
-    give('role', 'group');
-    if (!box.hasAttribute('aria-labelledby')) give('aria-label', '3D view');
-    if (!box.hasAttribute('aria-describedby')) {
-      give('aria-description', 'Use the arrow keys to rotate, plus and minus to zoom, and Home to reset.');
-    }
-    // The author's own touch-action, or none: the drag needs the gesture.
-    if (box.style.getPropertyValue('touch-action') === touch && box.style.getPropertyPriority('touch-action') === priority &&
-        (touch !== 'pinch-zoom' || priority)) {
+    keep('data-orbit-interactive', turns ? '' : undefined);
+    keep('tabindex', any ? '0' : undefined);
+    keep('role', any ? 'group' : undefined);
+    keep('aria-label', any && !box.hasAttribute('aria-labelledby') ? '3D view' : undefined);
+    keep('aria-description', any && !box.hasAttribute('aria-describedby') ? instructions(hand) : undefined);
+    // The drag needs the gesture on the axes it turns, whatever touch-action
+    // the author wrote. The other axis stays with the page: a camera that only
+    // turns sideways lets a vertical swipe scroll.
+    const want = hand.yaw && hand.pitch ? 'pinch-zoom' : hand.yaw ? 'pan-y pinch-zoom' : hand.pitch ? 'pan-x pinch-zoom' : null;
+    const value = box.style.getPropertyValue('touch-action'), important = box.style.getPropertyPriority('touch-action');
+    const authored = value === touch && important === priority;
+    const mine = gesture !== null && value === gesture && !important;
+    if (want === null) {
+      if (mine && !authored) {
+        lacking = true;
+        if (!check) {
+          box.style.setProperty('touch-action', touch, priority);
+          gesture = gestureFor = null;
+        }
+      }
+    } else if (mine ? gestureFor !== want : authored && (value !== want || !!important)) {
       lacking = true;
-      if (!check) box.style.setProperty('touch-action', 'pinch-zoom');
+      if (!check) {
+        box.style.setProperty('touch-action', want);
+        gesture = box.style.getPropertyValue('touch-action');
+        gestureFor = want;
+      }
     }
     return lacking;
   };
@@ -55,7 +109,8 @@ function bindControls(box, state, set, reset) {
 
   let endDrag;
   box.addEventListener('pointerdown', event => {
-    if (endDrag || event.defaultPrevented || event.button !== 0 || onControl(event, box)) return;
+    const hand = can();
+    if (!(hand.yaw || hand.pitch) || endDrag || event.defaultPrevented || event.button !== 0 || onControl(event, box)) return;
     box.focus({ preventScroll: true });
     const { pointerId, clientX, clientY } = event;
     const { yaw, pitch } = state;
@@ -73,7 +128,8 @@ function bindControls(box, state, set, reset) {
     // Leave a tap on a satellite alone. Capture only once a drag starts.
     view.addEventListener('pointermove', e => {
       if (e.pointerId !== pointerId) return;
-      const dx = e.clientX - clientX, dy = e.clientY - clientY;
+      // Only the axes this camera turns by hand count, for the start of the drag too.
+      const dx = hand.yaw ? e.clientX - clientX : 0, dy = hand.pitch ? e.clientY - clientY : 0;
       if (!moving) {
         if (Math.hypot(dx, dy) < 3) return;
         moving = true;
@@ -89,24 +145,26 @@ function bindControls(box, state, set, reset) {
     box.addEventListener('selectstart', e => e.preventDefault(), watch);
   }, { signal });
 
+  const turn = { ArrowLeft: ['yaw', -5], ArrowRight: ['yaw', 5], ArrowDown: ['pitch', -5], ArrowUp: ['pitch', 5] };
   box.addEventListener('keydown', event => {
     if (event.composedPath()[0] !== box || event.defaultPrevented || event.isComposing ||
         event.ctrlKey || event.altKey || event.metaKey) return;
-    switch (event.key) {
-      case 'ArrowLeft': set({ yaw: state.yaw - 5 }); break;
-      case 'ArrowRight': set({ yaw: state.yaw + 5 }); break;
-      case 'ArrowDown': set({ pitch: state.pitch - 5 }); break;
-      case 'ArrowUp': set({ pitch: state.pitch + 5 }); break;
-      case '+': case '=': set({ zoom: state.zoom * 1.1 }); break;
-      case '-': set({ zoom: state.zoom / 1.1 }); break;
-      case 'Home': reset(); break;
-      default: return;
-    }
+    // A key for something this camera does not change by hand stays with the page.
+    const hand = can(), { key } = event;
+    if (turn[key]) {
+      const [axis, by] = turn[key];
+      if (!hand[axis]) return;
+      set({ [axis]: state[axis] + by });
+    } else if (key === '+' || key === '=' || key === '-') {
+      if (!hand.zoom) return;
+      set({ zoom: key === '-' ? state.zoom / 1.1 : state.zoom * 1.1 });
+    } else if (key === 'Home' && (hand.yaw || hand.pitch || hand.zoom)) reset();
+    else return;
     event.preventDefault();
   }, { signal });
 
   box.addEventListener('wheel', event => {
-    if (!event.ctrlKey || !event.deltaY || event.defaultPrevented || !box.matches(':focus') || onControl(event, box)) return;
+    if (!event.ctrlKey || !event.deltaY || event.defaultPrevented || !can().zoom || !box.matches(':focus') || onControl(event, box)) return;
     event.preventDefault();
     set({ zoom: event.deltaY < 0 ? state.zoom * 1.1 : state.zoom / 1.1 });
   }, { signal, passive: false });
@@ -117,7 +175,7 @@ function bindControls(box, state, set, reset) {
     for (const [name, value] of added) {
       if (box.getAttribute(name) === value) box.removeAttribute(name);
     }
-    if (box.style.touchAction === 'pinch-zoom' && !box.style.getPropertyPriority('touch-action')) {
+    if (gesture !== null && box.style.getPropertyValue('touch-action') === gesture && !box.style.getPropertyPriority('touch-action')) {
       box.style.setProperty('touch-action', touch, priority);
     }
   };
@@ -129,7 +187,9 @@ export function camera(bigbang, options = {}) {
   return createCamera(bigbang, options).handle;
 }
 
-function createCamera(bigbang, options) {
+// `own` is the scheduler's side of a declarative camera: `hands()` reads what
+// the attribute allows now, and `later(fire)` holds an event until its batch ends.
+function createCamera(bigbang, options, own = {}) {
   const view = bigbang?.ownerDocument?.defaultView;
   const box = view && bigbang.style ? bigbang : null;
   box?.[CAMERA]?.destroy();
@@ -139,7 +199,14 @@ function createCamera(bigbang, options) {
   const previous = [];
   const state = {};
   const cssValue = key => state[key] + (key === 'yaw' || key === 'pitch' ? 'deg' : '');
-  let destroyed = false;
+  let destroyed = false, telling = false;
+
+  // Tell the page of the new view, once for all the changes of a batch.
+  const tell = () => {
+    telling = false;
+    if (destroyed) return;
+    box.dispatchEvent(new view.CustomEvent('o-camera', { bubbles: true, composed: true, detail: { ...state } }));
+  };
 
   function set(partial) {
     if (destroyed) return;
@@ -153,7 +220,12 @@ function createCamera(bigbang, options) {
       box?.style.setProperty('--o-' + key, cssValue(key));
       changed = true;
     }
-    if (changed && initialized) options.onChange?.({ ...state });
+    if (!changed || !initialized) return;
+    options.onChange?.({ ...state });
+    if (!box || telling) return;
+    telling = true;
+    if (own.later) own.later(tell);
+    else tell();
   }
 
   // Read all defaults before writing any, since the CSS expressions may refer to one another.
@@ -169,7 +241,8 @@ function createCamera(bigbang, options) {
   set(start);
   initialized = true;
   const reset = () => set(start);
-  const controls = box && options.interactive !== false ? bindControls(box, state, set, reset) : null;
+  const can = own.hands || (() => hands(box, options.interactive));
+  const controls = box && options.interactive !== false ? bindControls(box, state, set, reset, can) : null;
 
   // A class or style binding, or a morph of the DOM back to its HTML, takes
   // away what the camera wrote on its universe. Write again what is back to
@@ -246,6 +319,10 @@ export function updateCameras(state, scan) {
       if (cameras.has(box)) continue;
       const { handle, start, restore } = createCamera(box, {
         onChange: () => syncControls(state, false, box),
+      }, {
+        hands: () => hands(box, box.getAttribute('o-camera')),
+        // Inside a batch nothing watches the page: the event waits for its end.
+        later: fire => { if (state.after) state.after.push(fire); else fire(); },
       });
       cameras.set(box, { handle, start, restore, css: { ...start } });
     }

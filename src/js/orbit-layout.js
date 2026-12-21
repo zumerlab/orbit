@@ -737,6 +737,8 @@ function flush(state) {
   if (pending.length) digest(state, pending);
   if (state.disposed) return;
   const drawn = [];
+  // What a step has to tell the page waits here until the batch ends.
+  const after = state.after = [];
   // Each step and each element runs on its own: an error in one ring or arc
   // leaves the others drawn, and the batch always ends.
   const attempt = work => {
@@ -795,11 +797,13 @@ function flush(state) {
     state.dirty = new Set();
     state.all = false;
     state.fresh.clear();
+    state.after = null;
     if (!state.disposed) state.observer.observe(state.scope, idle(state) ? IDLE : OBSERVE);
   }
   // Tell listeners after the whole batch, with observation back on, so they
   // measure final geometry and their own changes are picked up.
   for (const visual of drawn) visual.dispatchEvent(new state.view.Event('o-rendered', { bubbles: true, composed: true }));
+  for (const fire of after) fire();
   if (!state.frame) settle(state);
 }
 

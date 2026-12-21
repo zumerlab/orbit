@@ -147,9 +147,9 @@ export function vscodeHtmlData() {
       { name: 'o-sync', description: 'Follow the angle of the timed ring with this ID in the same document or shadow root.' },
       { name: 'o-ratio', description: 'Turns per turn of the driving ring. Use a signed number or a fraction such as 1/12. Default 1.' },
 
-      { name: 'o-camera', description: 'Rotate and scale the 3D projection of one .bigbang or compact scene.', valueSet: 'v' },
-      { name: 'o-yaw', description: 'Initial camera rotation around the vertical axis in degrees.' },
-      { name: 'o-pitch', description: 'Initial camera tilt around the horizontal axis in degrees, from -89 to 89.' },
+      { name: 'o-camera', description: 'Rotate and scale the 3D projection of one .bigbang or compact scene. The value names what the visitor changes by hand: yaw, pitch and zoom, several of them, or none. Empty means all three. Each change fires an o-camera event.', valueSet: 'v', values: [{ name: 'yaw' }, { name: 'pitch' }, { name: 'zoom' }, { name: 'none' }] },
+      { name: 'o-yaw', description: 'Initial camera rotation around the vertical axis: degrees as a bare number, or a CSS angle.' },
+      { name: 'o-pitch', description: 'Initial camera tilt around the horizontal axis, from -89 to 89 degrees: a bare number, or a CSS angle.' },
       { name: 'o-zoom', description: 'Initial camera magnification from 0.1 to 10.' },
       { name: 'o-perspective', description: 'Camera perspective distance in CSS pixels, from 1 to 100000.' },
       { name: 'data-depth', description: 'Depth steps behind the front plane for a layer, satellite or vector in .depth.', values: Array.from({ length: 9 }, (_, n) => ({ name: String(n) })) },

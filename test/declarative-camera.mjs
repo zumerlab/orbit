@@ -201,7 +201,139 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
       box.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
       return [detached, box.tabIndex, box.style.getPropertyValue('--o-yaw')];
     }, css), [[150, null, '1.2', ''], 0, '-5deg']);
+    // o-camera names what the visitor changes by hand: yaw, pitch and zoom,
+    // all three when it names none. A camera that only turns sideways leaves
+    // the other keys, and the vertical swipe, to the page.
+    const hands = await browser.newPage();
+    hands.on('pageerror', error => errors.push(error.message));
+    hands.on('console', message => { if (message.type() === 'warning') warnings.push(message.text()); });
+    await hands.setContent(`<!doctype html>
+      <div class="bigbang" id="side" style="width:300px" o-camera="yaw">
+        <div class="gravity-spot depth"><div class="orbit-6"><div class="satellite"></div></div></div>
+      </div>
+      <div class="bigbang" id="script" style="width:300px; touch-action:pan-x">
+        <div class="gravity-spot depth"><div class="orbit-6"><div class="satellite"></div></div></div>
+      </div>
+      <input type="range" id="tilt" min="-89" max="89" o-bind="side:o-pitch">`);
+    await hands.addStyleTag({ content: css });
+    await hands.addScriptTag({ content: js });
+    const settled = () => hands.evaluate(() => Orbit.ready());
+    await settled();
+    const side = hands.locator('#side');
+    const pose = () => side.evaluate(el => ['yaw', 'pitch', 'zoom'].map(key => el.style.getPropertyValue('--o-' + key)));
+    const given = () => side.evaluate(el => [el.style.touchAction, el.getAttribute('tabindex'), el.getAttribute('role'),
+      el.getAttribute('aria-description'), el.hasAttribute('data-orbit-interactive')]);
+    const mode = async value => {
+      await side.evaluate((el, value) => el.setAttribute('o-camera', value), value);
+      await settled();
+      return given();
+    };
+    const drag = async (dx, dy) => {
+      const box = await side.boundingBox();
+      await hands.mouse.move(box.x + 150, box.y + 150);
+      await hands.mouse.down();
+      await hands.mouse.move(box.x + 150 + dx, box.y + 150 + dy);
+      await hands.mouse.up();
+    };
+    await hands.evaluate(() => {
+      window.views = [];
+      window.keys = [];
+      document.addEventListener('o-camera', e => views.push([e.target.id, ...['yaw', 'pitch', 'zoom', 'perspective'].map(key => e.detail[key])]));
+      document.addEventListener('keydown', e => keys.push([e.key, e.defaultPrevented]));
+    });
+    assert.deepEqual(await given(), ['pan-y pinch-zoom', '0', 'group', 'Use the left and right arrow keys to rotate, and Home to reset.', true]);
+    await drag(60, 40);
+    assert.deepEqual(await pose(), ['36deg', '0deg', '1'], 'the drag turns the axis the camera names');
+    await drag(0, 60);
+    assert.deepEqual(await pose(), ['36deg', '0deg', '1']);
+    for (const key of ['ArrowUp', '+', 'ArrowRight']) await side.press(key);
+    assert.deepEqual(await pose(), ['41deg', '0deg', '1']);
+    assert.deepEqual(await hands.evaluate(() => keys), [['ArrowUp', false], ['+', false], ['ArrowRight', true]], 'the other keys stay with the page');
+    // A control moves what the hand does not.
+    await hands.locator('#tilt').fill('20');
+    await settled();
+    assert.deepEqual(await pose(), ['41deg', '20deg', '1']);
+    // Each change of the view is told once, on the universe, whatever made it.
+    await side.evaluate(el => el.setAttribute('o-zoom', '2'));
+    await settled();
+    await side.press('Home');
+    assert.deepEqual(await hands.evaluate(() => views),
+      [['side', 36, 0, 1, 900], ['side', 41, 0, 1, 900], ['side', 41, 20, 1, 900], ['side', 41, 20, 2, 900], ['side', 0, 20, 2, 900]]);
+    assert.deepEqual(await mode('pitch zoom'), ['pan-x pinch-zoom', '0', 'group',
+      'Use the up and down arrow keys to rotate, plus and minus to zoom, and Home to reset.', true]);
+    await drag(60, -50);
+    assert.deepEqual(await pose(), ['0deg', '50deg', '2']);
+    assert.deepEqual(await mode('zoom'), ['', '0', 'group', 'Use plus and minus to zoom, and Home to reset.', false]);
+    await side.press('-');
+    assert.equal(Number((await pose())[2]).toFixed(2), '1.82');
+    // With "none" the camera moves through its attributes and controls only.
+    assert.deepEqual(await mode('none'), ['', null, null, null, false]);
+    await drag(60, 40);
+    await hands.locator('#tilt').fill('-10');
+    await settled();
+    assert.deepEqual((await pose()).slice(0, 2), ['0deg', '-10deg']);
+    assert.deepEqual(await mode(''), ['pinch-zoom', '0', 'group', 'Use the arrow keys to rotate, plus and minus to zoom, and Home to reset.', true]);
+    const known = warnings.length;
+    assert.deepEqual(await mode('horizontal'), await mode(''), 'an unknown word changes nothing');
+    assert.equal(warnings.length, known + 1);
+    assert.match(warnings.at(-1), /"horizontal" is not a camera option.*o-camera="yaw", "pitch", "zoom"/);
+    // The same choice from a script, which tells its changes too.
+    assert.deepEqual(await hands.evaluate(() => {
+      const box = document.getElementById('script');
+      views.length = 0;
+      const camera = Orbit.camera(box, { interactive: 'yaw' });
+      const live = [box.style.touchAction, box.getAttribute('aria-description')];
+      camera.set({ pitch: 12 });
+      camera.destroy();
+      return [live, views, box.style.touchAction, box.hasAttribute('tabindex')];
+    }), [['pan-y pinch-zoom', 'Use the left and right arrow keys to rotate, and Home to reset.'], [['script', 0, 12, 1, 900]], 'pan-x', false]);
+    await hands.close();
+
+    // On a touch screen, a finger that starts on a camera that only turns
+    // sideways still scrolls the page, and a sideways one turns the camera.
+    if (name === 'chromium') {
+      const context = await browser.newContext({ ...playwright.devices['Pixel 7'] });
+      const phone = await context.newPage();
+      phone.on('pageerror', error => errors.push(error.message));
+      await phone.setContent(`<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>body { margin: 0 }</style>
+        <div class="bigbang" id="both" style="height:220px" o-camera>
+          <div class="gravity-spot depth"><div class="orbit-6"><div class="satellite"></div></div></div>
+        </div>
+        <div class="bigbang" id="sideways" style="height:220px" o-camera="yaw">
+          <div class="gravity-spot depth"><div class="orbit-6"><div class="satellite"></div></div></div>
+        </div>
+        <div style="height:3000px"></div>`);
+      await phone.addStyleTag({ content: css });
+      await phone.addScriptTag({ content: js });
+      await phone.evaluate(() => Orbit.ready());
+      const client = await context.newCDPSession(phone);
+      const swipe = async (id, dx, dy) => {
+        await phone.evaluate(() => scrollTo(0, 0));
+        await phone.waitForTimeout(100);
+        const from = await phone.evaluate(id => {
+          const box = document.getElementById(id).getBoundingClientRect();
+          return { x: Math.round(box.left + box.width / 2), y: Math.round(box.top + box.height / 2) };
+        }, id);
+        const finger = step => [{ x: from.x + dx * step / 12, y: from.y + dy * step / 12, id: 1, radiusX: 4, radiusY: 4, force: 1 }];
+        await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger(0) });
+        for (let step = 1; step <= 12; step++) {
+          await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: finger(step) });
+          await phone.waitForTimeout(16);
+        }
+        await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await phone.waitForTimeout(300);
+        return phone.evaluate(id => {
+          const box = document.getElementById(id);
+          return [Math.round(scrollY) > 50, box.style.getPropertyValue('--o-yaw') !== '0deg', box.style.getPropertyValue('--o-pitch') !== '0deg'];
+        }, id);
+      };
+      assert.deepEqual(await swipe('both', 0, -100), [false, false, true], 'a camera that tilts keeps the vertical swipe');
+      assert.deepEqual(await swipe('sideways', 0, -100), [true, false, false], 'a camera that only turns sideways lets the page scroll');
+      assert.deepEqual(await swipe('sideways', -100, 0), [false, true, false], 'and turns with a sideways swipe');
+      await context.close();
+    }
     assert.deepEqual(errors, []);
-    console.log(name + ': declarative projection, native navigation triggers, controls and cleanup passed');
+    console.log(name + ': declarative projection, native navigation triggers, controls, hands, touch and cleanup passed');
   } finally { await browser.close(); }
 }
