@@ -110,7 +110,7 @@ export class OrbitArc extends OrbitBase {
       ? this.arcPoint(attrs.realRadius, (attrs.arcAngle / 2 - 90) * Math.PI / 180)
       : null;
     const { fitRange, stacked } = attrs;
-    if (stacked) {
+    if (stacked && this.lane) {
       // An auto arc with an explicit text-anchor is anchored at its angle:
       // "middle" centers it there, "end" ends it there. Without one, it starts
       // there, so consecutive auto arcs follow each other.
