@@ -509,14 +509,46 @@ for (const name of browsers) {
 
     // Problems are explained in the console.
     warnings.length = 0;
-    await fixture('<span style="display:inline-block"><div class="bigbang"><div class="gravity-spot"><div class="orbit-6"></div></div></div></span><div class="bigbang dev-orbit" style="width:200px"><div class="gravity-spot"><div class="orbit-6"><p>loose</p><div class="satellite"><span>bare</span></div><o-progress value="lots"></o-progress><o-arc value="5" max="0"></o-arc><o-arc start="soon" value="5"></o-arc><o-progress value="5" style="--o-max: 0"></o-progress></div></div></div>');
+    await fixture('<span style="display:inline-block"><div class="bigbang"><div class="gravity-spot"><div class="orbit-6"></div></div></div></span><div class="bigbang dev-orbit" style="width:200px"><div class="gravity-spot"><div class="orbit-6"><p>loose</p><div class="satellite"><span id="bare">bare</span></div><div class="satellite spin-lock"><span>turned</span></div><o-progress value="lots"></o-progress><o-arc value="5" max="0"></o-arc><o-arc start="soon" value="5"></o-arc><o-progress value="5" style="--o-max: 0"></o-progress></div></div></div>');
     await settle();
-    for (const pattern of [/has no size/, /is not placed by its ring/, /sits directly in a \.satellite/, /value="lots"> is not a number/, /max="0"> must be a positive number/, /start="soon"> is not a number/, /--o-max: 0 on <o-progress> must be a positive number/]) {
+    for (const pattern of [/has no size/, /is not placed by its ring/, /<span> sits directly in a \.satellite\.spin-lock/, /value="lots"> is not a number/, /max="0"> must be a positive number/, /start="soon"> is not a number/, /--o-max: 0 on <o-progress> must be a positive number/]) {
       assert(warnings.some(text => pattern.test(text)), `warns: ${pattern}`);
     }
+    assert.equal(warnings.filter(text => /sits directly/.test(text)).length, 1, 'content needs no capsule in a satellite that stays upright');
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.satellite')].map(el => getComputedStyle(el).outlineStyle)),
+      ['dashed', 'dotted'], 'and only the satellite that turns is marked');
     const count = warnings.length;
     await page.evaluate(() => window.Orbit.refresh());
     assert.equal(warnings.length, count, 'each problem is reported once');
+
+    // An arc outside a ring shows nothing, and says why, anywhere on the page.
+    warnings.length = 0;
+    await fixture('<div style="width:120px;height:120px;position:relative"><o-arc value="50"></o-arc></div><nav o-layout="orbit" style="width:300px"><a href="#">One</a><o-arc value="50"></o-arc></nav>');
+    await settle();
+    assert.equal(warnings.filter(text => /<o-arc> is drawn on a ring and its parent is not one/.test(text)).length, 2);
+
+    // One element can be the universe and its gravity spot.
+    warnings.length = 0;
+    const single = children => `<div style="width:320px"><div class="bigbang gravity-spot" id="single">${children}</div></div>`;
+    const pair = children => `<div style="width:320px"><div class="bigbang" id="single"><div class="gravity-spot">${children}</div></div></div>`;
+    const lanes = '<div class="orbit-6"><div class="satellite"></div><div class="satellite"></div><div class="satellite"></div></div><div class="orbit-12"><o-arc value="25"></o-arc></div>';
+    const boxes = () => page.evaluate(() => [single, ...single.querySelectorAll('.orbit-6, .orbit-12, .satellite, o-arc')].map(el => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return [x, y, width, height].map(Math.round).join(' ');
+    }));
+    await fixture(pair(lanes));
+    await settle();
+    const expected = await boxes();
+    await fixture(single(lanes));
+    await settle();
+    assert.deepEqual(await boxes(), expected, '.bigbang.gravity-spot lays out like the two elements');
+    assert.equal(expected[0], '8 8 320 320');
+    assert.deepEqual(warnings, [], 'and warns about nothing');
+    await page.locator('#single').evaluate(el => el.classList.add('dev-orbit'));
+    assert.equal(await page.locator('#single .orbit-6').evaluate(el => getComputedStyle(el).outlineStyle), 'dashed', 'its rings are where they belong');
+    await page.addStyleTag({ content: '.small { width: 200px }' });
+    await page.locator('#single').evaluate(el => el.classList.add('small'));
+    assert.equal(await page.locator('#single').evaluate(el => el.getBoundingClientRect().width), 200, 'a class of the page sizes it');
 
     // A renderer that owns the whole document (React on `document`) removes
     // the node Orbit resolves calc() with. It comes back on the next drawing.

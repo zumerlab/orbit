@@ -62,7 +62,23 @@ function diagnose(ring) {
         'Put it on a round ring.');
     }
   }
-  if (!composedClosest(ring, '.dev-orbit')) return false;
+  // Structure is checked where the author asks for it: inside .dev-orbit, or
+  // on the whole page once it loads the development build.
+  const marked = !!composedClosest(ring, '.dev-orbit');
+  if (!marked && !ring.ownerDocument[DEV]) return false;
+  for (const child of spot.children) {
+    if (orbitNumber(child) !== undefined || child.matches('.gravity-spot, [o-link], [data-orbit-measure]')) continue;
+    warnOnce(child, 'spot-child', `${describe(child)} is in a .gravity-spot but not on a ring, so nothing places it. ` +
+      'Put it on one: <div class="orbit-6">…</div>, or on .orbit-0 with .satellite.at-center for the center.');
+  }
+  for (const element of [spot, ring]) {
+    for (const token of element.classList) {
+      const scale = token.match(/^(range|from|angle)-(\d+)$/);
+      if (scale && Number(scale[2]) > 360) {
+        warnOnce(element, 'class:' + token, `.${token} on ${describe(element)} does nothing: ${scale[1]}-N goes from 0 to 360.`);
+      }
+    }
+  }
   for (const child of ring.children) {
     if (child.hasAttribute('data-orbit-measure') || child.hasAttribute('o-link')) continue;
     if (orbitNumber(child) !== undefined) {
@@ -70,17 +86,19 @@ function diagnose(ring) {
         'to nest a system, put a .gravity-spot directly inside a .satellite.');
     } else if (!child.matches(KINDS)) {
       warnOnce(child, 'ring-child', `${describe(child)} is not placed by its ring. A ring holds only .satellite, .vector, .side, <o-arc> and <o-progress>; ` +
-        'wrap content as <div class="satellite"><div class="capsule">…</div></div>.');
-    } else if (child.classList.contains('satellite')) {
+        'wrap content as <div class="satellite">…</div>.');
+    } else if (child.classList.contains('spin-lock')) {
+      // A satellite that turns with its ring turns its content too.
       for (const inner of child.children) {
-        if (!inner.matches('.capsule, .gravity-spot, .bigbang, [data-orbit-measure], [o-link], [o-bind]') &&
-            !ring.matches('.auto-fit, [o-layout="fit"]')) {
-          warnOnce(inner, 'satellite-child', `${describe(inner)} sits directly in a .satellite. Put content in a .capsule so it stays upright and centered.`);
+        if (!inner.matches('.capsule, .gravity-spot, .bigbang, [data-orbit-measure], [o-link], [o-bind]')) {
+          warnOnce(inner, 'satellite-child', `${describe(inner)} sits directly in a .satellite.spin-lock, so it turns with it. ` +
+            'Put it in a .capsule to keep it upright.');
         }
       }
     }
   }
-  return true;
+  // Collisions and the inspector stay with .dev-orbit.
+  return marked;
 }
 
 /** Write an attribute only when it changes: a same-value write still repaints SVG. */

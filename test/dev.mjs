@@ -159,6 +159,21 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',')) {
     await fixture('');
     assert.equal(await host.count(), 0);
     assert.deepEqual(errors, []);
+    // With the development build loaded, structure is checked on the whole
+    // page: a mistake needs no class to be found.
+    warnings.length = 0;
+    await fixture('<div class="bigbang"><div class="gravity-spot range-400"><p id="adrift">Adrift</p>' +
+      '<div class="orbit-6 from-365"><div class="orbit-2"></div><b>loose</b><div class="satellite spin-lock"><i>turned</i></div>' +
+      '<div class="satellite"><span>fine</span></div></div></div></div>');
+    await settle();
+    for (const pattern of [/<p> is in a \.gravity-spot but not on a ring/, /\.range-400 on <div \.gravity-spot\.range-400> does nothing: range-N goes from 0 to 360/,
+      /\.from-365 on <div \.orbit-6\.from-365> does nothing/, /<div \.orbit-2> is inside another ring/, /<b> is not placed by its ring/,
+      /<i> sits directly in a \.satellite\.spin-lock/]) {
+      assert(warnings.some(text => pattern.test(text)), `the development build warns: ${pattern}`);
+    }
+    assert.equal(warnings.length, 6, 'and about nothing else');
+    assert.equal(await host.count(), 0, 'the inspector and the outlines stay with .dev-orbit');
+    assert.equal(await page.locator('#adrift').evaluate(el => getComputedStyle(el).outlineStyle), 'none');
     console.log(name + ': optional inspector, geometry, fallback, guides, projection and release passed');
   } finally { await browser.close(); }
 }
