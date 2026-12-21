@@ -80,7 +80,7 @@ force.addEventListener('input', () => {
 <p>Systems with a fixed px reach can still scale with their container through <code>Orbit.resize()</code>. See <a href="../craft/runtime.html">Runtime and resizing</a>.</p>
 
 <h2>Every system starts fresh</h2>
-<p>A <code>.gravity-spot</code> resets the reach, the angles, the direction, the thickness, the spacing, the lane alignment, the depth and the tilt to their defaults. A system nested in a satellite does not inherit any of them from the one around it.</p>
+<p>A <code>.gravity-spot</code> resets the reach, the angles, the direction, the thickness, the spacing, the lane alignment, the depth and the tilt to their defaults. A system nested in a satellite does not inherit any of them from the one around it. A value does pass down: <code>--o-progress</code> set on a system is read by its rings and by any system nested in it.</p>
 <p>A satellite is a universe too: a <code>.gravity-spot</code> inside one reaches the satellite's edge, so its <code>orbit-12</code> is the satellite's outline. Here the outer system makes its planets five lanes thick, and each planet holds a system of its own whose moons start again from one lane and set their own size.</p>
 <figure class="example" data-height="320">
   <script type="text/plain" data-html>
@@ -218,6 +218,8 @@ core.addEventListener('input', () => {
 <tr><td><code>--o-range</code></td><td><code>360deg</code></td><td>How much of the circle the rings use. See <a href="orbit.html#angles">Orbits</a>.</td></tr>
 <tr><td><code>--o-from</code></td><td><code>0deg</code></td><td>Where the range starts, clockwise from the top.</td></tr>
 <tr><td><code>--o-gap</code></td><td><code>1</code></td><td>Space between sibling arcs.</td></tr>
+<tr><td><code>--o-max</code></td><td><code>100</code></td><td>The scale of arcs and progress that have no <code>max</code> attribute.</td></tr>
+<tr><td><code>--o-progress</code></td><td></td><td>The value of every ring below: of its <code>&lt;o-progress&gt;</code>, its <code>.satellite.at-value</code> and its <code>.vector.at-value</code>. See <a href="progress.html#gauges">Gauges</a>.</td></tr>
 <tr><td><code>--o-ellipse-x</code> / <code>--o-ellipse-y</code></td><td><code>1</code></td><td>Stretch the rings into ellipses. See <a href="orbit.html#ellipses">Orbits</a>.</td></tr>
 <tr><td><code>.core-1</code> … <code>.core-12</code></td><td></td><td>An empty core N lanes wide; every ring moves N lanes out. Old name: <code>from-Nx</code>.</td></tr>
 <tr><td><code>.at-top-left</code> … <code>.at-bottom-right</code></td><td><code>.at-center</code></td><td>Move the rings toward an edge or a corner, touching the center.</td></tr>

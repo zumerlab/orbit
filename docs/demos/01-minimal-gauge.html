@@ -33,9 +33,9 @@
     <div class="bigbang rings">
       <!-- --o-size-ratio on the system: every band is 1.7 lanes thick. -->
       <div class="gravity-spot" style="--o-size-ratio: 1.7">
-        <div class="orbit-11"><o-progress class="move" shape="rounded" value="0" role="progressbar" aria-label="Move"></o-progress></div>
-        <div class="orbit-9"><o-progress class="exercise" shape="rounded" value="0" role="progressbar" aria-label="Exercise"></o-progress></div>
-        <div class="orbit-7"><o-progress class="stand" shape="rounded" value="0" role="progressbar" aria-label="Stand"></o-progress></div>
+        <div class="orbit-11"><o-progress class="move" shape="rounded" value="0" aria-label="Move"></o-progress></div>
+        <div class="orbit-9"><o-progress class="exercise" shape="rounded" value="0" aria-label="Exercise"></o-progress></div>
+        <div class="orbit-7"><o-progress class="stand" shape="rounded" value="0" aria-label="Stand"></o-progress></div>
         <div class="orbit-0" style="--o-size-ratio: 9">
           <div class="satellite at-center"><div class="capsule readout"><strong id="total">0%</strong><span>of today's goals</span></div></div>
         </div>
@@ -67,7 +67,6 @@
       const value = Number(document.getElementById(id).value);
       const ring = document.querySelector('.' + id);
       ring.setAttribute('value', value);
-      ring.setAttribute('aria-valuenow', value);
       document.getElementById(id + '-out').value = value + '%';
       sum += value;
     }

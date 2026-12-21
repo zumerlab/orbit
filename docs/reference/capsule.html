@@ -19,7 +19,7 @@
   <main class="page">
     <article class="prose">
 <h1>Capsules</h1>
-<p class="lede">A <code>.capsule</code> is the cargo a satellite carries: your content. It stays centered and upright however far around the ring the satellite travels.</p>
+<p class="lede">A <code>.capsule</code> wraps the content of a satellite or a side. It stays centered and upright however far around the ring the satellite travels, and it is the part you turn.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -63,14 +63,20 @@ document.getElementById('add').addEventListener('click', () => {
   </script>
   <figcaption>Text, an SVG icon, a button and a number, each in a capsule.</figcaption>
 </figure>
-<p>Any HTML goes in a capsule. It works inside a <code>.satellite</code> and inside a <code>.side</code>. Content placed directly in a satellite is not centered or kept upright, and with <code>dev-orbit</code> on the <code>.bigbang</code> the console says so.</p>
+<p>Any HTML goes in a capsule. It works inside a <code>.satellite</code> and inside a <code>.side</code>.</p>
+<p id="optional">In a satellite, a capsule is optional. Content placed directly in a satellite is centered and upright too, so <code>&lt;button class="satellite"&gt;Save&lt;/button&gt;</code> is a whole item. Add a capsule when you need what it brings:</p>
+<ul>
+<li>A turn: <code>.flip</code>, <code>.turn-left</code> and <code>.turn-right</code> go on a capsule.</li>
+<li>A <code>.spin-lock</code> satellite: there, the capsule is the part that turns to face the center. Content outside a capsule does not, and the <a href="../craft/visual-aids.html">development build</a> says so.</li>
+<li>Layers: several capsules in one satellite sit on top of each other at its center, like an icon and its badge. Several elements without a capsule sit side by side.</li>
+</ul>
 <p>A capsule is as wide as its satellite and as tall as its content, so text wraps at the satellite's width. Give the capsule its own <code>width</code> for a label wider than the satellite. Like satellites, capsules have no border or background until you give them one.</p>
 
 <h2>Where it sits in the satellite</h2>
-<p>A capsule is centered in its satellite. An alignment class on the satellite moves it: <code>.at-top-left</code>, <code>.at-top</code>, <code>.at-top-right</code>, <code>.at-center-left</code>, <code>.at-center-right</code>, <code>.at-bottom-left</code>, <code>.at-bottom</code> or <code>.at-bottom-right</code>. <code>.at-center</code> is the exception: on a satellite it places the satellite itself at the center of the system.</p>
+<p>Content is centered in its satellite, in a capsule or not. An alignment class on the satellite moves it: <code>.at-top-left</code>, <code>.at-top</code>, <code>.at-top-right</code>, <code>.at-center-left</code>, <code>.at-center-right</code>, <code>.at-bottom-left</code>, <code>.at-bottom</code> or <code>.at-bottom-right</code>. <code>.at-center</code> is the exception: on a satellite it places the satellite itself at the center of the system.</p>
 
 <h2>Turning the content</h2>
-<p><code>.flip</code> turns a capsule upside down, <code>.turn-left</code> a quarter turn left and <code>.turn-right</code> a quarter turn right. In a <code>.spin-lock</code> satellite the content turns with the satellite and points its top at the center; <code>.flip</code> makes it point outward.</p>
+<p><code>.flip</code> turns a capsule upside down, <code>.turn-left</code> a quarter turn left and <code>.turn-right</code> a quarter turn right. In a <code>.spin-lock</code> satellite the capsule turns with the satellite and points its top at the center; <code>.flip</code> makes it point outward.</p>
 <figure class="example" data-height="300">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -144,11 +150,11 @@ document.getElementById('add').addEventListener('click', () => {
 <div class="table-wrap"><table>
 <thead><tr><th>Class</th><th>Goes on</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>.capsule</code></td><td>child of <code>.satellite</code> or <code>.side</code></td><td>Holds content, centered and upright. As wide as its satellite.</td></tr>
+<tr><td><code>.capsule</code></td><td>child of <code>.satellite</code> or <code>.side</code></td><td>Holds content, centered and upright. As wide as its satellite. Optional in a satellite.</td></tr>
 <tr><td><code>.flip</code></td><td>capsule</td><td>Upside down.</td></tr>
 <tr><td><code>.turn-left</code> / <code>.turn-right</code></td><td>capsule</td><td>A quarter turn.</td></tr>
 <tr><td><code>.horizontal</code></td><td>capsule in a side</td><td>Stays level instead of following the side.</td></tr>
-<tr><td><code>.at-top-left</code> … <code>.at-bottom-right</code></td><td>satellite</td><td>Moves the capsule inside the satellite.</td></tr>
+<tr><td><code>.at-top-left</code> … <code>.at-bottom-right</code></td><td>satellite</td><td>Moves the content inside the satellite.</td></tr>
 <tr><td><code>.spin-lock</code></td><td>satellite</td><td>The capsule turns with the satellite. See <a href="satellite.html">Satellites</a>.</td></tr>
 </tbody>
 </table></div>

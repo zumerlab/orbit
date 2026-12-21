@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Progress · Orbit</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/reference/progress.html">
-  <meta name="description" content="<o-progress> fills a lane up to a value: progress rings, gauges and meters.">
+  <meta name="description" content="<o-progress> fills a lane up to a value: progress rings, gauges and meters. On its own it is a gauge in one tag.">
   <link rel="icon" href="../brand/favicon.svg">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/accent.js"></script>
@@ -19,15 +19,14 @@
   <main class="page">
     <article class="prose">
 <h1>Progress</h1>
-<p class="lede"><code>&lt;o-progress&gt;</code> fills a lane up to a value, over a track that shows the whole range. It is the base of progress rings, gauges and meters.</p>
+<p class="lede"><code>&lt;o-progress&gt;</code> fills a lane up to a value, over a track that shows the whole range. It is the base of progress rings, gauges and meters. Outside a ring it is a gauge in one tag.</p>
 <figure class="example" data-height="340">
   <script type="text/plain" data-html>
 <main class="stage">
   <div class="bigbang">
     <div class="gravity-spot">
       <div class="orbit-10" style="--o-size-ratio: 2">
-        <o-progress id="bar" value="0" shape="rounded" role="progressbar"
-          aria-label="Upload" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></o-progress>
+        <o-progress id="bar" value="0" shape="rounded" aria-label="Upload"></o-progress>
       </div>
       <div class="orbit-0" style="--o-size-ratio: 12">
         <div class="satellite at-center"><div class="capsule readout"><strong id="value">0%</strong><span>uploaded</span></div></div>
@@ -53,7 +52,6 @@ o-progress {
 const bar = document.getElementById('bar'), input = document.getElementById('input');
 const set = value => {
   bar.setAttribute('value', value);
-  bar.setAttribute('aria-valuenow', value);
   document.getElementById('value').textContent = value + '%';
 };
 input.addEventListener('input', () => set(input.value));
@@ -67,7 +65,7 @@ const grow = now => {
 requestAnimationFrame(grow);
   </script>
 </figure>
-<p>A progress goes straight into a ring, one per ring: put each bar of a multi-bar meter on its own ring. It is drawn by the runtime, so it needs the Orbit script. For screen readers, give it <code>role="progressbar"</code> and the <code>aria-</code> values, as above.</p>
+<p>A progress goes straight into a ring, one per ring: put each bar of a multi-bar meter on its own ring. Anywhere else it is <a href="#alone">a gauge on its own</a>. It is drawn by the runtime, so it needs the Orbit script. Name it with <code>aria-label</code>, as above, and <a href="#screen-readers">screen readers</a> hear a progress bar with its value.</p>
 
 <h2>Reference</h2>
 <div class="table-wrap"><table>
@@ -79,14 +77,15 @@ requestAnimationFrame(grow);
 <tr><td><code>variant</code></td><td></td><td><code>stroke</code> draws thin lines instead of filled bands. See <a href="#stroke">Stroke variant</a>.</td></tr>
 <tr><td><code>interactive</code></td><td></td><td>Makes the whole track clickable, whatever its colors. See <a href="#pointer">Pointer interaction</a>.</td></tr>
 <tr><td><code>hit-width</code></td><td><code>0</code></td><td>Extra touch area, in px, on each side of an <code>interactive</code> track.</td></tr>
+<tr><td><code>aria-label</code>, <code>aria-labelledby</code>, <code>title</code></td><td></td><td>A name. With one, the progress is a progress bar to <a href="#screen-readers">screen readers</a>.</td></tr>
 </tbody>
 </table></div>
 <div class="table-wrap"><table>
 <thead><tr><th>Property or class</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>--o-progress</code></td><td></td><td>The value, set from CSS. Wins over <code>value</code>.</td></tr>
+<tr><td><code>--o-progress</code></td><td></td><td>The value, set from CSS. Wins over <code>value</code>. Cascades from the ring and the system.</td></tr>
 <tr><td><code>--o-max</code></td><td><code>100</code></td><td>The scale: the value that fills the range when there is no <code>max</code> attribute. Cascades from the ring and the system.</td></tr>
-<tr><td><code>--o-value-angle</code></td><td>read only</td><td>Written on the ring: the angle of the value from the start of the range. A <code>.satellite.at-value</code> sits there. See <a href="#on-the-value">A satellite on the value</a>.</td></tr>
+<tr><td><code>--o-value-angle</code></td><td>read only</td><td>On the ring: the angle of the value from the start of the range. A <code>.satellite.at-value</code> sits there and a <code>.vector.at-value</code> points at it. See <a href="#on-the-value">Marks on the value</a>.</td></tr>
 <tr><td><code>--o-fill</code></td><td><code>var(--o-gray-light)</code></td><td>Bar color. Not used by <code>variant="stroke"</code>.</td></tr>
 <tr><td><code>--o-stroke</code></td><td><code>var(--o-fill)</code></td><td>Bar outline, or the line color with <code>variant="stroke"</code>.</td></tr>
 <tr><td><code>--o-stroke-width</code></td><td><code>1</code> (<code>2</code> with <code>stroke</code>)</td><td>Bar outline width, or the line width, in px.</td></tr>
@@ -95,9 +94,47 @@ requestAnimationFrame(grow);
 <tr><td><code>--o-back-stroke-width</code></td><td><code>1</code></td><td>Track outline or line width, in px.</td></tr>
 <tr><td><code>--o-size-ratio</code></td><td><code>1</code></td><td>Thickness, in lanes. <code>.grow-*</code> and <code>.shrink-*</code> work as on <a href="satellite.html">satellites</a>.</td></tr>
 <tr><td><code>.inner-orbit</code>, <code>.outer-orbit</code>, <code>.quarter-*-orbit</code></td><td></td><td>Moves the band in or out from its lane.</td></tr>
-<tr><td><code>.angle-0</code> … <code>.angle-360</code></td><td></td><td>Starts the bar at that angle instead of the ring's <code>--o-from</code>.</td></tr>
+<tr><td><code>.angle-0</code> … <code>.angle-360</code></td><td></td><td>Starts the bar at that angle instead of the ring's <code>--o-from</code>. On its own, use <code>.from-N</code>.</td></tr>
 </tbody>
 </table></div>
+
+<h2 id="alone">On its own</h2>
+<p>Outside a ring, <code>&lt;o-progress&gt;</code> is a gauge in one tag. It has a box of its own, <code>5em</code> wide unless you set <code>width</code> or <code>font-size</code>, with the band inside the box and the content of the element, upright, in the middle.</p>
+<figure class="example" data-height="280">
+  <script type="text/plain" data-html>
+<main class="stage">
+  <!-- One property for the three gauges. Each could take its own value attribute instead. -->
+  <div class="meters" id="meters" style="--o-progress: 72">
+    <o-progress shape="rounded" aria-label="CPU load">CPU</o-progress>
+    <o-progress class="range-240 from-240" shape="rounded" aria-label="Memory">RAM</o-progress>
+    <o-progress variant="stroke" aria-label="Network">Net</o-progress>
+  </div>
+  <div class="controls">
+    <label>Value <input type="range" o-bind="meters:--o-progress"></label>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+.stage { gap: 20px; align-content: center; }
+.meters { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; font-size: 22px; }
+o-progress { --o-fill: var(--accent); --o-stroke: none; font-weight: 600; }
+o-progress[variant="stroke"] {
+  --o-stroke: var(--accent);
+  --o-stroke-width: 4;
+  --o-back-stroke: var(--line);
+  --o-back-stroke-width: 4;
+}
+  </script>
+  <figcaption>Three tags, and a slider bound to them with <code>o-bind</code>. No script.</figcaption>
+</figure>
+<ul>
+<li>It takes <code>.range-N</code>, <code>.from-N</code> and <code>.ccw</code> on itself. The range, start and direction of a system around it lay out that system, not this gauge.</li>
+<li><code>--o-size-ratio</code> sets the thickness of the band: <code>1</code> is a quarter of the radius. <code>variant="stroke"</code> draws a thin line along the edge of the box.</li>
+<li>The track is a faint ring of the text color. Set <code>--o-back-fill</code> to change it.</li>
+<li><code>--o-progress</code> and <code>--o-max</code> reach it from any ancestor, so one property can drive several gauges.</li>
+<li>It is an ordinary box for layout: inline in a line of text, an item of a flex, grid or <code>o-layout="orbit"</code> container, or as wide as a satellite with <code>width: 100%</code>. In a box that is not square the gauge is drawn in the middle.</li>
+<li>Before the script runs, and without it, the content shows in the same box. On a ring the content of a progress is not shown.</li>
+</ul>
 
 <h2>Value and color</h2>
 <p><code>value</code> runs from 0 to <code>max</code> (100 by default) and fills that share of the ring's range. <code>--o-max</code> on a ring or system sets <code>max</code> for every progress and arc below it that has none. <code>--o-fill</code> colors the bar and <code>--o-back-fill</code> the track behind it; <code>--o-stroke</code> and <code>--o-back-stroke</code> outline them.</p>
@@ -149,24 +186,31 @@ toggle.addEventListener('click', () => {
 </figure>
 <p>Orbit redraws when the element's attributes change, and when a <code>class</code> or an inline <code>--o-*</code> property changes on it or on an ancestor. After a change it cannot see, such as editing a stylesheet rule or a <code>:hover</code> rule that changes the geometry, call <code>Orbit.refresh()</code>. The value does not animate: a <code>transition</code> on <code>--o-progress</code> jumps straight to the new value.</p>
 
-<h2>Gauges</h2>
-<p>A progress fills the ring's range, so a partial range makes a gauge. <code>range-240 from-240</code> leaves the gap at the bottom:</p>
+<h2 id="gauges">Gauges</h2>
+<p>A progress fills the ring's range, so a partial range makes a gauge. <code>range-240 from-240</code> on the system leaves the gap at the bottom. <code>--o-progress</code> there is the one value of the whole gauge: the bar fills up to it, a <code>.vector.at-value</code> points at it and a slider writes it with <code>o-bind</code>.</p>
 <figure class="example" data-height="340">
   <script type="text/plain" data-html>
 <main class="stage">
-  <div class="bigbang" role="meter" aria-label="Speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
-    <div class="gravity-spot">
-      <!-- 240° with the gap at the bottom. -->
-      <div class="orbit-10 range-240 from-240" style="--o-size-ratio: 2">
-        <o-progress id="bar" value="64" shape="rounded"></o-progress>
+  <div class="bigbang">
+    <!-- 240° with the gap at the bottom, and one value, for every ring. -->
+    <div class="gravity-spot range-240 from-240" id="speed" style="--o-progress: 64">
+      <div class="orbit-10" style="--o-size-ratio: 2">
+        <o-progress shape="rounded" aria-label="Speed"></o-progress>
       </div>
-      <div class="orbit-0" style="--o-size-ratio: 10">
-        <div class="satellite at-center"><div class="capsule readout"><strong id="value">64</strong><span>km/h</span></div></div>
+      <!-- The needle: a vector 8 lanes long on orbit-4 starts at the center. -->
+      <div class="orbit-4 needle" style="--o-size-ratio: 8">
+        <div class="vector at-value"></div>
+      </div>
+      <div class="orbit-0" style="--o-size-ratio: 1.4">
+        <div class="satellite at-center hub"></div>
+      </div>
+      <div class="orbit-6" style="--o-size-ratio: 4">
+        <div class="satellite angle-180"><div class="capsule readout"><strong></strong><span>km/h</span></div></div>
       </div>
     </div>
   </div>
   <div class="controls">
-    <label>Speed <input id="input" type="range" min="0" max="100" value="64"></label>
+    <label>Speed <input type="range" o-bind="speed:--o-progress"></label>
   </div>
 </main>
   </script>
@@ -178,28 +222,28 @@ o-progress {
   --o-back-fill: var(--line);
   --o-stroke: none;
 }
-.readout strong { font-size: 36px; }
+.needle .vector { height: 3px; border-radius: 2px; background: var(--text); }
+.hub { background: var(--text); }
+/* The needle sweeps to a new value. */
+@media (prefers-reduced-motion: no-preference) {
+  .needle { transition: --o-value-angle .3s; }
+}
+/* The number, drawn by CSS from the same property. Whole numbers only. */
+.readout strong::after { counter-reset: speed var(--o-progress); content: counter(speed); }
   </script>
-  <script type="text/plain" data-js>
-const input = document.getElementById('input');
-input.addEventListener('input', () => {
-  document.getElementById('bar').setAttribute('value', input.value);
-  document.querySelector('.bigbang').setAttribute('aria-valuenow', input.value);
-  document.getElementById('value').textContent = input.value;
-});
-  </script>
+  <figcaption>No script: the slider writes <code>--o-progress</code> on the system, and the bar, the needle and the number follow.</figcaption>
 </figure>
+<p>From a script, one line does the same: <code>speed.style.setProperty('--o-progress', 80)</code>.</p>
 
-<h2 id="on-the-value">A satellite on the value</h2>
-<p>A <code>.satellite.at-value</code> in the same ring sits on the value of the progress: the knob of a dial, a marker, a tip. The progress writes the angle of its value on its ring as <code>--o-value-angle</code>, so the satellite follows every change. It sits on the middle of the band; <code>outer-orbit</code> or <code>--o-alignment</code> move it in or out, as on any satellite.</p>
+<h2 id="on-the-value">Marks on the value</h2>
+<p>A <code>.satellite.at-value</code> in the same ring sits on the value of the progress: the knob of a dial, a marker, a tip. A <code>.vector.at-value</code> points at it, like the needle above. The progress writes the angle of its value on its ring as <code>--o-value-angle</code>, so the marks follow every change. On a ring without a progress they follow <code>--o-progress</code>, <code>--o-max</code> and the range of that ring. A satellite sits on the middle of the band; <code>outer-orbit</code> or <code>--o-alignment</code> move it in or out, as on any satellite.</p>
 <figure class="example" data-height="340">
   <script type="text/plain" data-html>
 <main class="stage">
   <div class="bigbang">
     <div class="gravity-spot">
       <div class="orbit-10 range-270 from-225" style="--o-size-ratio: 1.2">
-        <o-progress id="dial" value="46" interactive hit-width="14" tabindex="0" role="slider"
-          aria-label="Temperature" aria-valuemin="0" aria-valuemax="100" aria-valuenow="46"></o-progress>
+        <o-progress id="dial" value="46" interactive hit-width="14" tabindex="0" role="slider" aria-label="Temperature"></o-progress>
         <!-- The knob: it sits on the value of the progress in its ring. -->
         <div class="satellite at-value knob" style="--o-size-ratio: 3">
           <div class="capsule" id="knob-value">46</div>
@@ -233,7 +277,6 @@ const dial = document.getElementById('dial');
 const set = value => {
   value = Math.round(Math.min(100, Math.max(0, value)));
   dial.setAttribute('value', value);
-  dial.setAttribute('aria-valuenow', value);
   document.getElementById('knob-value').textContent = value;
 };
 // The pointer's angle along the dial: 0 at 225°, where the range starts.
@@ -252,7 +295,7 @@ dial.addEventListener('keydown', event => {
   </script>
   <figcaption>Drag along the band, or focus it and use the arrow keys. The knob is a satellite with <code>at-value</code>; nothing computes its angle.</figcaption>
 </figure>
-<p>Progress always fills clockwise, so <code>at-value</code> ignores <code>ccw</code>. With more than one progress in a ring, the satellite follows the last one drawn.</p>
+<p>On a <code>.ccw</code> ring or system the progress fills counterclockwise from the start of the range, and <code>at-value</code> goes with it. With more than one progress in a ring, the marks follow the last one drawn. <code>--o-value-angle</code> is a registered angle, so <code>transition: --o-value-angle .3s</code> on the ring makes a knob or a needle sweep to a new value.</p>
 
 <h2 id="endings">Endings</h2>
 <p><code>shape</code> sets how the bar ends: <code>circle</code> (or <code>circle-a</code>), <code>circle-b</code>, <code>bullet</code>, <code>arrow</code>, <code>slash</code>, <code>backslash</code>, <code>rounded</code> and <code>zigzag</code>. Endings are sized from the band, so they look the same on every ring and at every size.</p>
@@ -392,7 +435,7 @@ size.addEventListener('input', () => {
     <div class="gravity-spot">
       <div class="orbit-8">
         <o-progress id="bar" interactive hit-width="12" variant="stroke" value="30"
-          tabindex="0" role="slider" aria-label="Level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30"></o-progress>
+          tabindex="0" role="slider" aria-label="Level"></o-progress>
       </div>
       <div class="orbit-0" style="--o-size-ratio: 10">
         <div class="satellite at-center"><div class="capsule readout"><strong id="value">30</strong><span>click the ring</span></div></div>
@@ -416,7 +459,6 @@ o-progress:focus-visible { outline: none; --o-back-stroke: var(--faint); }
 const bar = document.getElementById('bar');
 const set = value => {
   bar.setAttribute('value', value);
-  bar.setAttribute('aria-valuenow', value);
   document.getElementById('value').textContent = value;
 };
 // A click adds 10 and wraps after 100; the arrow keys step by 10 too.
@@ -429,6 +471,10 @@ bar.addEventListener('keydown', event => {
   <figcaption>Each click on the thin track, or up to 12px around it, adds 10.</figcaption>
 </figure>
 <p>When a progress acts as a control, you bring the keyboard behavior and the accessible name. It is placed with the <code>rotate</code> property, so your own <code>transform</code> or <code>scale</code> adds to it instead of replacing it.</p>
+
+<h2 id="screen-readers">Screen readers</h2>
+<p>Give a progress a name with <code>aria-label</code>, <code>aria-labelledby</code> or <code>title</code> and it is a progress bar to assistive technology: it has the role <code>progressbar</code> and reports its value, its minimum (0) and its maximum by itself, from <code>value</code> or <code>--o-progress</code>. Without a name it stays decoration, so the bands of a chart or a clock add nothing for a screen reader to stop at.</p>
+<p>What you write wins. A <code>role</code> of your own, such as <code>meter</code> or <code>slider</code>, gets the same values, so the two sliders on this page set only <code>value</code>. An <code>aria-valuenow</code> attribute replaces the one Orbit reports. Add <code>aria-valuetext</code> for a value that needs words, such as “64 km/h”.</p>
 
 <h2>After drawing</h2>
 <p>Each <code>&lt;o-progress&gt;</code> fires a bubbling <code>o-rendered</code> event after it redraws. To wait for everything on the page, for example before measuring, use <code>await Orbit.ready()</code>. See <a href="../craft/runtime.html">Runtime and resizing</a>.</p>

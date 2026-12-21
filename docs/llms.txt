@@ -52,7 +52,7 @@ Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `im
 - [Vectors](https://zumerlab.com/orbit/reference/vector.html): A .vector is a ray pointing out from the center: ticks, scales and needles.
 - [Sides](https://zumerlab.com/orbit/reference/side.html): A .side is a chord between neighbors on a ring. Several sides close a regular polygon.
 - [Arcs](https://zumerlab.com/orbit/reference/arc.html): <o-arc> draws a piece of a lane: segmented rings, pies, donut charts and curved text.
-- [Progress](https://zumerlab.com/orbit/reference/progress.html): <o-progress> fills a lane up to a value: progress rings, gauges and meters.
+- [Progress](https://zumerlab.com/orbit/reference/progress.html): <o-progress> fills a lane up to a value: progress rings, gauges and meters. On its own it is a gauge in one tag.
 
 ## Craft
 

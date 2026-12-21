@@ -28,6 +28,7 @@ import '@zumer/orbit/dev'</code></pre>
 <pre><code>&lt;script defer src="./dist/orbit.js"&gt;&lt;/script&gt;
 &lt;script defer src="./dist/orbit-dev.js"&gt;&lt;/script&gt;</code></pre>
 <p>The class works on <code>o-layout="orbit"</code>, a <code>.bigbang</code> or a wrapper around several systems. Without the extra script you still get dashed CSS outlines, structural hints and console warnings for explicit rings. Both modes keep the original colors, box sizes, controls and tab order.</p>
+<p id="everywhere">With <code>orbit-dev.js</code> loaded, the <a href="#structure">structure checks</a> run on the whole page and need no class: a mistake in the markup of any system is named in the console. The outlines, the collision checks and the inspector stay with <code>dev-orbit</code>.</p>
 
 <h2 id="flow">Inspect ordinary children</h2>
 <p>Hover over a day or tab to it. The gold line measures its radius from the center. The readout gives the zero-based index, angle, usable width and height, and CSS gap. Compare that gap with the measured distance to the nearest item box. Narrow the box until the four items wrap. The red message explains which constraint failed.</p>
@@ -103,7 +104,7 @@ select { margin-left: 6px; font: inherit; }
 <p>Spirals, superellipses, SVG paths and Bézier curves use samples from the layout engine. The helix guide joins successive projected marks. Force layouts show the connections made by <code>o-attract</code>. Dense groups show points instead of every index. Select a mark by hovering over it or focusing a control inside it. The SVG ignores pointer events and stays out of the tab order.</p>
 <p class="note">Remove <code>dev-orbit</code> to stop inspecting a layout. Remove the extra import or script from production. For a shadow root, include Orbit CSS inside it and call <code>Orbit.refresh(shadowRoot)</code> after mounting or reconnecting.</p>
 
-<h2>Wrong children of a gravity spot</h2>
+<h2 id="structure">Wrong children of a gravity spot</h2>
 <p>A <code>.gravity-spot</code> holds rings (<code>.orbit</code>, <code>.orbit-N</code>) and nested gravity spots, nothing else. A misplaced child gets an orange outline. Here a satellite sits directly in the gravity spot:</p>
 <figure class="example" data-dev data-height="300">
   <script type="text/plain" data-html>
@@ -127,8 +128,8 @@ select { margin-left: 6px; font: inherit; }
 </figure>
 
 <h2>Wrong children of a satellite or a ring</h2>
-<p>Put content inside a <code>.capsule</code> or nest a <code>.gravity-spot</code> inside a satellite. A misplaced element triggers an orange dotted outline and a message in the console. A fit ring also accepts ordinary button content. A ring nested in another ring is outlined the same way. This example logs on purpose:</p>
-<pre><code>[orbit] &lt;div .orbit-10&gt; sits directly in a .satellite. Put content in a .capsule so it stays upright and centered.
+<p>A satellite holds your content, with or without a <code>.capsule</code>, or a nested <code>.gravity-spot</code>. A ring placed directly in a satellite, or in another ring, has no gravity spot to size it: it gets an orange dotted outline and a message in the console. This example logs on purpose:</p>
+<pre><code>[orbit] &lt;div .orbit-10&gt; is a ring directly in a .satellite, with no .gravity-spot to size it. To nest a system, wrap its rings: &lt;div class="gravity-spot"&gt;…&lt;/div&gt;.
 </code></pre>
 <figure class="example" data-dev data-height="300">
   <script type="text/plain" data-html>
@@ -151,7 +152,7 @@ select { margin-left: 6px; font: inherit; }
 }
   </script>
 </figure>
-<p>Content placed directly in a ring, instead of in a <code>.satellite</code>, is not outlined, but the console reports it. The full list of messages and their fixes is on the <a href="../install.html#console">install page</a>.</p>
+<p>Content placed directly in a ring, instead of in a <code>.satellite</code>, is not outlined, but the console reports it. In a <code>.satellite.spin-lock</code>, content outside a <code>.capsule</code> is outlined and reported: there, the capsule is the part that turns to face the center. The full list of messages and their fixes is on the <a href="../install.html#console">install page</a>.</p>
 <p class="note">The outlines use <code>:has()</code>. In a browser without it you still get the console messages. The outlines do not change the measured border box.</p>
 
 <h2 id="satellites">Overlapping discs</h2>
@@ -159,7 +160,7 @@ select { margin-left: 6px; font: inherit; }
 <p>Each gravity spot reports the first disc overlap once. The check skips transparent containers, hidden satellites, nested systems, <code>.at-center</code> and <code>.at-value</code>. Satellites with text use the label check below.</p>
 
 <h2 id="labels">Labels that overlap or overflow</h2>
-<p>With <code>dev-orbit</code> on, Orbit checks the text in satellite capsules after layout. It compares labels across the rings of each <code>.gravity-spot</code>. A label can extend beyond its satellite. The overflow warning appears when the text extends beyond the box of its <code>.bigbang</code>.</p>
+<p>With <code>dev-orbit</code> on, Orbit checks the text of each satellite after layout, in a capsule or directly in it. It compares labels across the rings of each <code>.gravity-spot</code>. A label can extend beyond its satellite. The overflow warning appears when the text extends beyond the box of its <code>.bigbang</code>.</p>
 <p>These two labels are too close together. Try changing <code>angle-8</code> to <code>angle-60</code> to give them room. Then change <code>orbit-8</code> to <code>orbit-12</code> to see the first label cross the top edge.</p>
 <figure class="example" data-dev data-height="300">
   <script type="text/plain" data-html>

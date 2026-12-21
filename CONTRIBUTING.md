@@ -39,7 +39,7 @@ npm run docs
 - Keep the metaphor consistent: the `.bigbang` is the space, the `.gravity-spot` reaches it, rings are lanes. New features should size themselves from that, not from fixed pixels.
 - Keep the Orbit camera scoped to a single 3D projection. `o-yaw`, `o-pitch`, `o-zoom` and `o-perspective` control orientation, optical scale and viewing distance. [Zumly](https://github.com/zumerlab/zumly) handles navigation between views.
 - Library defaults that people commonly override belong in zero-specificity `:where()` rules, or in the `.gravity-spot` defaults so they cascade.
-- When a mistake is easy to make, report it once with `warnOnce()` from `orbit-dom.js`, with the fix in the message. Structural checks run only inside `.dev-orbit`.
+- When a mistake is easy to make, report it once with `warnOnce()` from `orbit-dom.js`, with the fix in the message. Structural checks run inside `.dev-orbit`, and on the whole page once the development build (`orbit-dev.js`) is loaded. Outlines, collision checks and the inspector stay with the class.
 - Write code, comments and demo text in English.
 - Add a test in `test/` for every fixed bug or new behavior.
 - Keep declarative attributes and ID references scoped to the document or shadow root. Use `--o-layout-*` for runtime position writes so they do not schedule another layout. Release observers, frames and owned styles on teardown.
