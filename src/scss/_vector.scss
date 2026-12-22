@@ -20,7 +20,7 @@
   position: absolute;
   display: flex;
   align-items: center;
-  transform: var(--o-transform);
+  transform: var(--o-transform) var(--o-layout-grow,);
   height: 1px; /*use vars latter */
   pointer-events: none;
   border: none;

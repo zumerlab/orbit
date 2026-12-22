@@ -259,6 +259,8 @@ export function penFor(context, { a, b, c, d, e, f }) {
   let x = NaN, y = NaN;
   const start = ([u, v]) => { if (!(Math.abs(u - x) + Math.abs(v - y) < .01)) context.moveTo(u, v); };
   const pen = {
+    /** Where a point of the lane is on the canvas. */
+    at: to,
     /** A new line, from wherever the next piece starts. */
     begin() { context.beginPath(); x = y = NaN; },
     line(from, end) { start(to(from)); [x, y] = to(end); context.lineTo(x, y); },

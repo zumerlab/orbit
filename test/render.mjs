@@ -6,6 +6,8 @@ import * as playwright from 'playwright';
 const css = await readFile(new URL('../dist/orbit.min.css', import.meta.url), 'utf8');
 const js = await readFile(new URL('../dist/orbit.min.js', import.meta.url), 'utf8');
 const dots = (n, more = '') => `<i class="satellite" ${more}></i>`.repeat(n);
+// A clock at a third of its way. The ring that follows it has come from somewhere, so it leaves a trail.
+const beat = '<div class="orbit-2" id="beat" o-period="9s" o-progress=".36" o-paused></div>';
 const rings = {
   'a full ring': `<div class="orbit-10">${dots(9)}</div>`,
   'weights on an open range': `<div class="orbit-10 fit-range from-300 range-200">${[1, 3, 2, 5, 1, 1].map(w => `<i class="satellite" o-weight="${w}"></i>`).join('')}</div>`,
@@ -28,6 +30,13 @@ const rings = {
     `<div class="satellite big" style="background: none; opacity: .5; --o-transform-custom: translate(9px, 4px) rotate(30deg) scale(.7)"><div class="gravity-spot" style="opacity: .8"><div class="orbit-12 range-200 fit-range">${dots(5, 'data-small')}</div></div></div></div>`,
   'marks that travel': `<div class="orbit-11 from-30" o-layout="path" o-path="M0 50 C30 -40 70 140 100 50" o-travel o-period="9s" o-paused o-phase="130deg">${dots(5)}</div>`,
   'marks that travel the other way': `<div class="orbit-11 ccw" style="--o-ellipse-y: 1.4" o-layout="spiral" o-turns="2" o-travel="once" o-direction="ccw" o-period="9s" o-paused o-phase="-80deg">${dots(6)}</div>`,
+  // Lines are drawn for a ring that stays as HTML too.
+  'the track of a path': `<div class="orbit-11" style="--o-track: #f80; --o-track-width: 3px" o-layout="path" o-path="M0 50 C30 -40 70 140 100 50">${dots(6)}</div>`,
+  'the track of an open ring': `<div class="orbit-10 fit-range from-30 range-250" style="--o-track: #0f8; --o-track-width: 2px; --o-alignment: 12px">${dots(6)}</div>`,
+  'the track of a spiral': `<div class="orbit-11" style="--o-track: #0f8" o-layout="spiral" o-turns="2.5">${dots(14)}</div>`,
+  'trails along a path': `${beat}<div class="orbit-11 from-30" MARK style="color: #fff; --o-trail: 90px; --o-trail-width: 5px; --o-zoom-grow: .4" o-layout="path" o-path="M0 50 C30 -40 70 140 100 50" o-travel o-sync="beat">${dots(3)}</div>`,
+  'trails around a ring': `${beat}<div class="orbit-10" MARK style="color: #fff; --o-trail: 90px; --o-trail-width: 5px; opacity: .6" o-sync="beat">${dots(3)}<i class="satellite angle-100"></i></div>`,
+  'marks that keep their size': `<div class="orbit-10" style="--o-zoom-grow: 0">${dots(5)}${dots(1, 'style="--o-transform-custom: translate(14px, -6px)"')}</div>`,
   'systems that travel': `<div class="orbit-9" o-layout="superellipse" o-travel o-period="9s" o-paused o-phase="75deg">${`<div class="satellite big" style="background: none"><div class="gravity-spot"><div class="orbit-6">${dots(3, 'data-small')}</div></div></div>`.repeat(3)}</div>`,
   'a background inside its border': `<div class="orbit-9">${['padding-box', 'content-box', 'border-box'].map(clip => `<i class="satellite" style="width: 34px; height: 34px; padding: 4px; border: 5px solid #f808; background-clip: ${clip}"></i>` +
     `<i class="satellite box" style="width: 34px; height: 30px; padding: 2px 6px; border: solid #0f08; border-width: 3px 8px 3px 8px; background-clip: ${clip}"></i>`).join('')}</div>`,
@@ -45,7 +54,7 @@ const style = `body { margin: 0; background: #0b0d14 } .pair { display: flex; wi
 // Chromium sets a line of text half a pixel lower than its canvas does, and
 // rounds the boxes inside another box. WebKit rounds the box of a ring that turns.
 // Firefox rounds the place of every mark, so there the limit is higher for all.
-const LOOSE = { text: .002, 'turned by a clock': .0015, 'inside a satellite': .003, 'systems and all': .004, 'systems that travel': .002 };
+const LOOSE = { text: .002, 'turned by a clock': .0015, 'inside a satellite': .003, 'systems and all': .004, 'systems that travel': .002, 'trails around a ring': .0015 };
 
 for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.trim())) {
   const browser = await playwright[name].launch();
@@ -269,6 +278,29 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     await page.evaluate(async () => { document.querySelector('#canvas [o-render]').removeAttribute('o-render'); document.getElementById('canvas').removeAttribute('o-look'); await Orbit.ready(); });
     assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('canvas').length, document.querySelectorAll('[data-orbit-painted]').length]), [0, 0]);
 
+    // Hundreds of plain dots go to the canvas as one picture, and it looks the same.
+    await show(`<div class="orbit-11" o-layout="fibonacci">${dots(900, 'style="width: 8px; height: 8px"')}</div>`);
+    assert.equal(await page.evaluate(async () => {
+      const { prototype } = CanvasRenderingContext2D, { fill, fillRect, drawImage } = prototype, calls = { orders: 0, pictures: 0 };
+      prototype.fill = function (...a) { calls.orders++; return fill.apply(this, a); };
+      prototype.fillRect = function (...a) { calls.orders++; return fillRect.apply(this, a); };
+      prototype.drawImage = function (...a) { calls.pictures++; return drawImage.apply(this, a); };
+      document.querySelector('#canvas [o-render]').style.setProperty('--o-from', '1deg');
+      await Orbit.ready();
+      Object.assign(prototype, { fill, fillRect, drawImage });
+      return `${calls.orders} ${calls.pictures}`;
+    }), '0 1');
+    await both('--o-from', '12deg', '[class*="orbit-"]');
+    // Firefox moves each of its 900 boxes to a whole pixel.
+    const loose = name === 'firefox' ? .16 : .004;
+    await compare('many dots', loose);
+    await both('opacity', '.5', '[class*="orbit-"]');
+    await both('clip-path', 'circle(90px)', '[class*="orbit-"]');
+    await compare('many dots, cut and faded', loose);
+    // Few of them in view: they are painted one by one again.
+    await both('o-zoom', '6');
+    await compare('many dots, from close', loose);
+
     // Marks as data, the experiment of proposals/canvas-camera: thousands of them, and no elements.
     const many = await page.evaluate(async () => {
       const ring = document.querySelector('#canvas [class*="orbit-"]');
@@ -326,6 +358,17 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
       return told;
     }) > 0, 'an error on the canvas went unnoticed');
     await compare('text, after an error');
+
+    // On a screen with three pixels for each px, a lot in motion takes two. When it stops it is sharp again.
+    const phone = await browser.newPage({ viewport: { width: 390, height: 600 }, deviceScaleFactor: 3 });
+    await phone.setContent(`<!doctype html><div class="bigbang" style="width: 300px; height: 300px"><div class="gravity-spot"><div class="orbit-11" o-render="canvas" o-period="9s" style="--o-trail: 40px">${dots(300)}</div></div></div>`);
+    await phone.addStyleTag({ content: css });
+    await phone.addScriptTag({ content: js });
+    const sharp = scale => phone.waitForFunction(scale => { const canvas = document.querySelector('canvas'); return !!canvas && canvas.width === Math.round(canvas.clientWidth * scale); }, scale, { timeout: 5000 });
+    await sharp(2);
+    await phone.evaluate(() => document.querySelector('[o-period]').setAttribute('o-paused', ''));
+    await sharp(3);
+    await phone.close();
 
     // What a canvas cannot show stays as HTML, and says so.
     for (const layout of ['sphere grid', 'fit', 'force']) {

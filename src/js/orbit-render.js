@@ -5,9 +5,13 @@
 // measured once, while they are boxes, and then the ring leaves the layout.
 // From there a new angle, a turn of the clock or a move of the camera is
 // arithmetic: no style is resolved again for each mark.
+//
+// The line of a lane (--o-track) and the ones its marks leave behind
+// (--o-trail) go on the same canvas for a ring that stays as HTML.
 import { matrixOf, reachOf } from './orbit-geometry.js';
 import { HIDDEN, warnOnce } from './orbit-dom.js';
 import { authored, cssNumber, report, setAttributeIfChanged } from './orbit-layout.js';
+import { areDots, drawDots } from './orbit-dots.js';
 import { along, circle, laneOf, leaves, penFor } from './orbit-travel.js';
 
 const CAMERA = Symbol.for('zumer.orbit.camera.v1');
@@ -17,7 +21,11 @@ const MARKS = Symbol.for('zumer.orbit.marks.v1');
 const RECORD = Symbol.for('zumer.orbit.painted.v1');
 const PAINTED = 'data-orbit-painted';
 const CANVAS = 'data-orbit-canvas';
+const GROW = 'data-orbit-grow';
 const RADIANS = Math.PI / 180;
+// ms without a new frame until a canvas is still, and how much there is to paint on one that is slow.
+const REST = 160;
+const MANY = 250;
 const CURVES = ['spiral', 'logarithmic', 'superellipse', 'fibonacci', 'path', 'bezier'];
 // The line between two marks says nothing about the curve of these.
 const WRITTEN_CURVES = ['path', 'bezier', 'superellipse'];
@@ -31,6 +39,9 @@ const INHERITED = /^(?:--|color$|font|visibility$)/;
 const LIVE = '[o-layout="force"], [o-layout="fit"], .auto-fit';
 let around;
 
+const isFlat = ring => !ring.hasAttribute('data-orbit-poses') && !ring.matches(LIVE) && !ring.parentElement?.matches('.depth');
+const recordOf = (state, ring) => state.painted.get(ring) || state.lined.get(ring);
+
 /** Does this ring ask for a canvas, and can it have one? What a painted ring holds is painted with it. */
 export function isPainted(ring) {
   let held = false;
@@ -39,7 +50,7 @@ export function isPainted(ring) {
     held = !!outer?.hasAttribute('o-render') && isPainted(outer);
     if (!held) return false;
   }
-  if (!ring.hasAttribute('data-orbit-poses') && !ring.matches(LIVE) && !ring.parentElement?.matches('.depth')) return true;
+  if (isFlat(ring)) return true;
   warnOnce(ring, 'render-lane', 'o-render="canvas" paints flat rings. A lane with depth, a 3D layout, fit or force ' +
     (held ? 'does not show inside one.' : 'stays as HTML.'));
   return false;
@@ -81,10 +92,17 @@ function cutOf(clip) {
  */
 export function repaints(state, { target, attributeName: name, oldValue }) {
   if (name.startsWith('o-') || name.startsWith('data-orbit-')) return false;
-  const rings = [...state.painted.keys()].filter(ring => ring.contains(target) || target.contains(ring));
-  if (name !== 'style' || !rings.length) return !!rings.length;
+  const near = ring => ring.contains(target) || target.contains(ring);
+  const rings = [...state.painted.keys()].filter(near), lines = [...state.lined.keys()].filter(near);
+  if (name !== 'style' || !rings.length && !lines.length) return !!rings.length;
   const was = declarations(authored(oldValue)), is = declarations(authored(target.getAttribute('style')));
   const changed = [...new Set([...was.keys(), ...is.keys()])].filter(key => was.get(key) !== is.get(key));
+  // The line of an HTML ring fades and is cut with it.
+  if (state.lined.has(target) && changed.some(key => key === 'opacity' || key === 'clip-path')) {
+    const line = state.lined.get(target);
+    place(state, target, line);
+    state.looked(line.surface.box);
+  }
   if (String(changed) === 'opacity' && fades(state, target)) return false;
   // The canvas moves and fades with its universe. Styles written outside it
   // can change in every frame, for something else: Orbit.refresh() takes them.
@@ -97,7 +115,7 @@ export function repaints(state, { target, attributeName: name, oldValue }) {
 // What holds painted rings can fade: the marks are still the same.
 function fades(state, target) {
   const boxes = new Set();
-  for (const record of state.painted.values()) if (record.above.includes(target)) {
+  for (const record of [...state.painted.values(), ...state.lined.values()]) if (record.above.includes(target)) {
     record.veil = null;
     boxes.add(record.surface.box);
   }
@@ -126,7 +144,8 @@ const px = value => parseFloat(value) || 0;
 const transparent = color => !color || color === 'transparent' || /(?:\/|^(?:rgb|hsl)a\(.*,)\s*0(?:\.0+)?%?\s*\)$/.test(color);
 
 // Most lengths are written in px. Asking the browser for each mark takes a while.
-const lengthOf = (mark, raw, fallback) => !raw.trim() ? fallback : /^\s*[\d.]+px\s*$/.test(raw) ? parseFloat(raw) : cssNumber(mark, raw, fallback, 'length');
+// A number on its own is px too.
+const lengthOf = (mark, raw, fallback) => !raw.trim() ? fallback : /^\s*[\d.]+(?:px)?\s*$/.test(raw) ? parseFloat(raw) : cssNumber(mark, raw, fallback, 'length');
 
 // The box of a mark as something to paint. Nested content stays out.
 function look(view, mark) {
@@ -170,13 +189,7 @@ function look(view, mark) {
 /** Measure a ring that was just laid out, while its marks are boxes. */
 function measure(state, ring, record) {
   const { view } = state;
-  const style = view.getComputedStyle(ring);
-  record.where = null;
-  record.clock = state.time?.tracks.get(ring);
-  record.layout = ring.getAttribute('o-layout');
-  record.radius = px(style.getPropertyValue('width')) / 2 * (Number(style.getPropertyValue('--o-ellipse-x')) || 1);
-  record.ex = Number(style.getPropertyValue('--o-ellipse-x')) || 1;
-  record.ey = Number(style.getPropertyValue('--o-ellipse-y')) || 1;
+  const style = size(state, ring, record);
   // Hidden, here or further up: there is nothing to measure or to paint.
   const shown = ring.getClientRects().length > 0;
   const data = shown && ring[MARKS];
@@ -199,15 +212,7 @@ function measure(state, ring, record) {
       if (other) warnOnce(ring, 'render-kind', `o-render="canvas" paints satellites and vectors. <${other.localName}> is not painted: put it on a ring of its own, without o-render.`);
     }
     // Satellites and vectors each take slots of their own, as in layoutRing().
-    const kinds = ['satellite', 'vector'].map(kind => elements.filter(mark => mark.classList.contains(kind)));
-    record.index = new Map(elements.map((mark, i) => [mark, i]));
-    record.count = Math.max(1, ...kinds.map(kind => kind.length));
-    const slots = new Map();
-    for (const kind of kinds) {
-      slotsOf(kind.map(mark => Math.max(0, Number(mark.getAttribute('o-weight'))) || 1), record.count,
-        kind.some(mark => mark.hasAttribute('o-weight'))).forEach((slot, i) => slots.set(kind[i], slot));
-    }
-    record.slots = elements.map(mark => slots.get(mark));
+    slot(record, elements);
     record.marks = elements.map(mark => look(view, mark));
   }
   place(state, ring, record);
@@ -224,11 +229,71 @@ function measure(state, ring, record) {
     }
     mark.fill = plain.get(mark.fill);
   }
+  record.dots = areDots(record.marks);
+  record.seen = record.tints = null;
   // Elements are painted in the order of the page. Data goes color by color.
   record.order = data ? record.marks.map((_, i) => i).sort((i, j) => {
     const a = record.marks[i].fill, b = record.marks[j].fill;
     return a < b ? -1 : a > b ? 1 : i - j;
   }) : null;
+}
+
+function size(state, ring, record) {
+  const style = state.view.getComputedStyle(ring);
+  record.where = null;
+  record.clock = state.time?.tracks.get(ring);
+  record.layout = ring.getAttribute('o-layout');
+  record.ex = Number(style.getPropertyValue('--o-ellipse-x')) || 1;
+  record.ey = Number(style.getPropertyValue('--o-ellipse-y')) || 1;
+  record.radius = px(style.getPropertyValue('width')) / 2 * record.ex;
+  return style;
+}
+
+function slot(record, elements) {
+  const kinds = ['satellite', 'vector'].map(kind => elements.filter(mark => mark.classList.contains(kind)));
+  record.index = new Map(elements.map((mark, i) => [mark, i]));
+  record.count = Math.max(1, ...kinds.map(kind => kind.length));
+  const slots = new Map();
+  for (const kind of kinds) {
+    slotsOf(kind.map(mark => Math.max(0, Number(mark.getAttribute('o-weight'))) || 1), record.count,
+      kind.some(mark => mark.hasAttribute('o-weight'))).forEach((slot, i) => slots.set(kind[i], slot));
+  }
+  record.slots = elements.map(mark => slots.get(mark));
+}
+
+/** Does a ring that stays as HTML want something drawn: its lane, or a line behind each of its marks? */
+function linesOf(state, ring) {
+  const { view } = state, style = view.getComputedStyle(ring), track = style.getPropertyValue('--o-track').trim();
+  const timed = ring.matches('[o-period], [o-sync]');
+  const marks = timed ? [...ring.children].filter(child => child.matches(`.satellite:not(${HIDDEN}), .vector:not(${HIDDEN})`)) : [];
+  const trails = marks.some(mark => px(view.getComputedStyle(mark).getPropertyValue('--o-trail')));
+  if (!trails && (!track || track === 'none' || transparent(track)) || !ring.getClientRects().length) return false;
+  if (isFlat(ring) && FLAT.includes(ring.getAttribute('o-layout'))) return true;
+  warnOnce(ring, 'line-lane', '--o-track and --o-trail draw a flat ring or its curve. A lane with depth, a 3D layout, a grid, a list, fit or force has no line.');
+  return false;
+}
+
+/** The marks of an HTML ring as its lines need them. Their boxes may be on their way to another place, so it is worked out. */
+function trace(state, ring, record) {
+  const { view } = state;
+  size(state, ring, record);
+  const elements = [...ring.children].filter(child => child.matches(`.satellite:not(${HIDDEN}), .vector:not(${HIDDEN})`));
+  slot(record, elements);
+  record.marks = elements.map(mark => {
+    const style = view.getComputedStyle(mark), vector = mark.matches('.vector');
+    const inset = style.getPropertyValue('--o-alignment').trim() || style.getPropertyValue('--o-aligment');
+    return { w: 0, h: 0, dx: 0, dy: 0, arm: record.radius - lengthOf(mark, inset, vector ? 1 : 0), ink: style.color,
+      alpha: style.visibility === 'hidden' ? 0 : Number(style.opacity), curved: mark.matches('.satellite:not(.at-center, .at-value)'),
+      trail: lengthOf(mark, style.getPropertyValue('--o-trail'), 0), trailWidth: lengthOf(mark, style.getPropertyValue('--o-trail-width'), 1) };
+  });
+  place(state, ring, record);
+  // A mark at an angle of its own, or at the center, is where its box is.
+  if (record.lane || ring.getAnimations?.({ subtree: true }).length) return;
+  elements.forEach((element, i) => {
+    const { transform } = view.getComputedStyle(element), { m41: x, m42: y } = new DOMMatrix(transform === 'none' ? '' : transform);
+    if (element.matches('.at-center, .at-value, [o-aim], [class*="angle-"]') && Math.hypot(x - record.x[i], y - record.y[i]) > 1) record.marks[i].fixed = [x, y];
+  });
+  move(record);
 }
 
 // Each weight is the gap after its mark. The last one closes the ring, or
@@ -245,6 +310,9 @@ function slotsOf(weights, count, weighted = true) {
   return Array.from({ length }, (_, i) => [at[i] / total * count, open ? at[i] / open * steps : 0]);
 }
 
+// The same list for every frame: with thousands of marks, a new one leaves a lot to clean up.
+const room = (list, length) => list?.length === length ? list.fill(0) : new Float64Array(length);
+
 /** Read what moves the whole ring, and give each mark its angle. */
 function place(state, ring, record) {
   record.styled = true;
@@ -260,7 +328,7 @@ function place(state, ring, record) {
   record.grow = read('--o-zoom-grow', 1);
   const track = style.getPropertyValue('--o-track').trim();
   record.track = track === 'none' || transparent(track) ? '' : track;
-  record.trackWidth = read('--o-track-width', 1, 'length');
+  record.trackWidth = lengthOf(ring, style.getPropertyValue('--o-track-width'), 1);
   record.color = style.color;
   const path = CURVES.includes(record.layout) ? state.paths?.get(ring) : null, curve = path?.points;
   // From the lane as it is written to the lane on the ring, for what follows its curve.
@@ -273,11 +341,11 @@ function place(state, ring, record) {
   const where = curve ? null : [from, range, direction, offset, fitRange].join();
   if (where && where === record.where) return;
   record.where = where;
-  const angles = record.angles = new Float64Array(length), factors = record.factors = new Float64Array(length);
+  const angles = record.angles = room(record.angles, length), factors = record.factors = room(record.factors, length);
   let onCurve = 0;
   for (let i = 0; i < length; i++) {
     const point = curve && record.marks[i]?.curved ? curve[onCurve++] : null;
-    const [closed, open] = record.slots[i];
+    const slot = record.slots[i], closed = slot[0], open = slot[1];
     angles[i] = (from + ((point ? point[0] : step * (closed + (open - closed) * fitRange)) + offset) * direction) * RADIANS;
     factors[i] = point ? point[1] : 1;
   }
@@ -305,7 +373,7 @@ function carry(record) {
 
 function move(record) {
   const { marks, angles, factors, ex, ey } = record;
-  const x = record.x = new Float64Array(marks.length), y = record.y = new Float64Array(marks.length);
+  const x = record.x = room(record.x, marks.length), y = record.y = room(record.y, marks.length);
   for (let i = 0; i < marks.length; i++) {
     const mark = marks[i];
     if (!mark) continue;
@@ -418,7 +486,7 @@ function frameOf(record) {
 function surfaceFor(state, ring) {
   const box = ring.parentElement.classList.contains('bigbang') ? ring.parentElement : ring.parentElement.closest('.bigbang');
   if (!box) {
-    warnOnce(ring, 'render-universe', 'o-render="canvas" needs a .bigbang around the ring, to know where to paint. The ring stays as HTML.');
+    warnOnce(ring, 'render-universe', 'A ring needs a .bigbang around it for its canvas: o-render="canvas", --o-track and --o-trail paint nothing here.');
     return null;
   }
   let surface = state.surfaces.get(box);
@@ -437,24 +505,26 @@ function surfaceFor(state, ring) {
 }
 
 function release(state, ring) {
-  const record = state.painted.get(ring);
-  state.painted.delete(ring);
-  delete ring[RECORD];
-  revealMarks(ring);
-  if (state.rings.has(ring)) state.resize.observe(ring);
+  const record = recordOf(state, ring);
+  if (state.painted.delete(ring)) {
+    delete ring[RECORD];
+    revealMarks(ring);
+    if (state.rings.has(ring)) state.resize.observe(ring);
+  } else state.lined.delete(ring);
   const { surface } = record;
   surface.rings.delete(ring);
   state.unpainted.add(surface);
   if (surface.rings.size) return;
   state.resize.unobserve(surface.box);
+  state.view.clearTimeout(surface.resting);
   surface.canvas.remove();
   state.surfaces.delete(surface.box);
 }
 
 export function disposeRender(state) {
   if (!state.painted) return;
-  for (const ring of [...state.painted.keys()]) release(state, ring);
-  state.painted = state.surfaces = state.unpainted = null;
+  for (const ring of [...state.painted.keys(), ...state.lined.keys()]) release(state, ring);
+  state.painted = state.lined = state.surfaces = state.unpainted = null;
 }
 
 const sizeOf = box => box.clientWidth + ' ' + box.clientHeight;
@@ -469,12 +539,20 @@ export function resized(state, box) {
 
 /** After a layout: measure the painted rings it touched, move the ones that only moved. */
 export function updateRender(state, rings, posed) {
-  const now = rings.filter(isPainted);
-  if (!state.painted && !now.length) return;
+  const now = rings.filter(isPainted), html = rings.filter(ring => !now.includes(ring));
+  for (const ring of rings) {
+    // On a canvas the zoom reaches the marks as --o-zoom-grow says. This tells the style sheet to do the same.
+    const grow = !now.includes(ring) && state.view.getComputedStyle(ring).getPropertyValue('--o-zoom-grow').trim();
+    if (ring.hasAttribute(GROW) !== !!grow) ring.toggleAttribute(GROW);
+  }
+  const lines = html.filter(ring => linesOf(state, ring));
+  if (!state.painted && !now.length && !lines.length) return;
   state.painted ??= new Map();
+  state.lined ??= new Map();
   state.surfaces ??= new Map();
   state.unpainted ??= new Set();
   for (const ring of [...state.painted.keys()]) if (!state.rings.has(ring) || !isPainted(ring)) release(state, ring);
+  for (const ring of [...state.lined.keys()]) if (!state.rings.has(ring) || now.includes(ring) || html.includes(ring) && !lines.includes(ring)) release(state, ring);
   const fresh = now.filter(ring => surfaceFor(state, ring));
   for (const ring of fresh) {
     const surface = surfaceFor(state, ring);
@@ -487,8 +565,18 @@ export function updateRender(state, rings, posed) {
     surface.rings.add(ring);
     state.unpainted.add(surface);
   }
-  for (const ring of fresh) hold(state, ring);
-  for (const surface of new Set(fresh.map(ring => state.painted.get(ring).surface))) frame(state, surface);
+  const drawn = lines.filter(ring => surfaceFor(state, ring));
+  for (const ring of drawn) {
+    const surface = surfaceFor(state, ring), record = state.lined.get(ring) || { ring, view: state.view, line: true };
+    if (record.surface && record.surface !== surface) record.surface.rings.delete(ring);
+    record.surface = surface;
+    trace(state, ring, record);
+    state.lined.set(ring, record);
+    surface.rings.add(ring);
+    state.unpainted.add(surface);
+  }
+  for (const ring of [...fresh, ...drawn]) hold(state, ring);
+  for (const surface of new Set([...fresh, ...drawn].map(ring => recordOf(state, ring).surface))) frame(state, surface);
   for (const ring of fresh) {
     // Its box is about to go. The universe tells of a new size instead.
     state.resize.unobserve(ring);
@@ -510,7 +598,7 @@ export function updateRender(state, rings, posed) {
 
 // What is between a painted ring and its universe, or the painted mark that holds it.
 function hold(state, ring) {
-  const record = state.painted.get(ring), { box } = record.surface;
+  const record = recordOf(state, ring), { box } = record.surface;
   const space = record.surface.space = spaceOf(box);
   record.above = [];
   record.host = null;
@@ -540,7 +628,7 @@ function frame(state, surface) {
   let pad = 0;
   if (state.view.getComputedStyle(box).overflowX === 'visible') {
     for (const ring of surface.rings) {
-      const record = state.painted.get(ring), { marks, x, y } = record, frame = frameOf(record);
+      const record = recordOf(state, ring), { marks, x, y } = record, frame = frameOf(record);
       if (!frame) continue;
       const { a, b, c, d, e, f } = frame, size = Math.hypot(a, b) / 2;
       marks.forEach((mark, i) => {
@@ -574,7 +662,7 @@ export function touch(state, box) {
 /** The clock moved, on its own or by hand: paint what it turns, and only that. */
 export function touchTimed(state) {
   if (!state.painted) return;
-  for (const { surface, moves, clock, turned } of state.painted.values()) {
+  for (const { surface, moves, clock, turned } of [...state.painted.values(), ...state.lined.values()]) {
     if (moves || clock?.angle !== turned) state.unpainted.add(surface);
   }
 }
@@ -592,9 +680,33 @@ export function paintRender(state) {
   state.unpainted.clear();
 }
 
+// A phone has three pixels for each px. With a lot to paint and in motion two
+// look the same, and there are half as many. When it stops, it gets them all.
+function scaleOf(state, surface) {
+  const { view } = state, now = view.performance.now(), whole = Math.min(3, view.devicePixelRatio || 1);
+  const moving = now - surface.painted < REST;
+  surface.painted = now;
+  surface.light = whole > 2 && moving && (surface.light || surface.orders > MANY);
+  if (surface.light && !surface.resting) {
+    const rest = () => {
+      surface.resting = 0;
+      if (!surface.light || state.surfaces?.get(surface.box) !== surface) return;
+      const left = REST - (view.performance.now() - surface.painted);
+      if (left > 0) {
+        surface.resting = view.setTimeout(rest, left + 1);
+        return;
+      }
+      state.unpainted.add(surface);
+      paintRender(state);
+    };
+    surface.resting = view.setTimeout(rest, REST);
+  }
+  return surface.light ? 2 : whole;
+}
+
 function paint(state, surface) {
   const { canvas, context, width, height, reach } = surface;
-  const scale = Math.min(3, state.view.devicePixelRatio || 1);
+  const scale = scaleOf(state, surface);
   const w = Math.round(width * scale), h = Math.round(height * scale);
   if (canvas.width !== w || canvas.height !== h) {
     canvas.width = w;
@@ -608,7 +720,7 @@ function paint(state, surface) {
   const seen = [];
   let trails = 0;
   for (const ring of surface.rings) {
-    const record = state.painted.get(ring);
+    const record = recordOf(state, ring);
     if (!record) continue;
     record.turned = record.clock?.angle;
     const frame = frameOf(record);
@@ -618,14 +730,15 @@ function paint(state, surface) {
   }
   // A few trails fade in many small steps. With hundreds of them, one shade from corner to corner is enough.
   const shades = Math.min(32, 300 / trails);
+  surface.orders = 0;
   for (const [record, frame] of seen) {
     const a = frame.a * zoom, b = frame.b * zoom, c = frame.c * zoom, d = frame.d * zoom;
-    drawRing(context, record, { a, b, c, d, e: (frame.e - panX * reach) * zoom, f: (frame.f - panY * reach) * zoom,
-      size: Math.hypot(frame.a, frame.b) * zoom ** record.grow, turn: Math.atan2(b, a), scale, w, h, opacity: frame.opacity, shades });
+    surface.orders += drawRing(context, record, { a, b, c, d, e: (frame.e - panX * reach) * zoom, f: (frame.f - panY * reach) * zoom,
+      size: Math.hypot(frame.a, frame.b) * zoom ** record.grow, turn: Math.atan2(b, a), scale, w, h, opacity: frame.opacity, shades }, surface);
   }
 }
 
-function drawRing(context, record, view) {
+function drawRing(context, record, view, surface) {
   const { marks, x, y, angles, order } = record;
   const { a, b, c, d, e, f, size, scale, w, h, opacity } = view;
   const cx = w / 2, cy = h / 2;
@@ -637,8 +750,17 @@ function drawRing(context, record, view) {
     context.arc(0, 0, record.cut, 0, 2 * Math.PI);
     context.clip();
   }
+  let orders = 0;
   if (record.track) drawTrack(context, record, view);
-  if (record.clock) drawTrails(context, record, view);
+  if (record.clock) orders += drawTrails(context, record, view);
+  if (record.line) {
+    if (cut) context.restore();
+    return orders;
+  }
+  if (record.dots && drawDots(context, surface, record, view)) {
+    if (cut) context.restore();
+    return MANY + 1;
+  }
   let alpha = -1, fill = null, still = false;
   for (let k = 0; k < marks.length; k++) {
     const i = order ? order[k] : k, mark = marks[i];
@@ -654,6 +776,7 @@ function drawRing(context, record, view) {
     const half = Math.max(mark.w, mark.h) / 2 * s;
     const far = mark.text ? half + 200 * s : half * (mark.own ? Math.max(1, Math.hypot(mark.own[0], mark.own[1]), Math.hypot(mark.own[2], mark.own[3])) : 1);
     if (sx + far < 0 || sx - far > w || sy + far < 0 || sy - far > h) continue;
+    orders++;
     if (mark.alpha * opacity !== alpha) context.globalAlpha = alpha = mark.alpha * opacity;
     if (mark.point) {
       if (!still) context.setTransform(1, 0, 0, 1, 0, 0);
@@ -715,6 +838,7 @@ function drawRing(context, record, view) {
   }
   context.globalAlpha = 1;
   if (cut) context.restore();
+  return orders;
 }
 
 // A border that is not the same all around: one line for each side it has.
@@ -769,8 +893,11 @@ function lanePen(context, { ex, ey, twist: [m, n, o, p] }, { a, b, c, d, e, f, s
 // Where each mark comes from, fading away behind it: along its lane, or around the center when the whole ring turns.
 function drawTrails(context, record, view) {
   const { ring, marks, x, y, clock, places } = record;
-  const { a, b, size, scale, opacity, shades } = view;
-  if (!record.lane && ring.hasAttribute('o-progress')) return;
+  const { a, b, size, scale, w, h, opacity, shades } = view;
+  // An ellipse is longer on one of its sides than its lane says.
+  const reach = Math.max(1, Math.sqrt(record.ex / record.ey), Math.sqrt(record.ey / record.ex));
+  if (!record.lane && ring.hasAttribute('o-progress')) return 0;
+  let strokes = 0;
   context.setTransform(1, 0, 0, 1, 0, 0);
   marks.forEach((mark, i) => {
     if (!mark?.trail || !mark.alpha || places?.[i] === null) return;
@@ -792,8 +919,12 @@ function drawTrails(context, record, view) {
       if (from < 0 || back && !from) from += length;
       // One line from corner to corner, or several to change its shade on the way. They all
       // reach the end that is closer to the mark, one over the other: side by side, a gap shows.
-      const stretch = Math.max(1e-9, Math.min(lane.straight(from, back), past - done)), parts = Math.max(1, Math.floor(stretch / full * shades));
-      for (let k = parts - 1, under = 0; k >= 0; k--) {
+      const stretch = Math.max(1e-9, Math.min(lane.straight(from, back), past - done));
+      const parts = Math.max(1, Math.floor(stretch / full * shades));
+      // No point of a line is further from its middle than half its length.
+      const [mx, my] = pen.at(lane.at(back ? from - stretch / 2 : from + stretch / 2)), near = stretch * unit * scale * reach / 2 + context.lineWidth;
+      const seen = mx + near > 0 && mx - near < w && my + near > 0 && my - near < h;
+      for (let k = seen ? parts - 1 : -1, under = 0; k >= 0; k--) {
         const far = stretch * (k + 1) / parts, light = opacity * mark.alpha * Math.max(0, 1 - (done + stretch * k / parts) / full) ** 2;
         if (light < .008) continue;
         context.globalAlpha = 1 - (1 - light) / (1 - under);
@@ -801,10 +932,12 @@ function drawTrails(context, record, view) {
         pen.begin();
         lane.trace(pen, back ? from - far : from, back ? from : from + far);
         context.stroke();
+        strokes++;
       }
       done += stretch;
     }
   });
+  return strokes;
 }
 
 // The lane its marks are on, from the first to the last. Between two of them

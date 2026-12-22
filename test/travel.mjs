@@ -142,7 +142,7 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
 
     // A trail is behind its mark, as long as it says and no longer than the way it has come.
     const trail = async (lane, marks) => {
-      await show(`o-render="canvas" style="--o-trail:100px;--o-trail-width:4px" ${lane}`, marks ?? '<i class="satellite" o-at="0"></i>');
+      await show(`o-render="canvas" style="--o-trail:100px;--o-trail-width:4px" ${lane}`, marks ?? `<i class="satellite"${lane.includes('o-layout') ? ' o-at="0"' : ''}></i>`);
     };
     // How much light there is on the canvas at x, y from the center.
     const light = (x, y) => page.evaluate(([x, y]) => {

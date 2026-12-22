@@ -11,3 +11,12 @@
   flex: none;
   pointer-events: none;
 }
+
+// How much of the zoom reaches the size of the marks, on a ring with
+// --o-zoom-grow that stays as HTML. The runtime marks the ring. Without pow()
+// the marks take all of the zoom.
+@supports (width: calc(1px * pow(2, 2))) {
+  [data-orbit-grow] > :is(.satellite, .vector) {
+    --o-layout-grow: scale(pow(var(--o-zoom, 1), var(--o-zoom-grow, 1) - 1));
+  }
+}

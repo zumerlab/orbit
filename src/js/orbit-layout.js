@@ -327,6 +327,7 @@ function releaseRing(state, ring) {
   releaseScene(ring);
   ring.style.removeProperty('--o-layout-duration');
   ring.removeAttribute('data-orbit-ring');
+  ring.removeAttribute('data-orbit-grow');
   if (ring.style.getPropertyValue('--o-layout-cube-side')) releaseCube(ring);
   for (const name of ['--o-layout-number', '--o-layout-angle']) ring.style.removeProperty(name);
   for (const child of ring.children) releaseSlot(child);
@@ -877,7 +878,7 @@ function flush(state) {
         drawn.push(visual);
       });
     }
-    if (state.painted || rings.some(isPainted)) attempt(() => {
+    if (state.painted || rings.length) attempt(() => {
       updateRender(state, rings, posed);
       // A painted mark knows its new place only now. The camera may be looking at it.
       followCameras(state);
