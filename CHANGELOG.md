@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file. 
 
+#### [v3.8.0](https://github.com/zumerlab/orbit/compare/v3.7.0...v3.8.0)
+
+> 22 December 2026
+
+**Features**
+
+- o-render="canvas" paints the marks of a ring, so thousands of them can move [`1882e85`](https://github.com/zumerlab/orbit/commit/1882e85e0c9797e82f54ddd87e516ba9489dd38c)
+- o-travel takes satellites along the curve of their lane, and --o-trail draws where they come from [`c650843`](https://github.com/zumerlab/orbit/commit/c650843b27280a05c90d9ff639d52640f2aa177e)
+- the camera pans, follows a mark with o-look and zooms without a limit [`1caa16d`](https://github.com/zumerlab/orbit/commit/1caa16d9aba33b9d92500b5095a647cbc1502041)
+- a painted ring paints the systems in its satellites [`4ab98e4`](https://github.com/zumerlab/orbit/commit/4ab98e4380473a4fd0275fee355fe2f44fc50a02)
+
+**Fixes**
+
+- a painted ring follows a paused clock that a control moves [`9446f98`](https://github.com/zumerlab/orbit/commit/9446f98652302fee19055df7c2e33c8e8569dca2)
+- a canvas that fails to paint no longer leaves Orbit waiting [`234710d`](https://github.com/zumerlab/orbit/commit/234710d32f1ff1545eae1995fe7801f3e0aefd3d)
+
+**Performance**
+
+- a painted ring that only fades or opens keeps its marks in place [`7692dbf`](https://github.com/zumerlab/orbit/commit/7692dbfd45d442d5f2d179240c040a8254bf70ad)
+- only rings count their marks in CSS, so crowded rings draw in half the time [`7d048f6`](https://github.com/zumerlab/orbit/commit/7d048f69db2c02143505b9c9368f360a6b41a2f7)
+
+**Docs**
+
+- clarify Orbit geometry and simplify interactive examples [`5f364a0`](https://github.com/zumerlab/orbit/commit/5f364a02c3f991b597d45fd4e109bed0a4904c09)
+- a Lab for experiments, starting with 26,000 primes [`9c30ce6`](https://github.com/zumerlab/orbit/commit/9c30ce67b74b429ff16f6978e7a783b7b264285a)
+- document the camera's pan and look, satellites that travel and rings painted on a canvas [`b2082eb`](https://github.com/zumerlab/orbit/commit/b2082ebc12d6022e91328ac366815f25a2485b90)
+- the Lab links to the docs of what it uses [`da79cf9`](https://github.com/zumerlab/orbit/commit/da79cf9e8233ea801aaf0b7890787ce6962e71bb)
+
 #### [v3.7.0](https://github.com/zumerlab/orbit/compare/v3.4.0...v3.7.0)
 
 > 21 December 2026
