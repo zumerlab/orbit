@@ -73,7 +73,7 @@ try {
       'o-repeat', 'o-weight', 'data-depth', 'o-layout', 'o-columns', 'o-transition', 'o-fit-gap', 'o-bind', 'o-toggle', 'o-reset', 'o-position', 'o-progress',
       'o-turns', 'o-path-ratio', 'o-exponent', 'o-bezier', 'o-path', 'o-at',
       'o-gravity', 'o-repel', 'o-mass', 'o-attract', 'o-pin', 'o-center', 'o-aim', 'o-anchor', 'o-link',
-      'o-period', 'o-phase', 'o-direction', 'o-speed', 'o-acceleration', 'o-paused', 'o-sync', 'o-ratio',
+      'o-period', 'o-phase', 'o-direction', 'o-speed', 'o-acceleration', 'o-paused', 'o-sync', 'o-ratio', 'o-travel',
       'o-camera', 'o-yaw', 'o-pitch', 'o-zoom', 'o-perspective',
     ]) assert.ok(attributes.get(name)?.description, 'Missing editor description for ' + name);
     const options = name => attributes.get(name).values.map(value => value.name).sort();

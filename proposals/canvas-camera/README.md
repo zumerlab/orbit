@@ -37,7 +37,23 @@ A system inside a satellite is painted with it, and needs no `o-render` of its o
 Two properties exist only here:
 
 - `--o-zoom-grow`: how much of the zoom reaches the size of the marks. 1 is all of it, as in HTML. 0 keeps them the same size on screen.
-- `--o-track` and `--o-track-width`: a color and a width for the lane itself. The line follows its marks, so on a spiral it is the spiral.
+- `--o-track` and `--o-track-width`: a color and a width for the lane itself. The line follows its curve, so on a spiral it is the spiral.
+
+## Satellites that travel
+
+```html
+<div class="orbit-2" id="count" o-period="9s"></div>
+<div class="orbit-12" o-render="canvas" o-layout="path" o-path="M0 0 a.5 .5 0 0 0 0 -1 a.5 .5 0 0 0 0 -1"
+     o-travel="once" o-sync="count" style="--o-trail: 200px">
+  <i class="satellite" o-at="0"></i>
+</div>
+```
+
+The clock of a lane turns it. With `o-travel` the lane keeps still, and its satellites go along the curve: one turn of the clock takes them once around. `o-ratio`, `o-phase`, `o-direction` and the rest mean what they always did. It needs a curve, so the layout is `path`, `bezier`, `spiral`, `logarithmic` or `superellipse`. It works as HTML and on a canvas.
+
+- On its own, a satellite that gets to the end starts again. With `once` it shows only while it is on the lane.
+- `o-at` is where a satellite starts. Without it, they share the lane.
+- `--o-trail` and `--o-trail-width` draw where a satellite comes from, in its text color, fading away behind it. Only on a canvas, also on a ring that turns. Both grow with the zoom as the satellite does.
 
 ## Measured
 
@@ -50,14 +66,17 @@ Same markup, 1,000 marks, one frame while the ring winds. Median, 390×750 at 3x
 
 HTML got faster too, because the rules that count the marks of a ring without JavaScript no longer run on every element of the page. For the same reason the first drawing takes 1.4 s in WebKit here, down from 2.9. The canvas needs that first drawing as well: the marks are boxes until it measures them.
 
-The script grows from 33.6 to 42.2 KB gzipped.
+With 168 systems, each with a lane of up to 100 half turns and a satellite that hops along it, a frame takes 17 ms in Chromium. When HTML satellites held those systems it took 44: the camera resolves the styles of everything inside it, also of what is on the canvas.
 
-[test/render.mjs](../../test/render.mjs) draws sixteen rings both ways and compares them pixel by pixel, with the camera in two places and after the changes a page makes later. At most 0.2% of the pixels differ, on text, turned rings and systems inside a satellite.
+The script grows from 33.6 to 46.3 KB gzipped.
 
-Two things that cost time to find:
+[test/render.mjs](../../test/render.mjs) draws nineteen rings both ways and compares them pixel by pixel, with the camera in two places and after the changes a page makes later. At most 0.2% of the pixels differ, on text, turned rings and systems inside a satellite. [test/travel.mjs](../../test/travel.mjs) compares fifteen paths with the measures of the browser.
+
+Three things that cost time to find:
 
 - `content-visibility: hidden` saves nothing in WebKit, which keeps resolving the styles under it. `display: none` does.
 - One path with thousands of dots takes WebKit seconds to fill. One `fillRect` per dot is the fast way in both engines.
+- A `moveTo` before an `arc` makes its stroke four times slower in WebKit. The trails draw one arc at a time.
 
 ## Marks as data
 

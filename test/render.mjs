@@ -26,6 +26,9 @@ const rings = {
   // A painted ring takes the systems in its satellites along, however they move.
   'systems and all': `<div class="orbit-6 from-20" o-period="30s" o-paused o-phase="50deg">${`<div class="satellite big" style="background: #223"><div class="gravity-spot"><div class="orbit-10" o-period="9s" o-paused o-phase="20deg">${dots(4, 'data-small')}</div></div></div>`.repeat(2)}` +
     `<div class="satellite big" style="background: none; opacity: .5; --o-transform-custom: translate(9px, 4px) rotate(30deg) scale(.7)"><div class="gravity-spot" style="opacity: .8"><div class="orbit-12 range-200 fit-range">${dots(5, 'data-small')}</div></div></div></div>`,
+  'marks that travel': `<div class="orbit-11 from-30" o-layout="path" o-path="M0 50 C30 -40 70 140 100 50" o-travel o-period="9s" o-paused o-phase="130deg">${dots(5)}</div>`,
+  'marks that travel the other way': `<div class="orbit-11 ccw" style="--o-ellipse-y: 1.4" o-layout="spiral" o-turns="2" o-travel="once" o-direction="ccw" o-period="9s" o-paused o-phase="-80deg">${dots(6)}</div>`,
+  'systems that travel': `<div class="orbit-9" o-layout="superellipse" o-travel o-period="9s" o-paused o-phase="75deg">${`<div class="satellite big" style="background: none"><div class="gravity-spot"><div class="orbit-6">${dots(3, 'data-small')}</div></div></div>`.repeat(3)}</div>`,
   'a background inside its border': `<div class="orbit-9">${['padding-box', 'content-box', 'border-box'].map(clip => `<i class="satellite" style="width: 34px; height: 34px; padding: 4px; border: 5px solid #f808; background-clip: ${clip}"></i>` +
     `<i class="satellite box" style="width: 34px; height: 30px; padding: 2px 6px; border: solid #0f08; border-width: 3px 8px 3px 8px; background-clip: ${clip}"></i>`).join('')}</div>`,
 };
@@ -41,7 +44,8 @@ const style = `body { margin: 0; background: #0b0d14 } .pair { display: flex; wi
 
 // Chromium sets a line of text half a pixel lower than its canvas does, and
 // rounds the boxes inside another box. WebKit rounds the box of a ring that turns.
-const LOOSE = { text: .002, 'turned by a clock': .0015, 'inside a satellite': .003, 'systems and all': .004 };
+// Firefox rounds the place of every mark, so there the limit is higher for all.
+const LOOSE = { text: .002, 'turned by a clock': .0015, 'inside a satellite': .003, 'systems and all': .004, 'systems that travel': .002 };
 
 for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.trim())) {
   const browser = await playwright[name].launch();
@@ -51,7 +55,7 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'warning') warnings.push(message.text()); });
     // The share of pixels that differ by more than an antialiased edge.
-    const compare = async (label, limit = LOOSE[label.split(',')[0]] ?? .0006) => {
+    const compare = async (label, limit = Math.max(LOOSE[label.split(',')[0]] ?? .0006, name === 'firefox' ? .002 : 0)) => {
       await page.evaluate(() => Orbit.ready());
       const shot = async id => (await page.locator(id).screenshot()).toString('base64');
       const [a, b] = [await shot('#html'), await shot('#canvas')];

@@ -23,6 +23,7 @@ npm run docs
 | `src/orbit-dev.js`, `src/js/orbit-inspector.js`, `orbit-guides.js` | Optional inspector entry, measurements and SVG. Run `node test/dev.mjs` after compiling. |
 | `src/js/orbit-geometry.js`, `orbit-camera.js` | Mark positions, projection, local pointer coordinates and both camera entry points, `o-camera` and `Orbit.camera()`. |
 | `src/js/orbit-render.js` | Measures the marks of a ring with `o-render="canvas"` and paints them. See the [proposal](proposals/canvas-camera/README.md). |
+| `src/js/orbit-travel.js` | Reads the curve of a lane, takes its marks along it with `o-travel` and draws it on the canvas. |
 | `src/js/orbit-controls.js`, `src/scss/_presets.scss` | Bind native controls with `o-bind`, switch layouts with `o-layout` and animate satellite transforms. |
 | `src/js/orbit-fit.js`, `orbit-forces.js`, `orbit-paths.js` | Measure labels, settle force layouts and sample curves. The matching SCSS partials apply positions. |
 | `src/js/orbit-time.js`, `orbit-links.js` | Synchronize rings and connect targets across universes. |
