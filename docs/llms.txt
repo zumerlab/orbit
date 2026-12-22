@@ -7,8 +7,8 @@
 Install `npm install @zumer/orbit@3`, then `import '@zumer/orbit/style'` and `import '@zumer/orbit'`. For a standalone page, load matching CSS and JS:
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.8.0/dist/orbit.min.css">
-<script defer src="https://unpkg.com/@zumer/orbit@3.8.0/dist/orbit.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@zumer/orbit@3.9.0/dist/orbit.min.css">
+<script defer src="https://unpkg.com/@zumer/orbit@3.9.0/dist/orbit.min.js"></script>
 ```
 
 ## Choosing a layout

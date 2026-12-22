@@ -1,6 +1,6 @@
 {
   "name": "@zumer/orbit",
-  "version": "3.8.0",
+  "version": "3.9.0",
   "description": "Radial and 3D layouts for HTML with CSS geometry and a small JavaScript runtime",
   "main": "./dist/orbit.cjs",
   "module": "./dist/orbit.mjs",
