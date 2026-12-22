@@ -327,6 +327,9 @@ The [seven editable examples](docs/craft/declarative.html) use HTML, CSS and the
 | Fit a menu | Put `auto-fit` on a ring with satellite buttons. Set the minimum gap with `o-fit-gap`. Crowded labels wrap inward, then fall back to a scrollable list. |
 | Attract particles | Use `o-layout="force"` with `o-gravity` and `o-repel`. Use `o-pin`, `o-mass` and `o-attract` on individual satellites. |
 | Synchronize rings | Set `id="seconds" o-period="60s"` on a driver and `o-sync="seconds" o-ratio="1/60"` on a follower for a one-hour cycle. |
+| [Move along a curve](docs/craft/declarative.html#travel) | Add `o-travel o-period="6s"` to a ring with `o-layout="path"`. |
+| [Paint hundreds of marks](docs/craft/declarative.html#canvas) | Put `o-render="canvas"` on a flat ring. Add `--o-trail: 120px` for a line behind each satellite. |
+| [Follow a mark](docs/craft/declarative.html#look) | Set `o-look="moon"` on the universe with the camera. |
 | [Adjust the 3D camera](docs/craft/declarative.html#camera) | Put `o-camera` on the universe. Try `o-yaw="-30" o-pitch="18" o-zoom="1.1" o-perspective="900"`. |
 | Follow a curve | Use `spiral`, `logarithmic`, `fibonacci`, `superellipse`, `torus`, `bezier` or `path`. Pass SVG path data via `o-path`. |
 | [Move a marker along a route](docs/craft/declarative.html#distance) | Set `o-at="0.62"` on a satellite to place it 62% of the way along a `path` or `bezier` curve. The other marks keep their spacing. |
