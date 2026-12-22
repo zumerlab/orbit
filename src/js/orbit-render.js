@@ -8,6 +8,7 @@
 import { matrixOf, reachOf } from './orbit-geometry.js';
 import { HIDDEN, warnOnce } from './orbit-dom.js';
 import { authored, cssNumber, report, setAttributeIfChanged } from './orbit-layout.js';
+import { along, circle, laneOf, leaves, penFor } from './orbit-travel.js';
 
 const CAMERA = Symbol.for('zumer.orbit.camera.v1');
 // An experiment, not an API: a ring can carry its marks as data instead of
@@ -18,6 +19,8 @@ const PAINTED = 'data-orbit-painted';
 const CANVAS = 'data-orbit-canvas';
 const RADIANS = Math.PI / 180;
 const CURVES = ['spiral', 'logarithmic', 'superellipse', 'fibonacci', 'path', 'bezier'];
+// The line between two marks says nothing about the curve of these.
+const WRITTEN_CURVES = ['path', 'bezier', 'superellipse'];
 const FLAT = [...CURVES, 'ring', null];
 // What can change on a ring without measuring its marks again.
 const CURVE = ['o-layout', 'o-turns', 'o-path-ratio', 'o-exponent', 'o-bezier', 'o-path'];
@@ -26,6 +29,7 @@ const POSE = /^(?:--o-(?:from|range|direction|offset|fit-range|track|track-width
 const INHERITED = /^(?:--|color$|font|visibility$)/;
 // These move their marks after the layout, or turn the ring into a list that scrolls.
 const LIVE = '[o-layout="force"], [o-layout="fit"], .auto-fit';
+let around;
 
 /** Does this ring ask for a canvas, and can it have one? What a painted ring holds is painted with it. */
 export function isPainted(ring) {
@@ -121,6 +125,9 @@ const px = value => parseFloat(value) || 0;
 // rgba(0, 0, 0, 0), or any color with / 0 at its end.
 const transparent = color => !color || color === 'transparent' || /(?:\/|^(?:rgb|hsl)a\(.*,)\s*0(?:\.0+)?%?\s*\)$/.test(color);
 
+// Most lengths are written in px. Asking the browser for each mark takes a while.
+const lengthOf = (mark, raw, fallback) => !raw.trim() ? fallback : /^\s*[\d.]+px\s*$/.test(raw) ? parseFloat(raw) : cssNumber(mark, raw, fallback, 'length');
+
 // The box of a mark as something to paint. Nested content stays out.
 function look(view, mark) {
   const style = view.getComputedStyle(mark);
@@ -153,6 +160,7 @@ function look(view, mark) {
     line: whole ? first.color : '',
     alpha: style.visibility === 'hidden' ? 0 : Number(style.opacity),
     text, ink: style.color, font: text && `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+    trail: lengthOf(mark, style.getPropertyValue('--o-trail'), 0), trailWidth: lengthOf(mark, style.getPropertyValue('--o-trail-width'), 1),
     // A vector turns with its place on the ring. A curve places satellites only.
     turns: mark.matches('.vector, .spin-lock'),
     curved: mark.matches('.satellite:not(.at-center, .at-value)'),
@@ -254,7 +262,13 @@ function place(state, ring, record) {
   record.track = track === 'none' || transparent(track) ? '' : track;
   record.trackWidth = read('--o-track-width', 1, 'length');
   record.color = style.color;
-  const curve = CURVES.includes(record.layout) ? state.paths?.get(ring)?.points : null;
+  const path = CURVES.includes(record.layout) ? state.paths?.get(ring) : null, curve = path?.points;
+  // From the lane as it is written to the lane on the ring, for what follows its curve.
+  const turned = (from + (90 + offset) * direction) * RADIANS, side = Math.sign(direction) || 1;
+  record.twist = [Math.cos(turned), Math.sin(turned), -Math.sin(turned) * side, Math.cos(turned) * side];
+  record.lane = path?.lane;
+  record.starts = path?.positions;
+  record.carried = NaN;
   // Only its opacity, its cut or its track changed: the marks are where they were.
   const where = curve ? null : [from, range, direction, offset, fitRange].join();
   if (where && where === record.where) return;
@@ -270,6 +284,23 @@ function place(state, ring, record) {
   // The end of a ring that is not full, for its track.
   record.end = curve || fitRange >= 1 ? null : { angle: (from + (range + offset) * direction) * RADIANS, closed: Math.abs(range) >= 360 };
   move(record);
+}
+
+// The clock takes the marks of a lane with o-travel along it, and the lane keeps still.
+function carry(record) {
+  const { ring, lane, clock, marks, starts, twist, ex, ey, x, y } = record;
+  if (!lane || record.carried === clock.angle) return;
+  const once = leaves(ring), places = record.places = [];
+  let onCurve = 0;
+  marks.forEach((mark, i) => {
+    if (!mark?.curved) return;
+    const t = places[i] = along(starts[onCurve++], clock.angle / 360, once);
+    if (t === null) return;
+    const [u, v] = lane.at(t * lane.length);
+    x[i] = mark.arm / ex * (twist[0] * u + twist[2] * v);
+    y[i] = mark.arm / ey * (twist[1] * u + twist[3] * v);
+  });
+  record.carried = clock.angle;
 }
 
 function move(record) {
@@ -341,6 +372,7 @@ function settle(mark, x, y, angle, factor, ex, ey) {
 export function paintedPosition(mark, moved) {
   const record = mark.parentElement?.[RECORD], i = record?.index.get(mark);
   if (i === undefined) return null;
+  carry(record);
   const { dx = 0, dy = 0 } = moved && record.marks[i] || {};
   return { x: record.x[i] + dx, y: record.y[i] + dy };
 }
@@ -359,22 +391,23 @@ const compose = (m, n) => ({
 });
 
 // From a ring to its universe: what holds it, the turn its clock gives it, and
-// how much of it shows. Null when the mark that holds it does not show.
+// how much of it shows. Null while the mark that holds it is not on its lane.
 function frameOf(record) {
-  const { ring, above, host, clock } = record;
+  const { ring, above, host, lane, clock } = record;
   let matrix = record.base || chain(above, record.surface.space);
   record.veil ??= veilOf(record);
   let opacity = record.opacity * record.veil;
   const outer = host?.parentElement[RECORD], i = outer?.index.get(host);
   if (i !== undefined) {
     const frame = frameOf(outer), mark = outer.marks[i];
-    if (!frame || !mark) return null;
+    if (!frame || !mark || outer.places?.[i] === null) return null;
     const [a, b, c, d] = mark.own || [1, 0, 0, 1];
     matrix = compose(compose(frame, { a, b, c, d, e: outer.x[i] + mark.dx, f: outer.y[i] + mark.dy }), matrix);
     opacity *= frame.opacity * mark.alpha;
   }
+  carry(record);
   // The clock turns the whole lane, as in _time.scss.
-  if (clock?.angle && !ring.hasAttribute('o-progress')) {
+  if (!lane && clock?.angle && !ring.hasAttribute('o-progress')) {
     const angle = clock.angle * RADIANS, cos = Math.cos(angle), sin = Math.sin(angle);
     matrix = compose(matrix, { a: cos, b: sin, c: -sin, d: cos, e: 0, f: 0 });
   }
@@ -572,15 +605,23 @@ function paint(state, surface) {
   }
   const { zoom = 1, panX = 0, panY = 0, yaw = 0, pitch = 0 } = surface.box[CAMERA]?.state || {};
   if (yaw || pitch) warnOnce(surface.box, 'render-flat', 'o-render="canvas" paints a flat view: it does not turn with o-yaw and o-pitch yet.');
+  const seen = [];
+  let trails = 0;
   for (const ring of surface.rings) {
     const record = state.painted.get(ring);
     if (!record) continue;
     record.turned = record.clock?.angle;
     const frame = frameOf(record);
     if (!(frame?.opacity > 0)) continue;
+    seen.push([record, frame]);
+    if (record.clock) record.marks.forEach((mark, i) => { if (mark?.trail && record.places?.[i] !== null) trails++; });
+  }
+  // A few trails fade in many small steps. With hundreds of them, one shade from corner to corner is enough.
+  const shades = Math.min(32, 300 / trails);
+  for (const [record, frame] of seen) {
     const a = frame.a * zoom, b = frame.b * zoom, c = frame.c * zoom, d = frame.d * zoom;
     drawRing(context, record, { a, b, c, d, e: (frame.e - panX * reach) * zoom, f: (frame.f - panY * reach) * zoom,
-      size: Math.hypot(frame.a, frame.b) * zoom ** record.grow, turn: Math.atan2(b, a), scale, w, h, opacity: frame.opacity });
+      size: Math.hypot(frame.a, frame.b) * zoom ** record.grow, turn: Math.atan2(b, a), scale, w, h, opacity: frame.opacity, shades });
   }
 }
 
@@ -597,10 +638,11 @@ function drawRing(context, record, view) {
     context.clip();
   }
   if (record.track) drawTrack(context, record, view);
+  if (record.clock) drawTrails(context, record, view);
   let alpha = -1, fill = null, still = false;
   for (let k = 0; k < marks.length; k++) {
     const i = order ? order[k] : k, mark = marks[i];
-    if (!mark || !mark.alpha) continue;
+    if (!mark || !mark.alpha || record.places?.[i] === null) continue;
     const s = size * scale;
     const u = x[i], v = y[i];
     let sx = cx + (a * u + c * v + e) * scale, sy = cy + (b * u + d * v + f) * scale;
@@ -717,10 +759,72 @@ function write(context, mark) {
   context.fillText(mark.text, 0, mark.rise);
 }
 
+// A pen for a lane written in units of its radius, on a canvas in its own pixels.
+function lanePen(context, { ex, ey, twist: [m, n, o, p] }, { a, b, c, d, e, f, scale, w, h }, arm) {
+  const u = arm / ex * scale, v = arm / ey * scale;
+  return penFor(context, { a: a * u * m + c * v * n, b: b * u * m + d * v * n, c: a * u * o + c * v * p, d: b * u * o + d * v * p,
+    e: w / 2 + e * scale, f: h / 2 + f * scale });
+}
+
+// Where each mark comes from, fading away behind it: along its lane, or around the center when the whole ring turns.
+function drawTrails(context, record, view) {
+  const { ring, marks, x, y, clock, places } = record;
+  const { a, b, size, scale, opacity, shades } = view;
+  if (!record.lane && ring.hasAttribute('o-progress')) return;
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  marks.forEach((mark, i) => {
+    if (!mark?.trail || !mark.alpha || places?.[i] === null) return;
+    const turns = record.lane && mark.curved ? null : { ex: 1, ey: 1, twist: [1, 0, 0, 1] };
+    const lane = turns ? around ??= circle() : record.lane, { length } = lane;
+    const arm = turns ? Math.hypot(x[i], y[i]) : mark.arm;
+    const head = turns ? Math.atan2(y[i], x[i]) + Math.PI / 2 : places[i] * length;
+    // On the screen, from one end of the lane to the other. No trail is longer than the way its mark has come.
+    const unit = Math.hypot(a, b) * arm / (turns ? 1 : Math.sqrt(record.ex * record.ey));
+    const full = mark.trail * size / unit;
+    const past = Math.min(1, Math.abs(!turns && leaves(ring) ? clock.angle : clock.travel) / 360) * length;
+    const back = clock.way > 0;
+    if (!(Math.min(full, past) * unit * scale > .5)) return;
+    const pen = lanePen(context, turns || record, view, arm);
+    context.strokeStyle = mark.ink;
+    context.lineWidth = mark.trailWidth * size * scale;
+    for (let done = 0; done < Math.min(full, past);) {
+      let from = (head + (back ? -done : done)) % length;
+      if (from < 0 || back && !from) from += length;
+      // One line from corner to corner, or several to change its shade on the way. They all
+      // reach the end that is closer to the mark, one over the other: side by side, a gap shows.
+      const stretch = Math.max(1e-9, Math.min(lane.straight(from, back), past - done)), parts = Math.max(1, Math.floor(stretch / full * shades));
+      for (let k = parts - 1, under = 0; k >= 0; k--) {
+        const far = stretch * (k + 1) / parts, light = opacity * mark.alpha * Math.max(0, 1 - (done + stretch * k / parts) / full) ** 2;
+        if (light < .008) continue;
+        context.globalAlpha = 1 - (1 - light) / (1 - under);
+        under = light;
+        pen.begin();
+        lane.trace(pen, back ? from - far : from, back ? from : from + far);
+        context.stroke();
+      }
+      done += stretch;
+    }
+  });
+}
+
 // The lane its marks are on, from the first to the last. Between two of them
 // the angle and the distance change together, so it follows a spiral too.
-function drawTrack(context, record, { a, b, c, d, e, f, scale, w, h, opacity }) {
-  const { marks, angles, factors, ex, ey, end } = record;
+function drawTrack(context, record, view) {
+  const { a, b, c, d, e, f, scale, w, h, opacity } = view, { marks, angles, factors, ex, ey, end } = record;
+  const lane = record.lane || WRITTEN_CURVES.includes(record.layout) && laneOf(record.ring);
+  if (lane) {
+    const pen = lanePen(context, record, view, marks.find(mark => mark?.curved)?.arm ?? record.radius);
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.globalAlpha = opacity;
+    context.strokeStyle = record.track;
+    context.lineWidth = record.trackWidth * scale;
+    context.lineJoin = 'round';
+    pen.begin();
+    lane.trace(pen, 0, lane.length);
+    context.stroke();
+    context.globalAlpha = 1;
+    return;
+  }
   const points = [];
   marks.forEach((mark, i) => { if (mark?.arm !== undefined && !mark.fixed) points.push([angles[i], mark.arm * factors[i]]); });
   if (!points.length) return;

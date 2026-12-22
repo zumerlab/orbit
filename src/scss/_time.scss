@@ -1,3 +1,5 @@
+@use './variables' as *;
+
 // Rotate the whole lane, including arcs, without changing its slot geometry.
 // A depth layer turns around the normal of its tilted plane instead: see
 // _depth.scss.
@@ -12,6 +14,10 @@
   --o-time-duration: var(--o-layout-duration-time, 0s);
   --o-time: var(--o-time-duration) calc(-1 * var(--o-time-progress) * var(--o-time-duration)) both paused;
 }
-:where([data-orbit-ring]):where([o-progress], [data-orbit-poses]) {
+:where([data-orbit-ring]):where([o-progress], [data-orbit-poses], #{$traveling-lane}) {
   rotate: none;
+}
+// Its marks go along it, and nothing turns.
+:where([data-orbit-ring]):where(#{$traveling-lane}) {
+  --o-time-angle: 0deg;
 }

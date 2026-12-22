@@ -1,6 +1,8 @@
 import { warnOnce } from './orbit-dom.js';
 import { syncControls } from './orbit-controls.js';
 import { cssNumber } from './orbit-layout.js';
+import { isPainted } from './orbit-render.js';
+import { travel, travels } from './orbit-travel.js';
 
 const TIMED = '[o-period], [o-sync]';
 const ANGLE = '--o-layout-time';
@@ -72,6 +74,12 @@ function configure(track) {
     track.rewind = false;
   }
   track.acceleration = numeric(ring, 'o-acceleration', 0);
+  // The lane keeps still and its marks go along it. A canvas takes them there by itself.
+  const before = track.travels;
+  track.travels = travels(ring);
+  track.onCanvas = track.travels && isPainted(ring);
+  // Its marks may be new, or start somewhere else.
+  if (before || track.travels) track.painted = undefined;
 }
 
 // Resolve dependencies once per layout, including forward references. The
@@ -95,6 +103,8 @@ function resolve(scope, time) {
       if (track.driver !== target) track.fresh = true;
       track.driver = target;
     } else track.driver = null;
+    // Which way it goes, to leave a trail behind.
+    track.way = track.sign * (track.ratio < 0 ? -1 : 1) * (track.driver?.way ?? (track.speed < 0 ? -1 : 1));
     visiting.delete(track);
     visited.add(track);
     const duration = track.driver ? track.driver.duration : track.period;
@@ -132,11 +142,14 @@ function advance(state, paint = true) {
     t.angle = t.phase + t.travel;
     if (!Number.isFinite(t.angle)) t.angle = 0;
     if (!paint || t.angle === t.painted || !t.ring.isConnected) continue;
-    t.ring.style.setProperty(ANGLE, t.angle + 'deg');
     t.painted = t.angle;
     if (t.angle !== 360) t.endpoint = false;
     t.progress = t.endpoint ? 1 : ((t.angle % 360) + 360) % 360 / 360;
-    t.ring.style.setProperty(PROGRESS, String(t.progress));
+    if (!t.onCanvas) {
+      t.ring.style.setProperty(ANGLE, t.angle + 'deg');
+      t.ring.style.setProperty(PROGRESS, String(t.progress));
+      if (t.travels) travel(state, t.ring, t.angle / 360);
+    }
     if (state.scrubbers?.length) syncControls(state, false, t.ring, true);
     // Publish after the layout observer has resumed. A listener may seek
     // another lane or change this track's settings.

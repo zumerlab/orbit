@@ -147,6 +147,7 @@ export function vscodeHtmlData() {
       { name: 'o-paused', description: 'Pause motion and acceleration. Remove the attribute to resume.', valueSet: 'v' },
       { name: 'o-sync', description: 'Follow the angle of the timed ring with this ID in the same document or shadow root.' },
       { name: 'o-ratio', description: 'Turns per turn of the driving ring. Use a signed number or a fraction such as 1/12. Default 1.' },
+      { name: 'o-travel', description: 'The clock of this path, bezier, spiral, logarithmic or superellipse lane takes its satellites along the curve, once around for each turn, instead of turning the lane. With once they show only while they are on it.', values: [{ name: 'once' }], valueSet: 'v' },
 
       { name: 'o-camera', description: 'Rotate and scale the 3D projection of one .bigbang or compact scene. The value names what the visitor changes by hand: yaw, pitch and zoom, several of them, or none. Empty means all three. Each change fires an o-camera event.', valueSet: 'v', values: [{ name: 'yaw' }, { name: 'pitch' }, { name: 'zoom' }, { name: 'none' }] },
       { name: 'o-yaw', description: 'Initial camera rotation around the vertical axis: degrees as a bare number, or a CSS angle.' },

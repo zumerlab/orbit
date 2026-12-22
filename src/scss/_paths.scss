@@ -2,12 +2,19 @@
 // Keep Orbit's normal transform stack (lift, billboard, custom transforms).
 :where([data-orbit-ring][o-layout])[data-orbit-path] > .satellite:where(:not(.at-center, .at-value)) {
   --o-path-size: calc(var(--o-radius) - var(--o-alignment, var(--o-aligment, 0px)));
-  --o-angle-composite: (var(--o-path-angle) + var(--o-offset, 270deg)) * var(--o-direction, 1);
+  // Where the clock has taken the mark, on a lane with o-travel.
+  --o-path-reach: var(--o-layout-travel-radius, var(--o-path-radius));
+  --o-angle-composite: (var(--o-layout-travel-angle, var(--o-path-angle)) + var(--o-offset, 270deg)) * var(--o-direction, 1);
   --o-surface-z: calc(var(--o-path-size) * var(--o-path-z));
   --o-normal-z: var(--o-path-z);
-  --o-latitude-radius: min(1, var(--o-path-radius));
+  --o-latitude-radius: min(1, var(--o-path-reach));
   --o-transform: translate(
-    calc(var(--o-path-size) * var(--o-path-radius) / var(--o-ellipse-x) * var(--o-dir-x)),
-    calc(var(--o-path-size) * var(--o-path-radius) / var(--o-ellipse-y) * var(--o-dir-y))
+    calc(var(--o-path-size) * var(--o-path-reach) / var(--o-ellipse-x) * var(--o-dir-x)),
+    calc(var(--o-path-size) * var(--o-path-reach) / var(--o-ellipse-y) * var(--o-dir-y))
   );
+}
+
+// It left its lane, or is not on it yet.
+[data-orbit-path] > .satellite[data-orbit-away] {
+  visibility: hidden;
 }

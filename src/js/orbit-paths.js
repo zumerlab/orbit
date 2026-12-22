@@ -1,5 +1,6 @@
 import { HIDDEN, warnOnce } from './orbit-dom.js';
 import { setAttributeIfChanged, setLayoutProperty } from './orbit-layout.js';
+import { laneOf, polarAt, settleDown, starts, travels } from './orbit-travel.js';
 
 const layouts = new Set(['spiral', 'logarithmic', 'superellipse', 'fibonacci', 'torus', 'bezier', 'path']);
 const parameters = ['o-turns', 'o-path-ratio', 'o-exponent', 'o-bezier', 'o-path'];
@@ -7,7 +8,7 @@ const goldenAngle = 180 * (3 - Math.sqrt(5));
 const radians = Math.PI / 180;
 const svgNS = 'http://www.w3.org/2000/svg';
 
-function number(ring, name, fallback, min, max) {
+export function number(ring, name, fallback, min, max) {
   const raw = ring.getAttribute(name);
   if (raw === null) return fallback;
   const value = Number(raw);
@@ -128,6 +129,7 @@ function curve(ring, layout, positions, previous) {
 
 function clear(mark) {
   for (const key of ['--o-path-angle', '--o-path-radius', '--o-path-z']) mark.style.removeProperty(key);
+  settleDown(mark);
 }
 
 function release(ring, record, keep) {
@@ -169,16 +171,21 @@ export function updatePaths(state, rings) {
       continue;
     }
     const marks = [...ring.querySelectorAll(`:scope > .satellite:not(.at-center, .at-value, ${HIDDEN})`)];
-    const key = JSON.stringify([layout, marks.length, ...parameters.map(name => ring.getAttribute(name))]);
+    // Marks that go along the lane start with the same distance between them, and may leave it.
+    const lane = travels(ring) ? laneOf(ring) : null;
+    const key = JSON.stringify([layout, marks.length, !!lane, ...parameters.map(name => ring.getAttribute(name))]);
     // Reuse measurements through camera, style and size changes. A reorder
     // can reuse the points too, but must assign them in the new DOM order.
     const cached = previous?.key === key ? previous : null;
-    const positions = layout === 'path' || layout === 'bezier' ? distances(ring, layout, marks.map(pathFraction)) : null;
-    const points = positions ? curve(ring, layout, positions, cached)
-      : cached ? cached.points : samples(ring, layout, marks.length);
+    const positions = lane ? starts(marks, marks.map(pathFraction))
+      : layout === 'path' || layout === 'bezier' ? distances(ring, layout, marks.map(pathFraction)) : null;
+    const points = lane ? positions.map(t => polarAt(lane, t))
+      : positions ? curve(ring, layout, positions, cached)
+        : cached ? cached.points : samples(ring, layout, marks.length);
     if (previous) release(ring, previous, new Set(marks));
     state.paths ??= new Map();
-    state.paths.set(ring, { key, marks, positions, points });
+    state.paths.set(ring, { key, marks, positions, points, lane });
+    if (!lane) marks.forEach(settleDown);
     if (!points) {
       ring.removeAttribute('data-orbit-path');
       warnOnce(ring, layout, `Invalid or empty ${layout} geometry. Using ordinary ring positions.`);
