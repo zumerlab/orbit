@@ -125,6 +125,33 @@ function fillStars(root = document) {
   }
 }
 
+const SEARCH_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.8"/><path d="m10.4 10.4 4 4"/></svg>';
+
+// The dialog loads when the page has nothing else to do, and its index the first time someone goes for it.
+let dialog, searching;
+const loadSearch = () => searching ??= import(at('assets/search.js')).then((module) => (dialog = module.default(ROOT)), () => { searching = null; });
+function search(button) {
+  const open = () => {
+    document.body.classList.remove('nav-open');
+    document.querySelector('.menu-toggle')?.setAttribute('aria-expanded', 'false');
+    // A phone shows its keyboard only for a focus that comes straight from the tap.
+    if (dialog) dialog.open();
+    else loadSearch()?.then(() => dialog?.open());
+  };
+  button.addEventListener('click', open);
+  for (const type of ['pointerenter', 'focus']) button.addEventListener(type, () => { loadSearch()?.then(() => dialog?.load()); }, { once: true });
+  (window.requestIdleCallback ?? ((run) => setTimeout(run, 1200)))(() => loadSearch());
+  document.addEventListener('keydown', (e) => {
+    const typing = e.target.closest?.('input, textarea, select, [contenteditable]');
+    const slash = e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey;
+    const k = e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey;
+    // A dialog of the page, such as an example of the gallery, keeps its keys.
+    if (!(slash || k) || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    open();
+  });
+}
+
 function header() {
   const head = document.querySelector('[data-site-head]');
   if (!head) return;
@@ -139,6 +166,7 @@ function header() {
       <a class="star" href="https://github.com/${REPO}" data-repo="${REPO}">${GH_ICON}<span>Star</span><b hidden></b></a>
       <a class="sponsor" href="https://github.com/sponsors/tinchox5">Sponsor</a>
     </nav>
+    <button class="search-open" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K">${SEARCH_ICON}<span>Search</span><kbd aria-hidden="true">/</kbd></button>
     <button class="menu-toggle" type="button" aria-expanded="false">Menu</button>`;
   // Pages without a side menu (the home page) still get one on small screens.
   if (!document.querySelector('[data-site-nav]')) {
@@ -151,6 +179,21 @@ function header() {
     const open = document.body.classList.toggle('nav-open');
     e.currentTarget.setAttribute('aria-expanded', String(open));
   });
+  search(head.querySelector('.search-open'));
+}
+
+// Every heading of a page has an id, so the search and a shared link lead to it.
+// scripts/search.mjs gives them the same ones.
+function headings() {
+  const page = document.querySelector('main');
+  if (!page) return;
+  for (const el of page.querySelectorAll('h2:not([id]), h3:not([id])')) {
+    const base = el.textContent.trim().toLowerCase().normalize('NFKD').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'part';
+    let id = base;
+    for (let n = 2; document.getElementById(id); n++) id = `${base}-${n}`;
+    el.id = id;
+    if (location.hash === '#' + id) el.scrollIntoView();
+  }
 }
 
 function nav() {
@@ -725,6 +768,7 @@ function example(fig, n, initial = exampleState(fig)) {
 header();
 nav();
 pager();
+headings();
 document.querySelectorAll('figure.example').forEach((fig, index) => example(fig, index));
 highlightBlocks();
 fillStars();

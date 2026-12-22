@@ -41,7 +41,7 @@ npm run docs
 ## Guidelines
 
 - Explain the metaphor through the code. A `.bigbang` defines the universe, a `.gravity-spot` gives the rings a center and `.orbit-N` selects a lane. The default reach sets the diameter of `.orbit-12`. Size radial features in lanes.
-- Check descriptions against the SCSS, the runtime and the example readers can edit. After changing documentation or skills, run `node scripts/llms.mjs` and `npm run test:skill`.
+- Check descriptions against the SCSS, the runtime and the example readers can edit. After changing documentation or skills, run `node scripts/llms.mjs`, `node scripts/search.mjs` for the search of the site, and `npm run test:skill`.
 - Keep the Orbit camera scoped to a single 3D projection. `o-yaw`, `o-pitch`, `o-zoom` and `o-perspective` control orientation, optical scale and viewing distance. `o-pan-x`, `o-pan-y` and `o-look` choose the point it looks at. What changes where you look from belongs here. What changes what is on screen belongs in [Zumly](https://github.com/zumerlab/zumly), which handles navigation between views.
 - Library defaults that people commonly override belong in zero-specificity `:where()` rules, or in the `.gravity-spot` defaults so they cascade.
 - When a mistake is easy to make, report it once with `warnOnce()` from `orbit-dom.js`, with the fix in the message. Structural checks run inside `.dev-orbit`, and on the whole page once the development build (`orbit-dev.js`) is loaded. Outlines, collision checks and the inspector stay with the class.
@@ -71,7 +71,7 @@ Orbit compiles its CSS, JavaScript, types and editor data into `dist/`: a classi
 Start on a clean `main` with the latest tags and run the tests.
 
 1. `npm run bump:dry` previews the version change.
-2. `npm run bump` runs the interactive version prompt. `npm version` creates the local version commit and tag, then `postversion` updates `CHANGELOG.md`. Review the entry before continuing. Before the commit, the `version` hook compiles, copies the build into `docs/orbit/`, points the CDN snippets at the new version and regenerates the `llms` files, so the commit includes them.
+2. `npm run bump` runs the interactive version prompt. `npm version` creates the local version commit and tag, then `postversion` updates `CHANGELOG.md`. Review the entry before continuing. Before the commit, the `version` hook compiles, copies the build into `docs/orbit/`, points the CDN snippets at the new version and regenerates the `llms` files and the search index, so the commit includes them.
 3. `npm run release` commits only `CHANGELOG.md` and pushes the branch and annotated tags to GitHub.
 4. `npm publish --access public` publishes the package to npm as a separate step.
 
