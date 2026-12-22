@@ -27,11 +27,17 @@ const INHERITED = /^(?:--|color$|font|visibility$)/;
 // These move their marks after the layout, or turn the ring into a list that scrolls.
 const LIVE = '[o-layout="force"], [o-layout="fit"], .auto-fit';
 
-/** Does this ring ask for a canvas, and can it have one? */
+/** Does this ring ask for a canvas, and can it have one? What a painted ring holds is painted with it. */
 export function isPainted(ring) {
-  if (ring.getAttribute('o-render')?.trim() !== 'canvas') return false;
+  let held = false;
+  if (ring.getAttribute('o-render')?.trim() !== 'canvas') {
+    const outer = ring.parentElement?.closest('.bigbang, [data-orbit-ring][o-render]');
+    held = !!outer?.hasAttribute('o-render') && isPainted(outer);
+    if (!held) return false;
+  }
   if (!ring.hasAttribute('data-orbit-poses') && !ring.matches(LIVE) && !ring.parentElement?.matches('.depth')) return true;
-  warnOnce(ring, 'render-lane', 'o-render="canvas" paints flat rings. A lane with depth, a 3D layout, fit or force stays as HTML.');
+  warnOnce(ring, 'render-lane', 'o-render="canvas" paints flat rings. A lane with depth, a 3D layout, fit or force ' +
+    (held ? 'does not show inside one.' : 'stays as HTML.'));
   return false;
 }
 
@@ -39,13 +45,30 @@ export function isPainted(ring) {
 export function onlyMoves(state, record) {
   const { target, attributeName: name, oldValue } = record;
   if (!state.painted?.has(target)) return false;
-  if (CURVE.includes(name)) return FLAT.includes(target.getAttribute('o-layout')) && FLAT.includes(state.painted.get(target).layout);
+  if (CURVE.includes(name)) {
+    const painted = state.painted.get(target);
+    painted.styled = false;
+    return FLAT.includes(target.getAttribute('o-layout')) && FLAT.includes(painted.layout);
+  }
   if (name !== 'style') return false;
   const was = declarations(oldValue), is = declarations(target.getAttribute('style'));
-  for (const key of new Set([...was.keys(), ...is.keys()])) {
-    if (was.get(key) !== is.get(key) && !POSE.test(key) && !key.startsWith('--o-layout-')) return false;
-  }
+  const changed = [...new Set([...was.keys(), ...is.keys()])].filter(key => was.get(key) !== is.get(key) && !key.startsWith('--o-layout-'));
+  if (!changed.every(key => POSE.test(key))) return false;
+  // A plain value written on the ring needs no styles: hundreds of rings can fade in the same frame.
+  const painted = state.painted.get(target);
+  if (!changed.every(key => PLAIN[key]?.(painted, is.get(key) ?? ''))) painted.styled = false;
   return true;
+}
+
+const PLAIN = {
+  opacity: (record, value) => /^[\d.]+$/.test(value) && Number.isFinite(record.opacity = Math.min(1, Number(value))),
+  'clip-path': (record, value) => /^circle\([\d.]+px\)$/.test(value) && (record.cut = cutOf(value)) < Infinity,
+};
+
+// circle(40px), centered on the ring, is the one shape a ring is cut to here.
+function cutOf(clip) {
+  const found = clip?.match(/^circle\(([\d.e+-]+)px(?: at (?:50% 50%|center(?: center)?))?\)$/i);
+  return found ? Number(found[1]) : Infinity;
 }
 
 /**
@@ -58,12 +81,24 @@ export function repaints(state, { target, attributeName: name, oldValue }) {
   if (name !== 'style' || !rings.length) return !!rings.length;
   const was = declarations(authored(oldValue)), is = declarations(authored(target.getAttribute('style')));
   const changed = [...new Set([...was.keys(), ...is.keys()])].filter(key => was.get(key) !== is.get(key));
+  if (String(changed) === 'opacity' && fades(state, target)) return false;
   // The canvas moves and fades with its universe. Styles written outside it
   // can change in every frame, for something else: Orbit.refresh() takes them.
   return rings.some(ring => {
     const { box } = state.painted.get(ring).surface;
     return box === target ? changed.some(key => INHERITED.test(key)) : box.contains(target) && changed.length > 0;
   });
+}
+
+// What holds painted rings can fade: the marks are still the same.
+function fades(state, target) {
+  const boxes = new Set();
+  for (const record of state.painted.values()) if (record.above.includes(target)) {
+    record.veil = null;
+    boxes.add(record.surface.box);
+  }
+  for (const box of boxes) state.looked(box);
+  return boxes.size > 0;
 }
 
 function declarations(text) {
@@ -75,9 +110,11 @@ function declarations(text) {
   return found;
 }
 
-/** Before a layout: the marks it measures have to be boxes again. */
+/** Before a layout: the marks it measures have to be boxes again, and so does what holds them. */
 export function revealMarks(ring) {
-  if (ring.hasAttribute(PAINTED)) ring.removeAttribute(PAINTED);
+  for (let node = ring; node; node = node.parentElement?.closest(`[${PAINTED}]`)) {
+    if (node.hasAttribute(PAINTED)) node.removeAttribute(PAINTED);
+  }
 }
 
 const px = value => parseFloat(value) || 0;
@@ -100,14 +137,18 @@ function look(view, mark) {
   const corner = style.borderTopLeftRadius, radius = px(corner);
   const [rx, ry] = [w, h].map(side => corner.endsWith('%') ? side * Math.min(50, radius) / 100 : Math.min(radius, w / 2, h / 2));
   const text = mark.childElementCount ? '' : mark.textContent.trim();
-  const missing = mark.childElementCount ? 'the elements inside it' : style.boxShadow !== 'none' ? 'its box-shadow'
+  // A system inside a mark has rings of its own to paint.
+  const missing = [...mark.children].some(child => !child.matches('.gravity-spot')) ? 'the elements inside it' : style.boxShadow !== 'none' ? 'its box-shadow'
     : style.backgroundImage !== 'none' ? 'its background-image' : '';
   if (missing) {
     warnOnce(mark.parentElement, 'render-content', 'o-render="canvas" paints the background color, the border and the text of a mark, ' +
       `not ${missing}. Keep marks like this on a ring of their own, without o-render.`);
   }
+  // The background can stop at the border, or at the padding.
+  const clip = style.backgroundClip, inner = clip === 'padding-box' || clip === 'content-box'
+    ? ['Top', 'Right', 'Bottom', 'Left'].map(side => px(style[`border${side}Width`]) + (clip === 'content-box' ? px(style[`padding${side}`]) : 0)) : null;
   return {
-    x: matrix.m41, y: matrix.m42, matrix, w, h, border: whole ? first.width : 0, sides: !whole && sides.some(Boolean) ? sides : null,
+    x: matrix.m41, y: matrix.m42, matrix, w, h, inner: inner?.some(Boolean) ? inner : null, border: whole ? first.width : 0, sides: !whole && sides.some(Boolean) ? sides : null,
     rx, ry, fill: transparent(style.backgroundColor) ? '' : style.backgroundColor,
     line: whole ? first.color : '',
     alpha: style.visibility === 'hidden' ? 0 : Number(style.opacity),
@@ -123,6 +164,7 @@ function measure(state, ring, record) {
   const { view } = state;
   const style = view.getComputedStyle(ring);
   record.where = null;
+  record.clock = state.time?.tracks.get(ring);
   record.layout = ring.getAttribute('o-layout');
   record.radius = px(style.getPropertyValue('width')) / 2 * (Number(style.getPropertyValue('--o-ellipse-x')) || 1);
   record.ex = Number(style.getPropertyValue('--o-ellipse-x')) || 1;
@@ -138,7 +180,7 @@ function measure(state, ring, record) {
       return { arm: (item.radius ?? 1) * record.radius, w: size, h: size, rx: size / 2, ry: size / 2, border: 0, line: '', fill: color, ink: color,
         arc: item.arc, stroke: item.stroke ?? 1, alpha: item.opacity ?? 1, dx: item.x ?? 0, dy: item.y ?? 0, text: String(item.text ?? ''), font: item.font ?? font };
     });
-    record.elements = [];
+    record.index = new Map();
     record.count = data.length;
     record.slots = slotsOf(data.map(item => item.weight ?? 1), data.length);
   } else {
@@ -150,7 +192,7 @@ function measure(state, ring, record) {
     }
     // Satellites and vectors each take slots of their own, as in layoutRing().
     const kinds = ['satellite', 'vector'].map(kind => elements.filter(mark => mark.classList.contains(kind)));
-    record.elements = elements;
+    record.index = new Map(elements.map((mark, i) => [mark, i]));
     record.count = Math.max(1, ...kinds.map(kind => kind.length));
     const slots = new Map();
     for (const kind of kinds) {
@@ -161,12 +203,12 @@ function measure(state, ring, record) {
     record.marks = elements.map(mark => look(view, mark));
   }
   place(state, ring, record);
-  if (!data) fit(record);
+  if (!data) fit(record, [...record.index.keys()]);
   const { context } = record.surface, plain = new Map([['', '']]);
   for (const mark of record.marks) {
     if (!mark) continue;
-    // A round mark of one color is a point: the fast way to paint it.
-    mark.point = !mark.own && !mark.turns && !mark.border && !mark.sides && mark.w === mark.h && mark.rx >= mark.w / 2 - .01;
+    // A round mark, with the same border all around or none, is a point: the fast way to paint it.
+    mark.point = !mark.own && !mark.turns && !mark.sides && mark.w === mark.h && mark.rx >= mark.w / 2 - .01 && !mark.inner?.some(side => side !== mark.inner[0]);
     // The canvas reads a CSS color every time it gets one. Resolve each once.
     if (!plain.has(mark.fill)) {
       context.fillStyle = mark.fill;
@@ -197,6 +239,7 @@ function slotsOf(weights, count, weighted = true) {
 
 /** Read what moves the whole ring, and give each mark its angle. */
 function place(state, ring, record) {
+  record.styled = true;
   const style = state.view.getComputedStyle(ring);
   const read = (name, fallback, type) => cssNumber(ring, style.getPropertyValue(name), fallback, type);
   const { length } = record.marks;
@@ -205,9 +248,7 @@ function place(state, ring, record) {
   const direction = read('--o-direction', 1), offset = read('--o-offset', 270, 'angle');
   const step = range / Math.max(1, record.count - fitRange);
   record.opacity = Number(style.opacity);
-  // circle(40px), centered on the ring, is the one shape a ring is cut to here.
-  const cut = style.clipPath?.match(/^circle\(([\d.e+-]+)px(?: at (?:50% 50%|center(?: center)?))?\)$/i);
-  record.cut = cut ? Number(cut[1]) : Infinity;
+  record.cut = cutOf(style.clipPath);
   record.grow = read('--o-zoom-grow', 1);
   const track = style.getPropertyValue('--o-track').trim();
   record.track = track === 'none' || transparent(track) ? '' : track;
@@ -250,8 +291,8 @@ function move(record) {
 // Take each measured box apart: how far out it is, along the angle its slot
 // gives, and what its own transform adds. A mark that is somewhere else
 // (at-center, an angle of its own) keeps the place it was measured at.
-function fit(record) {
-  const { marks, elements, angles, factors, ex, ey } = record;
+function fit(record, elements) {
+  const { marks, angles, factors, ex, ey } = record;
   const apart = [];
   marks.forEach((mark, i) => {
     if (!mark) return;
@@ -298,11 +339,47 @@ function settle(mark, x, y, angle, factor, ex, ey) {
  * `moved` adds the translation of its own transform, as its box would have it.
  */
 export function paintedPosition(mark, moved) {
-  const record = mark.parentElement?.[RECORD];
-  const i = record ? record.elements.indexOf(mark) : -1;
-  if (i < 0) return null;
+  const record = mark.parentElement?.[RECORD], i = record?.index.get(mark);
+  if (i === undefined) return null;
   const { dx = 0, dy = 0 } = moved && record.marks[i] || {};
   return { x: record.x[i] + dx, y: record.y[i] + dy };
+}
+
+/** The same in its universe, before the camera, and the space that the camera moves. */
+export function paintedPlace(mark) {
+  const point = paintedPosition(mark);
+  if (!point) return null;
+  const record = mark.parentElement[RECORD], frame = frameOf(record);
+  return frame && { space: record.surface.space, point: { x: frame.a * point.x + frame.c * point.y + frame.e, y: frame.b * point.x + frame.d * point.y + frame.f, z: 0 } };
+}
+
+const compose = (m, n) => ({
+  a: m.a * n.a + m.c * n.b, b: m.b * n.a + m.d * n.b, c: m.a * n.c + m.c * n.d, d: m.b * n.c + m.d * n.d,
+  e: m.a * n.e + m.c * n.f + m.e, f: m.b * n.e + m.d * n.f + m.f,
+});
+
+// From a ring to its universe: what holds it, the turn its clock gives it, and
+// how much of it shows. Null when the mark that holds it does not show.
+function frameOf(record) {
+  const { ring, above, host, clock } = record;
+  let matrix = record.base || chain(above, record.surface.space);
+  record.veil ??= veilOf(record);
+  let opacity = record.opacity * record.veil;
+  const outer = host?.parentElement[RECORD], i = outer?.index.get(host);
+  if (i !== undefined) {
+    const frame = frameOf(outer), mark = outer.marks[i];
+    if (!frame || !mark) return null;
+    const [a, b, c, d] = mark.own || [1, 0, 0, 1];
+    matrix = compose(compose(frame, { a, b, c, d, e: outer.x[i] + mark.dx, f: outer.y[i] + mark.dy }), matrix);
+    opacity *= frame.opacity * mark.alpha;
+  }
+  // The clock turns the whole lane, as in _time.scss.
+  if (clock?.angle && !ring.hasAttribute('o-progress')) {
+    const angle = clock.angle * RADIANS, cos = Math.cos(angle), sin = Math.sin(angle);
+    matrix = compose(matrix, { a: cos, b: sin, c: -sin, d: cos, e: 0, f: 0 });
+  }
+  const { a, b, c, d, e, f } = matrix;
+  return { a, b, c, d, e, f, opacity };
 }
 
 function surfaceFor(state, ring) {
@@ -368,7 +445,7 @@ export function updateRender(state, rings, posed) {
   const fresh = now.filter(ring => surfaceFor(state, ring));
   for (const ring of fresh) {
     const surface = surfaceFor(state, ring);
-    const record = state.painted.get(ring) || { ring };
+    const record = state.painted.get(ring) || { ring, view: state.view };
     if (record.surface && record.surface !== surface) record.surface.rings.delete(ring);
     record.surface = surface;
     measure(state, ring, record);
@@ -377,36 +454,64 @@ export function updateRender(state, rings, posed) {
     surface.rings.add(ring);
     state.unpainted.add(surface);
   }
+  for (const ring of fresh) hold(state, ring);
   for (const surface of new Set(fresh.map(ring => state.painted.get(ring).surface))) frame(state, surface);
   for (const ring of fresh) {
     // Its box is about to go. The universe tells of a new size instead.
     state.resize.unobserve(ring);
     state.fresh.delete(ring);
-    setAttributeIfChanged(ring, PAINTED, '');
   }
+  // Also the ones that were boxes again to measure what they hold.
+  if (fresh.length) for (const ring of state.painted.keys()) setAttributeIfChanged(ring, PAINTED, '');
   for (const ring of posed) {
     const record = state.painted.get(ring);
     if (!record || fresh.includes(ring)) continue;
-    record.layout = ring.getAttribute('o-layout');
-    place(state, ring, record);
+    // Its curve may be another, or what moved it is not a plain value.
+    if (record.layout !== ring.getAttribute('o-layout') || !record.styled) {
+      record.layout = ring.getAttribute('o-layout');
+      place(state, ring, record);
+    }
     state.unpainted.add(record.surface);
   }
 }
+
+// What is between a painted ring and its universe, or the painted mark that holds it.
+function hold(state, ring) {
+  const record = state.painted.get(ring), { box } = record.surface;
+  const space = record.surface.space = spaceOf(box);
+  record.above = [];
+  record.host = null;
+  for (let node = ring.parentElement; node && node !== box; node = node.parentElement) {
+    if (state.painted.get(node.parentElement)?.index.has(node)) {
+      record.host = node;
+      break;
+    }
+    record.above.push(node);
+  }
+  record.moves = record.above.some(node => node.matches('[o-period], [o-sync]'));
+  record.base = record.moves ? null : chain(record.above, space);
+  record.veil = veilOf(record);
+}
+
+const veilOf = ({ above, view }) => above.reduce((veil, node) => veil * Number(view.getComputedStyle(node).opacity), 1);
+
+const spaceOf = box => box.querySelector(':scope > .depth, :scope > .gravity-spot') || box;
 
 // The canvas covers the universe, and the marks that reach past its edge when
 // the universe does not clip them.
 function frame(state, surface) {
   const { box } = surface;
   surface.size = sizeOf(box);
-  surface.space = box.querySelector(':scope > .depth, :scope > .gravity-spot') || box;
   surface.reach = reachOf(surface.space);
   const { clientWidth: width, clientHeight: height } = box;
   let pad = 0;
   if (state.view.getComputedStyle(box).overflowX === 'visible') {
     for (const ring of surface.rings) {
-      const { marks, x, y } = state.painted.get(ring);
+      const record = state.painted.get(ring), { marks, x, y } = record, frame = frameOf(record);
+      if (!frame) continue;
+      const { a, b, c, d, e, f } = frame, size = Math.hypot(a, b) / 2;
       marks.forEach((mark, i) => {
-        if (mark) pad = Math.max(pad, Math.abs(x[i]) + mark.w / 2 - width / 2, Math.abs(y[i]) + mark.h / 2 - height / 2);
+        if (mark) pad = Math.max(pad, Math.abs(a * x[i] + c * y[i] + e) + mark.w * size - width / 2, Math.abs(b * x[i] + d * y[i] + f) + mark.h * size - height / 2);
       });
     }
   }
@@ -417,22 +522,12 @@ function frame(state, surface) {
   surface.canvas.style.height = surface.height + 'px';
   // Rings kept in the order of the page, whatever the order they changed in.
   surface.rings = new Set([...state.rings].filter(ring => surface.rings.has(ring)));
-  for (const ring of surface.rings) {
-    const record = state.painted.get(ring);
-    record.above = [];
-    record.veil = 1;
-    for (let node = ring.parentElement; node && node !== box; node = node.parentElement) {
-      if (surface.space !== node && !node.contains(surface.space)) record.above.push(node);
-      record.veil *= Number(state.view.getComputedStyle(node).opacity);
-    }
-    record.moves = record.above.some(node => node.matches('[o-period], [o-sync]'));
-    record.base = record.moves ? null : chain(record.above);
-  }
 }
 
-function chain(above) {
+// The camera moves the space of the universe: its transform is not part of what holds a ring.
+function chain(above, space) {
   let matrix = new DOMMatrix();
-  for (const element of above) matrix = matrixOf(element).multiply(matrix);
+  for (const element of above) if (element !== space && !element.contains(space)) matrix = matrixOf(element).multiply(matrix);
   return matrix;
 }
 
@@ -446,8 +541,8 @@ export function touch(state, box) {
 /** The clock moved, on its own or by hand: paint what it turns, and only that. */
 export function touchTimed(state) {
   if (!state.painted) return;
-  for (const [ring, { surface, moves, turned }] of state.painted) {
-    if (moves || state.time?.tracks.get(ring)?.angle !== turned) state.unpainted.add(surface);
+  for (const { surface, moves, clock, turned } of state.painted.values()) {
+    if (moves || clock?.angle !== turned) state.unpainted.add(surface);
   }
 }
 
@@ -480,17 +575,12 @@ function paint(state, surface) {
   for (const ring of surface.rings) {
     const record = state.painted.get(ring);
     if (!record) continue;
-    record.turned = state.time?.tracks.get(ring)?.angle;
-    const opacity = record.opacity * record.veil;
-    if (!(opacity > 0)) continue;
-    const base = record.base || chain(record.above);
-    // The clock turns the whole lane, as in _time.scss.
-    const turn = ring.hasAttribute('o-progress') ? 0 : (record.turned || 0) * RADIANS;
-    const cos = Math.cos(turn), sin = Math.sin(turn);
-    const a = (base.a * cos + base.c * sin) * zoom, b = (base.b * cos + base.d * sin) * zoom;
-    const c = (base.c * cos - base.a * sin) * zoom, d = (base.d * cos - base.b * sin) * zoom;
-    drawRing(context, record, { a, b, c, d, e: (base.e - panX * reach) * zoom, f: (base.f - panY * reach) * zoom,
-      size: Math.hypot(base.a, base.b) * zoom ** record.grow, turn: Math.atan2(b, a), scale, w, h, opacity });
+    record.turned = record.clock?.angle;
+    const frame = frameOf(record);
+    if (!(frame?.opacity > 0)) continue;
+    const a = frame.a * zoom, b = frame.b * zoom, c = frame.c * zoom, d = frame.d * zoom;
+    drawRing(context, record, { a, b, c, d, e: (frame.e - panX * reach) * zoom, f: (frame.f - panY * reach) * zoom,
+      size: Math.hypot(frame.a, frame.b) * zoom ** record.grow, turn: Math.atan2(b, a), scale, w, h, opacity: frame.opacity });
   }
 }
 
@@ -533,17 +623,27 @@ function drawRing(context, record, view) {
         context.beginPath();
         context.arc(sx, sy, half, (mark.arc[0] - 90) * RADIANS, (mark.arc[1] - 90) * RADIANS);
         context.stroke();
-      } else if (mark.fill) {
-        if (fill !== mark.fill) context.fillStyle = fill = mark.fill;
-        // This small, a circle and a square of its area look the same, and the square takes half the time.
-        // One path for many marks looks tempting: with thousands of them WebKit takes seconds to fill it.
-        if (half < 2.2) {
-          const side = half * 1.7725;
-          context.fillRect(sx - side / 2, sy - side / 2, side, side);
-        } else {
+      } else {
+        if (mark.fill) {
+          if (fill !== mark.fill) context.fillStyle = fill = mark.fill;
+          const radius = mark.inner ? half - mark.inner[0] * s : half;
+          // This small, a circle and a square of its area look the same, and the square takes half the time.
+          // One path for many marks looks tempting: with thousands of them WebKit takes seconds to fill it.
+          if (radius < 2.2) {
+            const side = radius * 1.7725;
+            context.fillRect(sx - side / 2, sy - side / 2, side, side);
+          } else {
+            context.beginPath();
+            context.arc(sx, sy, radius, 0, 2 * Math.PI);
+            context.fill();
+          }
+        }
+        if (mark.border && mark.line) {
+          context.strokeStyle = mark.line;
+          context.lineWidth = mark.border * s;
           context.beginPath();
-          context.arc(sx, sy, half, 0, 2 * Math.PI);
-          context.fill();
+          context.arc(sx, sy, half - mark.border * s / 2, 0, 2 * Math.PI);
+          context.stroke();
         }
       }
     } else {
@@ -554,13 +654,13 @@ function drawRing(context, record, view) {
       context.setTransform(cos * oa - sin * ob, sin * oa + cos * ob, cos * oc - sin * od, sin * oc + cos * od, sx, sy);
       if (mark.fill) {
         context.fillStyle = fill = mark.fill;
-        outline(context, mark, 0);
+        outline(context, mark, mark.inner || NONE);
         context.fill();
       }
       if (mark.border && mark.line) {
         context.strokeStyle = mark.line;
         context.lineWidth = mark.border;
-        outline(context, mark, mark.border / 2);
+        outline(context, mark, Array(4).fill(mark.border / 2));
         context.stroke();
       }
       if (mark.sides) drawSides(context, mark);
@@ -594,10 +694,14 @@ function drawSides(context, { w, h, rx, ry, sides }) {
   });
 }
 
-function outline(context, { w, h, rx, ry }, inset) {
-  const width = Math.max(0, w - 2 * inset), height = Math.max(0, h - 2 * inset);
+const NONE = [0, 0, 0, 0];
+
+// The box of a mark, or the one that is left inside it.
+function outline(context, { w, h, rx, ry }, [top, right, bottom, left]) {
+  const corner = (x, y) => ({ x: Math.max(0, rx - x), y: Math.max(0, ry - y) });
   context.beginPath();
-  context.roundRect(-width / 2, -height / 2, width, height, { x: Math.max(0, rx - inset), y: Math.max(0, ry - inset) });
+  context.roundRect(left - w / 2, top - h / 2, Math.max(0, w - left - right), Math.max(0, h - top - bottom),
+    [corner(left, top), corner(right, top), corner(right, bottom), corner(left, bottom)]);
 }
 
 // Centered in its box, as the flex box of a satellite centers a line.
