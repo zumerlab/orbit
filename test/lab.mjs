@@ -52,12 +52,37 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
       await primes.close();
     }
 
+    // The grains of a slice go to the wells and come back, all of them, and the picture stops.
+    const pie = await open('grains.html', { viewport: { width: 390, height: 780 } });
+    const lit = selector => pie.evaluate(selector => {
+      const arc = document.querySelector(selector), canvas = document.querySelector('#pie canvas'), box = canvas.getBoundingClientRect(), scale = canvas.width / box.width;
+      const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height), ring = arc.parentElement.getBoundingClientRect();
+      const inside = (x, y) => Math.hypot(x / scale + box.left - ring.left - ring.width / 2, y / scale + box.top - ring.top - ring.height / 2) < ring.width / 2 * 1.6;
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 40 && inside(i / 4 % canvas.width, Math.floor(i / 4 / canvas.width))) count++;
+      return count;
+    }, selector);
+    await pie.waitForTimeout(2200);
+    const full = await lit('#whole o-arc');
+    assert(full > 4000, `${full} pixels of grains in the pie`);
+    await pie.getByRole('button', { name: 'Coffee' }).click();
+    await pie.waitForTimeout(2200);
+    assert.equal(await pie.locator('#say').textContent(), '33% in winter');
+    const wells = await lit('#wells o-arc');
+    assert(wells > 1500, `${wells} pixels of grains in the wells`);
+    await pie.keyboard.press('Escape');
+    await pie.waitForTimeout(2200);
+    const again = await lit('#whole o-arc');
+    assert(Math.abs(again / full - 1) < .05, `${full} pixels before, ${again} after`);
+    assert.equal(await pie.evaluate(() => document.documentElement.scrollWidth), 390, 'the pie fits a phone');
+    await pie.close();
+
     // Without motion it opens on the last picture, paused.
     const still = await open('primes.html', { reducedMotion: 'reduce' });
     await still.waitForFunction(() => document.querySelector('#say p.on')?.textContent.includes('280 straight rays'));
     assert.equal(await still.evaluate(() => document.getElementById('clock').hasAttribute('o-paused')), true);
     assert.deepEqual(errors, []);
-    console.log(`lab: ${pages.length} experiment, passed in ${name}`);
+    console.log(`lab: ${pages.length} experiments, passed in ${name}`);
   } finally {
     await browser.close();
   }

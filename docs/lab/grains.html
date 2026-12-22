@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Analytics, cookie consent and events for zumerlab.com -->
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A pie of grains · Orbit Lab</title>
+  <link rel="canonical" href="https://zumerlab.com/orbit/lab/grains.html">
+  <meta name="description" content="Every arc is full of grains. Open a slice and its grains swirl into four wells, one for each season.">
+  <link rel="icon" href="../brand/favicon.svg">
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <!-- The build of the Lab. o-grain is not in main yet: it comes from the grain branch, with npm run docs:lab. -->
+  <link rel="stylesheet" href="orbit/orbit.min.css">
+  <script src="orbit/orbit.min.js"></script>
+<style>
+  html { color-scheme: dark; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #14171c; color: #e8edf2; font: 15px/1.4 var(--font); -webkit-text-size-adjust: 100%; }
+  main { width: min(100%, 620px); box-sizing: border-box; padding: 44px 16px 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+  h1, h2, p { margin: 0; font-weight: 500; }
+  h1 { font-size: 17px; }
+  header p, .stage > p { color: #8b97a5; font-size: 14px; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; background: #20252c; }
+  :focus-visible { outline: 2px solid #4fd1c5; outline-offset: 2px; }
+  #lab { position: absolute; left: 16px; top: calc(12px + env(safe-area-inset-top)); color: #8b97a5; font-size: 14px; text-decoration: none; }
+  #lab:hover { color: #e8edf2; }
+  #back { padding: 8px 14px; border-radius: 9px; transition: opacity .25s; }
+  #back:disabled { opacity: .3; cursor: default; }
+  .stage { position: relative; padding: 16px 18px 6px; border-radius: 18px; background: #0c0f13; }
+  h2 { font-size: 23px; letter-spacing: -.01em; }
+
+  /* 13,000 grains for a full turn. Each one takes the text color of its arc. */
+  #pie { width: 100%; height: auto; aspect-ratio: 1.24; --o-grains: 13000; --o-grain-size: 1.5px; }
+  #pie > .gravity-spot { --o-force: 88cqmin; }
+  #pie [class*="orbit-"] { border: 0; }
+  #pie o-arc { --o-stroke: none; --o-gap: 7; color: rgb(218 226 238 / .8); }
+  #whole { --o-size-ratio: 5.4; }
+  #thin { --o-size-ratio: 1.15; }
+  #whole o-arc, #thin o-arc { --o-fill: #090b0e; }
+  /* From 0.3 to 7.7 lanes. The small hole lets the gaps reach the center. */
+  #wells { --o-size-ratio: 7.4; --o-from: -45deg; }
+  #wells o-arc { --o-fill: #080a0d; --o-grain-swirl: 280deg; --o-grain-density: 1.6; --o-gap: 12; color: rgb(82 214 164 / .85); }
+  #thin o-arc.on { color: rgb(82 214 164); --o-grain-density: 2.4; }
+
+  /* The pointer lights one and dims the others. */
+  #whole:hover o-arc:not(:hover), #thin:hover o-arc:not(:hover, .on) { color: rgb(214 224 236 / .42); }
+  #whole o-arc:hover, #thin o-arc:hover:not(.on) { color: rgb(255 255 255 / .95); }
+  #wells:hover o-arc:not(:hover) { color: rgb(79 209 160 / .42); }
+  #wells o-arc:hover { color: rgb(150 255 214); }
+
+  #quarter { box-shadow: 0 0 0 1px #ffffff2b; pointer-events: none; }
+  #pie .satellite { width: max-content; height: auto; pointer-events: none; color: #8b97a5; font-size: 13px; }
+  .in { animation: in .5s .25s both; }
+  @keyframes in { from { opacity: 0; } }
+
+  #tip { position: absolute; left: 0; top: 0; z-index: 2; padding: 8px 12px; border-radius: 10px; background: #262c34f2; pointer-events: none; white-space: nowrap; font-size: 14px; opacity: 0; transition: opacity .12s; }
+  #tip.on { opacity: 1; }
+  #tip span { display: block; color: #a4afbb; }
+  #tip i { font-style: normal; color: #a4afbb; }
+
+  #products { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+  #products button { min-width: 0; padding: 10px 12px; border-radius: 12px; text-align: left; transition: background .25s, opacity .25s; }
+  #products span { display: block; overflow: hidden; text-overflow: ellipsis; color: #8b97a5; font-size: 13px; }
+  #products button[aria-pressed="true"] { background: #0a0c10; }
+  #products:has([aria-pressed="true"]) button:not([aria-pressed="true"]) { opacity: .5; }
+  @media (max-width: 480px) {
+    main { padding: 44px 10px 10px; }
+    #pie { margin-top: 10px; aspect-ratio: 1; }
+    #pie > .gravity-spot { --o-force: 82cqmin; }
+    #products { gap: 6px; }
+    #products button { padding: 9px 8px; }
+    #products span { font-size: 12px; }
+    #pie .satellite { font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .in { animation: none; } }
+</style>
+</head>
+<body>
+<a id="lab" href="index.html">Lab</a>
+<main>
+  <header>
+    <div><h1>A café, by product</h1><p>Sample data. The line in each well is 25%.</p></div>
+    <button id="back" type="button" disabled>Put back</button>
+  </header>
+  <section class="stage">
+    <p id="ask">Open a slice</p>
+    <h2 id="say" aria-live="polite">When does it sell?</h2>
+    <div class="bigbang" id="pie" aria-hidden="true">
+      <div class="gravity-spot">
+        <!-- The arcs of a name share its grains. Hide a ring and they go to the ones that are left. -->
+        <div class="orbit-9" id="whole"></div>
+        <div class="orbit-11" id="thin" hidden></div>
+        <div class="orbit-4" id="wells" hidden></div>
+        <div class="orbit-6 in" id="quarter" hidden></div>
+        <div class="orbit-14" id="names"></div>
+        <div class="orbit-9 in" id="seasons" hidden></div>
+      </div>
+    </div>
+    <div id="tip"><span></span><b></b> <i></i></div>
+  </section>
+  <div id="products" role="group" aria-label="Products"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const SEASONS = ['Winter', 'Spring', 'Summer', 'Autumn'];
+const products = [
+  { id: 'coffee', name: 'Coffee', share: 51, seasons: [33, 23, 21, 23] },
+  { id: 'pastries', name: 'Pastries', share: 25, seasons: [28, 24, 22, 26] },
+  { id: 'lunch', name: 'Lunch', share: 9, seasons: [19, 27, 33, 21] },
+  { id: 'tea', name: 'Tea', share: 8, seasons: [39, 22, 13, 26] },
+  { id: 'juice', name: 'Juice', share: 7, seasons: [13, 27, 39, 21] },
+];
+const YEAR = 412;
+const money = part => `$${Math.round(YEAR * part / 100)}K`;
+
+const slices = prefix => products.map(({ id, share }) => `<o-arc id="${prefix}-${id}" o-grain="${id}" value="${share}" data-id="${id}" interactive></o-arc>`).join('');
+$('whole').innerHTML = slices('whole');
+$('thin').innerHTML = slices('thin');
+$('names').innerHTML = products.map(({ id, name }) => `<div class="satellite" o-aim="whole-${id}" o-anchor="mid">${name}</div>`).join('');
+$('wells').innerHTML = SEASONS.map((name, i) => `<o-arc id="season-${i}" value="25" data-season="${i}" interactive></o-arc>`).join('');
+$('seasons').innerHTML = SEASONS.map(name => `<div class="satellite">${name.slice(0, 3)}</div>`).join('');
+$('products').innerHTML = products.map(({ id, name, share }) => `<button type="button" data-id="${id}" aria-pressed="false"><span>${name}</span>${share}%</button>`).join('');
+
+let chosen = null;
+function show(id) {
+  chosen = products.find(product => product.id === id) ?? null;
+  for (const ring of ['thin', 'wells', 'quarter', 'seasons']) $(ring).hidden = !chosen;
+  $('whole').hidden = $('names').hidden = !!chosen;
+  $('back').disabled = !chosen;
+  for (const button of $('products').children) button.setAttribute('aria-pressed', button.dataset.id === id);
+  for (const arc of $('thin').children) arc.classList.toggle('on', arc.dataset.id === id);
+  [...$('wells').children].forEach((well, i) => {
+    if (!chosen) return well.removeAttribute('o-grain');
+    well.setAttribute('o-grain', id);
+    // The share is the area: 25% reaches lane 6, where the line is.
+    well.setAttribute('o-level', (Math.sqrt(.3 ** 2 + chosen.seasons[i] / 25 * (6 ** 2 - .3 ** 2)) - .3) / 7.4);
+  });
+  const top = chosen && Math.max(...chosen.seasons);
+  $('ask').textContent = chosen ? `When does ${chosen.name.toLowerCase()} sell?` : 'Open a slice';
+  $('say').textContent = chosen ? `${top}% in ${SEASONS[chosen.seasons.indexOf(top)].toLowerCase()}` : 'When does it sell?';
+  $('tip').classList.remove('on');
+}
+const toggle = id => show(chosen?.id === id ? null : id);
+
+$('products').addEventListener('click', event => { const button = event.target.closest('button'); if (button) toggle(button.dataset.id); });
+$('back').addEventListener('click', () => show(null));
+document.addEventListener('keydown', event => { if (event.key === 'Escape') show(null); });
+$('pie').addEventListener('click', event => {
+  const arc = event.target.closest('o-arc');
+  if (arc) arc.dataset.id ? toggle(arc.dataset.id) : show(null);
+});
+$('pie').addEventListener('pointermove', event => {
+  const arc = event.target.closest('o-arc'), tip = $('tip');
+  tip.classList.toggle('on', !!arc && event.pointerType !== 'touch');
+  if (!arc) return;
+  const { id, season } = arc.dataset, product = products.find(product => product.id === id) ?? chosen;
+  const share = season ? product.seasons[season] : product.share;
+  tip.children[0].textContent = season ? SEASONS[season] : product.name;
+  tip.children[1].textContent = money(season ? product.share * share / 100 : share);
+  tip.children[2].textContent = share + '%';
+  const { left, top, width } = tip.parentElement.getBoundingClientRect();
+  tip.style.transform = `translate(${Math.min(event.clientX - left + 14, width - tip.offsetWidth - 8)}px, ${event.clientY - top + 16}px)`;
+});
+$('pie').addEventListener('pointerleave', () => $('tip').classList.remove('on'));
+</script>
+</body>
+</html>
