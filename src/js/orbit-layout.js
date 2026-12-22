@@ -855,7 +855,8 @@ function flush(state) {
     attempt(() => updatePaths(state, posed.length ? [...rings, ...posed] : rings));
     attempt(() => updateFit(state, rings, flows));
     attempt(() => updateForces(state, rings));
-    attempt(() => updateTime(state, rings));
+    // A control can move a clock that is paused: nothing else tells the canvas.
+    if (attempt(() => updateTime(state, rings))) touchTimed(state);
     // Keep idle redraws local. A plain ring should never have to scan the
     // whole document to check whether a camera or a connector was added.
     if (scan || state.cameras?.size) attempt(() => updateCameras(state, scan));

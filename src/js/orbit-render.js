@@ -443,9 +443,12 @@ export function touch(state, box) {
   return !!surface;
 }
 
+/** The clock moved, on its own or by hand: paint what it turns, and only that. */
 export function touchTimed(state) {
   if (!state.painted) return;
-  for (const [ring, { surface, moves }] of state.painted) if (moves || state.time?.tracks.has(ring)) state.unpainted.add(surface);
+  for (const [ring, { surface, moves, turned }] of state.painted) {
+    if (moves || state.time?.tracks.get(ring)?.angle !== turned) state.unpainted.add(surface);
+  }
 }
 
 export function paintRender(state) {
@@ -476,11 +479,13 @@ function paint(state, surface) {
   if (yaw || pitch) warnOnce(surface.box, 'render-flat', 'o-render="canvas" paints a flat view: it does not turn with o-yaw and o-pitch yet.');
   for (const ring of surface.rings) {
     const record = state.painted.get(ring);
-    const opacity = record?.opacity * record?.veil;
+    if (!record) continue;
+    record.turned = state.time?.tracks.get(ring)?.angle;
+    const opacity = record.opacity * record.veil;
     if (!(opacity > 0)) continue;
     const base = record.base || chain(record.above);
     // The clock turns the whole lane, as in _time.scss.
-    const turn = ring.hasAttribute('o-progress') ? 0 : (state.time?.tracks.get(ring)?.angle || 0) * RADIANS;
+    const turn = ring.hasAttribute('o-progress') ? 0 : (record.turned || 0) * RADIANS;
     const cos = Math.cos(turn), sin = Math.sin(turn);
     const a = (base.a * cos + base.c * sin) * zoom, b = (base.b * cos + base.d * sin) * zoom;
     const c = (base.c * cos - base.a * sin) * zoom, d = (base.d * cos - base.b * sin) * zoom;

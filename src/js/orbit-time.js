@@ -204,7 +204,7 @@ export function disposeTime(state) {
   state.time = null;
 }
 
-/** Called after discovery and numbering, independently of SVG rendering. */
+/** Called after discovery and numbering, independently of SVG rendering. Did a clock move? */
 export function updateTime(state, rings) {
   if (!state.time && !rings.some(ring => ring.matches(TIMED))) return;
   const time = state.time ||= createTime(state);
@@ -225,6 +225,7 @@ export function updateTime(state, rings) {
   }
   if (!time.tracks.size) return disposeTime(state);
   resolve(state.scope, time);
-  advance(state);
+  const moved = advance(state);
   schedule(state);
+  return moved;
 }

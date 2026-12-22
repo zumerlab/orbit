@@ -237,6 +237,31 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     });
     assert(many[0] === 0 && many[1] > .005, `marks as data: ${many}`);
     assert.deepEqual(warnings, []);
+    // A slider moves a paused clock: the canvas follows it. A clock that turns nothing on the canvas paints nothing.
+    await show(rings['a full ring']);
+    await page.evaluate(() => {
+      for (const id of ['html', 'canvas']) {
+        const ring = document.querySelector(`#${id} [class*="orbit-"]`);
+        ring.insertAdjacentHTML('beforebegin', `<div class="orbit-2" id="${id}-clock" o-period="10s" o-progress="0" o-paused></div><div class="orbit-3" id="${id}-other" o-period="10s" o-progress="0" o-paused></div>`);
+        ring.setAttribute('o-sync', id + '-clock');
+      }
+    });
+    await compare('a clock at its start');
+    assert.equal(await page.evaluate(async () => {
+      const { prototype } = CanvasRenderingContext2D, { clearRect } = prototype;
+      let times = 0;
+      prototype.clearRect = function (...rect) { times++; clearRect.apply(this, rect); };
+      const seek = async (clock, progress) => {
+        for (const id of ['html', 'canvas']) document.getElementById(`${id}-${clock}`).setAttribute('o-progress', progress);
+        await Orbit.ready();
+      };
+      await seek('other', .5);
+      const idle = times;
+      await seek('clock', .3);
+      prototype.clearRect = clearRect;
+      return `${idle} ${times}`;
+    }), '0 1', 'the canvas paints when its clock moves, once');
+    await compare('a clock moved by hand', .004);
     // A canvas that fails tells the page. Orbit goes on, and paints it again with the next change.
     await show(rings.text);
     assert(await page.evaluate(async () => {
