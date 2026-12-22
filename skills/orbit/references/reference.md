@@ -158,11 +158,13 @@ Add [`o-camera`](https://zumerlab.com/orbit/craft/declarative.html#camera) to th
 </div>
 ```
 
-`o-yaw` and `o-pitch` rotate around the Y and X axes. They take degrees as a bare number or any CSS angle: `20`, `20deg` or `.25turn`. In CSS, `--o-yaw` and `--o-pitch` need the unit. Attributes override CSS defaults. Pitch ranges from −89 to 89. `o-zoom` sets the optical scale of the scene from 0.1 to 10. A value of `1.1` enlarges it by 10%. `o-perspective` sets the viewing distance from 1 to 100,000 CSS pixels, as `900` or `900px`. A value that is not a number says so in the console and the camera keeps its view. Drag or use the arrow keys to rotate, + and − to zoom, and Home to restore the projection defined by the attributes.
+`o-yaw` and `o-pitch` rotate around the Y and X axes. They take degrees as a bare number or any CSS angle: `20`, `20deg` or `.25turn`. In CSS, `--o-yaw` and `--o-pitch` need the unit. Attributes override CSS defaults. Pitch ranges from −89 to 89. `o-zoom` sets the optical scale of the scene, any positive number. A value of `1.1` enlarges it by 10%. By hand the visitor stays within ten times the zoom you set, each way. `o-perspective` sets the viewing distance from 1 to 100,000 CSS pixels, as `900` or `900px`. A value that is not a number says so in the console and the camera keeps its view. Drag or use the arrow keys to rotate, + and − to zoom, and Home to restore the projection defined by the attributes.
 
 The value of `o-camera` names what the visitor changes by hand: `yaw`, `pitch` and `zoom`, several of them, or `none`. Empty means all three. With `o-camera="yaw"` the scene turns only sideways, a vertical swipe scrolls the page and the up and down arrows are left to it. With `none` the camera moves only through its attributes and its bound controls. The value can change while the page runs.
 
 Every change of the view fires a bubbling `o-camera` event on the element, whether a drag, a key, a control, an attribute or a script made it. `event.detail` has `yaw`, `pitch`, `zoom` and `perspective`.
+
+`o-pan-x` and `o-pan-y` name the point the camera looks at, in radii of the universe: 0 is the center and 1 the edge of `orbit-12`, to the right and down. The camera zooms into that point and turns around it. `o-look="moon"` keeps the mark with `id="moon"` in the middle, also while it moves and inside a nested system. Bind buttons with `o-bind="sky:o-look"` to go from one mark to another; an empty value goes back to the pan. With `o-transition` on the camera element the view travels there.
 
 ### Paths
 
@@ -180,6 +182,37 @@ Path layouts place direct satellites in DOM order by default. Arcs, progress ban
 Orbit fits the longer dimension of an SVG or Bézier curve to the ring diameter and samples equal distances along it. Invalid curves fall back to the ring.
 
 On `path` and `bezier`, set `o-at` on a satellite to place it by distance along the curve. The fraction runs from `0` at the start to `1` at the end. On a closed path these positions coincide. The remaining satellites share the full curve evenly. An empty or invalid value warns and returns the satellite to automatic spacing. To move `<i id="train" class="satellite" o-at="0.62"></i>`, use `<label>Distance <input type="range" min="0" max="1" step="0.01" value="0.62" o-bind="train:o-at"></label>`. See [Place a marker by distance](https://zumerlab.com/orbit/craft/declarative.html#distance).
+
+Add `o-travel` to a timed `path`, `bezier`, `spiral`, `logarithmic` or `superellipse` ring to take its satellites [along the curve](https://zumerlab.com/orbit/craft/declarative.html#travel) while the lane keeps still. One turn of the clock is once around, and `o-period`, `o-sync`, `o-ratio`, `o-phase`, `o-direction` and `o-paused` keep their meaning. Satellites share the lane or start at their `o-at`. At the end they start again. With `o-travel="once"` they show only while they are on the lane.
+
+```html
+<!-- Inside a gravity spot -->
+<div class="orbit-10" o-layout="path" o-path="M0 60 Q50 -40 100 60" o-travel o-period="6s">
+  <i class="satellite" o-repeat="3" style="background: royalblue"></i>
+</div>
+```
+
+### Canvas
+
+Put `o-render="canvas"` on a flat ring with [hundreds of moving marks](https://zumerlab.com/orbit/craft/declarative.html#canvas). Orbit measures its satellites and vectors once, takes the ring out of the layout and paints it with the camera of its universe. Systems inside its satellites are painted too. The markup and the CSS stay the same.
+
+```html
+<!-- Inside a gravity spot -->
+<div class="orbit-10" o-render="canvas" o-period="6s" style="--o-trail: 120px; --o-trail-width: 2px">
+  <i class="satellite" style="width: 14px; height: 14px; background: teal; color: teal"></i>
+</div>
+```
+
+| On a painted ring | Default | What it does |
+| --- | --- | --- |
+| `--o-track`, `--o-track-width` | none, `1px` | Color and width of the lane itself, along its curve. The width does not grow with the zoom. |
+| `--o-trail`, `--o-trail-width` | `0px`, `1px` | Length and width of the line behind each satellite that the clock moves, in its text color. |
+| `--o-zoom-grow` | `1` | How much of the zoom reaches the size of the marks and their trails. 0 keeps their size on screen. |
+
+- It paints the background color, the border and the text of a mark. Shadows, background images, pseudo-elements, transitions and other HTML inside a mark are left out.
+- Painted marks take no clicks or focus, and screen readers do not see them. Keep controls and labels that matter on an HTML ring, and give the universe `role="img"` and an `aria-label`.
+- A ring in `.depth` or with a 3D layout, `fit` or `force` stays as HTML and says so in the console. Arcs and progress bands go on a ring of their own, without `o-render`.
+- `--o-from`, `--o-range`, `--o-direction`, `--o-fit-range`, `opacity`, `clip-path: circle(40px)` and the curve attributes can change in every frame. Other changes measure the marks again. For a change Orbit cannot see, call `Orbit.refresh(ring)`.
 
 ### Links
 

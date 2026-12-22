@@ -118,9 +118,11 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     await set({ 'o-progress': .25 }, '#lead');
     assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('lane')).rotate), '90deg');
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#lane > *')].map(mark => mark.hasAttribute('data-orbit-away') || mark.style.cssText.includes('travel'))), [false, false, false]);
-    // A ring without a curve has nowhere to go along.
+    // A ring without a curve has nowhere to go along, and says so.
     await set({ 'o-travel': '', 'o-layout': null });
     assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('lane')).rotate), '90deg');
+    assert(warnings.length === 1 && warnings[0].includes('o-travel needs a clock'), String(warnings));
+    warnings.length = 0;
 
     // The clock moves them by itself, without a new layout in each frame.
     for (const canvas of ['', 'o-render="canvas"']) {

@@ -159,6 +159,9 @@ export function updatePaths(state, rings) {
   }
   for (const ring of rings) {
     const layout = ring.getAttribute('o-layout');
+    if (ring.hasAttribute('o-travel') && !travels(ring)) {
+      warnOnce(ring, 'o-travel', 'o-travel needs a clock (o-period or o-sync) and a curve: o-layout="path", bezier, spiral, logarithmic or superellipse.');
+    }
     const previous = state.paths?.get(ring);
     if (!layouts.has(layout) || ring.hasAttribute('data-orbit-poses')) {
       if (previous) {

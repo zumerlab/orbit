@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Declarative layouts · Orbit</title>
   <link rel="canonical" href="https://zumerlab.com/orbit/craft/declarative.html">
-  <meta name="description" content="Explore seven editable Orbit layouts with HTML and CSS. Switch shapes, wrap labels, attract satellites, synchronize rings, rotate a 3D scene and connect systems.">
+  <meta name="description" content="Explore eight editable Orbit layouts with HTML and CSS. Switch shapes, wrap labels, attract satellites, synchronize rings, rotate a 3D scene and paint rings on a canvas.">
   <link rel="icon" href="../brand/favicon.svg">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/accent.js"></script>
@@ -31,7 +31,7 @@
   <main class="page">
     <article class="prose">
 <h1>Declarative layouts</h1>
-<p class="lede">In these seven examples, HTML attributes connect controls to layouts. A button can switch a layout, a slider can tilt a scene and one ring can set the speed of two others.</p>
+<p class="lede">In these eight examples, HTML attributes connect controls to layouts. A button can switch a layout, a slider can tilt a scene and one ring can set the speed of two others.</p>
 <p>The examples load the Orbit runtime. Open the HTML tab and follow each <code>o-bind</code> to the ID of the element it controls. Edit the attributes there, then use <strong>Copy page</strong> to save the result.</p>
 <nav class="routes" aria-label="Examples">
   <a href="#layouts">Transitions</a>
@@ -41,6 +41,7 @@
   <a href="#camera">Camera</a>
   <a href="#paths">Curves</a>
   <a href="#links">Connections</a>
+  <a href="#canvas">Canvas</a>
 </nav>
 
 <p>For everyday HTML controls, try <a href="../layouts.html">one container with Flexbox, Grid and Orbit</a>. The examples below use the ring structure for more control over individual layers.</p>
@@ -554,9 +555,16 @@ body {
   <figcaption>Drag the sky or focus the scene and use the arrow keys. The camera turns all three rings together. Change <code>--o-tilt-x</code> on <code>.iona</code> to turn only its ring.</figcaption>
 </figure>
 <p>Press <kbd>+</kbd> or <kbd>−</kbd> to change the scale of the same scene. <kbd>Home</kbd> restores the configured camera settings.</p>
-<p>The attributes override the initial CSS values. <code>o-yaw</code> and <code>o-pitch</code> take degrees as a bare number or any CSS angle: <code>20</code>, <code>20deg</code> or <code>.05turn</code>. Pitch stays between −89 and 89 degrees. <code>o-zoom</code> accepts 0.1 to 10 and <code>o-perspective</code> accepts 1 to 100,000 CSS pixels, as <code>900</code> or <code>900px</code>. A value that is not a number says so in the console, and the camera keeps its view. Use either <code>o-camera</code> or <code>Orbit.camera()</code> on a given element.</p>
+<p>The attributes override the initial CSS values. <code>o-yaw</code> and <code>o-pitch</code> take degrees as a bare number or any CSS angle: <code>20</code>, <code>20deg</code> or <code>.05turn</code>. Pitch stays between −89 and 89 degrees. <code>o-zoom</code> accepts any positive number and <code>o-perspective</code> accepts 1 to 100,000 CSS pixels, as <code>900</code> or <code>900px</code>. A value that is not a number says so in the console, and the camera keeps its view. Use either <code>o-camera</code> or <code>Orbit.camera()</code> on a given element.</p>
 <p id="camera-hands">Use <code>o-camera</code> to choose which movements a visitor can control. An empty attribute enables <code>yaw</code>, <code>pitch</code> and <code>zoom</code>. List one or more to limit movement. For example, <code>o-camera="yaw"</code> leaves vertical swipes and the up and down arrows available for scrolling. Use <code>none</code> to control the view through attributes or bound controls alone.</p>
 <p id="camera-event">When the view changes, the camera element emits a bubbling <code>o-camera</code> event. Read <code>yaw</code>, <code>pitch</code>, <code>zoom</code> and <code>perspective</code> from <code>event.detail</code> to update a readout or a second view.</p>
+<h3 id="look">Move the camera to a point</h3>
+<p>The camera starts at the center of the universe. <code>o-pan-x</code> and <code>o-pan-y</code> name another point for it to look at, in radii: <code>0</code> is the center and <code>1</code> the edge of <code>.orbit-12</code>, to the right and down. It zooms into that point and turns around it.</p>
+<p>To look at a mark, put its ID in <code>o-look</code>. The camera stays on it while it moves, also when it belongs to a system inside another satellite. An empty value goes back to the point of <code>o-pan-x</code> and <code>o-pan-y</code>. With <code>o-transition</code> the camera travels from one place to the other.</p>
+<pre><code class="language-html">&lt;div class="bigbang" id="sky" o-camera="none" o-zoom="4" o-look="moon" o-transition="700ms"&gt;…&lt;/div&gt;
+&lt;button type="button" o-bind="sky:o-look" value="moon"&gt;Moon&lt;/button&gt;
+&lt;button type="button" o-bind="sky:o-look" value=""&gt;Center&lt;/button&gt;</code></pre>
+<p>By hand, a visitor can go up to ten times closer or farther than the zoom you set. <a href="#canvas">The tram line below</a> puts all this together.</p>
 <p>For zoom navigation between views, use <a href="https://github.com/zumerlab/zumly">Zumly</a>. Configure a <code>detail</code> view in Zumly and place <code>&lt;button type="button" class="zoom-me" data-to="detail"&gt;Details&lt;/button&gt;</code> inside a satellite. Zumly handles the transition, history and return to the previous view. The Orbit camera keeps its orientation and scale.</p>
 
 <h2 id="paths">Follow a curve</h2>
@@ -669,6 +677,13 @@ body {
   &lt;input type="range" min="0" max="1" step="0.01" value="0.62" o-bind="train:o-at"&gt;
 &lt;/label&gt;</code></pre>
 <p><code>0</code> is the start and <code>1</code> is the end. They coincide on a closed path. Only satellites without a valid <code>o-at</code> share the automatic positions. An empty or invalid value logs a warning and restores automatic spacing.</p>
+
+<h3 id="travel">Send satellites along the curve</h3>
+<p>A clock turns its lane. Add <code>o-travel</code> to a <code>path</code>, <code>bezier</code>, <code>spiral</code>, <code>logarithmic</code> or <code>superellipse</code> ring and the lane keeps still while its satellites go along it. One turn of the clock is once around. <a href="#time"><code>o-sync</code>, <code>o-ratio</code>, <code>o-phase</code> and the other clock attributes</a> work as on any ring.</p>
+<pre><code class="language-html">&lt;div class="orbit-10" o-layout="path" o-path="M0 60 Q50 -40 100 60" o-travel o-period="6s"&gt;
+  &lt;i class="satellite" o-repeat="3" style="background: royalblue"&gt;&lt;/i&gt;
+&lt;/div&gt;</code></pre>
+<p>A satellite that gets to the end starts again. With <code>o-travel="once"</code> it shows only while it is on the lane. The satellites leave with the same distance between them, or from their <code>o-at</code>.</p>
 
 <h2 id="links">Connect systems</h2>
 <p>Give a target an <code>id</code> and refer to it from another system. The relay below carries a little moon. The amber receiver turns to face the relay even though the two planets live in separate <code>.bigbang</code> elements. Pause the relay and move the phase slider to try a specific bearing.</p>
@@ -783,6 +798,71 @@ input { width: min(22vw, 126px); }
 &lt;/div&gt;</code></pre>
 <p>The arc spans 90°, so the label sits at 45°. Change <code>value</code> to <code>50</code> and the label moves to 90° on its own ring. If the arc disappears or has zero length, the mark returns to its usual position. <a href="../reference/arc.html#split-or-stack">Edit a labeled donut</a>.</p>
 
+<h2 id="canvas">Paint a ring on a canvas</h2>
+<p>Every satellite is an HTML box, and the browser resolves its styles whenever its ring moves. That gets slow with hundreds of them. Put <code>o-render="canvas"</code> on the ring to paint its satellites and vectors instead. The markup and the CSS stay as they are.</p>
+<figure class="example" data-title="Tram line" data-height="440">
+  <script type="text/plain" data-html>
+<main class="stage">
+  <div class="bigbang" id="city" o-camera="none" o-zoom="1" o-look="" o-transition="700ms"
+       role="img" aria-label="Three trams on a loop with twelve stops">
+    <div class="gravity-spot">
+      <div class="orbit-11" id="stops" o-render="canvas" o-layout="path"
+           o-path="M10 0H70A20 20 0 0 1 70 40H40A15 15 0 0 0 40 70H80A10 10 0 0 1 80 90H10A10 10 0 0 1 0 80V10A10 10 0 0 1 10 0Z">
+        <i class="satellite" o-repeat="12"></i>
+      </div>
+      <!-- The same curve. The clock takes the trams along it. -->
+      <div class="orbit-11" id="trams" o-render="canvas" o-layout="path" o-travel o-period="24s"
+           o-path="M10 0H70A20 20 0 0 1 70 40H40A15 15 0 0 0 40 70H80A10 10 0 0 1 80 90H10A10 10 0 0 1 0 80V10A10 10 0 0 1 10 0Z">
+        <i class="satellite" id="tram"></i><i class="satellite"></i><i class="satellite"></i>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <button type="button" o-bind="city:o-look" value="">Whole line</button>
+    <button type="button" o-bind="city:o-look" value="tram">Follow a tram</button>
+    <button type="button" o-toggle="trams:o-paused">Pause</button>
+    <label>Zoom <input type="range" min="1" max="6" step=".1" value="1" o-bind="city:o-zoom"></label>
+  </div>
+</main>
+  </script>
+  <script type="text/plain" data-css>
+.stage {
+  height: 100vh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 10px;
+}
+#city { height: 100%; width: 100%; aspect-ratio: auto; overflow: hidden; }
+.orbit-11 { border: 0; }
+
+/* The lane itself, and stops that keep their size when the camera gets closer. */
+#stops { --o-track: #46566c; --o-track-width: 3px; --o-zoom-grow: 0; }
+#stops .satellite { width: 11px; height: 11px; background: #0c0f13; border: 3px solid #9fb0c6; }
+
+/* A trail takes the color of its satellite's text. */
+#trams { --o-trail: 90px; --o-trail-width: 5px; --o-zoom-grow: .4; }
+#trams .satellite { width: 15px; height: 15px; background: currentColor; color: var(--teal); }
+#trams .satellite:nth-child(2) { color: var(--amber); }
+#trams .satellite:nth-child(3) { color: var(--coral); }
+
+.controls { justify-content: center; flex-wrap: wrap; gap: 6px 10px; }
+.controls input { width: 90px; min-height: 32px; margin: 0; vertical-align: middle; }
+button[aria-pressed="true"] { color: #101721; background: var(--teal); }
+  </script>
+  <figcaption>Follow a tram and bring the camera closer. The stops keep their size on screen, because <code>--o-zoom-grow</code> is 0 on their ring.</figcaption>
+</figure>
+<p>Orbit measures the marks once, as boxes, and takes the ring out of the layout. There is one canvas per universe, under its HTML rings and with the same camera. These properties exist only on a painted ring:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Property</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>--o-track</code></td><td>Draw the lane in this color. It follows the curve of the ring. <code>--o-track-width</code> is its width on screen, 1px by default.</td></tr>
+<tr><td><code>--o-trail</code></td><td>The length of the line that a satellite leaves behind as the clock moves it, such as <code>120px</code>. It takes the color of the satellite's text. <code>--o-trail-width</code> is 1px by default.</td></tr>
+<tr><td><code>--o-zoom-grow</code></td><td>How much of the camera's zoom reaches the size of the marks and their trails. 1 is all of it, as in HTML, and 0 keeps their size on screen.</td></tr>
+</tbody></table></div>
+<p>A system inside a painted satellite is painted too, and goes along with it. Painted rings are flat: a ring in <code>.depth</code> or with a 3D layout, <code>fit</code> or <code>force</code> stays as HTML and says so in the console.</p>
+<p>The canvas shows the background color, the border and the text of each mark. It leaves out shadows, background images, pseudo-elements, transitions and other HTML inside the mark. People cannot click, focus or read a painted mark either, so put a control or a label that matters on an HTML ring beside it, and describe the drawing on its universe with <code>role="img"</code> and <code>aria-label</code>.</p>
+<p>The range, the start angle, <code>opacity</code>, a <code>clip-path: circle()</code> and the curve of a painted ring can change in every frame. Another change to its marks measures them again. After a change that Orbit does not see, call <code>Orbit.refresh(ring)</code>. The marks are still elements, so a few thousand take a while to appear the first time.</p>
     </article>
     <nav data-pager></nav>
   </main>

@@ -11,7 +11,7 @@ try {
   const url = 'http://127.0.0.1:' + (process.env.PORT || 5174) + '/craft/declarative.html';
   await page.goto(url);
   const figures = page.locator('figure.example');
-  assert.equal(await figures.count(), 7);
+  assert.equal(await figures.count(), 8);
   assert.equal(await page.locator('figure [data-tab=js], figure [data-js]').count(), 0);
   const ready = frame => frame.locator('body').evaluate(() => window.Orbit.ready());
   async function preview(index) {
@@ -74,6 +74,25 @@ try {
   await links.locator('input[type=range]').tap();
   await ready(links);
   assert.ok(await links.locator('[o-link]').evaluate(el => el.offsetWidth > 0));
+  // The trams move along their line, on one canvas, and the camera follows the first one.
+  const line = await example(7);
+  const tram = line.locator('#tram');
+  const place = () => tram.evaluate(el => { const { x, y } = Orbit.position(el); return [x, y]; });
+  const start = await place();
+  await line.locator('button[value=tram]').tap();
+  await page.waitForTimeout(900);
+  const now = await place();
+  assert.ok(Math.hypot(now[0] - start[0], now[1] - start[1]) > 5);
+  assert.equal(await line.locator('canvas').count(), 1);
+  const gap = await line.locator('#city').evaluate(el => {
+    const { panX, panY } = el[Symbol.for('zumer.orbit.camera.v1')].state;
+    const { x, y } = Orbit.position(document.getElementById('tram')), reach = Math.min(el.clientWidth, el.clientHeight) / 2;
+    return Math.hypot(panX * reach - x, panY * reach - y);
+  });
+  assert.ok(gap < 3, 'the camera is ' + gap + 'px from the tram');
+  await line.locator('[o-toggle]').tap();
+  await ready(line);
+  assert.ok(await line.locator('#trams').evaluate(el => el.hasAttribute('o-paused')));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.goto(new URL('depth.html#spatial', url).href);
   const flight = page.locator('figure[data-title="Three formations"] iframe').contentFrame();

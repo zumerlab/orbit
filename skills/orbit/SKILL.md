@@ -177,6 +177,9 @@ Choose the behavior by what the user needs. See [attribute details and examples]
 | [Synchronize motion](https://zumerlab.com/orbit/craft/declarative.html#time) | `id="driver" o-period="60s"` on one ring, `o-sync="driver" o-ratio="1/12"` on another. This measures elapsed time. |
 | [Adjust the 3D camera](https://zumerlab.com/orbit/craft/declarative.html#camera) | Put `o-camera` on the bigbang. Set `o-yaw` and `o-pitch` in degrees or as CSS angles, `o-zoom` as optical scale and `o-perspective` in CSS pixels. `o-camera="yaw"` lets the visitor turn it only sideways, so a vertical swipe still scrolls the page. |
 | [Follow a curve](https://zumerlab.com/orbit/craft/declarative.html#paths) | `o-layout="spiral" o-turns="3"` or `o-layout="path" o-path="M0 0 Q50 80 100 0"` on a ring. |
+| [Look at a mark](https://zumerlab.com/orbit/craft/declarative.html#look) | `o-look="moon"` on the camera element follows the mark with that ID. `o-pan-x` and `o-pan-y` choose a point, in radii. |
+| [Move along a curve](https://zumerlab.com/orbit/craft/declarative.html#travel) | `o-travel o-period="6s"` on a `path`, `bezier`, `spiral` or `superellipse` ring takes its satellites along it. |
+| [Animate hundreds of marks](references/reference.md#canvas) | `o-render="canvas"` on a flat ring paints its satellites. `--o-trail` leaves a line behind them and `--o-track` draws the lane. |
 | [Place a marker](references/reference.md#paths) | Give a satellite `o-at="0.62"` to put it 62% along a `path` or `bezier` without shifting the other marks. |
 | [Label an arc](references/reference.md#links) | Give the arc an ID such as `gate`. Put `o-aim="gate" o-anchor="mid"` on a satellite or vector to follow the arc’s midpoint. |
 | [Connect systems](https://zumerlab.com/orbit/craft/declarative.html#links) | `o-center` moves a gravity spot, `o-aim` points a mark and `o-link` joins two targets by ID. |
@@ -423,6 +426,8 @@ Add `dev-orbit` to the ordinary container or `.bigbang` while building. For the 
 | `.range-400`, `.from-400` or `.angle-400` | Nothing changes; `… does nothing: range-N goes from 0 to 360` | Use a number from 0 to 360. |
 | `.angle-N` on an item of an `o-layout="orbit"` container | Nothing changes; `… does not place it: an o-layout="orbit" container places its items in the order they are written` | Reorder the items, or use a ring: `.orbit-8 > .satellite.angle-90`. |
 | `o-layout="ring"`, `list`, `spiral` or a misspelt name on an ordinary container | Nothing changes; `o-layout="…" does nothing on …` | Put it on a ring in a `.gravity-spot`, or use `orbit`, `flex`, `grid` or a scene layout on the container. |
+| Buttons, links, images or shadows on a ring with `o-render="canvas"` | They are not painted and take no clicks; `o-render="canvas" paints the background color, the border and the text of a mark` | Keep them on an HTML ring beside the painted one. |
+| `o-travel` on a plain ring or without a clock | It changes nothing; `o-travel needs a clock` | Add `o-period` or `o-sync` and a curve such as `o-layout="path"`. |
 | A sphere, cube or helix looks flat | Its ring lacks a depth context or the view looks down the axis. | Put the ring directly in `.gravity-spot.depth` and tilt it. |
 | A tilted dial tracks the wrong pointer angle | Screen and ring coordinates differ. | Use `Orbit.pointer(ring, event, { space: 'local' })` and handle `null` when edge-on. |
 

@@ -1,6 +1,6 @@
 # A camera that travels, and rings painted on a canvas
 
-In `main`, after 3.7.0. No release has it yet, and the names can still change.
+In Orbit since 3.8.0. The [docs](https://zumerlab.com/orbit/craft/declarative.html#canvas) say how to use it. These are the notes of how it was built and measured.
 
 Orbit describes 1,000 marks as easily as 10. The browser does not move them as easily: every mark is a box, and turning the ring resolves the styles of all of them in each frame. The zoom also stopped at 10, and the camera could not leave the center.
 
