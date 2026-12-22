@@ -170,13 +170,13 @@ function createTime(state) {
     time.frame = 0;
     const changed = advance(state);
     schedule(state);
-    if (changed) state.onTime?.();
+    if (changed) state.moved();
   };
   const resume = event => {
     if (event.type === 'change') for (const track of time.order) track.manual = false;
     const changed = advance(state);
     schedule(state);
-    if (changed) state.onTime?.();
+    if (changed) state.moved();
   };
   state.doc.addEventListener('visibilitychange', resume);
   motion.addEventListener('change', resume);

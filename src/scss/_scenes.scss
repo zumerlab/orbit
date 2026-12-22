@@ -22,11 +22,17 @@
   --o-yaw: 0deg;
   --o-pitch: 0deg;
   --o-zoom: 1;
+  --o-pan-x: 0;
+  --o-pan-y: 0;
+  --o-pan-z: 0;
   --o-perspective: 900;
   perspective: calc(var(--o-perspective) * 1px);
+  // In radii of the scene, on its own axes: a point of the scene to look at.
+  --o-reach: calc(-1 * var(--o-scene-radius, 40cqmin));
   --o-view: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
     rotateX(var(--o-pitch)) rotateY(var(--o-yaw))
-    rotateZ(var(--o-tilt-z, 0deg)) rotateY(var(--o-tilt-y, 0deg)) rotateX(var(--o-tilt-x, 0deg));
+    rotateZ(var(--o-tilt-z, 0deg)) rotateY(var(--o-tilt-y, 0deg)) rotateX(var(--o-tilt-x, 0deg))
+    translate3d(calc(var(--o-pan-x) * var(--o-reach)), calc(var(--o-pan-y) * var(--o-reach)), calc(var(--o-pan-z) * var(--o-reach)));
 }
 
 :where([data-orbit-scene]) > [data-orbit-point] {

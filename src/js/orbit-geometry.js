@@ -57,6 +57,51 @@ export function position(mark) {
   return { ...polar(x / scale, y / scale), z: z / scale };
 }
 
+/** The radius of orbit-12 in a gravity spot, or the radius of a scene, in its own CSS pixels. */
+export function reachOf(space) {
+  const radius = space.hasAttribute('data-orbit-scene') ? 'var(--o-scene-radius, 40cqmin)'
+    : 'calc(var(--o-force, 100cqmin) * var(--o-force-ratio, 1) / 2)';
+  const probe = probeFor(space.ownerDocument, `translateX(${radius})`);
+  try {
+    space.append(probe);
+    const { transform } = space.ownerDocument.defaultView.getComputedStyle(probe);
+    return new DOMMatrixReadOnly(transform === 'none' ? '' : transform).m41;
+  } finally { probe.remove(); }
+}
+
+const AXIS = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+
+// What an element does to its own box: translate, rotate, scale and transform,
+// in the order CSS applies them. Computed values are in px and deg.
+export function matrixOf(element) {
+  const { translate, rotate, scale, transform } = element.ownerDocument.defaultView.getComputedStyle(element);
+  const matrix = new DOMMatrix(transform === 'none' ? '' : transform);
+  if ((!scale || scale === 'none') && (!rotate || rotate === 'none') && (!translate || translate === 'none')) return matrix;
+  const before = new DOMMatrix();
+  if (translate && translate !== 'none') before.translateSelf(...translate.split(' ').map(parseFloat));
+  if (rotate && rotate !== 'none') {
+    const parts = rotate.split(' ');
+    const axis = parts.length === 1 ? AXIS.z : AXIS[parts[0]] || parts.slice(0, 3).map(Number);
+    before.rotateAxisAngleSelf(...axis, parseFloat(parts.at(-1)));
+  }
+  if (scale && scale !== 'none') {
+    const [x, y = x, z = 1] = scale.split(' ').map(Number);
+    before.scaleSelf(x, y, z);
+  }
+  return before.multiplySelf(matrix);
+}
+
+// Every box from a mark up to its universe is centered in the one that holds
+// it, so their matrices alone place the mark in the space of the universe.
+export function placeIn(mark, space) {
+  let point = position(mark);
+  if (!point || mark.parentElement === space) return point;
+  for (let element = mark.parentElement; element && element !== space; element = element.parentElement) {
+    point = matrixOf(element).transformPoint(point);
+  }
+  return point;
+}
+
 /** Screen space by default. Local space follows a tilted or scaled ring. */
 export function pointer(element, event, options) {
   if (options?.space === 'local') return plane(element, options.z)?.pointer(event) ?? null;

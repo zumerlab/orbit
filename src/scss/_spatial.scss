@@ -6,6 +6,9 @@
   --o-yaw: 0deg;
   --o-pitch: 0deg;
   --o-zoom: 1;
+  --o-pan-x: 0;
+  --o-pan-y: 0;
+  --o-pan-z: 0;
   --o-perspective: 900;
   position: relative;
   perspective: calc(var(--o-perspective) * 1px);
@@ -18,8 +21,12 @@
 .bigbang.orbit-camera[o-camera] > .gravity-spot {
   --o-perspective: inherit;
   perspective: none;
+  // The camera turns around the point it looks at, and zooms into it. The pan
+  // is in radii of the universe, so it holds at any size.
+  --o-reach: calc(var(--o-force, 100cqmin) * var(--o-force-ratio, 1) / -2);
   transform: scale3d(var(--o-zoom), var(--o-zoom), var(--o-zoom))
-    rotateX(var(--o-pitch)) rotateY(var(--o-yaw));
+    rotateX(var(--o-pitch)) rotateY(var(--o-yaw))
+    translate3d(calc(var(--o-pan-x) * var(--o-reach)), calc(var(--o-pan-y) * var(--o-reach)), calc(var(--o-pan-z) * var(--o-reach)));
 }
 
 :where(.orbit-camera[data-orbit-interactive]) {

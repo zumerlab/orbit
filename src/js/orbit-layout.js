@@ -11,7 +11,7 @@ import { updatePaths, disposePaths, samples } from './orbit-paths.js';
 import { updateFit, disposeFit } from './orbit-fit.js';
 import { updateForces, disposeForces } from './orbit-forces.js';
 import { updateTime, disposeTime, repaintTime } from './orbit-time.js';
-import { updateCameras, disposeCameras, cameraLost } from './orbit-camera.js';
+import { updateCameras, disposeCameras, cameraLost, followCameras } from './orbit-camera.js';
 import { updateLinks, disposeLinks } from './orbit-links.js';
 
 const DEV = Symbol.for('zumer.orbit.dev.v1');
@@ -425,14 +425,14 @@ const structure = classes => classes.split(/\s+/).filter(token => STRUCTURAL.tes
 // without resizing a border box. Arc text also depends on the font.
 // Moving the camera changes only the projection. Keep drag events out of
 // discovery, slot numbering and SVG redraws, including in shadow trees.
-const CAMERA = ['o-yaw', 'o-pitch', 'o-zoom', 'o-perspective'];
+const CAMERA = ['o-yaw', 'o-pitch', 'o-zoom', 'o-perspective', 'o-pan-x', 'o-pan-y', 'o-pan-z', 'o-look'];
 // The stylesheet paints the colors by itself: a new one needs no new drawing.
 const PAINTED = 'fill|stroke|color|back-fill|back-stroke|ripple-color|ripple-duration';
-const READ_INLINE = new RegExp(`^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective|${PAINTED})$)|font|letter-spacing|word-spacing|direction$|writing-mode$)`);
+const READ_INLINE = new RegExp(`^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective|pan-[xyz]|${PAINTED})$)|font|letter-spacing|word-spacing|direction$|writing-mode$)`);
 // Most inline styles on a page have none of these. Tell with one test.
 const MAY_READ = /--o-(?!layout-)|font|letter-spacing|word-spacing|direction|writing-mode/;
 // What Orbit writes on an element while it moves: its clock, its lines, its camera.
-const OWN = /--o-(?:layout-[\w-]+|yaw|pitch|zoom|perspective)\s*:[^;]*;?\s*/g;
+const OWN = /--o-(?:layout-[\w-]+|yaw|pitch|zoom|perspective|pan-[xyz])\s*:[^;]*;?\s*/g;
 
 function readDeclarations(text) {
   const declarations = new Map();
@@ -646,6 +646,12 @@ function createState(scope) {
       : view.requestAnimationFrame(run);
   };
   state.queue = queue;
+  // Something moved without a new layout: the clock, or forces settling. The
+  // camera goes first, then what is drawn over what it shows.
+  state.moved = () => {
+    followCameras(state);
+    state.onTime?.();
+  };
   state.flush = () => flush(state);
   state.invalidate = (target = scope, includeDescendants = true) => {
     mark(state, target, includeDescendants);

@@ -41,14 +41,15 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(value => 
     assert.equal(await scene.getAttribute('tabindex'), '0');
     assert.equal(await scene.getAttribute('aria-label'), 'Model');
     await page.evaluate(() => handle.set({ pitch: 100, zoom: -1, perspective: Infinity, yaw: NaN }));
-    assert.deepEqual(await read(), { ...initial, pitch: 89, zoom: .1 });
+    // A zoom has to be positive. Its limits are for the visitor (see camera-pan.mjs), not for the page.
+    assert.deepEqual(await read(), { ...initial, pitch: 89 });
     await page.evaluate(() => handle.set({ pitch: 90 }));
-    assert.deepEqual(await page.evaluate(() => changes), [{ ...initial, pitch: 89, zoom: .1 }],
+    assert.deepEqual(await page.evaluate(() => changes), [{ ...initial, pitch: 89 }],
       'one change notification for a batch, none for a no-op');
     await page.evaluate(() => handle.set({ pitch: -90, zoom: 11, perspective: 0 }));
-    assert.deepEqual(await read(), { ...initial, pitch: -89, zoom: 10, perspective: 1 });
+    assert.deepEqual(await read(), { ...initial, pitch: -89, zoom: 11, perspective: 1 });
     assert.deepEqual(await scene.evaluate(box => ['yaw','pitch','zoom','perspective'].map(key =>
-      box.style.getPropertyValue('--o-' + key).trim())), ['45deg','-89deg','10','1']);
+      box.style.getPropertyValue('--o-' + key).trim())), ['45deg','-89deg','11','1']);
     await page.evaluate(() => handle.reset());
     assert.deepEqual(await read(), initial);
 

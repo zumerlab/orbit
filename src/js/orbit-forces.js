@@ -153,7 +153,7 @@ function simulate(state, ring, elements, old) {
     }
     for (const { el, x, y } of nodes) place(el, x, y);
     // The scheduler draws links after the first synchronous batch.
-    if (timestamp !== undefined) state.onTime?.();
+    if (timestamp !== undefined) state.moved();
     if (moving) sim.frame = state.view.requestAnimationFrame(run);
   }
   run();

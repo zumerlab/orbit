@@ -1,10 +1,19 @@
 import { cssNumber } from './orbit-layout.js';
 import { syncControls } from './orbit-controls.js';
 import { warnOnce } from './orbit-dom.js';
+import { placeIn, reachOf } from './orbit-geometry.js';
 
 const CAMERA = Symbol.for('zumer.orbit.camera.v1');
 const defaults = { yaw: 0, pitch: 0, zoom: 1, perspective: 900 };
-const limits = { pitch: [-89, 89], zoom: [.1, 10], perspective: [1, 100000] };
+// The point the camera looks at, in radii of the universe: 0 is its center
+// and 1 the edge of orbit-12. In the state, and on the element, once in use.
+const pan = ['panX', 'panY', 'panZ'];
+const KEYS = [...Object.keys(defaults), ...pan];
+const limits = { pitch: [-89, 89], perspective: [1, 100000] };
+// How far the visitor goes by hand, in or out from the zoom the author gives.
+const REACH = 10;
+const dashed = key => key.replace(/[A-Z]/, letter => '-' + letter.toLowerCase());
+const propertyOf = key => '--o-' + dashed(key);
 const controls = [
   'a[href]', 'button', 'input', 'select', 'textarea', 'label', 'summary', '[tabindex]', '[interactive]',
   '[contenteditable]:not([contenteditable=false])', '[draggable=true]', '[role=button]', '[role=slider]',
@@ -47,11 +56,14 @@ function instructions(hand) {
   return `Use ${parts.join(', ')}, and Home to reset.`;
 }
 
-function bindControls(box, state, set, reset, can) {
+function bindControls(box, state, set, reset, can, start) {
   const view = box.ownerDocument.defaultView;
   const controller = new view.AbortController();
   const { signal } = controller;
   const added = new Map();
+  // An author can go further. The visitor then moves from there without a jump.
+  const zoomBy = by => set({ zoom: Math.min(Math.max(start.zoom * REACH, state.zoom),
+    Math.max(Math.min(start.zoom / REACH, state.zoom), state.zoom * by)) });
   const touch = box.style.getPropertyValue('touch-action');
   const priority = box.style.getPropertyPriority('touch-action');
   // The touch-action written here, as the browser gives it back, and what it was written for.
@@ -157,7 +169,7 @@ function bindControls(box, state, set, reset, can) {
       set({ [axis]: state[axis] + by });
     } else if (key === '+' || key === '=' || key === '-') {
       if (!hand.zoom) return;
-      set({ zoom: key === '-' ? state.zoom / 1.1 : state.zoom * 1.1 });
+      zoomBy(key === '-' ? 1 / 1.1 : 1.1);
     } else if (key === 'Home' && (hand.yaw || hand.pitch || hand.zoom)) reset();
     else return;
     event.preventDefault();
@@ -166,7 +178,7 @@ function bindControls(box, state, set, reset, can) {
   box.addEventListener('wheel', event => {
     if (!event.ctrlKey || !event.deltaY || event.defaultPrevented || !can().zoom || !box.matches(':focus') || onControl(event, box)) return;
     event.preventDefault();
-    set({ zoom: event.deltaY < 0 ? state.zoom * 1.1 : state.zoom / 1.1 });
+    zoomBy(event.deltaY < 0 ? 1.1 : 1 / 1.1);
   }, { signal, passive: false });
 
   const release = () => {
@@ -211,13 +223,14 @@ function createCamera(bigbang, options, own = {}) {
   function set(partial) {
     if (destroyed) return;
     let changed = false;
-    for (const key of Object.keys(defaults)) {
+    for (const key of KEYS) {
       let value = partial[key];
-      if (!Number.isFinite(value)) continue;
+      if (!Number.isFinite(value) || (key === 'zoom' && value <= 0)) continue;
       if (limits[key]) value = Math.min(limits[key][1], Math.max(limits[key][0], value));
-      if (state[key] === value) continue;
+      // A camera that never moved off the center has no pan to write.
+      if ((state[key] ?? (pan.includes(key) ? 0 : undefined)) === value) continue;
       state[key] = value;
-      box?.style.setProperty('--o-' + key, cssValue(key));
+      box?.style.setProperty(propertyOf(key), cssValue(key));
       changed = true;
     }
     if (!changed || !initialized) return;
@@ -230,8 +243,8 @@ function createCamera(bigbang, options, own = {}) {
 
   // Read all defaults before writing any, since the CSS expressions may refer to one another.
   const start = {};
-  for (const [key, fallback] of Object.entries(defaults)) {
-    const property = '--o-' + key;
+  for (const key of KEYS) {
+    const property = propertyOf(key), fallback = defaults[key] ?? 0;
     if (box) previous.push([key, box.style.getPropertyValue(property), box.style.getPropertyPriority(property)]);
     const type = key === 'yaw' || key === 'pitch' ? 'angle' : 'number';
     start[key] = Number.isFinite(options[key]) ? options[key] :
@@ -242,7 +255,7 @@ function createCamera(bigbang, options, own = {}) {
   initialized = true;
   const reset = () => set(start);
   const can = own.hands || (() => hands(box, options.interactive));
-  const controls = box && options.interactive !== false ? bindControls(box, state, set, reset, can) : null;
+  const controls = box && options.interactive !== false ? bindControls(box, state, set, reset, can, start) : null;
 
   // A class or style binding, or a morph of the DOM back to its HTML, takes
   // away what the camera wrote on its universe. Write again what is back to
@@ -256,8 +269,8 @@ function createCamera(bigbang, options, own = {}) {
       if (!check) box.classList.add('orbit-camera');
     }
     for (const [key, value, priority] of previous) {
-      const property = '--o-' + key;
-      if (value === cssValue(key) || box.style.getPropertyValue(property) !== value ||
+      const property = propertyOf(key);
+      if (!(key in state) || value === cssValue(key) || box.style.getPropertyValue(property) !== value ||
           box.style.getPropertyPriority(property) !== priority) continue;
       lost = true;
       if (!check) box.style.setProperty(property, cssValue(key));
@@ -276,7 +289,7 @@ function createCamera(bigbang, options, own = {}) {
       if (!box) return;
       // A framework may have already applied the next scene's inline styles.
       for (const [key, value, priority] of previous) {
-        const property = '--o-' + key;
+        const property = propertyOf(key);
         if (box.style.getPropertyValue(property) === cssValue(key) && !box.style.getPropertyPriority(property)) {
           box.style.setProperty(property, value, priority);
         }
@@ -292,14 +305,15 @@ function createCamera(bigbang, options, own = {}) {
 // A camera attribute is a number: degrees for yaw and pitch, which also take
 // a CSS angle (20deg, .05turn), and CSS pixels for the perspective.
 function attributeValue(box, key) {
-  const raw = box.getAttribute('o-' + key)?.trim();
+  const name = 'o-' + dashed(key);
+  const raw = box.getAttribute(name)?.trim();
   if (!raw) return undefined;
   const angle = key === 'yaw' || key === 'pitch';
   const value = angle ? cssNumber(box, raw, NaN, 'angle') : Number(key === 'perspective' ? raw.replace(/px$/i, '') : raw);
-  if (Number.isFinite(value)) return value;
-  warnOnce(box, `o-${key}:${raw}`, `o-${key}="${raw}" is not ${angle
-    ? `an angle, so the camera keeps its ${key}. Use degrees or a CSS angle: o-${key}="20", "20deg" or ".05turn".`
-    : `a number, so the camera keeps its ${key}.`}`);
+  if (Number.isFinite(value) && !(key === 'zoom' && value <= 0)) return value;
+  warnOnce(box, `${name}:${raw}`, `${name}="${raw}" is not ${angle
+    ? `an angle, so the camera keeps its ${key}. Use degrees or a CSS angle: ${name}="20", "20deg" or ".05turn".`
+    : `a ${key === 'zoom' && Number.isFinite(value) ? 'positive ' : ''}number, so the camera keeps its ${key}.`}`);
   return undefined;
 }
 
@@ -331,12 +345,78 @@ export function updateCameras(state, scan) {
   for (const [box, { handle, start, restore, css }] of state.cameras) {
     restore();
     const next = {};
-    for (const key of Object.keys(defaults)) {
+    for (const key of KEYS) {
       const value = attributeValue(box, key) ?? css[key];
       if (value !== start[key]) next[key] = start[key] = value;
     }
     handle.set(next);
   }
+  followCameras(state, true);
+}
+
+/** The mark that o-look names: the element with that ID, or the mark that holds it. */
+function lookedAt(state, box) {
+  const id = box.getAttribute('o-look')?.trim().replace(/^#/, '');
+  if (!id) return null;
+  const mark = state.scope.getElementById(id)?.closest('.satellite, .vector, [data-orbit-point]');
+  if (mark && mark !== box && box.contains(mark)) return mark;
+  warnOnce(box, 'o-look:' + id, `o-look="${id}" is not the ID of a mark inside this universe, so the camera looks at ` +
+    'the point its o-pan-x and o-pan-y give.');
+  return null;
+}
+
+// Keep the mark in the middle, wherever its ring or the clock takes it. With
+// o-transition the camera travels there first, also to a mark that moves.
+export function followCameras(state, laidOut) {
+  if (!state.cameras?.size) return;
+  let travelling = false;
+  for (const [box, camera] of state.cameras) {
+    const mark = lookedAt(state, box);
+    if (!mark && !camera.mark && !camera.travel) continue;
+    const { handle, start } = camera;
+    // The points of a compact scene carry the view in their own transform, and
+    // with o-transition the stylesheet eases it. Read the mark once it is still.
+    const scene = box.hasAttribute('data-orbit-scene');
+    const moving = scene && mark?.getAnimations?.() || [];
+    if (moving.length) {
+      camera.wait ??= Promise.allSettled(moving.map(animation => animation.finished)).then(() => {
+        camera.wait = null;
+        if (state.cameras?.get(box) === camera) followCameras(state);
+      });
+      continue;
+    }
+    const now = state.view.performance.now();
+    if (mark !== camera.mark) {
+      const { panX = 0, panY = 0, panZ = 0 } = handle.state;
+      const time = camera.mark === undefined || scene || state.view.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : duration(box);
+      camera.travel = time ? { from: [panX, panY, panZ], begin: now, time } : null;
+      camera.mark = mark;
+    }
+    const space = scene ? box : box.querySelector(':scope > .depth, :scope > .gravity-spot');
+    if (laidOut || !camera.reach) camera.reach = space && reachOf(space);
+    const place = mark && space && placeIn(mark, space);
+    let to = place && camera.reach ? [place.x, place.y, place.z].map(px => px / camera.reach) : pan.map(key => start[key]);
+    if (camera.travel) {
+      const { from, begin, time } = camera.travel;
+      const t = Math.min(1, (now - begin) / time), eased = t * t * (3 - 2 * t);
+      to = to.map((value, i) => from[i] + (value - from[i]) * eased);
+      if (t < 1) travelling = true;
+      else camera.travel = null;
+    }
+    handle.set(Object.fromEntries(pan.map((key, i) => [key, to[i]])));
+  }
+  if (travelling && !state.travelFrame) state.travelFrame = state.view.requestAnimationFrame(() => {
+    state.travelFrame = 0;
+    followCameras(state);
+    state.moved?.();
+  });
+}
+
+function duration(box) {
+  const raw = box.getAttribute('o-transition')?.trim();
+  if (raw == null) return 0;
+  const match = raw.match(/^(\d+\.?\d*|\.\d+)(ms|s)?$/);
+  return match ? Number(match[1]) * (match[2] === 's' ? 1000 : 1) : 500;
 }
 
 /** Did something outside take away what the camera of this universe wrote on it? */
@@ -346,5 +426,7 @@ export function cameraLost(state, box) {
 
 export function disposeCameras(state) {
   for (const { handle } of state.cameras?.values() || []) handle.destroy();
+  if (state.travelFrame) state.view.cancelAnimationFrame(state.travelFrame);
+  state.travelFrame = 0;
   state.cameras = null;
 }

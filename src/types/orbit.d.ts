@@ -118,6 +118,10 @@ export interface OrbitCameraState {
   zoom: number;
   /** Distance to the viewer in CSS pixels. */
   perspective: number;
+  /** The point the camera looks at, in radii of the universe: 0 is its center and 1 the edge of orbit-12. */
+  panX?: number;
+  panY?: number;
+  panZ?: number;
 }
 export interface OrbitCameraOptions extends Partial<OrbitCameraState> {
   /**

@@ -39,7 +39,7 @@ npm run docs
 
 - Explain the metaphor through the code. A `.bigbang` defines the universe, a `.gravity-spot` gives the rings a center and `.orbit-N` selects a lane. The default reach sets the diameter of `.orbit-12`. Size radial features in lanes.
 - Check descriptions against the SCSS, the runtime and the example readers can edit. After changing documentation or skills, run `node scripts/llms.mjs` and `npm run test:skill`.
-- Keep the Orbit camera scoped to a single 3D projection. `o-yaw`, `o-pitch`, `o-zoom` and `o-perspective` control orientation, optical scale and viewing distance. [Zumly](https://github.com/zumerlab/zumly) handles navigation between views.
+- Keep the Orbit camera scoped to a single 3D projection. `o-yaw`, `o-pitch`, `o-zoom` and `o-perspective` control orientation, optical scale and viewing distance. `o-pan-x`, `o-pan-y` and `o-look` choose the point it looks at. What changes where you look from belongs here. What changes what is on screen belongs in [Zumly](https://github.com/zumerlab/zumly), which handles navigation between views.
 - Library defaults that people commonly override belong in zero-specificity `:where()` rules, or in the `.gravity-spot` defaults so they cascade.
 - When a mistake is easy to make, report it once with `warnOnce()` from `orbit-dom.js`, with the fix in the message. Structural checks run inside `.dev-orbit`, and on the whole page once the development build (`orbit-dev.js`) is loaded. Outlines, collision checks and the inspector stay with the class.
 - Write code, comments and demo text in English.

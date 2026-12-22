@@ -5,7 +5,7 @@ import { warnOnce } from './orbit-dom.js';
 // arc or a progress band. No selector evaluation, script expressions or
 // arbitrary writes.
 const REFERENCE = /^#?([^:\s]+):(o-[a-z][a-z0-9-]*|--o-[a-z0-9_-]+|value|max)$/;
-const CAMERA = /^--o-(?:yaw|pitch|zoom|perspective)$/;
+const CAMERA = /^--o-(?:yaw|pitch|zoom|perspective|pan-[xyz])$/;
 const usage = 'Name an o-* attribute, a --o-* property, or the value or max of an <o-arc> or <o-progress>: ' +
   'o-bind="pads:o-layout", o-bind="gauge:--o-progress", o-bind="meter:value".';
 
@@ -167,7 +167,7 @@ export function bindControls(state, listen) {
       write(target, name, withUnit(target, name, control.value));
     } else if (control.value.trim() && name.startsWith('o-')) {
       // Re-selecting the same preset after a drag also restores that axis.
-      state.cameras?.get(target)?.handle.set({ [name.slice(2)]: Number(control.value) });
+      state.cameras?.get(target)?.handle.set({ [name.slice(2).replace(/-(.)/g, (_, letter) => letter.toUpperCase())]: Number(control.value) });
     }
   };
   for (const event of ['click', 'input', 'change']) listen(state.scope, event, send);
