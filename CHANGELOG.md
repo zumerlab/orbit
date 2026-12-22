@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. 
 
+#### [v3.9.0](https://github.com/zumerlab/orbit/compare/v3.8.0...v3.9.0)
+
+> 22 December 2026
+
+**Features**
+
+- --o-track, --o-trail and --o-zoom-grow work without o-render, and a painted ring with thousands of dots is one picture [`8b6d769`](https://github.com/zumerlab/orbit/commit/8b6d769faf94ad11f90e6268f430e281d098680c)
+- what does nothing says so in the console, with what to write instead [`a6d3e37`](https://github.com/zumerlab/orbit/commit/a6d3e37a0bf3389da2684b29dadd630aef993352)
+
+**Docs**
+
+- say who drives in the synchronized rings, and run the site and the Lab on the current build [`4021bf8`](https://github.com/zumerlab/orbit/commit/4021bf822c0055402eb4f66b44f7b07c774aef69)
+- search the site with /, Ctrl+K or the button in the header [`d36bd81`](https://github.com/zumerlab/orbit/commit/d36bd81368e1a90848e35d31f8750f79f19c1046)
+- the size of the runtime [`73d7369`](https://github.com/zumerlab/orbit/commit/73d736969d0c824b08da7e6613d298a04a7f6fb7)
+
 #### [v3.8.0](https://github.com/zumerlab/orbit/compare/v3.7.0...v3.8.0)
 
 > 22 December 2026
