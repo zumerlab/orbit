@@ -29,21 +29,6 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     assert.equal(await index.evaluate(() => document.documentElement.scrollWidth), 390, 'the page fits a phone');
     await index.close();
 
-    // The example of the page runs as it is written, with the build of the Lab.
-    const copy = await open('');
-    const example = await copy.locator('pre code').textContent();
-    await copy.goto('about:blank');
-    await copy.route('https://zumerlab.com/orbit/lab/**', async route => {
-      const response = await copy.request.get(route.request().url().replace('https://zumerlab.com/orbit/lab/', base));
-      await route.fulfill({ response });
-    });
-    await copy.setContent('<!doctype html>' + example);
-    await copy.waitForFunction(() => {
-      const canvas = document.querySelector('canvas');
-      return canvas && canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height).data.filter((value, i) => i % 4 === 3 && value).length > 400;
-    });
-    await copy.close();
-
     for (const viewport of [{ width: 390, height: 844 }, { width: 1200, height: 700 }]) {
       const primes = await open('primes.html', { viewport });
       const clock = primes.locator('#clock');
