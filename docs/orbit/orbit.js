@@ -1,6 +1,6 @@
 /*
 * orbit
-* v.3.7.0
+* v.3.8.0
 * Author Juan Martin Muda - Zumerlab
 * License MIT
 */
@@ -84,6 +84,314 @@
     }
   }
 
+  // src/js/orbit-travel.js
+  var AWAY = "data-orbit-away";
+  var TURN = 2 * Math.PI;
+  var SIZES = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 };
+  var PARAMETERS = ["o-layout", "o-path", "o-bezier", "o-turns", "o-path-ratio", "o-exponent"];
+  var lanes = /* @__PURE__ */ new WeakMap();
+  function line(x, y, tx, ty) {
+    const length = Math.hypot(tx - x, ty - y);
+    const at = (s) => [x + (tx - x) * s / length, y + (ty - y) * s / length];
+    return { length, at, trace: (pen, from, to) => pen.line(at(from), at(to)) };
+  }
+  function measured(point) {
+    const steps = 128, lengths = new Float64Array(steps + 1);
+    let last = point(0);
+    for (let i = 1; i <= steps; i++) {
+      const next = point(i / steps);
+      lengths[i] = lengths[i - 1] + Math.hypot(next[0] - last[0], next[1] - last[1]);
+      last = next;
+    }
+    const part = (s) => {
+      let low = 0, high = steps;
+      while (high - low > 1) {
+        const middle = low + high >> 1;
+        if (lengths[middle] <= s) low = middle;
+        else high = middle;
+      }
+      return (low + Math.min(1, (s - lengths[low]) / (lengths[high] - lengths[low] || 1))) / steps;
+    };
+    return { length: lengths[steps], part };
+  }
+  function arc(cx, cy, radius, start, sweep) {
+    const length = radius * Math.abs(sweep), angle = (s) => start + sweep * s / length;
+    return {
+      length,
+      at: (s) => [cx + radius * Math.cos(angle(s)), cy + radius * Math.sin(angle(s))],
+      trace: (pen, from, to) => pen.arc(cx, cy, radius, angle(from), angle(to))
+    };
+  }
+  function quarter(from, to) {
+    const reach = 4 / 3 * Math.tan((to - from) / 4), [c, s, C, S] = [Math.cos(from), Math.sin(from), Math.cos(to), Math.sin(to)];
+    return [[c, s], [c - reach * s, s + reach * c], [C + reach * S, S - reach * C], [C, S]];
+  }
+  var quarters = (from, to) => {
+    const count = Math.max(1, Math.ceil(Math.abs(to - from) / (TURN / 8) - 1e-9)), step = (to - from) / count;
+    return Array.from({ length: count }, (_, i) => quarter(from + step * i, from + step * (i + 1)));
+  };
+  function cubic(points) {
+    const mix = (a, b, c) => [0, 1].map((axis) => {
+      let row = points.map((point) => point[axis]);
+      for (const t of [a, b, c]) row = row.slice(1).map((value, i) => row[i] + (value - row[i]) * t);
+      return row[0];
+    });
+    const { length, part } = measured((t) => mix(t, t, t));
+    return {
+      length,
+      at: (s) => {
+        const t = part(s);
+        return mix(t, t, t);
+      },
+      trace: (pen, from, to) => {
+        const a = part(from), b = part(to);
+        pen.curve(mix(a, a, a), mix(a, a, b), mix(a, b, b), mix(b, b, b));
+      }
+    };
+  }
+  function arcBetween(x, y, [rx, ry, degrees2, large, clockwise, tx, ty]) {
+    rx = Math.abs(rx);
+    ry = Math.abs(ry);
+    if (!rx || !ry) return [line(x, y, tx, ty)];
+    if (x === tx && y === ty) return [];
+    const tilt = degrees2 * Math.PI / 180, cos = Math.cos(tilt), sin = Math.sin(tilt);
+    const dx = (x - tx) / 2, dy = (y - ty) / 2;
+    const u = cos * dx + sin * dy, v = cos * dy - sin * dx;
+    const grow = Math.sqrt(Math.max(1, (u / rx) ** 2 + (v / ry) ** 2));
+    rx *= grow;
+    ry *= grow;
+    const far = (rx * v) ** 2 + (ry * u) ** 2;
+    const side = (large === clockwise ? -1 : 1) * Math.sqrt(Math.max(0, (rx * ry) ** 2 / far - 1));
+    const cu = side * rx * v / ry, cv = -side * ry * u / rx;
+    const start = Math.atan2((v - cv) / ry, (u - cu) / rx), end = Math.atan2((-v - cv) / ry, (-u - cu) / rx);
+    let sweep = (end - start) % TURN;
+    if (clockwise && sweep < 0) sweep += TURN;
+    if (!clockwise && sweep > 0) sweep -= TURN;
+    const cx = cos * cu - sin * cv + (x + tx) / 2, cy = sin * cu + cos * cv + (y + ty) / 2;
+    if (rx === ry) return [arc(cx, cy, rx, start + tilt, sweep)];
+    return quarters(start, start + sweep).map((points) => cubic(points.map(([u2, v2]) => [cx + rx * u2 * cos - ry * v2 * sin, cy + rx * u2 * sin + ry * v2 * cos])));
+  }
+  function commands(d) {
+    const patterns = { letter: /[\s,]*([a-z])/iy, number: /[\s,]*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)/iy, flag: /[\s,]*([01])/y };
+    const list = [];
+    let place4 = 0, name = "";
+    const take = (kind) => {
+      const pattern = patterns[kind];
+      pattern.lastIndex = place4;
+      const match = pattern.exec(d);
+      if (match) place4 = pattern.lastIndex;
+      return match?.[1];
+    };
+    for (; ; ) {
+      const letter = take("letter");
+      if (letter) name = letter;
+      else if (!name || name.toLowerCase() === "z") return list;
+      const values = [];
+      for (let i = 0; i < SIZES[name.toLowerCase()]; i++) {
+        const value = take(name.toLowerCase() === "a" && (i === 3 || i === 4) ? "flag" : "number");
+        if (value === void 0) return list;
+        values.push(Number(value));
+      }
+      list.push([name, values]);
+      if (name === "M") name = "L";
+      if (name === "m") name = "l";
+    }
+  }
+  function* walk(d) {
+    let x = 0, y = 0, x0 = 0, y0 = 0, hx = 0, hy = 0, last = "";
+    for (const [name, values] of commands(d)) {
+      const kind = name.toLowerCase(), own = name === kind;
+      const v = own ? values.map((value, i) => kind === "a" && i < 5 ? value : value + (kind === "v" || (kind === "a" ? i === 6 : kind !== "h" && i % 2) ? y : x)) : values;
+      const [tx, ty] = kind === "z" ? [x0, y0] : kind === "h" ? [v[0], y] : kind === "v" ? [x, v[0]] : v.slice(-2);
+      if (kind === "m") [x0, y0] = [tx, ty];
+      else if (kind === "a") yield ["a", [x, y], [tx, ty], v];
+      else if ("csqt".includes(kind)) {
+        const mirrored = (kind === "s" ? /[cs]/ : /[qt]/).test(last) ? [2 * x - hx, 2 * y - hy] : [x, y];
+        const first = kind === "s" || kind === "t" ? mirrored : [v[0], v[1]];
+        const second = kind === "c" ? [v[2], v[3]] : kind === "s" ? [v[0], v[1]] : first;
+        [hx, hy] = second;
+        const quadratic = kind === "q" || kind === "t";
+        const near = (point, end) => quadratic ? [end[0] + (point[0] - end[0]) * 2 / 3, end[1] + (point[1] - end[1]) * 2 / 3] : point;
+        yield ["c", [x, y], [tx, ty], [[x, y], near(first, [x, y]), near(second, [tx, ty]), [tx, ty]]];
+      } else yield ["l", [x, y], [tx, ty]];
+      [x, y, last] = [tx, ty, kind];
+    }
+  }
+  var build = ([kind, from, to, values]) => kind === "a" ? arcBetween(...from, values) : [kind === "c" ? cubic(values) : line(...from, ...to)];
+  function fromPath(d) {
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    const pieces = [...walk(d)];
+    for (const { length, at } of pieces.flatMap(build)) {
+      if (!length) continue;
+      for (let i = 0, steps = 90; i <= steps; i++) {
+        const [x, y] = at(length * i / steps);
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+    }
+    const scale = Math.max(right - left, bottom - top) / 2, cx = (left + right) / 2, cy = (top + bottom) / 2;
+    if (!(scale > 0)) return null;
+    const move2 = ([x, y]) => [(x - cx) / scale, (y - cy) / scale];
+    return pieces.flatMap(([kind, from, to, values]) => build([
+      kind,
+      move2(from),
+      move2(to),
+      kind === "c" ? values.map(move2) : values && [values[0] / scale, values[1] / scale, values[2], values[3], values[4], ...move2([values[5], values[6]])]
+    ])).filter((piece) => piece.length);
+  }
+  function sampled(point, turns) {
+    const steps = Math.max(48, Math.ceil(96 * turns)), pieces = [];
+    let last = point(0);
+    for (let i = 1; i <= steps; i++) {
+      const next = point(i / steps);
+      const piece = line(...last, ...next);
+      if (piece.length) pieces.push(piece);
+      last = next;
+    }
+    return pieces;
+  }
+  function make(ring, layout2) {
+    const polar2 = (angle, radius) => [radius * Math.sin(angle), -radius * Math.cos(angle)];
+    if (layout2 === "path" || layout2 === "bezier") {
+      const numbers = (ring.getAttribute("o-bezier") ?? "0 80 25 -120 75 200 100 0").trim().split(/[\s,]+/);
+      const d = layout2 === "path" ? ring.getAttribute("o-path")?.trim() || "" : `M${numbers.slice(0, 2)} C${numbers.slice(2)}`;
+      return fromPath(d);
+    }
+    if (layout2 === "spiral" || layout2 === "logarithmic") {
+      const turns = number(ring, "o-turns", 2, 0, 100), log = layout2 === "logarithmic";
+      const start = log ? number(ring, "o-path-ratio", 0.08, 1e-3, 1) : number(ring, "o-path-ratio", 0, 0, 1);
+      return sampled((t) => polar2(TURN * turns * t, log ? start ** (1 - t) : start + (1 - start) * t), turns);
+    }
+    if (layout2 === "superellipse") {
+      const n = number(ring, "o-exponent", 4, 0.5, 16);
+      return sampled((t) => polar2(TURN * t, (Math.abs(Math.sin(TURN * t)) ** n + Math.abs(Math.cos(TURN * t)) ** n) ** (-1 / n)), 2);
+    }
+    return null;
+  }
+  function before(list, value) {
+    let low = 0, high = list.length - 1;
+    while (high - low > 1) {
+      const middle = low + high >> 1;
+      if (list[middle] <= value) low = middle;
+      else high = middle;
+    }
+    return low;
+  }
+  function laneFrom(pieces) {
+    const starts2 = new Float64Array(pieces.length + 1);
+    pieces.forEach((piece, i) => {
+      starts2[i + 1] = starts2[i] + piece.length;
+    });
+    const length = starts2[pieces.length];
+    const heading = ({ at, length: length2 }, from, to) => {
+      const [x, y] = at(length2 * from), [u, v] = at(length2 * to);
+      return Math.atan2(v - y, u - x);
+    };
+    const corners = [0];
+    for (let i = 1; i < pieces.length; i++) {
+      if (Math.cos(heading(pieces[i], 0, 0.01) - heading(pieces[i - 1], 0.99, 1)) < 0.8) corners.push(starts2[i]);
+    }
+    corners.push(length);
+    return {
+      length,
+      corners,
+      at(s) {
+        const i = before(starts2, s);
+        return pieces[i].at(Math.min(pieces[i].length, s - starts2[i]));
+      },
+      /** How far the lane goes on from here without a corner, back to its start or on to its end. */
+      straight(s, back) {
+        const i = before(corners, s);
+        return back ? s - corners[i] || s - corners[i - 1] : corners[i + 1] - s;
+      },
+      /** Draw the part between two distances with a pen. */
+      trace(pen, from, to) {
+        for (let i = before(starts2, from); i < pieces.length && starts2[i] < to; i++) {
+          const a = Math.max(0, from - starts2[i]), b = Math.min(pieces[i].length, to - starts2[i]);
+          if (b - a > 1e-7) pieces[i].trace(pen, a, b);
+        }
+      }
+    };
+  }
+  var circle = () => laneFrom([arc(0, 0, 1, -TURN / 4, TURN)]);
+  function penFor(context, { a, b, c, d, e, f }) {
+    const to = ([x2, y2]) => [a * x2 + c * y2 + e, b * x2 + d * y2 + f];
+    const scale = Math.hypot(a, b), side = Math.sign(a * d - b * c), turn = Math.atan2(b, a);
+    const round = Math.hypot(c + side * b, d - side * a) < 1e-6 * scale;
+    let x = NaN, y = NaN;
+    const start = ([u, v]) => {
+      if (!(Math.abs(u - x) + Math.abs(v - y) < 0.01)) context.moveTo(u, v);
+    };
+    const pen = {
+      /** A new line, from wherever the next piece starts. */
+      begin() {
+        context.beginPath();
+        x = y = NaN;
+      },
+      line(from, end) {
+        start(to(from));
+        [x, y] = to(end);
+        context.lineTo(x, y);
+      },
+      curve(from, one, two, end) {
+        start(to(from));
+        [x, y] = to(end);
+        context.bezierCurveTo(...to(one), ...to(two), x, y);
+      },
+      arc(cx, cy, radius, from, end) {
+        if (!round) {
+          for (const points of quarters(from, end)) pen.curve(...points.map(([u2, v2]) => [cx + radius * u2, cy + radius * v2]));
+          return;
+        }
+        const [u, v] = to([cx + radius * Math.cos(from), cy + radius * Math.sin(from)]);
+        if (x === x) start([u, v]);
+        [x, y] = to([cx + radius * Math.cos(end), cy + radius * Math.sin(end)]);
+        context.arc(...to([cx, cy]), radius * scale, turn + side * from, turn + side * end, end < from !== side < 0);
+      }
+    };
+    return pen;
+  }
+  function laneOf(ring) {
+    const key = JSON.stringify(PARAMETERS.map((name) => ring.getAttribute(name)));
+    const known = lanes.get(ring);
+    if (known?.key === key) return known.lane;
+    const pieces = make(ring, ring.getAttribute("o-layout"));
+    const lane2 = pieces?.length ? laneFrom(pieces) : null;
+    lanes.set(ring, { key, lane: lane2 });
+    return lane2;
+  }
+  var LANES = ["path", "bezier", "spiral", "logarithmic", "superellipse"];
+  var travels = (ring) => ring.hasAttribute("o-travel") && ring.matches("[o-period], [o-sync]") && LANES.includes(ring.getAttribute("o-layout"));
+  var leaves = (ring) => ring.getAttribute("o-travel")?.trim().toLowerCase() === "once";
+  var starts = (marks, places) => marks.map((_, i) => places[i] ?? i / marks.length);
+  function along(start, turns, once) {
+    const t = start + turns;
+    return once ? t >= 0 && t <= 1 ? t : null : t - Math.floor(t);
+  }
+  function polarAt(lane2, t) {
+    const [x, y] = lane2.at(t * lane2.length);
+    return [Math.atan2(x, -y) * 180 / Math.PI, Math.hypot(x, y)];
+  }
+  function travel(state, ring, turns) {
+    const record = state.paths?.get(ring);
+    if (!record?.lane) return;
+    const once = leaves(ring);
+    record.marks.forEach((mark2, i) => {
+      const t = along(record.positions[i], turns, once);
+      if (t === null !== mark2.hasAttribute(AWAY)) mark2.toggleAttribute(AWAY);
+      if (t === null) return;
+      const [angle, radius] = polarAt(record.lane, t);
+      setLayoutProperty(mark2, "--o-layout-travel-angle", `${angle}deg`);
+      setLayoutProperty(mark2, "--o-layout-travel-radius", radius);
+    });
+  }
+  function settleDown(mark2) {
+    if (mark2.hasAttribute(AWAY)) mark2.removeAttribute(AWAY);
+    for (const key of ["--o-layout-travel-angle", "--o-layout-travel-radius"]) mark2.style.removeProperty(key);
+  }
+
   // src/js/orbit-paths.js
   var layouts = /* @__PURE__ */ new Set(["spiral", "logarithmic", "superellipse", "fibonacci", "torus", "bezier", "path"]);
   var parameters = ["o-turns", "o-path-ratio", "o-exponent", "o-bezier", "o-path"];
@@ -130,7 +438,7 @@
     }
     return points;
   }
-  function cubic(ring) {
+  function cubic2(ring) {
     const raw = ring.getAttribute("o-bezier") ?? "0 80 25 -120 75 200 100 0";
     const values = raw.trim().split(/[\s,]+/).map(Number);
     if (values.length !== 8 || !values.every(Number.isFinite)) return "";
@@ -159,7 +467,7 @@
     const points = positions.map((t, i) => previous?.positions?.[i] === t ? previous.points[i] : null);
     if (points.every(Boolean)) return points;
     const doc = ring.ownerDocument;
-    const d = layout2 === "bezier" ? cubic(ring) : ring.getAttribute("o-path")?.trim().replace(/\s+/g, " ");
+    const d = layout2 === "bezier" ? cubic2(ring) : ring.getAttribute("o-path")?.trim().replace(/\s+/g, " ");
     if (!d || !/^[Mm][0-9aAcChHlLmMqQsStTvVzZeE+., -]+$/.test(d)) return null;
     const css = doc.defaultView.CSS;
     if (css.supports("offset-path", 'path("M0 0L1 1")') && !css.supports("offset-path", `path("${d}")`)) return null;
@@ -193,6 +501,7 @@
   }
   function clear(mark2) {
     for (const key of ["--o-path-angle", "--o-path-radius", "--o-path-z"]) mark2.style.removeProperty(key);
+    settleDown(mark2);
   }
   function release(ring, record, keep) {
     if (!keep) ring.removeAttribute("data-orbit-path");
@@ -216,6 +525,9 @@
     }
     for (const ring of rings) {
       const layout2 = ring.getAttribute("o-layout");
+      if (ring.hasAttribute("o-travel") && !travels(ring)) {
+        warnOnce(ring, "o-travel", 'o-travel needs a clock (o-period or o-sync) and a curve: o-layout="path", bezier, spiral, logarithmic or superellipse.');
+      }
       const previous = state.paths?.get(ring);
       if (!layouts.has(layout2) || ring.hasAttribute("data-orbit-poses")) {
         if (previous) {
@@ -227,13 +539,15 @@
         continue;
       }
       const marks = [...ring.querySelectorAll(`:scope > .satellite:not(.at-center, .at-value, ${HIDDEN})`)];
-      const key = JSON.stringify([layout2, marks.length, ...parameters.map((name) => ring.getAttribute(name))]);
+      const lane2 = travels(ring) ? laneOf(ring) : null;
+      const key = JSON.stringify([layout2, marks.length, !!lane2, ...parameters.map((name) => ring.getAttribute(name))]);
       const cached = previous?.key === key ? previous : null;
-      const positions = layout2 === "path" || layout2 === "bezier" ? distances(ring, layout2, marks.map(pathFraction)) : null;
-      const points = positions ? curve(ring, layout2, positions, cached) : cached ? cached.points : samples(ring, layout2, marks.length);
+      const positions = lane2 ? starts(marks, marks.map(pathFraction)) : layout2 === "path" || layout2 === "bezier" ? distances(ring, layout2, marks.map(pathFraction)) : null;
+      const points = lane2 ? positions.map((t) => polarAt(lane2, t)) : positions ? curve(ring, layout2, positions, cached) : cached ? cached.points : samples(ring, layout2, marks.length);
       if (previous) release(ring, previous, new Set(marks));
       state.paths ?? (state.paths = /* @__PURE__ */ new Map());
-      state.paths.set(ring, { key, marks, positions, points });
+      state.paths.set(ring, { key, marks, positions, points, lane: lane2 });
+      if (!lane2) marks.forEach(settleDown);
       if (!points) {
         ring.removeAttribute("data-orbit-path");
         warnOnce(ring, layout2, `Invalid or empty ${layout2} geometry. Using ordinary ring positions.`);
@@ -684,10 +998,10 @@
       if (!systems.has(spot)) systems.set(spot, []);
       systems.get(spot).push(ring);
     }
-    for (const [spot, lanes] of systems) {
+    for (const [spot, lanes2] of systems) {
       const universe = composedClosest(spot, ".bigbang");
       if (!universe) continue;
-      for (const collision of lanes) {
+      for (const collision of lanes2) {
         const discs = crowded(collision);
         if (!discs) continue;
         report2?.("satellite-overlap", discs);
@@ -696,7 +1010,7 @@
       }
       const labels = [];
       const range = spot.ownerDocument.createRange();
-      for (const ring of lanes) measure(ring, range, labels);
+      for (const ring of lanes2) measure(ring, range, labels);
       if (!labels.length) continue;
       boxIssues(labels, universe.getBoundingClientRect(), (kind, entries) => {
         report2?.("label-" + kind, entries);
@@ -711,7 +1025,7 @@
 
   // src/js/orbit-controls.js
   var REFERENCE = /^#?([^:\s]+):(o-[a-z][a-z0-9-]*|--o-[a-z0-9_-]+|value|max)$/;
-  var CAMERA = /^--o-(?:yaw|pitch|zoom|perspective)$/;
+  var CAMERA = /^--o-(?:yaw|pitch|zoom|perspective|pan-[xyz])$/;
   var usage = 'Name an o-* attribute, a --o-* property, or the value or max of an <o-arc> or <o-progress>: o-bind="pads:o-layout", o-bind="gauge:--o-progress", o-bind="meter:value".';
   function resolve(scope, control) {
     const toggle = control.hasAttribute("o-toggle");
@@ -841,7 +1155,7 @@
       } else if (read(target, name, true) !== withUnit(target, name, control.value)) {
         write(target, name, withUnit(target, name, control.value));
       } else if (control.value.trim() && name.startsWith("o-")) {
-        state.cameras?.get(target)?.handle.set({ [name.slice(2)]: Number(control.value) });
+        state.cameras?.get(target)?.handle.set({ [name.slice(2).replace(/-(.)/g, (_, letter) => letter.toUpperCase())]: Number(control.value) });
       }
     };
     for (const event of ["click", "input", "change"]) listen(state.scope, event, send);
@@ -906,20 +1220,20 @@
   function flow(ring, enabled) {
     for (const [key, value] of Object.entries(FLOW)) write2(ring, key, enabled ? value : null);
   }
-  function packRow(items, placed, radius, { from, direction, range, gap, gapY, direct, fit, center: center2 }) {
+  function packRow(items, placed, radius, { from, direction, range, gap, gapY, direct, fit: fit2, center: center2 }) {
     const start = placed.length;
     const step = Math.max(0.5, 1 / (Math.max(radius, 1) * RAD));
-    const open = range === 360 || direct && !fit;
+    const open = range === 360 || direct && !fit2;
     function trial(limit2, scale, even = false) {
       placed.length = start;
-      let arc = 0;
+      let arc2 = 0;
       for (let i = start; i < limit2; i++) {
         const { w, h } = items[i];
-        if (even) arc = (i - start) * scale;
-        else if (i > start) arc += (items[i - 1].w + w + gap) * scale;
+        if (even) arc2 = (i - start) * scale;
+        else if (i > start) arc2 += (items[i - 1].w + w + gap) * scale;
         const end = !even && open && i > start ? range - (w + items[start].w + gap) * scale : range;
-        while (arc <= end + 1e-6) {
-          const angle = from + direction * arc;
+        while (arc2 <= end + 1e-6) {
+          const angle = from + direction * arc2;
           const x = radius * Math.sin(angle * RAD);
           const y = -radius * Math.cos(angle * RAD);
           const overlaps2 = (p) => Math.abs(p.x - x) < w + p.w + gap && Math.abs(p.y - y) < h + p.h + gapY;
@@ -928,7 +1242,7 @@
             break;
           }
           if (even) return placed.length;
-          arc += step;
+          arc2 += step;
         }
         if (placed.length <= i) break;
       }
@@ -990,7 +1304,7 @@
     const top = shift(rect.top - bounds.top, rect.height, ring.offsetHeight / bounds.height, ring.clientTop, ring.clientHeight);
     if (left || top) ring.scrollBy({ left, top, behavior: "instant" });
   }
-  function measured(element) {
+  function measured2(element) {
     if (element.offsetWidth == null) {
       const rect = element.getBoundingClientRect();
       return rect.width + " " + rect.height;
@@ -1007,7 +1321,7 @@
     const top = direct ? parseFloat(style.paddingTop) : 0;
     const boxWidth = box?.clientWidth ?? view.innerWidth;
     const boxHeight = box?.clientHeight ?? view.innerHeight;
-    if (box) sizes.set(box, measured(box));
+    if (box) sizes.set(box, measured2(box));
     let invalid2 = direct && style.position === "static" ? "static" : "";
     const wasRadial = direct && ring.hasAttribute("data-orbit-flow");
     const scrollLeft = direct && !wasRadial ? ring.scrollLeft : 0;
@@ -1033,7 +1347,7 @@
     for (const element of members) {
       const rect = element.offsetWidth == null ? element.getBoundingClientRect() : null;
       const ew = rect ? rect.width : element.offsetWidth, eh = rect ? rect.height : element.offsetHeight;
-      sizes.set(element, measured(element));
+      sizes.set(element, measured2(element));
       if (!ew || !eh) {
         place(element, null);
         continue;
@@ -1082,38 +1396,38 @@
     entry.width = boxWidth;
     entry.height = boxHeight;
   }
-  function watch(fit, ring, target) {
+  function watch(fit2, ring, target) {
     if (!target) return;
-    if (!fit.targets.has(target)) {
-      fit.targets.set(target, /* @__PURE__ */ new Set());
-      fit.resize.observe(target, { box: "border-box" });
+    if (!fit2.targets.has(target)) {
+      fit2.targets.set(target, /* @__PURE__ */ new Set());
+      fit2.resize.observe(target, { box: "border-box" });
     }
-    fit.targets.get(target).add(ring);
+    fit2.targets.get(target).add(ring);
   }
-  function unwatch(fit, ring, target) {
-    const owners = fit.targets.get(target);
+  function unwatch(fit2, ring, target) {
+    const owners = fit2.targets.get(target);
     if (!owners) return;
     owners.delete(ring);
     if (!owners.size) {
-      fit.resize.unobserve(target);
-      fit.targets.delete(target);
+      fit2.resize.unobserve(target);
+      fit2.targets.delete(target);
     }
   }
-  function release2(fit, ring, next) {
-    const old = fit.members.get(ring);
+  function release2(fit2, ring, next) {
+    const old = fit2.members.get(ring);
     if (!old) return;
-    if (old.box !== next?.box) unwatch(fit, ring, old.box);
+    if (old.box !== next?.box) unwatch(fit2, ring, old.box);
     for (const item of old.items) {
       if (next?.items.has(item)) continue;
-      unwatch(fit, ring, item);
+      unwatch(fit2, ring, item);
       const owner2 = layoutOwner(item)?.fit;
-      if (owner2 !== fit && owner2?.members.get(item.parentElement)?.items.has(item)) continue;
+      if (owner2 !== fit2 && owner2?.members.get(item.parentElement)?.items.has(item)) continue;
       place(item, null);
     }
     if (!next) {
-      fit.members.delete(ring);
+      fit2.members.delete(ring);
       const owner2 = layoutOwner(ring)?.fit;
-      if (owner2 !== fit && owner2?.members.has(ring)) return;
+      if (owner2 !== fit2 && owner2?.members.has(ring)) return;
       if (old.direct) ring.removeAttribute("data-orbit-flow");
       else flow(ring, false);
       write2(ring, "gap", null);
@@ -1135,27 +1449,27 @@
       resize: new state.view.ResizeObserver((entries) => {
         const dirty = /* @__PURE__ */ new Set();
         for (const { target } of entries) {
-          if (state.fit?.sizes.get(target) === measured(target)) continue;
+          if (state.fit?.sizes.get(target) === measured2(target)) continue;
           for (const ring of state.fit?.targets.get(target) || []) dirty.add(ring);
         }
         for (const ring of dirty) state.invalidate(ring);
       })
     });
-    const fit = state.fit;
-    for (const [ring, { direct }] of fit.members) {
-      if (direct ? !state.flows.has(ring) : !state.rings.has(ring) || !ring.matches(FIT)) release2(fit, ring);
+    const fit2 = state.fit;
+    for (const [ring, { direct }] of fit2.members) {
+      if (direct ? !state.flows.has(ring) : !state.rings.has(ring) || !ring.matches(FIT)) release2(fit2, ring);
     }
     for (const ring of active) {
       const direct = state.flows.has(ring);
       const box = direct ? ring : composedClosest(ring.parentElement, ".bigbang, .satellite");
       const items = new Set([...ring.children].filter((item) => direct ? !item.matches("script, style, template, [data-orbit-measure], [o-link]") : item.matches(ITEM)));
-      release2(fit, ring, { box, items });
-      watch(fit, ring, box);
-      for (const item of items) watch(fit, ring, item);
-      fit.members.set(ring, { ...fit.members.get(ring), box, items, direct });
+      release2(fit2, ring, { box, items });
+      watch(fit2, ring, box);
+      for (const item of items) watch(fit2, ring, item);
+      fit2.members.set(ring, { ...fit2.members.get(ring), box, items, direct });
     }
-    for (const ring of active) layout(ring, fit.members.get(ring), state.view, fit.sizes);
-    if (!fit.members.size) disposeFit(state);
+    for (const ring of active) layout(ring, fit2.members.get(ring), state.view, fit2.sizes);
+    if (!fit2.members.size) disposeFit(state);
   }
 
   // src/js/orbit-forces.js
@@ -1277,8 +1591,8 @@
     const gravity = 0.012 * parameter(ring, "o-gravity");
     const repel = 4e-3 * parameter(ring, "o-repel") / nodes.length;
     if (old && old.gravity === gravity && old.repel === repel && nodes.length === old.nodes.length && nodes.every((node, i) => {
-      const before = old.nodes[i];
-      return before.el === node.el && before.mass === node.mass && before.pin === node.pin && before.radius === node.radius && before.target?.el === node.target?.el;
+      const before2 = old.nodes[i];
+      return before2.el === node.el && before2.mass === node.mass && before2.pin === node.pin && before2.radius === node.radius && before2.target?.el === node.target?.el;
     })) {
       if (!old.frame) for (const { el, x, y } of old.nodes) place2(el, x, y);
       return old;
@@ -1296,7 +1610,7 @@
         if (!moving) break;
       }
       for (const { el, x, y } of nodes) place2(el, x, y);
-      if (timestamp !== void 0) state.onTime?.();
+      if (timestamp !== void 0) state.moved();
       if (moving) sim.frame = state.view.requestAnimationFrame(run);
     }
     run();
@@ -1325,525 +1639,6 @@
   function disposeForces(state) {
     for (const sim of state.forces?.values() || []) release3(sim, state.view);
     state.forces?.clear();
-  }
-
-  // src/js/orbit-time.js
-  var TIMED = "[o-period], [o-sync]";
-  var ANGLE = "--o-layout-time";
-  var PROGRESS = "--o-layout-progress";
-  function clearClock(ring) {
-    ring.style.removeProperty(ANGLE);
-    ring.style.removeProperty(PROGRESS);
-    ring.style.removeProperty("--o-layout-duration-time");
-  }
-  var units = { ms: 1e-3, s: 1, m: 60, h: 3600 };
-  function invalid(ring, name, expected, fallback) {
-    warnOnce(ring, name, `${name}="${ring.getAttribute(name)}" needs ${expected}.`);
-    return fallback;
-  }
-  function numeric(ring, name, fallback) {
-    if (!ring.hasAttribute(name)) return fallback;
-    const raw = ring.getAttribute(name).trim();
-    const parts = name === "o-ratio" ? raw.split("/") : [raw];
-    const value = Number(parts[0]) / Number(parts[1] ?? 1);
-    if (parts.length <= 2 && parts[0].trim() && Number.isFinite(value)) return value;
-    return invalid(ring, name, "a finite number", fallback);
-  }
-  function period(ring) {
-    const raw = ring.getAttribute("o-period").trim();
-    const match = raw.match(/^(\d+\.?\d*|\.\d+)\s*(ms|s|m|h)?$/);
-    const seconds = match && Number(match[1]) * units[match[2] || "s"];
-    if (seconds > 0 && Number.isFinite(seconds) && Number.isFinite(360 / seconds)) return seconds;
-    return invalid(ring, "o-period", "a positive duration such as 60s", 0);
-  }
-  function configure(track) {
-    const { ring } = track;
-    const phase = ring.getAttribute("o-phase");
-    track.phase = phase === null ? 0 : cssNumber(ring, phase, NaN, "angle");
-    if (!Number.isFinite(track.phase)) track.phase = invalid(ring, "o-phase", "an angle such as 30deg", 0);
-    const direction = ring.getAttribute("o-direction")?.trim().toLowerCase() ?? "cw";
-    track.sign = direction === "ccw" ? -1 : direction === "cw" ? 1 : invalid(ring, "o-direction", "cw or ccw", 1);
-    track.paused = ring.hasAttribute("o-paused") && !/^(false|0)$/i.test(ring.getAttribute("o-paused").trim());
-    track.sync = ring.getAttribute("o-sync")?.trim().replace(/^#/, "");
-    track.ratio = numeric(ring, "o-ratio", 1);
-    track.period = track.sync === void 0 ? period(ring) : 0;
-    const cue = ring.getAttribute("o-progress");
-    if (track.period && (track.seek || cue !== track.cue)) {
-      if (track.seek || cue !== null || track.cue != null) {
-        const p = Math.min(1, Math.max(0, numeric(ring, "o-progress", 0)));
-        track.travel = p * 360 - track.phase;
-        track.endpoint = p === 1;
-        track.painted = void 0;
-      }
-      track.cue = cue;
-    }
-    track.seek = false;
-    const speed = numeric(ring, "o-speed", 1);
-    if (track.speed !== speed) track.velocity = speed;
-    track.speed = speed;
-    if (track.rewind) {
-      if (cue === null) {
-        track.travel = 0;
-        track.endpoint = false;
-        track.painted = void 0;
-      }
-      track.velocity = speed;
-      track.rewind = false;
-    }
-    track.acceleration = numeric(ring, "o-acceleration", 0);
-  }
-  function resolve2(scope, time) {
-    const order = [];
-    const visiting = /* @__PURE__ */ new Set();
-    const visited = /* @__PURE__ */ new Set();
-    function visit(track) {
-      if (visited.has(track)) return track.valid;
-      if (visiting.has(track)) {
-        warnOnce(track.ring, "sync-loop", "Circular o-sync references cannot drive a ring.");
-        return false;
-      }
-      visiting.add(track);
-      track.valid = !!track.period;
-      if (track.sync !== void 0) {
-        const target = time.tracks.get(scope.getElementById(track.sync));
-        if (!target) invalid(track.ring, "o-sync", "the id of a timed ring in the same root");
-        track.valid = !!target && visit(target);
-        if (track.driver !== target) track.fresh = true;
-        track.driver = target;
-      } else track.driver = null;
-      visiting.delete(track);
-      visited.add(track);
-      const duration = track.driver ? track.driver.duration : track.period;
-      if (track.duration !== duration || track.unwritten) {
-        track.duration = duration;
-        track.unwritten = false;
-        track.ring.style.setProperty("--o-layout-duration-time", (duration || 0) + "s");
-        track.painted = void 0;
-      }
-      order.push(track);
-      return track.valid;
-    }
-    for (const track of time.tracks.values()) visit(track);
-    time.order = order;
-    time.moving = order.some((t) => t.period && !t.paused && (t.velocity || t.acceleration));
-  }
-  function advance2(state, paint = true) {
-    const time = state.time;
-    const now = state.view.performance.now();
-    const dt = time.running ? (now - time.last) / 1e3 : 0;
-    time.last = now;
-    let changed = false;
-    for (const t of time.order) {
-      if (!t.valid) t.travel = 0;
-      else if (t.driver) {
-        if (!t.paused || t.fresh) t.travel = t.driver.angle * t.ratio * t.sign;
-      } else if (!t.paused && dt && (!time.motion.matches || t.manual)) {
-        t.travel += t.sign * 360 / t.period * dt * (t.velocity + 0.5 * t.acceleration * dt);
-        t.velocity += t.acceleration * dt;
-      }
-      t.fresh = false;
-      t.angle = t.phase + t.travel;
-      if (!Number.isFinite(t.angle)) t.angle = 0;
-      if (!paint || t.angle === t.painted || !t.ring.isConnected) continue;
-      t.ring.style.setProperty(ANGLE, t.angle + "deg");
-      t.painted = t.angle;
-      if (t.angle !== 360) t.endpoint = false;
-      t.progress = t.endpoint ? 1 : (t.angle % 360 + 360) % 360 / 360;
-      t.ring.style.setProperty(PROGRESS, String(t.progress));
-      if (state.scrubbers?.length) syncControls(state, false, t.ring, true);
-      if (t.ring.hasAttribute("o-progress")) {
-        const progress = t.progress, duration = t.duration || 0;
-        queueMicrotask(() => {
-          if (!t.ring.isConnected || state.time?.tracks.get(t.ring) !== t) return;
-          t.ring.dispatchEvent(new state.view.CustomEvent("o-tick", { detail: { progress, duration, seconds: progress * duration } }));
-        });
-      }
-      changed = true;
-    }
-    return changed;
-  }
-  function schedule(state) {
-    const time = state.time;
-    time.running = time.moving && !state.doc.hidden && (!time.motion.matches || time.order.some((t) => t.manual && !t.paused && t.period && (t.velocity || t.acceleration)));
-    if (time.running && !time.frame) time.frame = state.view.requestAnimationFrame(time.tick);
-    if (!time.running && time.frame) {
-      state.view.cancelAnimationFrame(time.frame);
-      time.frame = 0;
-    }
-  }
-  function createTime(state) {
-    const motion = state.view.matchMedia("(prefers-reduced-motion: reduce)");
-    const time = { tracks: /* @__PURE__ */ new Map(), order: [], motion, frame: 0 };
-    time.tick = () => {
-      time.frame = 0;
-      const changed = advance2(state);
-      schedule(state);
-      if (changed) state.onTime?.();
-    };
-    const resume = (event) => {
-      if (event.type === "change") for (const track of time.order) track.manual = false;
-      const changed = advance2(state);
-      schedule(state);
-      if (changed) state.onTime?.();
-    };
-    state.doc.addEventListener("visibilitychange", resume);
-    motion.addEventListener("change", resume);
-    time.detach = () => {
-      state.doc.removeEventListener("visibilitychange", resume);
-      motion.removeEventListener("change", resume);
-    };
-    return time;
-  }
-  function repaintTime(state, ring) {
-    const track = state.time?.tracks.get(ring);
-    if (!track) return;
-    track.painted = void 0;
-    track.unwritten = true;
-  }
-  function disposeTime(state) {
-    const time = state.time;
-    if (!time) return;
-    if (time.frame) state.view.cancelAnimationFrame(time.frame);
-    time.detach();
-    for (const ring of time.tracks.keys()) clearClock(ring);
-    state.time = null;
-  }
-  function updateTime(state, rings) {
-    if (!state.time && !rings.some((ring) => ring.matches(TIMED))) return;
-    const time = state.time || (state.time = createTime(state));
-    advance2(state, false);
-    for (const ring of time.tracks.keys()) {
-      if (state.rings.has(ring) && ring.matches(TIMED)) continue;
-      time.tracks.delete(ring);
-      clearClock(ring);
-    }
-    for (const track of time.tracks.values()) if (track.seek || track.rewind) configure(track);
-    for (const ring of rings) {
-      if (!ring.matches(TIMED)) continue;
-      const track = time.tracks.get(ring) || { ring, travel: 0, fresh: true, origin: ring.getAttribute("o-progress") };
-      configure(track);
-      time.tracks.set(ring, track);
-    }
-    if (!time.tracks.size) return disposeTime(state);
-    resolve2(state.scope, time);
-    advance2(state);
-    schedule(state);
-  }
-
-  // src/js/orbit-camera.js
-  var CAMERA2 = Symbol.for("zumer.orbit.camera.v1");
-  var defaults = { yaw: 0, pitch: 0, zoom: 1, perspective: 900 };
-  var limits = { pitch: [-89, 89], zoom: [0.1, 10], perspective: [1, 1e5] };
-  var controls2 = [
-    "a[href]",
-    "button",
-    "input",
-    "select",
-    "textarea",
-    "label",
-    "summary",
-    "[tabindex]",
-    "[interactive]",
-    "[contenteditable]:not([contenteditable=false])",
-    "[draggable=true]",
-    "[role=button]",
-    "[role=slider]"
-  ].join(",");
-  function onControl(event, box) {
-    for (const node of event.composedPath()) {
-      if (node === box) break;
-      if (node.matches?.(controls2)) return true;
-    }
-    return false;
-  }
-  var AXES = ["yaw", "pitch", "zoom"];
-  var ALL = { yaw: true, pitch: true, zoom: true };
-  var NONE = {};
-  function hands(box, value) {
-    if (value === false) return NONE;
-    if (typeof value !== "string") return ALL;
-    const tokens = value.toLowerCase().split(/\s+/).filter(Boolean);
-    const unknown = tokens.find((token) => token !== "none" && !AXES.includes(token));
-    if (unknown !== void 0) {
-      warnOnce(box, "o-camera:" + unknown, `"${unknown}" is not a camera option, so it is skipped. Name what the visitor can change by hand: o-camera="yaw", "pitch", "zoom", several of them, or "none".`);
-    }
-    if (tokens.includes("none")) return NONE;
-    const named = AXES.filter((axis) => tokens.includes(axis));
-    return named.length ? Object.fromEntries(named.map((axis) => [axis, true])) : ALL;
-  }
-  function instructions(hand) {
-    const keys = hand.yaw && hand.pitch ? "the arrow keys" : hand.yaw ? "the left and right arrow keys" : "the up and down arrow keys";
-    const parts = [];
-    if (hand.yaw || hand.pitch) parts.push(keys + " to rotate");
-    if (hand.zoom) parts.push("plus and minus to zoom");
-    return `Use ${parts.join(", ")}, and Home to reset.`;
-  }
-  function bindControls2(box, state, set, reset, can) {
-    const view = box.ownerDocument.defaultView;
-    const controller = new view.AbortController();
-    const { signal } = controller;
-    const added = /* @__PURE__ */ new Map();
-    const touch = box.style.getPropertyValue("touch-action");
-    const priority = box.style.getPropertyPriority("touch-action");
-    let gesture = null, gestureFor = null;
-    const provide = (check) => {
-      const hand = can();
-      const turns = !!(hand.yaw || hand.pitch), any = turns || !!hand.zoom;
-      let lacking = false;
-      const keep = (name, value2) => {
-        const mine2 = added.has(name) && box.getAttribute(name) === added.get(name);
-        if (value2 === void 0 ? !mine2 : box.hasAttribute(name) && !(mine2 && added.get(name) !== value2)) return;
-        lacking = true;
-        if (check) return;
-        if (value2 === void 0) {
-          box.removeAttribute(name);
-          added.delete(name);
-        } else {
-          box.setAttribute(name, value2);
-          added.set(name, value2);
-        }
-      };
-      keep("data-orbit-interactive", turns ? "" : void 0);
-      keep("tabindex", any ? "0" : void 0);
-      keep("role", any ? "group" : void 0);
-      keep("aria-label", any && !box.hasAttribute("aria-labelledby") ? "3D view" : void 0);
-      keep("aria-description", any && !box.hasAttribute("aria-describedby") ? instructions(hand) : void 0);
-      const want = hand.yaw && hand.pitch ? "pinch-zoom" : hand.yaw ? "pan-y pinch-zoom" : hand.pitch ? "pan-x pinch-zoom" : null;
-      const value = box.style.getPropertyValue("touch-action"), important = box.style.getPropertyPriority("touch-action");
-      const authored2 = value === touch && important === priority;
-      const mine = gesture !== null && value === gesture && !important;
-      if (want === null) {
-        if (mine && !authored2) {
-          lacking = true;
-          if (!check) {
-            box.style.setProperty("touch-action", touch, priority);
-            gesture = gestureFor = null;
-          }
-        }
-      } else if (mine ? gestureFor !== want : authored2 && (value !== want || !!important)) {
-        lacking = true;
-        if (!check) {
-          box.style.setProperty("touch-action", want);
-          gesture = box.style.getPropertyValue("touch-action");
-          gestureFor = want;
-        }
-      }
-      return lacking;
-    };
-    provide();
-    let endDrag;
-    box.addEventListener("pointerdown", (event) => {
-      const hand = can();
-      if (!(hand.yaw || hand.pitch) || endDrag || event.defaultPrevented || event.button !== 0 || onControl(event, box)) return;
-      box.focus({ preventScroll: true });
-      const { pointerId, clientX, clientY } = event;
-      const { yaw, pitch } = state;
-      const { width, height } = box.getBoundingClientRect();
-      const step = 180 / (Math.min(width, height) || 360);
-      const drag = new view.AbortController();
-      const watch4 = { signal: drag.signal, capture: true };
-      let moving = false;
-      endDrag = () => {
-        drag.abort();
-        endDrag = null;
-        if (box.hasPointerCapture(pointerId)) box.releasePointerCapture(pointerId);
-      };
-      const finish = (e) => {
-        if (e.pointerId === pointerId) endDrag();
-      };
-      view.addEventListener("pointermove", (e) => {
-        if (e.pointerId !== pointerId) return;
-        const dx = hand.yaw ? e.clientX - clientX : 0, dy = hand.pitch ? e.clientY - clientY : 0;
-        if (!moving) {
-          if (Math.hypot(dx, dy) < 3) return;
-          moving = true;
-          try {
-            box.setPointerCapture(pointerId);
-          } catch {
-          }
-        }
-        set({ yaw: yaw + dx * step, pitch: pitch - dy * step });
-      }, watch4);
-      view.addEventListener("pointerup", finish, watch4);
-      view.addEventListener("pointercancel", finish, watch4);
-      view.addEventListener("blur", endDrag, { signal: drag.signal });
-      box.addEventListener("lostpointercapture", (e) => {
-        if (e.target === box) finish(e);
-      }, watch4);
-      box.addEventListener("selectstart", (e) => e.preventDefault(), watch4);
-    }, { signal });
-    const turn = { ArrowLeft: ["yaw", -5], ArrowRight: ["yaw", 5], ArrowDown: ["pitch", -5], ArrowUp: ["pitch", 5] };
-    box.addEventListener("keydown", (event) => {
-      if (event.composedPath()[0] !== box || event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
-      const hand = can(), { key } = event;
-      if (turn[key]) {
-        const [axis, by] = turn[key];
-        if (!hand[axis]) return;
-        set({ [axis]: state[axis] + by });
-      } else if (key === "+" || key === "=" || key === "-") {
-        if (!hand.zoom) return;
-        set({ zoom: key === "-" ? state.zoom / 1.1 : state.zoom * 1.1 });
-      } else if (key === "Home" && (hand.yaw || hand.pitch || hand.zoom)) reset();
-      else return;
-      event.preventDefault();
-    }, { signal });
-    box.addEventListener("wheel", (event) => {
-      if (!event.ctrlKey || !event.deltaY || event.defaultPrevented || !can().zoom || !box.matches(":focus") || onControl(event, box)) return;
-      event.preventDefault();
-      set({ zoom: event.deltaY < 0 ? state.zoom * 1.1 : state.zoom / 1.1 });
-    }, { signal, passive: false });
-    const release4 = () => {
-      endDrag?.();
-      controller.abort();
-      for (const [name, value] of added) {
-        if (box.getAttribute(name) === value) box.removeAttribute(name);
-      }
-      if (gesture !== null && box.style.getPropertyValue("touch-action") === gesture && !box.style.getPropertyPriority("touch-action")) {
-        box.style.setProperty("touch-action", touch, priority);
-      }
-    };
-    return { provide, release: release4 };
-  }
-  function camera(bigbang, options = {}) {
-    return createCamera(bigbang, options).handle;
-  }
-  function createCamera(bigbang, options, own = {}) {
-    const view = bigbang?.ownerDocument?.defaultView;
-    const box = view && bigbang.style ? bigbang : null;
-    box?.[CAMERA2]?.destroy();
-    const addClass = box && !box.classList.contains("orbit-camera");
-    if (addClass) box.classList.add("orbit-camera");
-    const computed = box && view.getComputedStyle(box);
-    const previous = [];
-    const state = {};
-    const cssValue = (key) => state[key] + (key === "yaw" || key === "pitch" ? "deg" : "");
-    let destroyed = false, telling = false;
-    const tell = () => {
-      telling = false;
-      if (destroyed) return;
-      box.dispatchEvent(new view.CustomEvent("o-camera", { bubbles: true, composed: true, detail: { ...state } }));
-    };
-    function set(partial) {
-      if (destroyed) return;
-      let changed = false;
-      for (const key of Object.keys(defaults)) {
-        let value = partial[key];
-        if (!Number.isFinite(value)) continue;
-        if (limits[key]) value = Math.min(limits[key][1], Math.max(limits[key][0], value));
-        if (state[key] === value) continue;
-        state[key] = value;
-        box?.style.setProperty("--o-" + key, cssValue(key));
-        changed = true;
-      }
-      if (!changed || !initialized) return;
-      options.onChange?.({ ...state });
-      if (!box || telling) return;
-      telling = true;
-      if (own.later) own.later(tell);
-      else tell();
-    }
-    const start = {};
-    for (const [key, fallback] of Object.entries(defaults)) {
-      const property = "--o-" + key;
-      if (box) previous.push([key, box.style.getPropertyValue(property), box.style.getPropertyPriority(property)]);
-      const type = key === "yaw" || key === "pitch" ? "angle" : "number";
-      start[key] = Number.isFinite(options[key]) ? options[key] : cssNumber(box, computed?.getPropertyValue(property), fallback, type);
-    }
-    let initialized = false;
-    set(start);
-    initialized = true;
-    const reset = () => set(start);
-    const can = own.hands || (() => hands(box, options.interactive));
-    const controls3 = box && options.interactive !== false ? bindControls2(box, state, set, reset, can) : null;
-    function restore(check) {
-      if (destroyed || !box) return false;
-      let lost = false;
-      if (addClass && !box.classList.contains("orbit-camera")) {
-        lost = true;
-        if (!check) box.classList.add("orbit-camera");
-      }
-      for (const [key, value, priority] of previous) {
-        const property = "--o-" + key;
-        if (value === cssValue(key) || box.style.getPropertyValue(property) !== value || box.style.getPropertyPriority(property) !== priority) continue;
-        lost = true;
-        if (!check) box.style.setProperty(property, cssValue(key));
-      }
-      return controls3?.provide(check) || lost;
-    }
-    const handle = {
-      get state() {
-        return { ...state };
-      },
-      set,
-      reset,
-      destroy() {
-        if (destroyed) return;
-        destroyed = true;
-        controls3?.release();
-        if (!box) return;
-        for (const [key, value, priority] of previous) {
-          const property = "--o-" + key;
-          if (box.style.getPropertyValue(property) === cssValue(key) && !box.style.getPropertyPriority(property)) {
-            box.style.setProperty(property, value, priority);
-          }
-        }
-        if (addClass) box.classList.remove("orbit-camera");
-        delete box[CAMERA2];
-      }
-    };
-    if (box) box[CAMERA2] = handle;
-    return { handle, start, restore };
-  }
-  function attributeValue(box, key) {
-    const raw = box.getAttribute("o-" + key)?.trim();
-    if (!raw) return void 0;
-    const angle = key === "yaw" || key === "pitch";
-    const value = angle ? cssNumber(box, raw, NaN, "angle") : Number(key === "perspective" ? raw.replace(/px$/i, "") : raw);
-    if (Number.isFinite(value)) return value;
-    warnOnce(box, `o-${key}:${raw}`, `o-${key}="${raw}" is not ${angle ? `an angle, so the camera keeps its ${key}. Use degrees or a CSS angle: o-${key}="20", "20deg" or ".05turn".` : `a number, so the camera keeps its ${key}.`}`);
-    return void 0;
-  }
-  function updateCameras(state, scan) {
-    if (scan) {
-      const boxes = state.scope.querySelectorAll(":is(.bigbang, [data-orbit-scene])[o-camera]");
-      if (!boxes.length) return disposeCameras(state);
-      const cameras = state.cameras ?? (state.cameras = /* @__PURE__ */ new Map());
-      for (const [box, instance] of cameras) {
-        if (box.matches(":is(.bigbang, [data-orbit-scene])[o-camera]") && box.getRootNode() === state.scope) continue;
-        instance.handle.destroy();
-        cameras.delete(box);
-      }
-      for (const box of boxes) {
-        if (cameras.has(box)) continue;
-        const { handle, start, restore } = createCamera(box, {
-          onChange: () => syncControls(state, false, box)
-        }, {
-          hands: () => hands(box, box.getAttribute("o-camera")),
-          // Inside a batch nothing watches the page: the event waits for its end.
-          later: (fire) => {
-            if (state.after) state.after.push(fire);
-            else fire();
-          }
-        });
-        cameras.set(box, { handle, start, restore, css: { ...start } });
-      }
-    }
-    for (const [box, { handle, start, restore, css }] of state.cameras) {
-      restore();
-      const next = {};
-      for (const key of Object.keys(defaults)) {
-        const value = attributeValue(box, key) ?? css[key];
-        if (value !== start[key]) next[key] = start[key] = value;
-      }
-      handle.set(next);
-    }
-  }
-  function cameraLost(state, box) {
-    return !!state.cameras?.get(box)?.restore(true);
-  }
-  function disposeCameras(state) {
-    for (const { handle } of state.cameras?.values() || []) handle.destroy();
-    state.cameras = null;
   }
 
   // src/js/orbit-geometry.js
@@ -1880,6 +1675,8 @@
   function position(mark2) {
     const view = mark2?.ownerDocument?.defaultView;
     if (!view || !mark2.isConnected || !mark2.matches(".satellite, .vector, [data-orbit-point]")) return null;
+    const painted = paintedPosition(mark2, true);
+    if (painted) return { ...polar(painted.x, painted.y), z: 0 };
     const transform = view.getComputedStyle(mark2).transform;
     if (!transform || transform === "none") return null;
     let matrix = new view.DOMMatrixReadOnly(transform);
@@ -1897,6 +1694,44 @@
     const { m41: x, m42: y, m43: z } = matrix;
     const scale = translationScale(mark2, view);
     return { ...polar(x / scale, y / scale), z: z / scale };
+  }
+  function reachOf(space) {
+    const radius = space.hasAttribute("data-orbit-scene") ? "var(--o-scene-radius, 40cqmin)" : "calc(var(--o-force, 100cqmin) * var(--o-force-ratio, 1) / 2)";
+    const probe = probeFor(space.ownerDocument, `translateX(${radius})`);
+    try {
+      space.append(probe);
+      const { transform } = space.ownerDocument.defaultView.getComputedStyle(probe);
+      return new DOMMatrixReadOnly(transform === "none" ? "" : transform).m41;
+    } finally {
+      probe.remove();
+    }
+  }
+  var AXIS = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+  function matrixOf(element) {
+    const { translate, rotate, scale, transform } = element.ownerDocument.defaultView.getComputedStyle(element);
+    const matrix = new DOMMatrix(transform === "none" ? "" : transform);
+    if ((!scale || scale === "none") && (!rotate || rotate === "none") && (!translate || translate === "none")) return matrix;
+    const before2 = new DOMMatrix();
+    if (translate && translate !== "none") before2.translateSelf(...translate.split(" ").map(parseFloat));
+    if (rotate && rotate !== "none") {
+      const parts = rotate.split(" ");
+      const axis = parts.length === 1 ? AXIS.z : AXIS[parts[0]] || parts.slice(0, 3).map(Number);
+      before2.rotateAxisAngleSelf(...axis, parseFloat(parts.at(-1)));
+    }
+    if (scale && scale !== "none") {
+      const [x, y = x, z = 1] = scale.split(" ").map(Number);
+      before2.scaleSelf(x, y, z);
+    }
+    return before2.multiplySelf(matrix);
+  }
+  function placeIn(mark2, space) {
+    const painted = paintedPlace(mark2);
+    let point = painted ? painted.point : position(mark2), element = painted ? painted.space : mark2.parentElement;
+    if (!point) return point;
+    for (; element && element !== space; element = element.parentElement) {
+      point = matrixOf(element).transformPoint(point);
+    }
+    return point;
   }
   function pointer(element, event, options) {
     if (options?.space === "local") return plane(element, options.z)?.pointer(event) ?? null;
@@ -1970,6 +1805,1405 @@
     return from + angleDelta(from, to) * t;
   }
 
+  // src/js/orbit-render.js
+  var CAMERA2 = Symbol.for("zumer.orbit.camera.v1");
+  var MARKS = Symbol.for("zumer.orbit.marks.v1");
+  var RECORD = Symbol.for("zumer.orbit.painted.v1");
+  var PAINTED = "data-orbit-painted";
+  var CANVAS = "data-orbit-canvas";
+  var RADIANS = Math.PI / 180;
+  var CURVES = ["spiral", "logarithmic", "superellipse", "fibonacci", "path", "bezier"];
+  var WRITTEN_CURVES = ["path", "bezier", "superellipse"];
+  var FLAT = [...CURVES, "ring", null];
+  var CURVE = ["o-layout", "o-turns", "o-path-ratio", "o-exponent", "o-bezier", "o-path"];
+  var POSE = /^(?:--o-(?:from|range|direction|offset|fit-range|track|track-width|zoom-grow)|opacity|clip-path)$/;
+  var INHERITED = /^(?:--|color$|font|visibility$)/;
+  var LIVE = '[o-layout="force"], [o-layout="fit"], .auto-fit';
+  var around;
+  function isPainted(ring) {
+    let held = false;
+    if (ring.getAttribute("o-render")?.trim() !== "canvas") {
+      const outer = ring.parentElement?.closest(".bigbang, [data-orbit-ring][o-render]");
+      held = !!outer?.hasAttribute("o-render") && isPainted(outer);
+      if (!held) return false;
+    }
+    if (!ring.hasAttribute("data-orbit-poses") && !ring.matches(LIVE) && !ring.parentElement?.matches(".depth")) return true;
+    warnOnce(ring, "render-lane", 'o-render="canvas" paints flat rings. A lane with depth, a 3D layout, fit or force ' + (held ? "does not show inside one." : "stays as HTML."));
+    return false;
+  }
+  function onlyMoves(state, record) {
+    const { target, attributeName: name, oldValue } = record;
+    if (!state.painted?.has(target)) return false;
+    if (CURVE.includes(name)) {
+      const painted2 = state.painted.get(target);
+      painted2.styled = false;
+      return FLAT.includes(target.getAttribute("o-layout")) && FLAT.includes(painted2.layout);
+    }
+    if (name !== "style") return false;
+    const was = declarations(oldValue), is = declarations(target.getAttribute("style"));
+    const changed = [.../* @__PURE__ */ new Set([...was.keys(), ...is.keys()])].filter((key) => was.get(key) !== is.get(key) && !key.startsWith("--o-layout-"));
+    if (!changed.every((key) => POSE.test(key))) return false;
+    const painted = state.painted.get(target);
+    if (!changed.every((key) => PLAIN[key]?.(painted, is.get(key) ?? ""))) painted.styled = false;
+    return true;
+  }
+  var PLAIN = {
+    opacity: (record, value) => /^[\d.]+$/.test(value) && Number.isFinite(record.opacity = Math.min(1, Number(value))),
+    "clip-path": (record, value) => /^circle\([\d.]+px\)$/.test(value) && (record.cut = cutOf(value)) < Infinity
+  };
+  function cutOf(clip) {
+    const found = clip?.match(/^circle\(([\d.e+-]+)px(?: at (?:50% 50%|center(?: center)?))?\)$/i);
+    return found ? Number(found[1]) : Infinity;
+  }
+  function repaints(state, { target, attributeName: name, oldValue }) {
+    if (name.startsWith("o-") || name.startsWith("data-orbit-")) return false;
+    const rings = [...state.painted.keys()].filter((ring) => ring.contains(target) || target.contains(ring));
+    if (name !== "style" || !rings.length) return !!rings.length;
+    const was = declarations(authored(oldValue)), is = declarations(authored(target.getAttribute("style")));
+    const changed = [.../* @__PURE__ */ new Set([...was.keys(), ...is.keys()])].filter((key) => was.get(key) !== is.get(key));
+    if (String(changed) === "opacity" && fades(state, target)) return false;
+    return rings.some((ring) => {
+      const { box } = state.painted.get(ring).surface;
+      return box === target ? changed.some((key) => INHERITED.test(key)) : box.contains(target) && changed.length > 0;
+    });
+  }
+  function fades(state, target) {
+    const boxes = /* @__PURE__ */ new Set();
+    for (const record of state.painted.values()) if (record.above.includes(target)) {
+      record.veil = null;
+      boxes.add(record.surface.box);
+    }
+    for (const box of boxes) state.looked(box);
+    return boxes.size > 0;
+  }
+  function declarations(text) {
+    const found = /* @__PURE__ */ new Map();
+    for (const part of String(text || "").split(";")) {
+      const colon = part.indexOf(":");
+      if (colon > 0) found.set(part.slice(0, colon).trim(), part.slice(colon + 1).trim());
+    }
+    return found;
+  }
+  function revealMarks(ring) {
+    for (let node = ring; node; node = node.parentElement?.closest(`[${PAINTED}]`)) {
+      if (node.hasAttribute(PAINTED)) node.removeAttribute(PAINTED);
+    }
+  }
+  var px = (value) => parseFloat(value) || 0;
+  var transparent = (color) => !color || color === "transparent" || /(?:\/|^(?:rgb|hsl)a\(.*,)\s*0(?:\.0+)?%?\s*\)$/.test(color);
+  var lengthOf = (mark2, raw, fallback) => !raw.trim() ? fallback : /^\s*[\d.]+px\s*$/.test(raw) ? parseFloat(raw) : cssNumber(mark2, raw, fallback, "length");
+  function look(view, mark2) {
+    const style = view.getComputedStyle(mark2);
+    if (style.display === "none") return null;
+    const matrix = new DOMMatrix(style.transform === "none" ? "" : style.transform);
+    const sides = ["Top", "Right", "Bottom", "Left"].map((side) => ["none", "hidden"].includes(style[`border${side}Style`]) ? null : { width: px(style[`border${side}Width`]), color: style[`border${side}Color`] }).map((side) => side?.width && !transparent(side.color) ? side : null);
+    const [first] = sides, whole = first && sides.every((side) => side && side.width === first.width && side.color === first.color);
+    const outer = style.boxSizing === "border-box";
+    const w = px(style.width) + (outer ? 0 : px(style.paddingLeft) + px(style.paddingRight) + px(style.borderLeftWidth) + px(style.borderRightWidth));
+    const h = px(style.height) + (outer ? 0 : px(style.paddingTop) + px(style.paddingBottom) + px(style.borderTopWidth) + px(style.borderBottomWidth));
+    const corner = style.borderTopLeftRadius, radius = px(corner);
+    const [rx, ry] = [w, h].map((side) => corner.endsWith("%") ? side * Math.min(50, radius) / 100 : Math.min(radius, w / 2, h / 2));
+    const text = mark2.childElementCount ? "" : mark2.textContent.trim();
+    const missing = [...mark2.children].some((child) => !child.matches(".gravity-spot")) ? "the elements inside it" : style.boxShadow !== "none" ? "its box-shadow" : style.backgroundImage !== "none" ? "its background-image" : "";
+    if (missing) {
+      warnOnce(mark2.parentElement, "render-content", `o-render="canvas" paints the background color, the border and the text of a mark, not ${missing}. Keep marks like this on a ring of their own, without o-render.`);
+    }
+    const clip = style.backgroundClip, inner = clip === "padding-box" || clip === "content-box" ? ["Top", "Right", "Bottom", "Left"].map((side) => px(style[`border${side}Width`]) + (clip === "content-box" ? px(style[`padding${side}`]) : 0)) : null;
+    return {
+      x: matrix.m41,
+      y: matrix.m42,
+      matrix,
+      w,
+      h,
+      inner: inner?.some(Boolean) ? inner : null,
+      border: whole ? first.width : 0,
+      sides: !whole && sides.some(Boolean) ? sides : null,
+      rx,
+      ry,
+      fill: transparent(style.backgroundColor) ? "" : style.backgroundColor,
+      line: whole ? first.color : "",
+      alpha: style.visibility === "hidden" ? 0 : Number(style.opacity),
+      text,
+      ink: style.color,
+      font: text && `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+      trail: lengthOf(mark2, style.getPropertyValue("--o-trail"), 0),
+      trailWidth: lengthOf(mark2, style.getPropertyValue("--o-trail-width"), 1),
+      // A vector turns with its place on the ring. A curve places satellites only.
+      turns: mark2.matches(".vector, .spin-lock"),
+      curved: mark2.matches(".satellite:not(.at-center, .at-value)")
+    };
+  }
+  function measure3(state, ring, record) {
+    const { view } = state;
+    const style = view.getComputedStyle(ring);
+    record.where = null;
+    record.clock = state.time?.tracks.get(ring);
+    record.layout = ring.getAttribute("o-layout");
+    record.radius = px(style.getPropertyValue("width")) / 2 * (Number(style.getPropertyValue("--o-ellipse-x")) || 1);
+    record.ex = Number(style.getPropertyValue("--o-ellipse-x")) || 1;
+    record.ey = Number(style.getPropertyValue("--o-ellipse-y")) || 1;
+    const shown = ring.getClientRects().length > 0;
+    const data = shown && ring[MARKS];
+    if (data) {
+      const ink = style.color, font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      record.marks = data.map((item) => {
+        const size = item.size ?? 4, color = item.color ?? ink;
+        return {
+          arm: (item.radius ?? 1) * record.radius,
+          w: size,
+          h: size,
+          rx: size / 2,
+          ry: size / 2,
+          border: 0,
+          line: "",
+          fill: color,
+          ink: color,
+          arc: item.arc,
+          stroke: item.stroke ?? 1,
+          alpha: item.opacity ?? 1,
+          dx: item.x ?? 0,
+          dy: item.y ?? 0,
+          text: String(item.text ?? ""),
+          font: item.font ?? font
+        };
+      });
+      record.index = /* @__PURE__ */ new Map();
+      record.count = data.length;
+      record.slots = slotsOf(data.map((item) => item.weight ?? 1), data.length);
+    } else {
+      const children = shown ? [...ring.children] : [];
+      const elements = children.filter((child) => child.matches(`.satellite:not(${HIDDEN}), .vector:not(${HIDDEN})`));
+      if (children.length !== elements.length) {
+        const other = children.find((child) => !elements.includes(child) && !child.matches(`${HIDDEN}, [data-orbit-measure], [o-link]`));
+        if (other) warnOnce(ring, "render-kind", `o-render="canvas" paints satellites and vectors. <${other.localName}> is not painted: put it on a ring of its own, without o-render.`);
+      }
+      const kinds = ["satellite", "vector"].map((kind) => elements.filter((mark2) => mark2.classList.contains(kind)));
+      record.index = new Map(elements.map((mark2, i) => [mark2, i]));
+      record.count = Math.max(1, ...kinds.map((kind) => kind.length));
+      const slots2 = /* @__PURE__ */ new Map();
+      for (const kind of kinds) {
+        slotsOf(
+          kind.map((mark2) => Math.max(0, Number(mark2.getAttribute("o-weight"))) || 1),
+          record.count,
+          kind.some((mark2) => mark2.hasAttribute("o-weight"))
+        ).forEach((slot, i) => slots2.set(kind[i], slot));
+      }
+      record.slots = elements.map((mark2) => slots2.get(mark2));
+      record.marks = elements.map((mark2) => look(view, mark2));
+    }
+    place3(state, ring, record);
+    if (!data) fit(record, [...record.index.keys()]);
+    const { context } = record.surface, plain = /* @__PURE__ */ new Map([["", ""]]);
+    for (const mark2 of record.marks) {
+      if (!mark2) continue;
+      mark2.point = !mark2.own && !mark2.turns && !mark2.sides && mark2.w === mark2.h && mark2.rx >= mark2.w / 2 - 0.01 && !mark2.inner?.some((side) => side !== mark2.inner[0]);
+      if (!plain.has(mark2.fill)) {
+        context.fillStyle = mark2.fill;
+        plain.set(mark2.fill, context.fillStyle);
+      }
+      mark2.fill = plain.get(mark2.fill);
+    }
+    record.order = data ? record.marks.map((_, i) => i).sort((i, j) => {
+      const a = record.marks[i].fill, b = record.marks[j].fill;
+      return a < b ? -1 : a > b ? 1 : i - j;
+    }) : null;
+  }
+  function slotsOf(weights, count, weighted = true) {
+    const { length } = weights;
+    if (!length) return [];
+    if (!weighted) return weights.map((_, i) => [i, i]);
+    let largest = 0;
+    for (const weight of weights) largest = Math.max(largest, weight);
+    const at = new Float64Array(length + 1);
+    for (let i = 0; i < length; i++) at[i + 1] = at[i] + weights[i] / largest;
+    const total = at[length], open = at[length - 1], steps = Math.max(1, count - 1);
+    return Array.from({ length }, (_, i) => [at[i] / total * count, open ? at[i] / open * steps : 0]);
+  }
+  function place3(state, ring, record) {
+    record.styled = true;
+    const style = state.view.getComputedStyle(ring);
+    const read2 = (name, fallback, type) => cssNumber(ring, style.getPropertyValue(name), fallback, type);
+    const { length } = record.marks;
+    const fitRange = read2("--o-fit-range", 0);
+    const from = read2("--o-from", 0, "angle"), range = read2("--o-range", 360, "angle");
+    const direction = read2("--o-direction", 1), offset = read2("--o-offset", 270, "angle");
+    const step = range / Math.max(1, record.count - fitRange);
+    record.opacity = Number(style.opacity);
+    record.cut = cutOf(style.clipPath);
+    record.grow = read2("--o-zoom-grow", 1);
+    const track = style.getPropertyValue("--o-track").trim();
+    record.track = track === "none" || transparent(track) ? "" : track;
+    record.trackWidth = read2("--o-track-width", 1, "length");
+    record.color = style.color;
+    const path = CURVES.includes(record.layout) ? state.paths?.get(ring) : null, curve2 = path?.points;
+    const turned = (from + (90 + offset) * direction) * RADIANS, side = Math.sign(direction) || 1;
+    record.twist = [Math.cos(turned), Math.sin(turned), -Math.sin(turned) * side, Math.cos(turned) * side];
+    record.lane = path?.lane;
+    record.starts = path?.positions;
+    record.carried = NaN;
+    const where = curve2 ? null : [from, range, direction, offset, fitRange].join();
+    if (where && where === record.where) return;
+    record.where = where;
+    const angles = record.angles = new Float64Array(length), factors = record.factors = new Float64Array(length);
+    let onCurve = 0;
+    for (let i = 0; i < length; i++) {
+      const point = curve2 && record.marks[i]?.curved ? curve2[onCurve++] : null;
+      const [closed, open] = record.slots[i];
+      angles[i] = (from + ((point ? point[0] : step * (closed + (open - closed) * fitRange)) + offset) * direction) * RADIANS;
+      factors[i] = point ? point[1] : 1;
+    }
+    record.end = curve2 || fitRange >= 1 ? null : { angle: (from + (range + offset) * direction) * RADIANS, closed: Math.abs(range) >= 360 };
+    move(record);
+  }
+  function carry(record) {
+    const { ring, lane: lane2, clock, marks, starts: starts2, twist, ex, ey, x, y } = record;
+    if (!lane2 || record.carried === clock.angle) return;
+    const once = leaves(ring), places = record.places = [];
+    let onCurve = 0;
+    marks.forEach((mark2, i) => {
+      if (!mark2?.curved) return;
+      const t = places[i] = along(starts2[onCurve++], clock.angle / 360, once);
+      if (t === null) return;
+      const [u, v] = lane2.at(t * lane2.length);
+      x[i] = mark2.arm / ex * (twist[0] * u + twist[2] * v);
+      y[i] = mark2.arm / ey * (twist[1] * u + twist[3] * v);
+    });
+    record.carried = clock.angle;
+  }
+  function move(record) {
+    const { marks, angles, factors, ex, ey } = record;
+    const x = record.x = new Float64Array(marks.length), y = record.y = new Float64Array(marks.length);
+    for (let i = 0; i < marks.length; i++) {
+      const mark2 = marks[i];
+      if (!mark2) continue;
+      if (mark2.fixed) {
+        x[i] = mark2.fixed[0];
+        y[i] = mark2.fixed[1];
+      } else if (mark2.arm !== void 0) {
+        x[i] = mark2.arm * factors[i] / ex * Math.cos(angles[i]);
+        y[i] = mark2.arm * factors[i] / ey * Math.sin(angles[i]);
+      }
+    }
+  }
+  function fit(record, elements) {
+    const { marks, angles, factors, ex, ey } = record;
+    const apart = [];
+    marks.forEach((mark2, i) => {
+      if (!mark2) return;
+      const { a, b, c, d } = mark2.matrix;
+      mark2.dx = mark2.dy = 0;
+      mark2.own = Math.abs(a - 1) + Math.abs(b) + Math.abs(c) + Math.abs(d - 1) > 1e-6 ? [a, b, c, d] : null;
+      mark2.at = angles[i];
+      if (!settle(mark2, mark2.x, mark2.y, angles[i], factors[i], ex, ey)) apart.push(i);
+    });
+    if (apart.length) {
+      const styles3 = apart.map((i) => elements[i].style.transform);
+      for (const i of apart) elements[i].style.setProperty("transform", "var(--o-transform)", "important");
+      const places = apart.map((i) => {
+        const { transform } = elements[i].ownerDocument.defaultView.getComputedStyle(elements[i]);
+        return new DOMMatrix(transform === "none" ? "" : transform);
+      });
+      apart.forEach((i, k) => {
+        const mark2 = marks[i], { m41: x, m42: y } = places[k];
+        elements[i].style.removeProperty("transform");
+        if (styles3[k]) elements[i].style.transform = styles3[k];
+        mark2.dx = mark2.x - x;
+        mark2.dy = mark2.y - y;
+        if (!settle(mark2, x, y, angles[i], factors[i], ex, ey)) mark2.fixed = [x, y];
+      });
+    }
+    const known = marks.find((mark2) => mark2?.curved && Number.isFinite(mark2.arm));
+    for (const mark2 of marks) if (mark2 && Number.isNaN(mark2.arm)) mark2.arm = known ? known.arm : record.radius;
+    move(record);
+  }
+  function settle(mark2, x, y, angle, factor, ex, ey) {
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const arm = x * ex * cos + y * ey * sin, aside = y * ey * cos - x * ex * sin;
+    if (Math.abs(aside) > 0.02 + 1e-4 * Math.abs(arm)) return false;
+    mark2.arm = Math.abs(factor) > 1e-6 ? arm / factor : NaN;
+    return true;
+  }
+  function paintedPosition(mark2, moved) {
+    const record = mark2.parentElement?.[RECORD], i = record?.index.get(mark2);
+    if (i === void 0) return null;
+    carry(record);
+    const { dx = 0, dy = 0 } = moved && record.marks[i] || {};
+    return { x: record.x[i] + dx, y: record.y[i] + dy };
+  }
+  function paintedPlace(mark2) {
+    const point = paintedPosition(mark2);
+    if (!point) return null;
+    const record = mark2.parentElement[RECORD], frame2 = frameOf(record);
+    return frame2 && { space: record.surface.space, point: { x: frame2.a * point.x + frame2.c * point.y + frame2.e, y: frame2.b * point.x + frame2.d * point.y + frame2.f, z: 0 } };
+  }
+  var compose = (m, n) => ({
+    a: m.a * n.a + m.c * n.b,
+    b: m.b * n.a + m.d * n.b,
+    c: m.a * n.c + m.c * n.d,
+    d: m.b * n.c + m.d * n.d,
+    e: m.a * n.e + m.c * n.f + m.e,
+    f: m.b * n.e + m.d * n.f + m.f
+  });
+  function frameOf(record) {
+    const { ring, above, host, lane: lane2, clock } = record;
+    let matrix = record.base || chain(above, record.surface.space);
+    record.veil ?? (record.veil = veilOf(record));
+    let opacity = record.opacity * record.veil;
+    const outer = host?.parentElement[RECORD], i = outer?.index.get(host);
+    if (i !== void 0) {
+      const frame2 = frameOf(outer), mark2 = outer.marks[i];
+      if (!frame2 || !mark2 || outer.places?.[i] === null) return null;
+      const [a2, b2, c2, d2] = mark2.own || [1, 0, 0, 1];
+      matrix = compose(compose(frame2, { a: a2, b: b2, c: c2, d: d2, e: outer.x[i] + mark2.dx, f: outer.y[i] + mark2.dy }), matrix);
+      opacity *= frame2.opacity * mark2.alpha;
+    }
+    carry(record);
+    if (!lane2 && clock?.angle && !ring.hasAttribute("o-progress")) {
+      const angle = clock.angle * RADIANS, cos = Math.cos(angle), sin = Math.sin(angle);
+      matrix = compose(matrix, { a: cos, b: sin, c: -sin, d: cos, e: 0, f: 0 });
+    }
+    const { a, b, c, d, e, f } = matrix;
+    return { a, b, c, d, e, f, opacity };
+  }
+  function surfaceFor(state, ring) {
+    const box = ring.parentElement.classList.contains("bigbang") ? ring.parentElement : ring.parentElement.closest(".bigbang");
+    if (!box) {
+      warnOnce(ring, "render-universe", 'o-render="canvas" needs a .bigbang around the ring, to know where to paint. The ring stays as HTML.');
+      return null;
+    }
+    let surface = state.surfaces.get(box);
+    if (!surface) {
+      const canvas = state.doc.createElement("canvas"), context = canvas.getContext("2d");
+      if (!context) return null;
+      canvas.setAttribute(CANVAS, "");
+      canvas.setAttribute("data-orbit-measure", "");
+      canvas.setAttribute("aria-hidden", "true");
+      state.surfaces.set(box, surface = { box, canvas, context, rings: /* @__PURE__ */ new Set() });
+      state.resize.observe(box);
+    }
+    if (surface.canvas.parentNode !== box) box.prepend(surface.canvas);
+    return surface;
+  }
+  function release4(state, ring) {
+    const record = state.painted.get(ring);
+    state.painted.delete(ring);
+    delete ring[RECORD];
+    revealMarks(ring);
+    if (state.rings.has(ring)) state.resize.observe(ring);
+    const { surface } = record;
+    surface.rings.delete(ring);
+    state.unpainted.add(surface);
+    if (surface.rings.size) return;
+    state.resize.unobserve(surface.box);
+    surface.canvas.remove();
+    state.surfaces.delete(surface.box);
+  }
+  function disposeRender(state) {
+    if (!state.painted) return;
+    for (const ring of [...state.painted.keys()]) release4(state, ring);
+    state.painted = state.surfaces = state.unpainted = null;
+  }
+  var sizeOf = (box) => box.clientWidth + " " + box.clientHeight;
+  function resized(state, box) {
+    const surface = state.surfaces?.get(box);
+    if (!surface || surface.size === sizeOf(box)) return false;
+    for (const ring of surface.rings) state.dirty.add(ring);
+    return true;
+  }
+  function updateRender(state, rings, posed) {
+    const now = rings.filter(isPainted);
+    if (!state.painted && !now.length) return;
+    state.painted ?? (state.painted = /* @__PURE__ */ new Map());
+    state.surfaces ?? (state.surfaces = /* @__PURE__ */ new Map());
+    state.unpainted ?? (state.unpainted = /* @__PURE__ */ new Set());
+    for (const ring of [...state.painted.keys()]) if (!state.rings.has(ring) || !isPainted(ring)) release4(state, ring);
+    const fresh = now.filter((ring) => surfaceFor(state, ring));
+    for (const ring of fresh) {
+      const surface = surfaceFor(state, ring);
+      const record = state.painted.get(ring) || { ring, view: state.view };
+      if (record.surface && record.surface !== surface) record.surface.rings.delete(ring);
+      record.surface = surface;
+      measure3(state, ring, record);
+      state.painted.set(ring, record);
+      ring[RECORD] = record;
+      surface.rings.add(ring);
+      state.unpainted.add(surface);
+    }
+    for (const ring of fresh) hold(state, ring);
+    for (const surface of new Set(fresh.map((ring) => state.painted.get(ring).surface))) frame(state, surface);
+    for (const ring of fresh) {
+      state.resize.unobserve(ring);
+      state.fresh.delete(ring);
+    }
+    if (fresh.length) for (const ring of state.painted.keys()) setAttributeIfChanged(ring, PAINTED, "");
+    for (const ring of posed) {
+      const record = state.painted.get(ring);
+      if (!record || fresh.includes(ring)) continue;
+      if (record.layout !== ring.getAttribute("o-layout") || !record.styled) {
+        record.layout = ring.getAttribute("o-layout");
+        place3(state, ring, record);
+      }
+      state.unpainted.add(record.surface);
+    }
+  }
+  function hold(state, ring) {
+    const record = state.painted.get(ring), { box } = record.surface;
+    const space = record.surface.space = spaceOf(box);
+    record.above = [];
+    record.host = null;
+    for (let node = ring.parentElement; node && node !== box; node = node.parentElement) {
+      if (state.painted.get(node.parentElement)?.index.has(node)) {
+        record.host = node;
+        break;
+      }
+      record.above.push(node);
+    }
+    record.moves = record.above.some((node) => node.matches("[o-period], [o-sync]"));
+    record.base = record.moves ? null : chain(record.above, space);
+    record.veil = veilOf(record);
+  }
+  var veilOf = ({ above, view }) => above.reduce((veil, node) => veil * Number(view.getComputedStyle(node).opacity), 1);
+  var spaceOf = (box) => box.querySelector(":scope > .depth, :scope > .gravity-spot") || box;
+  function frame(state, surface) {
+    const { box } = surface;
+    surface.size = sizeOf(box);
+    surface.reach = reachOf(surface.space);
+    const { clientWidth: width, clientHeight: height } = box;
+    let pad = 0;
+    if (state.view.getComputedStyle(box).overflowX === "visible") {
+      for (const ring of surface.rings) {
+        const record = state.painted.get(ring), { marks, x, y } = record, frame2 = frameOf(record);
+        if (!frame2) continue;
+        const { a, b, c, d, e, f } = frame2, size = Math.hypot(a, b) / 2;
+        marks.forEach((mark2, i) => {
+          if (mark2) pad = Math.max(pad, Math.abs(a * x[i] + c * y[i] + e) + mark2.w * size - width / 2, Math.abs(b * x[i] + d * y[i] + f) + mark2.h * size - height / 2);
+        });
+      }
+    }
+    pad = Math.ceil(Math.min(pad, Math.max(width, height) / 2));
+    surface.width = width + 2 * pad;
+    surface.height = height + 2 * pad;
+    surface.canvas.style.width = surface.width + "px";
+    surface.canvas.style.height = surface.height + "px";
+    surface.rings = new Set([...state.rings].filter((ring) => surface.rings.has(ring)));
+  }
+  function chain(above, space) {
+    let matrix = new DOMMatrix();
+    for (const element of above) if (element !== space && !element.contains(space)) matrix = matrixOf(element).multiply(matrix);
+    return matrix;
+  }
+  function touch(state, box) {
+    const surface = state.surfaces?.get(box);
+    if (surface) state.unpainted.add(surface);
+    return !!surface;
+  }
+  function touchTimed(state) {
+    if (!state.painted) return;
+    for (const { surface, moves, clock, turned } of state.painted.values()) {
+      if (moves || clock?.angle !== turned) state.unpainted.add(surface);
+    }
+  }
+  function paintRender(state) {
+    if (!state.unpainted?.size) return;
+    for (const surface of state.unpainted) {
+      try {
+        if (surface.canvas.isConnected) paint(state, surface);
+      } catch (error) {
+        surface.canvas.width = 0;
+        report(state, error);
+      }
+    }
+    state.unpainted.clear();
+  }
+  function paint(state, surface) {
+    const { canvas, context, width, height, reach } = surface;
+    const scale = Math.min(3, state.view.devicePixelRatio || 1);
+    const w = Math.round(width * scale), h = Math.round(height * scale);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    } else {
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, w, h);
+    }
+    const { zoom = 1, panX = 0, panY = 0, yaw = 0, pitch = 0 } = surface.box[CAMERA2]?.state || {};
+    if (yaw || pitch) warnOnce(surface.box, "render-flat", 'o-render="canvas" paints a flat view: it does not turn with o-yaw and o-pitch yet.');
+    const seen = [];
+    let trails = 0;
+    for (const ring of surface.rings) {
+      const record = state.painted.get(ring);
+      if (!record) continue;
+      record.turned = record.clock?.angle;
+      const frame2 = frameOf(record);
+      if (!(frame2?.opacity > 0)) continue;
+      seen.push([record, frame2]);
+      if (record.clock) record.marks.forEach((mark2, i) => {
+        if (mark2?.trail && record.places?.[i] !== null) trails++;
+      });
+    }
+    const shades = Math.min(32, 300 / trails);
+    for (const [record, frame2] of seen) {
+      const a = frame2.a * zoom, b = frame2.b * zoom, c = frame2.c * zoom, d = frame2.d * zoom;
+      drawRing(context, record, {
+        a,
+        b,
+        c,
+        d,
+        e: (frame2.e - panX * reach) * zoom,
+        f: (frame2.f - panY * reach) * zoom,
+        size: Math.hypot(frame2.a, frame2.b) * zoom ** record.grow,
+        turn: Math.atan2(b, a),
+        scale,
+        w,
+        h,
+        opacity: frame2.opacity,
+        shades
+      });
+    }
+  }
+  function drawRing(context, record, view) {
+    const { marks, x, y, angles, order } = record;
+    const { a, b, c, d, e, f, size, scale, w, h, opacity } = view;
+    const cx = w / 2, cy = h / 2;
+    const cut = Number.isFinite(record.cut);
+    if (cut) {
+      context.save();
+      context.setTransform(a * scale, b * scale, c * scale, d * scale, cx + e * scale, cy + f * scale);
+      context.beginPath();
+      context.arc(0, 0, record.cut, 0, 2 * Math.PI);
+      context.clip();
+    }
+    if (record.track) drawTrack(context, record, view);
+    if (record.clock) drawTrails(context, record, view);
+    let alpha = -1, fill = null, still = false;
+    for (let k = 0; k < marks.length; k++) {
+      const i = order ? order[k] : k, mark2 = marks[i];
+      if (!mark2 || !mark2.alpha || record.places?.[i] === null) continue;
+      const s = size * scale;
+      const u = x[i], v = y[i];
+      let sx = cx + (a * u + c * v + e) * scale, sy = cy + (b * u + d * v + f) * scale;
+      if (mark2.dx || mark2.dy) {
+        const cos = Math.cos(view.turn), sin = Math.sin(view.turn);
+        sx += (mark2.dx * cos - mark2.dy * sin) * s;
+        sy += (mark2.dx * sin + mark2.dy * cos) * s;
+      }
+      const half = Math.max(mark2.w, mark2.h) / 2 * s;
+      const far = mark2.text ? half + 200 * s : half * (mark2.own ? Math.max(1, Math.hypot(mark2.own[0], mark2.own[1]), Math.hypot(mark2.own[2], mark2.own[3])) : 1);
+      if (sx + far < 0 || sx - far > w || sy + far < 0 || sy - far > h) continue;
+      if (mark2.alpha * opacity !== alpha) context.globalAlpha = alpha = mark2.alpha * opacity;
+      if (mark2.point) {
+        if (!still) context.setTransform(1, 0, 0, 1, 0, 0);
+        still = !mark2.text;
+        if (mark2.arc) {
+          context.strokeStyle = mark2.fill;
+          context.lineWidth = mark2.stroke * scale;
+          context.beginPath();
+          context.arc(sx, sy, half, (mark2.arc[0] - 90) * RADIANS, (mark2.arc[1] - 90) * RADIANS);
+          context.stroke();
+        } else {
+          if (mark2.fill) {
+            if (fill !== mark2.fill) context.fillStyle = fill = mark2.fill;
+            const radius = mark2.inner ? half - mark2.inner[0] * s : half;
+            if (radius < 2.2) {
+              const side = radius * 1.7725;
+              context.fillRect(sx - side / 2, sy - side / 2, side, side);
+            } else {
+              context.beginPath();
+              context.arc(sx, sy, radius, 0, 2 * Math.PI);
+              context.fill();
+            }
+          }
+          if (mark2.border && mark2.line) {
+            context.strokeStyle = mark2.line;
+            context.lineWidth = mark2.border * s;
+            context.beginPath();
+            context.arc(sx, sy, half - mark2.border * s / 2, 0, 2 * Math.PI);
+            context.stroke();
+          }
+        }
+      } else {
+        still = false;
+        const spin = view.turn + (mark2.turns ? angles[i] - mark2.at : 0);
+        const cos = Math.cos(spin) * s, sin = Math.sin(spin) * s;
+        const [oa, ob, oc, od] = mark2.own || [1, 0, 0, 1];
+        context.setTransform(cos * oa - sin * ob, sin * oa + cos * ob, cos * oc - sin * od, sin * oc + cos * od, sx, sy);
+        if (mark2.fill) {
+          context.fillStyle = fill = mark2.fill;
+          outline(context, mark2, mark2.inner || NONE);
+          context.fill();
+        }
+        if (mark2.border && mark2.line) {
+          context.strokeStyle = mark2.line;
+          context.lineWidth = mark2.border;
+          outline(context, mark2, Array(4).fill(mark2.border / 2));
+          context.stroke();
+        }
+        if (mark2.sides) drawSides(context, mark2);
+      }
+      if (mark2.text) {
+        if (mark2.point) context.setTransform(s, 0, 0, s, sx, sy);
+        context.fillStyle = fill = mark2.ink;
+        write3(context, mark2);
+      }
+    }
+    context.globalAlpha = 1;
+    if (cut) context.restore();
+  }
+  function drawSides(context, { w, h, rx, ry, sides }) {
+    const circle2 = rx >= w / 2 - 0.01 && ry >= h / 2 - 0.01;
+    sides.forEach((side, i) => {
+      if (!side) return;
+      const inset = side.width / 2, x = w / 2 - inset, y = h / 2 - inset;
+      context.strokeStyle = side.color;
+      context.lineWidth = side.width;
+      context.beginPath();
+      if (circle2) context.ellipse(0, 0, x, y, 0, (i * 90 - 135) * RADIANS, (i * 90 - 45) * RADIANS);
+      else {
+        const [x0, y0, x1, y1] = [[-w / 2, -y, w / 2, -y], [x, -h / 2, x, h / 2], [-w / 2, y, w / 2, y], [-x, -h / 2, -x, h / 2]][i];
+        context.moveTo(x0, y0);
+        context.lineTo(x1, y1);
+      }
+      context.stroke();
+    });
+  }
+  var NONE = [0, 0, 0, 0];
+  function outline(context, { w, h, rx, ry }, [top, right, bottom, left]) {
+    const corner = (x, y) => ({ x: Math.max(0, rx - x), y: Math.max(0, ry - y) });
+    context.beginPath();
+    context.roundRect(
+      left - w / 2,
+      top - h / 2,
+      Math.max(0, w - left - right),
+      Math.max(0, h - top - bottom),
+      [corner(left, top), corner(right, top), corner(right, bottom), corner(left, bottom)]
+    );
+  }
+  function write3(context, mark2) {
+    if (context.font !== mark2.font) context.font = mark2.font;
+    context.textAlign = "center";
+    context.textBaseline = "alphabetic";
+    if (mark2.rise === void 0) {
+      const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = context.measureText(mark2.text);
+      mark2.rise = (Math.round(up) - Math.round(down)) / 2;
+    }
+    context.fillText(mark2.text, 0, mark2.rise);
+  }
+  function lanePen(context, { ex, ey, twist: [m, n, o, p] }, { a, b, c, d, e, f, scale, w, h }, arm) {
+    const u = arm / ex * scale, v = arm / ey * scale;
+    return penFor(context, {
+      a: a * u * m + c * v * n,
+      b: b * u * m + d * v * n,
+      c: a * u * o + c * v * p,
+      d: b * u * o + d * v * p,
+      e: w / 2 + e * scale,
+      f: h / 2 + f * scale
+    });
+  }
+  function drawTrails(context, record, view) {
+    const { ring, marks, x, y, clock, places } = record;
+    const { a, b, size, scale, opacity, shades } = view;
+    if (!record.lane && ring.hasAttribute("o-progress")) return;
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    marks.forEach((mark2, i) => {
+      if (!mark2?.trail || !mark2.alpha || places?.[i] === null) return;
+      const turns = record.lane && mark2.curved ? null : { ex: 1, ey: 1, twist: [1, 0, 0, 1] };
+      const lane2 = turns ? around ?? (around = circle()) : record.lane, { length } = lane2;
+      const arm = turns ? Math.hypot(x[i], y[i]) : mark2.arm;
+      const head = turns ? Math.atan2(y[i], x[i]) + Math.PI / 2 : places[i] * length;
+      const unit = Math.hypot(a, b) * arm / (turns ? 1 : Math.sqrt(record.ex * record.ey));
+      const full = mark2.trail * size / unit;
+      const past = Math.min(1, Math.abs(!turns && leaves(ring) ? clock.angle : clock.travel) / 360) * length;
+      const back = clock.way > 0;
+      if (!(Math.min(full, past) * unit * scale > 0.5)) return;
+      const pen = lanePen(context, turns || record, view, arm);
+      context.strokeStyle = mark2.ink;
+      context.lineWidth = mark2.trailWidth * size * scale;
+      for (let done = 0; done < Math.min(full, past); ) {
+        let from = (head + (back ? -done : done)) % length;
+        if (from < 0 || back && !from) from += length;
+        const stretch = Math.max(1e-9, Math.min(lane2.straight(from, back), past - done)), parts = Math.max(1, Math.floor(stretch / full * shades));
+        for (let k = parts - 1, under = 0; k >= 0; k--) {
+          const far = stretch * (k + 1) / parts, light = opacity * mark2.alpha * Math.max(0, 1 - (done + stretch * k / parts) / full) ** 2;
+          if (light < 8e-3) continue;
+          context.globalAlpha = 1 - (1 - light) / (1 - under);
+          under = light;
+          pen.begin();
+          lane2.trace(pen, back ? from - far : from, back ? from : from + far);
+          context.stroke();
+        }
+        done += stretch;
+      }
+    });
+  }
+  function drawTrack(context, record, view) {
+    const { a, b, c, d, e, f, scale, w, h, opacity } = view, { marks, angles, factors, ex, ey, end } = record;
+    const lane2 = record.lane || WRITTEN_CURVES.includes(record.layout) && laneOf(record.ring);
+    if (lane2) {
+      const pen = lanePen(context, record, view, marks.find((mark2) => mark2?.curved)?.arm ?? record.radius);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.globalAlpha = opacity;
+      context.strokeStyle = record.track;
+      context.lineWidth = record.trackWidth * scale;
+      context.lineJoin = "round";
+      pen.begin();
+      lane2.trace(pen, 0, lane2.length);
+      context.stroke();
+      context.globalAlpha = 1;
+      return;
+    }
+    const points = [];
+    marks.forEach((mark2, i) => {
+      if (mark2?.arm !== void 0 && !mark2.fixed) points.push([angles[i], mark2.arm * factors[i]]);
+    });
+    if (!points.length) return;
+    if (end) points.push([end.angle, end.closed ? points[0][1] : points.at(-1)[1]]);
+    const zoom = Math.hypot(a, b) || 1e-9;
+    const inverse = 1 / (a * d - b * c), ox = (c * f - d * e) * inverse, oy = (b * e - a * f) * inverse;
+    const middle = Math.hypot(ox * ex, oy * ey), around2 = Math.hypot(w, h) / 2 / scale / zoom * Math.max(ex, ey) * 1.05;
+    const near = middle - around2, far = middle + around2;
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.globalAlpha = opacity;
+    context.strokeStyle = record.color;
+    context.strokeStyle = record.track;
+    context.lineWidth = record.trackWidth * scale;
+    context.lineJoin = "round";
+    context.beginPath();
+    let drawing = false;
+    const to = (angle, arm) => {
+      const u = arm / ex * Math.cos(angle), v = arm / ey * Math.sin(angle);
+      const sx = w / 2 + (a * u + c * v + e) * scale, sy = h / 2 + (b * u + d * v + f) * scale;
+      if (drawing) context.lineTo(sx, sy);
+      else context.moveTo(sx, sy);
+      drawing = true;
+    };
+    for (let i = 1; i < points.length; i++) {
+      const [a0, r0] = points[i - 1], [a1, r1] = points[i];
+      let t = 0, last = 1;
+      if (r1 !== r0) {
+        const enter = (near - r0) / (r1 - r0), leave = (far - r0) / (r1 - r0);
+        t = Math.max(0, Math.min(enter, leave));
+        last = Math.min(1, Math.max(enter, leave));
+      } else if (r0 < near || r0 > far) last = -1;
+      if (t >= last) {
+        drawing = false;
+        continue;
+      }
+      if (t > 0) drawing = false;
+      const sweep = Math.abs(a1 - a0), opening = sweep ? Math.abs(r1 - r0) / sweep : 0;
+      if (sweep > 2 * Math.PI && opening * 2 * Math.PI * zoom * scale < 1) {
+        drawing = false;
+        continue;
+      }
+      for (; ; ) {
+        to(a0 + (a1 - a0) * t, r0 + (r1 - r0) * t);
+        if (t >= last) break;
+        const bend = Math.hypot(r0 + (r1 - r0) * t, 2 * opening) * zoom * scale;
+        t = sweep ? Math.min(last, t + Math.min(0.35, Math.sqrt(1.6 / Math.max(bend, 1e-9))) / sweep) : last;
+      }
+      if (last < 1) drawing = false;
+    }
+    context.stroke();
+    context.globalAlpha = 1;
+  }
+
+  // src/js/orbit-time.js
+  var TIMED = "[o-period], [o-sync]";
+  var ANGLE = "--o-layout-time";
+  var PROGRESS = "--o-layout-progress";
+  function clearClock(ring) {
+    ring.style.removeProperty(ANGLE);
+    ring.style.removeProperty(PROGRESS);
+    ring.style.removeProperty("--o-layout-duration-time");
+  }
+  var units = { ms: 1e-3, s: 1, m: 60, h: 3600 };
+  function invalid(ring, name, expected, fallback) {
+    warnOnce(ring, name, `${name}="${ring.getAttribute(name)}" needs ${expected}.`);
+    return fallback;
+  }
+  function numeric(ring, name, fallback) {
+    if (!ring.hasAttribute(name)) return fallback;
+    const raw = ring.getAttribute(name).trim();
+    const parts = name === "o-ratio" ? raw.split("/") : [raw];
+    const value = Number(parts[0]) / Number(parts[1] ?? 1);
+    if (parts.length <= 2 && parts[0].trim() && Number.isFinite(value)) return value;
+    return invalid(ring, name, "a finite number", fallback);
+  }
+  function period(ring) {
+    const raw = ring.getAttribute("o-period").trim();
+    const match = raw.match(/^(\d+\.?\d*|\.\d+)\s*(ms|s|m|h)?$/);
+    const seconds = match && Number(match[1]) * units[match[2] || "s"];
+    if (seconds > 0 && Number.isFinite(seconds) && Number.isFinite(360 / seconds)) return seconds;
+    return invalid(ring, "o-period", "a positive duration such as 60s", 0);
+  }
+  function configure(track) {
+    const { ring } = track;
+    const phase = ring.getAttribute("o-phase");
+    track.phase = phase === null ? 0 : cssNumber(ring, phase, NaN, "angle");
+    if (!Number.isFinite(track.phase)) track.phase = invalid(ring, "o-phase", "an angle such as 30deg", 0);
+    const direction = ring.getAttribute("o-direction")?.trim().toLowerCase() ?? "cw";
+    track.sign = direction === "ccw" ? -1 : direction === "cw" ? 1 : invalid(ring, "o-direction", "cw or ccw", 1);
+    track.paused = ring.hasAttribute("o-paused") && !/^(false|0)$/i.test(ring.getAttribute("o-paused").trim());
+    track.sync = ring.getAttribute("o-sync")?.trim().replace(/^#/, "");
+    track.ratio = numeric(ring, "o-ratio", 1);
+    track.period = track.sync === void 0 ? period(ring) : 0;
+    const cue = ring.getAttribute("o-progress");
+    if (track.period && (track.seek || cue !== track.cue)) {
+      if (track.seek || cue !== null || track.cue != null) {
+        const p = Math.min(1, Math.max(0, numeric(ring, "o-progress", 0)));
+        track.travel = p * 360 - track.phase;
+        track.endpoint = p === 1;
+        track.painted = void 0;
+      }
+      track.cue = cue;
+    }
+    track.seek = false;
+    const speed = numeric(ring, "o-speed", 1);
+    if (track.speed !== speed) track.velocity = speed;
+    track.speed = speed;
+    if (track.rewind) {
+      if (cue === null) {
+        track.travel = 0;
+        track.endpoint = false;
+        track.painted = void 0;
+      }
+      track.velocity = speed;
+      track.rewind = false;
+    }
+    track.acceleration = numeric(ring, "o-acceleration", 0);
+    const before2 = track.travels;
+    track.travels = travels(ring);
+    track.onCanvas = track.travels && isPainted(ring);
+    if (before2 || track.travels) track.painted = void 0;
+  }
+  function resolve2(scope, time) {
+    const order = [];
+    const visiting = /* @__PURE__ */ new Set();
+    const visited = /* @__PURE__ */ new Set();
+    function visit(track) {
+      if (visited.has(track)) return track.valid;
+      if (visiting.has(track)) {
+        warnOnce(track.ring, "sync-loop", "Circular o-sync references cannot drive a ring.");
+        return false;
+      }
+      visiting.add(track);
+      track.valid = !!track.period;
+      if (track.sync !== void 0) {
+        const target = time.tracks.get(scope.getElementById(track.sync));
+        if (!target) invalid(track.ring, "o-sync", "the id of a timed ring in the same root");
+        track.valid = !!target && visit(target);
+        if (track.driver !== target) track.fresh = true;
+        track.driver = target;
+      } else track.driver = null;
+      track.way = track.sign * (track.ratio < 0 ? -1 : 1) * (track.driver?.way ?? (track.speed < 0 ? -1 : 1));
+      visiting.delete(track);
+      visited.add(track);
+      const duration2 = track.driver ? track.driver.duration : track.period;
+      if (track.duration !== duration2 || track.unwritten) {
+        track.duration = duration2;
+        track.unwritten = false;
+        track.ring.style.setProperty("--o-layout-duration-time", (duration2 || 0) + "s");
+        track.painted = void 0;
+      }
+      order.push(track);
+      return track.valid;
+    }
+    for (const track of time.tracks.values()) visit(track);
+    time.order = order;
+    time.moving = order.some((t) => t.period && !t.paused && (t.velocity || t.acceleration));
+  }
+  function advance2(state, paint2 = true) {
+    const time = state.time;
+    const now = state.view.performance.now();
+    const dt = time.running ? (now - time.last) / 1e3 : 0;
+    time.last = now;
+    let changed = false;
+    for (const t of time.order) {
+      if (!t.valid) t.travel = 0;
+      else if (t.driver) {
+        if (!t.paused || t.fresh) t.travel = t.driver.angle * t.ratio * t.sign;
+      } else if (!t.paused && dt && (!time.motion.matches || t.manual)) {
+        t.travel += t.sign * 360 / t.period * dt * (t.velocity + 0.5 * t.acceleration * dt);
+        t.velocity += t.acceleration * dt;
+      }
+      t.fresh = false;
+      t.angle = t.phase + t.travel;
+      if (!Number.isFinite(t.angle)) t.angle = 0;
+      if (!paint2 || t.angle === t.painted || !t.ring.isConnected) continue;
+      t.painted = t.angle;
+      if (t.angle !== 360) t.endpoint = false;
+      t.progress = t.endpoint ? 1 : (t.angle % 360 + 360) % 360 / 360;
+      if (!t.onCanvas) {
+        t.ring.style.setProperty(ANGLE, t.angle + "deg");
+        t.ring.style.setProperty(PROGRESS, String(t.progress));
+        if (t.travels) travel(state, t.ring, t.angle / 360);
+      }
+      if (state.scrubbers?.length) syncControls(state, false, t.ring, true);
+      if (t.ring.hasAttribute("o-progress")) {
+        const progress = t.progress, duration2 = t.duration || 0;
+        queueMicrotask(() => {
+          if (!t.ring.isConnected || state.time?.tracks.get(t.ring) !== t) return;
+          t.ring.dispatchEvent(new state.view.CustomEvent("o-tick", { detail: { progress, duration: duration2, seconds: progress * duration2 } }));
+        });
+      }
+      changed = true;
+    }
+    return changed;
+  }
+  function schedule(state) {
+    const time = state.time;
+    time.running = time.moving && !state.doc.hidden && (!time.motion.matches || time.order.some((t) => t.manual && !t.paused && t.period && (t.velocity || t.acceleration)));
+    if (time.running && !time.frame) time.frame = state.view.requestAnimationFrame(time.tick);
+    if (!time.running && time.frame) {
+      state.view.cancelAnimationFrame(time.frame);
+      time.frame = 0;
+    }
+  }
+  function createTime(state) {
+    const motion = state.view.matchMedia("(prefers-reduced-motion: reduce)");
+    const time = { tracks: /* @__PURE__ */ new Map(), order: [], motion, frame: 0 };
+    time.tick = () => {
+      time.frame = 0;
+      const changed = advance2(state);
+      schedule(state);
+      if (changed) state.moved();
+    };
+    const resume = (event) => {
+      if (event.type === "change") for (const track of time.order) track.manual = false;
+      const changed = advance2(state);
+      schedule(state);
+      if (changed) state.moved();
+    };
+    state.doc.addEventListener("visibilitychange", resume);
+    motion.addEventListener("change", resume);
+    time.detach = () => {
+      state.doc.removeEventListener("visibilitychange", resume);
+      motion.removeEventListener("change", resume);
+    };
+    return time;
+  }
+  function repaintTime(state, ring) {
+    const track = state.time?.tracks.get(ring);
+    if (!track) return;
+    track.painted = void 0;
+    track.unwritten = true;
+  }
+  function disposeTime(state) {
+    const time = state.time;
+    if (!time) return;
+    if (time.frame) state.view.cancelAnimationFrame(time.frame);
+    time.detach();
+    for (const ring of time.tracks.keys()) clearClock(ring);
+    state.time = null;
+  }
+  function updateTime(state, rings) {
+    if (!state.time && !rings.some((ring) => ring.matches(TIMED))) return;
+    const time = state.time || (state.time = createTime(state));
+    advance2(state, false);
+    for (const ring of time.tracks.keys()) {
+      if (state.rings.has(ring) && ring.matches(TIMED)) continue;
+      time.tracks.delete(ring);
+      clearClock(ring);
+    }
+    for (const track of time.tracks.values()) if (track.seek || track.rewind) configure(track);
+    for (const ring of rings) {
+      if (!ring.matches(TIMED)) continue;
+      const track = time.tracks.get(ring) || { ring, travel: 0, fresh: true, origin: ring.getAttribute("o-progress") };
+      configure(track);
+      time.tracks.set(ring, track);
+    }
+    if (!time.tracks.size) return disposeTime(state);
+    resolve2(state.scope, time);
+    const moved = advance2(state);
+    schedule(state);
+    return moved;
+  }
+
+  // src/js/orbit-camera.js
+  var CAMERA3 = Symbol.for("zumer.orbit.camera.v1");
+  var defaults = { yaw: 0, pitch: 0, zoom: 1, perspective: 900 };
+  var pan = ["panX", "panY", "panZ"];
+  var KEYS = [...Object.keys(defaults), ...pan];
+  var limits = { pitch: [-89, 89], perspective: [1, 1e5] };
+  var REACH = 10;
+  var dashed = (key) => key.replace(/[A-Z]/, (letter) => "-" + letter.toLowerCase());
+  var propertyOf = (key) => "--o-" + dashed(key);
+  var controls2 = [
+    "a[href]",
+    "button",
+    "input",
+    "select",
+    "textarea",
+    "label",
+    "summary",
+    "[tabindex]",
+    "[interactive]",
+    "[contenteditable]:not([contenteditable=false])",
+    "[draggable=true]",
+    "[role=button]",
+    "[role=slider]"
+  ].join(",");
+  function onControl(event, box) {
+    for (const node of event.composedPath()) {
+      if (node === box) break;
+      if (node.matches?.(controls2)) return true;
+    }
+    return false;
+  }
+  var AXES = ["yaw", "pitch", "zoom"];
+  var ALL = { yaw: true, pitch: true, zoom: true };
+  var NONE2 = {};
+  function hands(box, value) {
+    if (value === false) return NONE2;
+    if (typeof value !== "string") return ALL;
+    const tokens = value.toLowerCase().split(/\s+/).filter(Boolean);
+    const unknown = tokens.find((token) => token !== "none" && !AXES.includes(token));
+    if (unknown !== void 0) {
+      warnOnce(box, "o-camera:" + unknown, `"${unknown}" is not a camera option, so it is skipped. Name what the visitor can change by hand: o-camera="yaw", "pitch", "zoom", several of them, or "none".`);
+    }
+    if (tokens.includes("none")) return NONE2;
+    const named = AXES.filter((axis) => tokens.includes(axis));
+    return named.length ? Object.fromEntries(named.map((axis) => [axis, true])) : ALL;
+  }
+  function instructions(hand) {
+    const keys = hand.yaw && hand.pitch ? "the arrow keys" : hand.yaw ? "the left and right arrow keys" : "the up and down arrow keys";
+    const parts = [];
+    if (hand.yaw || hand.pitch) parts.push(keys + " to rotate");
+    if (hand.zoom) parts.push("plus and minus to zoom");
+    return `Use ${parts.join(", ")}, and Home to reset.`;
+  }
+  function bindControls2(box, state, set, reset, can, start) {
+    const view = box.ownerDocument.defaultView;
+    const controller = new view.AbortController();
+    const { signal } = controller;
+    const added = /* @__PURE__ */ new Map();
+    const zoomBy = (by) => set({ zoom: Math.min(
+      Math.max(start.zoom * REACH, state.zoom),
+      Math.max(Math.min(start.zoom / REACH, state.zoom), state.zoom * by)
+    ) });
+    const touch2 = box.style.getPropertyValue("touch-action");
+    const priority = box.style.getPropertyPriority("touch-action");
+    let gesture = null, gestureFor = null;
+    const provide = (check) => {
+      const hand = can();
+      const turns = !!(hand.yaw || hand.pitch), any = turns || !!hand.zoom;
+      let lacking = false;
+      const keep = (name, value2) => {
+        const mine2 = added.has(name) && box.getAttribute(name) === added.get(name);
+        if (value2 === void 0 ? !mine2 : box.hasAttribute(name) && !(mine2 && added.get(name) !== value2)) return;
+        lacking = true;
+        if (check) return;
+        if (value2 === void 0) {
+          box.removeAttribute(name);
+          added.delete(name);
+        } else {
+          box.setAttribute(name, value2);
+          added.set(name, value2);
+        }
+      };
+      keep("data-orbit-interactive", turns ? "" : void 0);
+      keep("tabindex", any ? "0" : void 0);
+      keep("role", any ? "group" : void 0);
+      keep("aria-label", any && !box.hasAttribute("aria-labelledby") ? "3D view" : void 0);
+      keep("aria-description", any && !box.hasAttribute("aria-describedby") ? instructions(hand) : void 0);
+      const want = hand.yaw && hand.pitch ? "pinch-zoom" : hand.yaw ? "pan-y pinch-zoom" : hand.pitch ? "pan-x pinch-zoom" : null;
+      const value = box.style.getPropertyValue("touch-action"), important = box.style.getPropertyPriority("touch-action");
+      const authored2 = value === touch2 && important === priority;
+      const mine = gesture !== null && value === gesture && !important;
+      if (want === null) {
+        if (mine && !authored2) {
+          lacking = true;
+          if (!check) {
+            box.style.setProperty("touch-action", touch2, priority);
+            gesture = gestureFor = null;
+          }
+        }
+      } else if (mine ? gestureFor !== want : authored2 && (value !== want || !!important)) {
+        lacking = true;
+        if (!check) {
+          box.style.setProperty("touch-action", want);
+          gesture = box.style.getPropertyValue("touch-action");
+          gestureFor = want;
+        }
+      }
+      return lacking;
+    };
+    provide();
+    let endDrag;
+    box.addEventListener("pointerdown", (event) => {
+      const hand = can();
+      if (!(hand.yaw || hand.pitch) || endDrag || event.defaultPrevented || event.button !== 0 || onControl(event, box)) return;
+      box.focus({ preventScroll: true });
+      const { pointerId, clientX, clientY } = event;
+      const { yaw, pitch } = state;
+      const { width, height } = box.getBoundingClientRect();
+      const step = 180 / (Math.min(width, height) || 360);
+      const drag = new view.AbortController();
+      const watch4 = { signal: drag.signal, capture: true };
+      let moving = false;
+      endDrag = () => {
+        drag.abort();
+        endDrag = null;
+        if (box.hasPointerCapture(pointerId)) box.releasePointerCapture(pointerId);
+      };
+      const finish = (e) => {
+        if (e.pointerId === pointerId) endDrag();
+      };
+      view.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== pointerId) return;
+        const dx = hand.yaw ? e.clientX - clientX : 0, dy = hand.pitch ? e.clientY - clientY : 0;
+        if (!moving) {
+          if (Math.hypot(dx, dy) < 3) return;
+          moving = true;
+          try {
+            box.setPointerCapture(pointerId);
+          } catch {
+          }
+        }
+        set({ yaw: yaw + dx * step, pitch: pitch - dy * step });
+      }, watch4);
+      view.addEventListener("pointerup", finish, watch4);
+      view.addEventListener("pointercancel", finish, watch4);
+      view.addEventListener("blur", endDrag, { signal: drag.signal });
+      box.addEventListener("lostpointercapture", (e) => {
+        if (e.target === box) finish(e);
+      }, watch4);
+      box.addEventListener("selectstart", (e) => e.preventDefault(), watch4);
+    }, { signal });
+    const turn = { ArrowLeft: ["yaw", -5], ArrowRight: ["yaw", 5], ArrowDown: ["pitch", -5], ArrowUp: ["pitch", 5] };
+    box.addEventListener("keydown", (event) => {
+      if (event.composedPath()[0] !== box || event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+      const hand = can(), { key } = event;
+      if (turn[key]) {
+        const [axis, by] = turn[key];
+        if (!hand[axis]) return;
+        set({ [axis]: state[axis] + by });
+      } else if (key === "+" || key === "=" || key === "-") {
+        if (!hand.zoom) return;
+        zoomBy(key === "-" ? 1 / 1.1 : 1.1);
+      } else if (key === "Home" && (hand.yaw || hand.pitch || hand.zoom)) reset();
+      else return;
+      event.preventDefault();
+    }, { signal });
+    box.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey || !event.deltaY || event.defaultPrevented || !can().zoom || !box.matches(":focus") || onControl(event, box)) return;
+      event.preventDefault();
+      zoomBy(event.deltaY < 0 ? 1.1 : 1 / 1.1);
+    }, { signal, passive: false });
+    const release5 = () => {
+      endDrag?.();
+      controller.abort();
+      for (const [name, value] of added) {
+        if (box.getAttribute(name) === value) box.removeAttribute(name);
+      }
+      if (gesture !== null && box.style.getPropertyValue("touch-action") === gesture && !box.style.getPropertyPriority("touch-action")) {
+        box.style.setProperty("touch-action", touch2, priority);
+      }
+    };
+    return { provide, release: release5 };
+  }
+  function camera(bigbang, options = {}) {
+    return createCamera(bigbang, options).handle;
+  }
+  function createCamera(bigbang, options, own = {}) {
+    const view = bigbang?.ownerDocument?.defaultView;
+    const box = view && bigbang.style ? bigbang : null;
+    box?.[CAMERA3]?.destroy();
+    const addClass = box && !box.classList.contains("orbit-camera");
+    if (addClass) box.classList.add("orbit-camera");
+    const computed = box && view.getComputedStyle(box);
+    const previous = [];
+    const state = {};
+    const cssValue = (key) => state[key] + (key === "yaw" || key === "pitch" ? "deg" : "");
+    let destroyed = false, telling = false;
+    const tell = () => {
+      telling = false;
+      if (destroyed) return;
+      box.dispatchEvent(new view.CustomEvent("o-camera", { bubbles: true, composed: true, detail: { ...state } }));
+    };
+    function set(partial) {
+      if (destroyed) return;
+      let changed = false;
+      for (const key of KEYS) {
+        let value = partial[key];
+        if (!Number.isFinite(value) || key === "zoom" && value <= 0) continue;
+        if (limits[key]) value = Math.min(limits[key][1], Math.max(limits[key][0], value));
+        if ((state[key] ?? (pan.includes(key) ? 0 : void 0)) === value) continue;
+        state[key] = value;
+        box?.style.setProperty(propertyOf(key), cssValue(key));
+        changed = true;
+      }
+      if (!changed || !initialized) return;
+      options.onChange?.({ ...state });
+      if (box) layoutOwner(box)?.looked(box);
+      if (!box || telling) return;
+      telling = true;
+      if (own.later) own.later(tell);
+      else tell();
+    }
+    const start = {};
+    for (const key of KEYS) {
+      const property = propertyOf(key), fallback = defaults[key] ?? 0;
+      if (box) previous.push([key, box.style.getPropertyValue(property), box.style.getPropertyPriority(property)]);
+      const type = key === "yaw" || key === "pitch" ? "angle" : "number";
+      start[key] = Number.isFinite(options[key]) ? options[key] : cssNumber(box, computed?.getPropertyValue(property), fallback, type);
+    }
+    let initialized = false;
+    set(start);
+    initialized = true;
+    const reset = () => set(start);
+    const can = own.hands || (() => hands(box, options.interactive));
+    const controls3 = box && options.interactive !== false ? bindControls2(box, state, set, reset, can, start) : null;
+    function restore(check) {
+      if (destroyed || !box) return false;
+      let lost = false;
+      if (addClass && !box.classList.contains("orbit-camera")) {
+        lost = true;
+        if (!check) box.classList.add("orbit-camera");
+      }
+      for (const [key, value, priority] of previous) {
+        const property = propertyOf(key);
+        if (!(key in state) || value === cssValue(key) || box.style.getPropertyValue(property) !== value || box.style.getPropertyPriority(property) !== priority) continue;
+        lost = true;
+        if (!check) box.style.setProperty(property, cssValue(key));
+      }
+      return controls3?.provide(check) || lost;
+    }
+    const handle = {
+      get state() {
+        return { ...state };
+      },
+      set,
+      reset,
+      destroy() {
+        if (destroyed) return;
+        destroyed = true;
+        controls3?.release();
+        if (!box) return;
+        for (const [key, value, priority] of previous) {
+          const property = propertyOf(key);
+          if (box.style.getPropertyValue(property) === cssValue(key) && !box.style.getPropertyPriority(property)) {
+            box.style.setProperty(property, value, priority);
+          }
+        }
+        if (addClass) box.classList.remove("orbit-camera");
+        delete box[CAMERA3];
+      }
+    };
+    if (box) box[CAMERA3] = handle;
+    return { handle, start, restore };
+  }
+  function attributeValue(box, key) {
+    const name = "o-" + dashed(key);
+    const raw = box.getAttribute(name)?.trim();
+    if (!raw) return void 0;
+    const angle = key === "yaw" || key === "pitch";
+    const value = angle ? cssNumber(box, raw, NaN, "angle") : Number(key === "perspective" ? raw.replace(/px$/i, "") : raw);
+    if (Number.isFinite(value) && !(key === "zoom" && value <= 0)) return value;
+    warnOnce(box, `${name}:${raw}`, `${name}="${raw}" is not ${angle ? `an angle, so the camera keeps its ${key}. Use degrees or a CSS angle: ${name}="20", "20deg" or ".05turn".` : `a ${key === "zoom" && Number.isFinite(value) ? "positive " : ""}number, so the camera keeps its ${key}.`}`);
+    return void 0;
+  }
+  function updateCameras(state, scan) {
+    if (scan) {
+      const boxes = state.scope.querySelectorAll(":is(.bigbang, [data-orbit-scene])[o-camera]");
+      if (!boxes.length) return disposeCameras(state);
+      const cameras = state.cameras ?? (state.cameras = /* @__PURE__ */ new Map());
+      for (const [box, instance] of cameras) {
+        if (box.matches(":is(.bigbang, [data-orbit-scene])[o-camera]") && box.getRootNode() === state.scope) continue;
+        instance.handle.destroy();
+        cameras.delete(box);
+      }
+      for (const box of boxes) {
+        if (cameras.has(box)) continue;
+        const { handle, start, restore } = createCamera(box, {
+          onChange: () => syncControls(state, false, box)
+        }, {
+          hands: () => hands(box, box.getAttribute("o-camera")),
+          // Inside a batch nothing watches the page: the event waits for its end.
+          later: (fire) => {
+            if (state.after) state.after.push(fire);
+            else fire();
+          }
+        });
+        cameras.set(box, { handle, start, restore, css: { ...start } });
+      }
+    }
+    for (const [box, { handle, start, restore, css }] of state.cameras) {
+      restore();
+      const next = {};
+      for (const key of KEYS) {
+        const value = attributeValue(box, key) ?? css[key];
+        if (value !== start[key]) next[key] = start[key] = value;
+      }
+      handle.set(next);
+    }
+    followCameras(state, true);
+  }
+  function lookedAt(state, box) {
+    const id = box.getAttribute("o-look")?.trim().replace(/^#/, "");
+    if (!id) return null;
+    const mark2 = state.scope.getElementById(id)?.closest(".satellite, .vector, [data-orbit-point]");
+    if (mark2 && mark2 !== box && box.contains(mark2)) return mark2;
+    warnOnce(box, "o-look:" + id, `o-look="${id}" is not the ID of a mark inside this universe, so the camera looks at the point its o-pan-x and o-pan-y give.`);
+    return null;
+  }
+  function followCameras(state, laidOut) {
+    if (!state.cameras?.size) return;
+    let travelling = false;
+    for (const [box, camera2] of state.cameras) {
+      const mark2 = lookedAt(state, box);
+      if (!mark2 && !camera2.mark && !camera2.travel) continue;
+      const { handle, start } = camera2;
+      const scene = box.hasAttribute("data-orbit-scene");
+      const moving = scene && mark2?.getAnimations?.() || [];
+      if (moving.length) {
+        camera2.wait ?? (camera2.wait = Promise.allSettled(moving.map((animation) => animation.finished)).then(() => {
+          camera2.wait = null;
+          if (state.cameras?.get(box) === camera2) followCameras(state);
+        }));
+        continue;
+      }
+      const now = state.view.performance.now();
+      if (mark2 !== camera2.mark) {
+        const { panX = 0, panY = 0, panZ = 0 } = handle.state;
+        const time = camera2.mark === void 0 || scene || state.view.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : duration(box);
+        camera2.travel = time ? { from: [panX, panY, panZ], begin: now, time } : null;
+        camera2.mark = mark2;
+      }
+      const space = scene ? box : box.querySelector(":scope > .depth, :scope > .gravity-spot");
+      if (laidOut || !camera2.reach) camera2.reach = space && reachOf(space);
+      const place4 = mark2 && space && placeIn(mark2, space);
+      let to = place4 && camera2.reach ? [place4.x, place4.y, place4.z].map((px3) => px3 / camera2.reach) : pan.map((key) => start[key]);
+      if (camera2.travel) {
+        const { from, begin, time } = camera2.travel;
+        const t = Math.min(1, (now - begin) / time), eased = t * t * (3 - 2 * t);
+        to = to.map((value, i) => from[i] + (value - from[i]) * eased);
+        if (t < 1) travelling = true;
+        else camera2.travel = null;
+      }
+      handle.set(Object.fromEntries(pan.map((key, i) => [key, to[i]])));
+    }
+    if (travelling && !state.travelFrame) state.travelFrame = state.view.requestAnimationFrame(() => {
+      state.travelFrame = 0;
+      followCameras(state);
+      state.moved?.();
+    });
+  }
+  function duration(box) {
+    const raw = box.getAttribute("o-transition")?.trim();
+    if (raw == null) return 0;
+    const match = raw.match(/^(\d+\.?\d*|\.\d+)(ms|s)?$/);
+    return match ? Number(match[1]) * (match[2] === "s" ? 1e3 : 1) : 500;
+  }
+  function cameraLost(state, box) {
+    return !!state.cameras?.get(box)?.restore(true);
+  }
+  function disposeCameras(state) {
+    for (const { handle } of state.cameras?.values() || []) handle.destroy();
+    if (state.travelFrame) state.view.cancelAnimationFrame(state.travelFrame);
+    state.travelFrame = 0;
+    state.cameras = null;
+  }
+
   // src/js/orbit-links.js
   var LINKS = ".gravity-spot[o-center], .satellite[o-aim], .vector[o-aim], [o-link]";
   var properties = {
@@ -1981,11 +3215,11 @@
     for (const name of properties[kind]) node.style.removeProperty("--o-layout-" + name);
     if (kind === "aim") node.removeAttribute("data-orbit-aimed");
   }
-  function write3(node, name, value) {
+  function write4(node, name, value) {
     const key = "--o-layout-" + name;
     if (node.style.getPropertyValue(key) !== value) node.style.setProperty(key, value);
   }
-  var px = (value) => Math.round(value * 1e3) / 1e3 + "px";
+  var px2 = (value) => Math.round(value * 1e3) / 1e3 + "px";
   var degrees = (x, y) => Math.atan2(y, x) * 180 / Math.PI + "deg";
   function plan(scope, nodes) {
     const entries = /* @__PURE__ */ new Map();
@@ -2043,7 +3277,7 @@
     marker.style.top = target._midpoint.y + "%";
     return marker;
   }
-  function measure3({ node, kind, targets, startAt }, mappings) {
+  function measure4({ node, kind, targets, startAt }, mappings) {
     if (!node.isConnected || !node.getClientRects().length) return null;
     const container = kind === "link" ? node.offsetParent : node.parentElement;
     if (!container) return null;
@@ -2066,7 +3300,7 @@
       return ["x", "y"].map((axis) => {
         const old = parseFloat(node.style.getPropertyValue("--o-layout-center-" + axis)) || 0;
         const delta = there[axis] - here[axis];
-        return px(old + (Math.abs(delta) < 1e-3 ? 0 : delta));
+        return px2(old + (Math.abs(delta) < 1e-3 ? 0 : delta));
       });
     }
     const end = center(targets[1]);
@@ -2074,8 +3308,8 @@
     let x, y, dx, dy;
     if (!mapping2 && container === node.ownerDocument.body) {
       const view = node.ownerDocument.defaultView;
-      x = px(start.clientX + view.scrollX);
-      y = px(start.clientY + view.scrollY);
+      x = px2(start.clientX + view.scrollX);
+      y = px2(start.clientY + view.scrollY);
       dx = end.clientX - start.clientX;
       dy = end.clientY - start.clientY;
     } else {
@@ -2083,22 +3317,22 @@
       if (!a || !b) return null;
       const style = node.ownerDocument.defaultView.getComputedStyle(container);
       const shift = (l, r) => (parseFloat(r) - parseFloat(l)) / 2;
-      x = "calc(50% + " + px(a.x + shift(style.borderLeftWidth, style.borderRightWidth)) + ")";
-      y = "calc(50% + " + px(a.y + shift(style.borderTopWidth, style.borderBottomWidth)) + ")";
+      x = "calc(50% + " + px2(a.x + shift(style.borderLeftWidth, style.borderRightWidth)) + ")";
+      y = "calc(50% + " + px2(a.y + shift(style.borderTopWidth, style.borderBottomWidth)) + ")";
       dx = b.x - a.x;
       dy = b.y - a.y;
     }
-    return [x, y, px(Math.hypot(dx, dy)), degrees(dx, dy)];
+    return [x, y, px2(Math.hypot(dx, dy)), degrees(dx, dy)];
   }
   function draw(links) {
     for (const layer of links.layers) {
       const mappings = /* @__PURE__ */ new Map();
-      const results = layer.map((entry) => measure3(entry, mappings));
+      const results = layer.map((entry) => measure4(entry, mappings));
       layer.forEach((entry, index) => {
         const values = results[index];
         if (!values) return clear3(entry);
         const { node, kind } = entry;
-        properties[kind].forEach((name, i) => write3(node, name, values[i]));
+        properties[kind].forEach((name, i) => write4(node, name, values[i]));
         if (kind === "aim") node.toggleAttribute("data-orbit-aimed", true);
       });
     }
@@ -2307,14 +3541,14 @@
     const key = type + " " + raw;
     const known = RESOLVED.get(key);
     if (known !== void 0) return known ?? fallback;
-    const resolved = measure4(element, raw, type);
+    const resolved = measure5(element, raw, type);
     if (type !== "length" && PURE.test(raw)) {
       if (RESOLVED.size >= 2e3) RESOLVED.clear();
       RESOLVED.set(key, resolved);
     }
     return resolved ?? fallback;
   }
-  function measure4(element, raw, type) {
+  function measure5(element, raw, type) {
     const doc = element.ownerDocument;
     if (!doc?.documentElement) return null;
     let probe = doc[PROBE];
@@ -2431,7 +3665,7 @@
     else if (state.frame) state.view.cancelAnimationFrame(state.frame);
     state.frame = 0;
   }
-  function settle(state) {
+  function settle2(state) {
     for (const resolve3 of state.waiters.splice(0)) resolve3();
   }
   function layoutOwner(element) {
@@ -2451,7 +3685,7 @@
     if (state.disposed) return;
     state.disposed = true;
     cancel(state);
-    settle(state);
+    settle2(state);
     state.observer.disconnect();
     state.resize.disconnect();
     state.inspector?.destroy();
@@ -2463,6 +3697,7 @@
     disposeTime(state);
     disposeCameras(state);
     disposeLinks(state);
+    disposeRender(state);
     for (const ring of state.rings) releaseRing(state, ring);
     state.rings.clear();
     state.flows.clear();
@@ -2519,25 +3754,25 @@
   }
   var STRUCTURAL = /(?:^|\s)(?:gravity-spot|orbit(?:-\d+)?)(?!\S)/;
   var structure = (classes) => classes.split(/\s+/).filter((token) => STRUCTURAL.test(token)).sort().join(" ");
-  var CAMERA3 = ["o-yaw", "o-pitch", "o-zoom", "o-perspective"];
-  var PAINTED = "fill|stroke|color|back-fill|back-stroke|ripple-color|ripple-duration";
-  var READ_INLINE = new RegExp(`^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective|${PAINTED})$)|font|letter-spacing|word-spacing|direction$|writing-mode$)`);
+  var CAMERA4 = ["o-yaw", "o-pitch", "o-zoom", "o-perspective", "o-pan-x", "o-pan-y", "o-pan-z", "o-look"];
+  var PAINTED2 = "fill|stroke|color|back-fill|back-stroke|ripple-color|ripple-duration";
+  var READ_INLINE = new RegExp(`^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective|pan-[xyz]|${PAINTED2})$)|font|letter-spacing|word-spacing|direction$|writing-mode$)`);
   var MAY_READ = /--o-(?!layout-)|font|letter-spacing|word-spacing|direction|writing-mode/;
-  var OWN = /--o-(?:layout-[\w-]+|yaw|pitch|zoom|perspective)\s*:[^;]*;?\s*/g;
+  var OWN = /--o-(?:layout-[\w-]+|yaw|pitch|zoom|perspective|pan-[xyz])\s*:[^;]*;?\s*/g;
   function readDeclarations(text) {
-    const declarations = /* @__PURE__ */ new Map();
+    const declarations2 = /* @__PURE__ */ new Map();
     for (const part of String(text || "").split(";")) {
       const colon = part.indexOf(":");
       if (colon < 0) continue;
       const name = part.slice(0, colon).trim();
-      if (READ_INLINE.test(name)) declarations.set(name, part.slice(colon + 1).trim());
+      if (READ_INLINE.test(name)) declarations2.set(name, part.slice(colon + 1).trim());
     }
-    return declarations;
+    return declarations2;
   }
-  function inlineStyleChanged(before, after) {
-    if (before === after) return false;
-    if (!MAY_READ.test(before) && !MAY_READ.test(after)) return false;
-    const was = readDeclarations(before), is = readDeclarations(after);
+  function inlineStyleChanged(before2, after) {
+    if (before2 === after) return false;
+    if (!MAY_READ.test(before2) && !MAY_READ.test(after)) return false;
+    const was = readDeclarations(before2), is = readDeclarations(after);
     if (was.size !== is.size) return true;
     for (const [name, value] of was) if (is.get(name) !== value) return true;
     return false;
@@ -2553,9 +3788,9 @@
   function lostMark(record, target) {
     const name = record.attributeName;
     if (name !== "style") return record.oldValue !== null && MARKED.test(name) && !target.hasAttribute(name);
-    const before = record.oldValue;
-    if (!before || !before.includes(WRITTEN)) return false;
-    return written(target.getAttribute("style") || "") < written(before);
+    const before2 = record.oldValue;
+    if (!before2 || !before2.includes(WRITTEN)) return false;
+    return written(target.getAttribute("style") || "") < written(before2);
   }
   function attributeMatters(record, target, state) {
     const name = record.attributeName;
@@ -2579,9 +3814,9 @@
     if (DISCOVERED.includes(name)) return true;
     if (name !== "class") return false;
     if (element.hasAttribute("o-repeat") || element.hasAttribute("o-camera") || element.hasAttribute("o-aim")) return true;
-    const before = record.oldValue || "", after = element.getAttribute("class") || "";
-    if (!STRUCTURAL.test(before) && !STRUCTURAL.test(after)) return false;
-    return structure(before) !== structure(after);
+    const before2 = record.oldValue || "", after = element.getAttribute("class") || "";
+    if (!STRUCTURAL.test(before2) && !STRUCTURAL.test(after)) return false;
+    return structure(before2) !== structure(after);
   }
   function mark(state, target, includeDescendants = true) {
     const { scope, doc } = state;
@@ -2620,7 +3855,12 @@
         mark(state, target);
         repaintTime(state, target);
       }
-      if (name && !attributeMatters(record, target, state)) continue;
+      if (name && state.painted && onlyMoves(state, record)) {
+        state.posed.add(target);
+        wake = true;
+        continue;
+      }
+      if (name && !attributeMatters(record, target, state) && !(state.painted && repaints(state, record))) continue;
       if (name === "id" || name?.startsWith("o-")) wake = true;
       if (children && !wake && (state.links || state.bindings?.length) && namesTarget(record)) wake = true;
       if (name === "o-progress") {
@@ -2630,7 +3870,7 @@
           continue;
         }
       }
-      if (CAMERA3.includes(name) && state.cameras?.has(target)) continue;
+      if (CAMERA4.includes(name) && state.cameras?.has(target)) continue;
       const found = children ? notable(record.removedNodes, notable(record.addedNodes, [])) : null;
       if (stylesheetChanged(record, target, found)) {
         state.all = true;
@@ -2680,7 +3920,8 @@
       waiters: [],
       fresh: /* @__PURE__ */ new Set(),
       sizes: /* @__PURE__ */ new WeakMap(),
-      above: /* @__PURE__ */ new Set()
+      above: /* @__PURE__ */ new Set(),
+      posed: /* @__PURE__ */ new Set()
     };
     const listen = (target, event, listener, options) => {
       target?.addEventListener(event, listener, options);
@@ -2696,6 +3937,21 @@
       state.frame = doc.visibilityState === "hidden" ? -view.setTimeout(run, 0) : view.requestAnimationFrame(run);
     };
     state.queue = queue;
+    state.moved = () => {
+      followCameras(state);
+      touchTimed(state);
+      paintRender(state);
+      state.onTime?.();
+    };
+    let painting = false;
+    state.looked = (box) => {
+      if (!touch(state, box) || painting) return;
+      painting = true;
+      view.queueMicrotask(() => {
+        painting = false;
+        paintRender(state);
+      });
+    };
     state.flush = () => flush(state);
     state.invalidate = (target = scope, includeDescendants = true) => {
       mark(state, target, includeDescendants);
@@ -2705,6 +3961,10 @@
     state.observer.observe(scope, OBSERVE);
     state.resize = new view.ResizeObserver((entries) => {
       for (const { target } of entries) {
+        if (state.surfaces?.has(target)) {
+          resized(state, target);
+          continue;
+        }
         const drawn = state.sizes.get(target);
         if (drawn && state.sizes.delete(target) && drawn === boxSize(target)) continue;
         state.dirty.add(target);
@@ -2729,6 +3989,9 @@
     listen(scope, "load", (event) => {
       if (event.target.localName === "link") invalidateAll();
     }, true);
+    listen(view.matchMedia?.("(prefers-color-scheme: dark)"), "change", () => {
+      if (state.painted) invalidateAll();
+    });
     Object.defineProperty(scope, STATE, { value: state, configurable: true });
     registry.states.add(state);
     queue();
@@ -2839,16 +4102,18 @@
       for (const target of dirty) {
         if (!target.isConnected) continue;
         if (state.rings.has(target)) {
+          revealMarks(target);
           attempt(() => layoutRing(target));
           rings.push(target);
           for (const visual of target.querySelectorAll(VISUALS)) visuals.add(visual);
         } else if (state.flows.has(target)) flows.push(target);
         else if (state.visuals.has(target)) visuals.add(target);
       }
-      attempt(() => updatePaths(state, rings));
+      const posed = [...state.posed].filter((ring) => state.painted?.has(ring) && !dirty.has(ring));
+      attempt(() => updatePaths(state, posed.length ? [...rings, ...posed] : rings));
       attempt(() => updateFit(state, rings, flows));
       attempt(() => updateForces(state, rings));
-      attempt(() => updateTime(state, rings));
+      if (attempt(() => updateTime(state, rings))) touchTimed(state);
       if (scan || state.cameras?.size) attempt(() => updateCameras(state, scan));
       attempt(() => syncControls(state, scan));
       let debug = false;
@@ -2863,6 +4128,10 @@
           drawn.push(visual);
         });
       }
+      if (state.painted || rings.some(isPainted)) attempt(() => {
+        updateRender(state, rings, posed);
+        followCameras(state);
+      });
       if (scan || state.links) attempt(() => updateLinks(state));
       attempt(() => state.doc[DEV]?.(state, { samples, cssNumber, composedClosest, boxIssues, checkCollisions }));
       if (debug && !state.inspector) attempt(() => checkCollisions(state.rings));
@@ -2870,6 +4139,7 @@
       report(state, error);
     } finally {
       state.dirty = /* @__PURE__ */ new Set();
+      state.posed.clear();
       state.all = false;
       state.fresh.clear();
       state.after = null;
@@ -2877,7 +4147,8 @@
     }
     for (const visual of drawn) visual.dispatchEvent(new state.view.Event("o-rendered", { bubbles: true, composed: true }));
     for (const fire of after) fire();
-    if (!state.frame) settle(state);
+    paintRender(state);
+    if (!state.frame) settle2(state);
   }
   function requestLayout(element = globalThis.document) {
     const scope = scopeFor(element);
@@ -3018,11 +4289,11 @@
       const measuredRadius = parseFloat(style.getPropertyValue("r"));
       const orbitRadius = Math.max(0, Number.isFinite(measuredRadius) ? measuredRadius : (element.parentElement?.clientWidth || 0) / 2);
       const orbitNumber2 = Math.max(1e-5, this.readNumber(style, "--o-orbit-number", 1));
-      const lanes = orbitNumber2 + Math.max(0, this.readNumber(style, "--o-initial-orbit", 0));
+      const lanes2 = orbitNumber2 + Math.max(0, this.readNumber(style, "--o-initial-orbit", 0));
       const size = Math.max(0, this.readNumber(style, "--o-size-ratio", 1));
       const strokeWidth = Math.max(0, this.readNumber(style, "--o-stroke-width", 1));
       const shape = element.getAttribute("shape") || "none";
-      const arcHeight = Math.max(0, orbitRadius / lanes * size - strokeWidth + 0.3);
+      const arcHeight = Math.max(0, orbitRadius / lanes2 * size - strokeWidth + 0.3);
       const arcHeightPercentage = orbitRadius > 0 ? Math.min(49.999, arcHeight * 25 / orbitRadius) : 0;
       let innerOuter = 0;
       if (element.classList.contains("outer-orbit")) {
@@ -3044,7 +4315,7 @@
         shape,
         arcHeightPercentage,
         orbitNumber: orbitNumber2,
-        lanes,
+        lanes: lanes2,
         size,
         strokeWidth,
         style
@@ -3066,13 +4337,13 @@
      * `lanes` is the ring's number plus the empty core: it keeps a gap the same
      * size in px on every ring of a system.
      */
-    calculateCommonArcParameters(arcAngle, radius, arcHeightPercentage, lanes, shape, strokeWidth, arcHeight, gap = 0) {
+    calculateCommonArcParameters(arcAngle, radius, arcHeightPercentage, lanes2, shape, strokeWidth, arcHeight, gap = 0) {
       const offset = Math.PI / 2;
       const fangle = Math.max(0, Math.min(360, arcAngle)) * Math.PI / 180;
       const bigRadius = radius + arcHeightPercentage;
       const smallRadius = Math.max(1e-3, radius - arcHeightPercentage);
-      const bigGap = Math.min(fangle * 0.49, (gap + strokeWidth * 1.25) / lanes / bigRadius);
-      const smallGap = Math.min(fangle * 0.49, (gap + strokeWidth * 1.25) / lanes / smallRadius);
+      const bigGap = Math.min(fangle * 0.49, (gap + strokeWidth * 1.25) / lanes2 / bigRadius);
+      const smallGap = Math.min(fangle * 0.49, (gap + strokeWidth * 1.25) / lanes2 / smallRadius);
       const upperAngleStart = bigGap - offset;
       const upperAngleEnd = fangle - bigGap - offset;
       const innerAngleStart = smallGap - offset;
@@ -3437,14 +4708,14 @@
     ownGeometry({ size, strokeWidth }) {
       const width = this.clientWidth, height = this.clientHeight;
       const orbitRadius = Math.max(0, Math.min(width, height) / 2);
-      const lanes = 4;
-      const arcHeight = Math.max(0, orbitRadius / lanes * size - strokeWidth + 0.3);
+      const lanes2 = 4;
+      const arcHeight = Math.max(0, orbitRadius / lanes2 * size - strokeWidth + 0.3);
       const units2 = orbitRadius > 0 ? 25 / orbitRadius : 0;
       const arcHeightPercentage = Math.min(49.999, arcHeight * units2);
       const inset = this.getAttribute("variant") === "stroke" ? 0 : arcHeightPercentage;
       return {
         orbitRadius,
-        lanes,
+        lanes: lanes2,
         arcHeight,
         arcHeightPercentage,
         realRadius: 50 - inset - strokeWidth * units2,
@@ -3470,14 +4741,14 @@
       return full ? range : super.getProgressAngle(range, progress, maxValue);
     }
     calculateArcParameters(attrs, full) {
-      const { shape, realRadius, arcHeightPercentage, lanes, strokeWidth, arcHeight } = attrs;
+      const { shape, realRadius, arcHeightPercentage, lanes: lanes2, strokeWidth, arcHeight } = attrs;
       const arcAngle = this.getProgressAngle(attrs, full);
       if (!(arcAngle > 0) || !(attrs.orbitRadius > 0)) return "";
       const params = super.calculateCommonArcParameters(
         arcAngle,
         realRadius,
         arcHeightPercentage,
-        lanes,
+        lanes2,
         shape,
         strokeWidth,
         arcHeight
@@ -3720,25 +4991,25 @@
     measureTextAngle(svgFontSize, radius, gap) {
       const text = (this.textContent || "").trim();
       if (!text || !(radius > 0)) return 0;
-      const measure5 = this.shadowRoot.querySelector("#measure");
-      measure5.style.fontSize = svgFontSize;
-      measure5.textContent = text;
+      const measure6 = this.shadowRoot.querySelector("#measure");
+      measure6.style.fontSize = svgFontSize;
+      measure6.textContent = text;
       let length = 0;
       try {
-        length = measure5.getComputedTextLength() + parseFloat(this.ownerDocument.defaultView.getComputedStyle(measure5).fontSize);
+        length = measure6.getComputedTextLength() + parseFloat(this.ownerDocument.defaultView.getComputedStyle(measure6).fontSize);
       } catch (e) {
       }
       if (!(length > 0)) return 0;
       return Math.min(360, length / radius * 180 / Math.PI + gap);
     }
     calculateArcParameters(attrs) {
-      const { arcAngle, realRadius, arcHeightPercentage, lanes, shape, strokeWidth, arcHeight, gap } = attrs;
+      const { arcAngle, realRadius, arcHeightPercentage, lanes: lanes2, shape, strokeWidth, arcHeight, gap } = attrs;
       if (!(arcAngle > 0) || !(attrs.orbitRadius > 0)) return { dShape: "" };
       const params = super.calculateCommonArcParameters(
         arcAngle,
         realRadius,
         arcHeightPercentage,
-        lanes,
+        lanes2,
         shape,
         strokeWidth,
         arcHeight,
