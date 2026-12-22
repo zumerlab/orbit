@@ -7,7 +7,7 @@
 // arithmetic: no style is resolved again for each mark.
 import { matrixOf, reachOf } from './orbit-geometry.js';
 import { HIDDEN, warnOnce } from './orbit-dom.js';
-import { authored, cssNumber, setAttributeIfChanged } from './orbit-layout.js';
+import { authored, cssNumber, report, setAttributeIfChanged } from './orbit-layout.js';
 
 const CAMERA = Symbol.for('zumer.orbit.camera.v1');
 // An experiment, not an API: a ring can carry its marks as data instead of
@@ -443,7 +443,14 @@ export function touchTimed(state) {
 
 export function paintRender(state) {
   if (!state.unpainted?.size) return;
-  for (const surface of state.unpainted) if (surface.canvas.isConnected) paint(state, surface);
+  for (const surface of state.unpainted) {
+    // One universe that cannot be painted holds up neither the others nor the layout.
+    try { if (surface.canvas.isConnected) paint(state, surface); } catch (error) {
+      // A clip may have stayed on. A canvas that gets a size starts over.
+      surface.canvas.width = 0;
+      report(state, error);
+    }
+  }
   state.unpainted.clear();
 }
 

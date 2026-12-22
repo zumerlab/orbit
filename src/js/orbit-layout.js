@@ -804,7 +804,7 @@ function discover(state) {
 
 // One failure must not stop the rest of the page. Report it as the browser
 // reports an uncaught error, and go on.
-function report(state, error) {
+export function report(state, error) {
   if (typeof state.view.reportError === 'function') state.view.reportError(error);
   else state.view.setTimeout(() => { throw error; });
 }

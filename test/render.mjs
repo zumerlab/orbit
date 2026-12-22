@@ -237,6 +237,24 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
     });
     assert(many[0] === 0 && many[1] > .005, `marks as data: ${many}`);
     assert.deepEqual(warnings, []);
+    // A canvas that fails tells the page. Orbit goes on, and paints it again with the next change.
+    await show(rings.text);
+    assert(await page.evaluate(async () => {
+      const { prototype } = CanvasRenderingContext2D, { fillText } = prototype, ring = document.querySelector('#canvas [o-render]');
+      let told = 0;
+      const listen = event => { told++; event.preventDefault(); };
+      addEventListener('error', listen);
+      prototype.fillText = () => { throw new Error('no text today'); };
+      ring.style.clipPath = 'circle(90px)';
+      await Orbit.ready();
+      prototype.fillText = fillText;
+      removeEventListener('error', listen);
+      ring.style.clipPath = '';
+      await Orbit.ready();
+      return told;
+    }) > 0, 'an error on the canvas went unnoticed');
+    await compare('text, after an error');
+
     // What a canvas cannot show stays as HTML, and says so.
     for (const layout of ['sphere grid', 'fit', 'force']) {
       warnings.length = 0;
