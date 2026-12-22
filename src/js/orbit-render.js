@@ -122,6 +122,7 @@ function look(view, mark) {
 function measure(state, ring, record) {
   const { view } = state;
   const style = view.getComputedStyle(ring);
+  record.where = null;
   record.layout = ring.getAttribute('o-layout');
   record.radius = px(style.getPropertyValue('width')) / 2 * (Number(style.getPropertyValue('--o-ellipse-x')) || 1);
   record.ex = Number(style.getPropertyValue('--o-ellipse-x')) || 1;
@@ -130,10 +131,12 @@ function measure(state, ring, record) {
   const shown = ring.getClientRects().length > 0;
   const data = shown && ring[MARKS];
   if (data) {
+    // Read what they share once: thousands of marks may change in every frame.
+    const ink = style.color, font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     record.marks = data.map(item => {
-      const size = item.size ?? 4;
-      return { arm: (item.radius ?? 1) * record.radius, w: size, h: size, rx: size / 2, ry: size / 2, border: 0, line: '', fill: item.color ?? style.color,
-        arc: item.arc, stroke: item.stroke ?? 1, alpha: item.opacity ?? 1, dx: item.x ?? 0, dy: item.y ?? 0, text: String(item.text ?? ''), ink: item.color ?? style.color, font: item.font ?? `${style.fontWeight} ${style.fontSize} ${style.fontFamily}` };
+      const size = item.size ?? 4, color = item.color ?? ink;
+      return { arm: (item.radius ?? 1) * record.radius, w: size, h: size, rx: size / 2, ry: size / 2, border: 0, line: '', fill: color, ink: color,
+        arc: item.arc, stroke: item.stroke ?? 1, alpha: item.opacity ?? 1, dx: item.x ?? 0, dy: item.y ?? 0, text: String(item.text ?? ''), font: item.font ?? font };
     });
     record.elements = [];
     record.count = data.length;
@@ -211,6 +214,10 @@ function place(state, ring, record) {
   record.trackWidth = read('--o-track-width', 1, 'length');
   record.color = style.color;
   const curve = CURVES.includes(record.layout) ? state.paths?.get(ring)?.points : null;
+  // Only its opacity, its cut or its track changed: the marks are where they were.
+  const where = curve ? null : [from, range, direction, offset, fitRange].join();
+  if (where && where === record.where) return;
+  record.where = where;
   const angles = record.angles = new Float64Array(length), factors = record.factors = new Float64Array(length);
   let onCurve = 0;
   for (let i = 0; i < length; i++) {
