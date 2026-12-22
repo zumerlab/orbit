@@ -194,7 +194,7 @@ Add `o-travel` to a timed `path`, `bezier`, `spiral`, `logarithmic` or `superell
 
 ### Canvas
 
-Put `o-render="canvas"` on a flat ring with [hundreds of moving marks](https://zumerlab.com/orbit/craft/declarative.html#canvas). Orbit measures its satellites and vectors once, takes the ring out of the layout and paints it with the camera of its universe. Systems inside its satellites are painted too. The markup and the CSS stay the same.
+Put `o-render="canvas"` on a flat ring with [hundreds of moving marks](https://zumerlab.com/orbit/craft/declarative.html#canvas). Orbit measures its satellites and vectors once, takes the ring out of the layout and paints it with the camera of its universe. On a `.bigbang` it paints all of its rings. Systems inside its satellites are painted too. The markup and the CSS stay the same.
 
 ```html
 <!-- Inside a gravity spot -->
@@ -203,7 +203,9 @@ Put `o-render="canvas"` on a flat ring with [hundreds of moving marks](https://z
 </div>
 ```
 
-| On a painted ring | Default | What it does |
+These work with or without `o-render`, on flat rings:
+
+| Property | Default | What it does |
 | --- | --- | --- |
 | `--o-track`, `--o-track-width` | none, `1px` | Color and width of the lane itself, along its curve. The width does not grow with the zoom. |
 | `--o-trail`, `--o-trail-width` | `0px`, `1px` | Length and width of the line behind each satellite that the clock moves, in its text color. |

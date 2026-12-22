@@ -27,9 +27,9 @@
     return null;
   }
   var SVG = "http://www.w3.org/2000/svg";
-  function svgElement(doc, name, attributes = {}, children = []) {
-    const element = doc.createElementNS(SVG, name);
-    for (const key of Object.keys(attributes)) element.setAttribute(key, attributes[key]);
+  function svgElement(doc, name2, attributes2 = {}, children = []) {
+    const element = doc.createElementNS(SVG, name2);
+    for (const key of Object.keys(attributes2)) element.setAttribute(key, attributes2[key]);
     element.append(...children);
     return element;
   }
@@ -81,6 +81,236 @@
         css.registerProperty(property);
       } catch (e) {
       }
+    }
+  }
+
+  // src/js/orbit-hints.js
+  var CLOCK = ["o-speed", "o-acceleration", "o-phase", "o-paused", "o-ratio", "o-direction", "o-progress"];
+  var CAMERA = ["o-yaw", "o-pitch", "o-zoom", "o-pan-x", "o-pan-y", "o-look", "o-perspective"];
+  var SHAPE = {
+    "o-turns": "spiral",
+    "o-path-ratio": "spiral",
+    "o-exponent": "superellipse",
+    "o-path": "path",
+    "o-bezier": "bezier",
+    "o-columns": "grid",
+    "o-gravity": "force",
+    "o-repel": "force",
+    "o-fit-gap": "fit"
+  };
+  var MARK = { "o-at": "path", "o-mass": "force", "o-pin": "force", "o-attract": "force", "o-position": "cartesian" };
+  var REFERENCE = { "o-aim": 1, "o-center": 1, "o-attract": 1, "o-link": 2 };
+  var KNOWN = [
+    ...CLOCK,
+    ...CAMERA,
+    ...Object.keys(SHAPE),
+    ...Object.keys(MARK),
+    ...Object.keys(REFERENCE),
+    "o-period",
+    "o-sync",
+    "o-travel",
+    "o-layout",
+    "o-render",
+    "o-transition",
+    "o-camera",
+    "o-repeat",
+    "o-weight",
+    "o-anchor",
+    "o-bind",
+    "o-toggle",
+    "o-reset"
+  ];
+  var ANGLES = ["--o-from", "--o-range"];
+  var LENGTHS = ["--o-force", "--o-alignment"];
+  var NUMBERS = ["--o-size-ratio", "--o-ellipse-x", "--o-ellipse-y", "--o-fit-range", "--o-direction", "--o-gap", "--o-max", "--o-progress", "--o-zoom-grow"];
+  var PROPERTIES = [
+    ...ANGLES,
+    ...LENGTHS,
+    ...NUMBERS,
+    "--o-track",
+    "--o-track-width",
+    "--o-trail",
+    "--o-trail-width",
+    "--o-fill",
+    "--o-stroke",
+    "--o-stroke-width",
+    "--o-back-fill",
+    "--o-back-stroke",
+    "--o-color",
+    "--o-z",
+    "--o-angle",
+    "--o-offset",
+    "--o-tilt-x",
+    "--o-tilt-y",
+    "--o-tilt-z",
+    "--o-transform-custom",
+    "--o-fit-gap",
+    "--o-scene-radius"
+  ];
+  var OWN = ["--o-force", "--o-from", "--o-range", "--o-size-ratio", "--o-gap", "--o-max", "--o-direction", "--o-fit-range", "--o-ellipse-x", "--o-ellipse-y"];
+  var LINES = ["--o-track", "--o-track-width", "--o-zoom-grow"];
+  var WRITES = /--o-(?!layout-)/;
+  var NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)$/;
+  function isTypo(a, b) {
+    let from = 0, to = 0;
+    while (from < a.length && a[from] === b[from]) from++;
+    while (to < Math.min(a.length, b.length) - from && a.at(-1 - to) === b.at(-1 - to)) to++;
+    const left = a.slice(from, a.length - to), right = b.slice(from, b.length - to);
+    return Math.max(left.length, right.length) === 1 || left.length === 2 && left === right[1] + right[0];
+  }
+  var meant = (name2, list) => list.includes(name2) ? null : list.find((known) => isTypo(name2, known));
+  var name = (element) => `<${element.localName}${[...element.classList].slice(0, 3).map((token) => " ." + token).join("")}>`;
+  function attributes(state, element) {
+    let names = element.getAttributeNames();
+    if (!names.some((key) => key.startsWith("o-"))) return;
+    names = names.filter((key) => key.startsWith("o-"));
+    const has = (key) => element.hasAttribute(key), parent = element.parentElement;
+    const said = /* @__PURE__ */ new Set();
+    const say = (key, text) => {
+      said.add(key);
+      warnOnce(element, "hint:" + key, `${key} on ${name(element)} does nothing: ${text}`);
+    };
+    const ring = state.rings.has(element), item = state.rings.has(parent);
+    const universe = element.matches(".bigbang, [data-orbit-scene]");
+    for (const key of names) {
+      if (!KNOWN.includes(key)) {
+        const near = meant(key, KNOWN);
+        if (near) say(key, `did you mean ${near}?`);
+        else if (PROPERTIES.includes("--" + key)) say(key, `it is a CSS property. Write style="--${key}: ${element.getAttribute(key) || "\u2026"}${ANGLES.includes("--" + key) && NUMBER.test(element.getAttribute(key)) ? "deg" : ""}".`);
+      } else if (CLOCK.includes(key) || ["o-period", "o-sync", "o-travel"].includes(key)) {
+        if (!ring) say(key, "a clock goes on a ring, such as .orbit-8, and takes everything on it.");
+        else if (CLOCK.includes(key) && !has("o-period") && !has("o-sync")) say(key, 'the ring has no clock. Add o-period="10s", or o-sync with the ID of a ring that has one.');
+      } else if (CAMERA.includes(key)) {
+        if (!universe) say(key, "the camera goes on the .bigbang, with o-camera.");
+        else if (!has("o-camera")) say(key, 'it needs o-camera on the same element. With o-camera="none" the visitor cannot move the view by hand.');
+      } else if (key === "o-camera") {
+        if (!universe) say(key, "the camera goes on the .bigbang.");
+      } else if (SHAPE[key]) {
+        if (!ring) say(key, "it goes on a ring, such as .orbit-8.");
+        else if (!has("o-layout") && !element.matches(".auto-fit")) say(key, `it needs o-layout="${SHAPE[key]}" on the same ring.`);
+      } else if (MARK[key]) {
+        if (!item) say(key, `it goes on a .satellite of a ring with o-layout="${MARK[key]}".`);
+        else if (!parent.hasAttribute("o-layout")) say(key, `its ring needs o-layout="${MARK[key]}".`);
+      } else if (key === "o-render") {
+        if (!ring && !element.matches(".bigbang")) say(key, "it goes on a ring, such as .orbit-8, or on the .bigbang for all of its rings.");
+        else if (element.getAttribute(key).trim() !== "canvas") say(key, 'its value is canvas. Write o-render="canvas".');
+      } else if (key === "o-layout") {
+        if (!ring && element.matches(".gravity-spot, .bigbang")) say(key, "the layout goes on a ring inside it, such as .orbit-8.");
+      } else if (key === "o-weight") {
+        if (ring && !item) say(key, "it goes on each .satellite or .vector, and is the gap after it.");
+      } else if (key === "o-anchor") {
+        if (!has("o-aim")) say(key, "it needs o-aim on the same element, with the ID of an <o-arc>.");
+      } else if (key === "o-aim") {
+        if (!element.matches(".satellite, .vector")) say(key, "it goes on a .satellite or a .vector.");
+      } else if (key === "o-center") {
+        if (!element.matches(".gravity-spot")) say(key, "it goes on a .gravity-spot.");
+      } else if (key === "o-transition") {
+        if (ring && !/^\s*(?:(?:\d*\.)?\d+m?s\s*)?$/.test(element.getAttribute(key))) warnOnce(element, "hint:" + key, `o-transition="${element.getAttribute(key)}" needs a time such as 400ms. Using 500ms.`);
+        else if (element.matches(".bigbang") && !has("o-camera")) say(key, "on a .bigbang it eases the camera, and there is no o-camera.");
+      }
+      if (REFERENCE[key] && !said.has(key)) references(state, element, key);
+    }
+  }
+  function references(state, element, key) {
+    const ids = element.getAttribute(key).trim().split(/\s+/).filter(Boolean);
+    if (ids.length !== REFERENCE[key]) {
+      warnOnce(element, "hint-id:" + key, `${key}="${element.getAttribute(key)}" needs ${REFERENCE[key] === 2 ? "two IDs, separated by a space" : "one ID"}.`);
+      return;
+    }
+    const missing = ids.find((id) => !state.scope.getElementById(id.replace(/^#/, "")));
+    if (missing) warnOnce(element, "hint-id:" + key, `${key}="${element.getAttribute(key)}": there is no element with the ID ${missing.replace(/^#/, "")} yet.`);
+  }
+  function properties(element, above, mark2) {
+    const view = element.ownerDocument.defaultView, styles3 = mark2 ? null : view.getComputedStyle(element), outer = above && view.getComputedStyle(above);
+    const read2 = (key) => {
+      const own = element.style.getPropertyValue(key).trim();
+      if (own || !styles3) return own;
+      const value = styles3.getPropertyValue(key).trim();
+      return outer && outer.getPropertyValue(key).trim() === value ? "" : value;
+    };
+    const say = (key, text) => warnOnce(element, "hint:" + key, `${key}: ${read2(key)} on ${name(element)} ${text}`);
+    for (const key of ANGLES) if (NUMBER.test(read2(key))) say(key, `needs a unit: ${key}: ${read2(key)}deg.`);
+    for (const key of LENGTHS) {
+      const value = read2(key);
+      if (NUMBER.test(value)) say(key, `needs a unit: ${key}: ${value}px.`);
+      else if (key === "--o-force" && /^[\d.]+%$/.test(value)) say(key, `cannot be a percentage. Use a length, or a part of the universe: ${key}: ${parseFloat(value)}cqmin.`);
+    }
+    for (const key of NUMBERS) {
+      const value = read2(key);
+      if (/^[+-]?[\d.]+(?:%|[a-z]+)$/i.test(value) || /^(?:c?cw|true|false|reverse)$/.test(value)) say(key, `needs a number without a unit${key === "--o-direction" ? ": 1 or -1" : ""}.`);
+    }
+    for (const key of element.style) if (key.startsWith("--o-") && !key.startsWith("--o-layout-")) {
+      const near = meant(key, PROPERTIES);
+      if (near) say(key, `does nothing: did you mean ${near}?`);
+    }
+  }
+  function misplaced(element, keys, text) {
+    for (const key of keys) if (element.style.getPropertyValue(key)) warnOnce(element, "hint:" + key, `${key} on ${name(element)} does nothing: ${text}`);
+  }
+  function scales(element) {
+    for (const token of element.classList) {
+      const [, scale, degrees2] = token.match(/^(range|from|angle)-(\d+(?:\.\d+)?)$/) || [];
+      if (scale && (degrees2 > 360 || degrees2 % 1)) {
+        warnOnce(element, "class:" + token, `.${token} on ${name(element)} ${scale === "angle" ? "does not place it" : "does nothing"}: ${scale}-N goes from 0 to 360` + (scale === "angle" ? "." : `, in whole degrees. For another angle, write style="--o-${scale}: ${degrees2}deg".`));
+      }
+    }
+  }
+  function trails(ring) {
+    if (!ring.style.getPropertyValue("--o-trail") || ring.matches("[o-period], [o-sync]") || ring.querySelector("[o-period], [o-sync]")) return;
+    warnOnce(ring, "hint:--o-trail", `--o-trail on ${name(ring)} does nothing: a trail is where the clock brings a mark from. Add o-period="10s".`);
+  }
+  function unplaced(ring) {
+    if (ring.hasAttribute("data-orbit-scene")) return;
+    const children = [...ring.children].filter((child) => !child.matches("[data-orbit-measure], [o-link], script, style, template"));
+    if (!children.length || children.some((child) => child.matches(".satellite, .vector, .side, o-arc, o-progress") || orbitNumber(child) !== void 0)) return;
+    warnOnce(children[0], "ring-child", `Nothing on ${name(ring)} is placed: a ring holds .satellite, .vector, .side, <o-arc> and <o-progress>, and it has ${name(children[0])}. ` + (children[0].localName === "button" || children[0].localName === "a" ? `Add the class: <${children[0].localName} class="satellite">.` : 'Wrap it: <div class="satellite">\u2026</div>.'));
+  }
+  function hint(state, fresh) {
+    const around2 = /* @__PURE__ */ new Set();
+    for (const ring of fresh) {
+      attributes(state, ring);
+      trails(ring);
+      scales(ring);
+      unplaced(ring);
+      const spot = ring.parentElement, box = spot?.closest(".bigbang");
+      if (spot?.matches(".gravity-spot") && !around2.has(spot)) {
+        around2.add(spot);
+        attributes(state, spot);
+        properties(spot, null);
+      }
+      properties(ring, spot);
+      if (box && !around2.has(box)) {
+        around2.add(box);
+        attributes(state, box);
+        if (!box.matches(".gravity-spot")) misplaced(box, OWN, "every .gravity-spot starts over. Write it there.");
+      }
+      for (const mark2 of ring.children) if (!mark2.hasAttribute("data-orbit-copy")) {
+        attributes(state, mark2);
+        if (WRITES.test(mark2.getAttribute("style"))) {
+          properties(mark2, null, true);
+          if (!mark2.querySelector(".gravity-spot")) misplaced(mark2, LINES, "it goes on the ring.");
+        }
+        if (mark2.classList.length > 1) scales(mark2);
+      }
+    }
+  }
+  function hintOutside(state) {
+    for (const flow2 of state.flows) {
+      attributes(state, flow2);
+      for (const key of ["--o-track", "--o-trail"]) if (flow2.style.getPropertyValue(key)) warnOnce(flow2, "hint:" + key, `${key} on ${name(flow2)} does nothing: it draws on the rings of a .gravity-spot, such as .orbit-8.`);
+    }
+    if (state.doc.readyState === "loading") return;
+    for (const child of state.scope.querySelectorAll('.bigbang:not(.gravity-spot) > :is(.orbit, [class*="orbit-"]), .gravity-spot > .satellite')) {
+      if (child.matches(".satellite") && child.parentElement.matches(".gravity-spot")) {
+        warnOnce(child, "spot-child", `${name(child)} is in a .gravity-spot but not on a ring, so nothing places it. Put it on one: <div class="orbit-6">\u2026</div>.`);
+      } else if (orbitNumber(child) !== void 0 && !child.matches(".gravity-spot")) {
+        warnOnce(child, "hint:spot", `${name(child)} is straight in a .bigbang, so it is not a ring yet. Put a <div class="gravity-spot"> between them.`);
+      }
+    }
+    for (const line2 of state.scope.querySelectorAll("[o-link]")) references(state, line2, "o-link");
+    for (const node of state.scope.querySelectorAll("[o-bind]:not(button, input, select), :is([o-toggle], [o-reset]):not(button)")) {
+      const key = ["o-bind", "o-toggle", "o-reset"].find((known) => node.hasAttribute(known));
+      warnOnce(node, "hint:" + key, `${key} on ${name(node)} does nothing: it goes on a <button>${key === "o-bind" ? ", an <input> or a <select>" : ""}.`);
     }
   }
 
@@ -174,7 +404,7 @@
   function commands(d) {
     const patterns = { letter: /[\s,]*([a-z])/iy, number: /[\s,]*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)/iy, flag: /[\s,]*([01])/y };
     const list = [];
-    let place4 = 0, name = "";
+    let place4 = 0, name2 = "";
     const take = (kind) => {
       const pattern = patterns[kind];
       pattern.lastIndex = place4;
@@ -184,23 +414,23 @@
     };
     for (; ; ) {
       const letter = take("letter");
-      if (letter) name = letter;
-      else if (!name || name.toLowerCase() === "z") return list;
+      if (letter) name2 = letter;
+      else if (!name2 || name2.toLowerCase() === "z") return list;
       const values = [];
-      for (let i = 0; i < SIZES[name.toLowerCase()]; i++) {
-        const value = take(name.toLowerCase() === "a" && (i === 3 || i === 4) ? "flag" : "number");
+      for (let i = 0; i < SIZES[name2.toLowerCase()]; i++) {
+        const value = take(name2.toLowerCase() === "a" && (i === 3 || i === 4) ? "flag" : "number");
         if (value === void 0) return list;
         values.push(Number(value));
       }
-      list.push([name, values]);
-      if (name === "M") name = "L";
-      if (name === "m") name = "l";
+      list.push([name2, values]);
+      if (name2 === "M") name2 = "L";
+      if (name2 === "m") name2 = "l";
     }
   }
   function* walk(d) {
     let x = 0, y = 0, x0 = 0, y0 = 0, hx = 0, hy = 0, last = "";
-    for (const [name, values] of commands(d)) {
-      const kind = name.toLowerCase(), own = name === kind;
+    for (const [name2, values] of commands(d)) {
+      const kind = name2.toLowerCase(), own = name2 === kind;
       const v = own ? values.map((value, i) => kind === "a" && i < 5 ? value : value + (kind === "v" || (kind === "a" ? i === 6 : kind !== "h" && i % 2) ? y : x)) : values;
       const [tx, ty] = kind === "z" ? [x0, y0] : kind === "h" ? [v[0], y] : kind === "v" ? [x, v[0]] : v.slice(-2);
       if (kind === "m") [x0, y0] = [tx, ty];
@@ -325,6 +555,8 @@
       if (!(Math.abs(u - x) + Math.abs(v - y) < 0.01)) context.moveTo(u, v);
     };
     const pen = {
+      /** Where a point of the lane is on the canvas. */
+      at: to,
       /** A new line, from wherever the next piece starts. */
       begin() {
         context.beginPath();
@@ -354,7 +586,7 @@
     return pen;
   }
   function laneOf(ring) {
-    const key = JSON.stringify(PARAMETERS.map((name) => ring.getAttribute(name)));
+    const key = JSON.stringify(PARAMETERS.map((name2) => ring.getAttribute(name2)));
     const known = lanes.get(ring);
     if (known?.key === key) return known.lane;
     const pieces = make(ring, ring.getAttribute("o-layout"));
@@ -398,12 +630,12 @@
   var goldenAngle = 180 * (3 - Math.sqrt(5));
   var radians = Math.PI / 180;
   var svgNS = "http://www.w3.org/2000/svg";
-  function number(ring, name, fallback, min, max) {
-    const raw = ring.getAttribute(name);
+  function number(ring, name2, fallback, min, max) {
+    const raw = ring.getAttribute(name2);
     if (raw === null) return fallback;
     const value = Number(raw);
     if (raw.trim() && value >= min && value <= max) return value;
-    warnOnce(ring, name, `${name} needs a number from ${min} to ${max}. Using ${fallback}.`);
+    warnOnce(ring, name2, `${name2} needs a number from ${min} to ${max}. Using ${fallback}.`);
     return fallback;
   }
   function samples(ring, layout2, count, marks) {
@@ -540,7 +772,7 @@
       }
       const marks = [...ring.querySelectorAll(`:scope > .satellite:not(.at-center, .at-value, ${HIDDEN})`)];
       const lane2 = travels(ring) ? laneOf(ring) : null;
-      const key = JSON.stringify([layout2, marks.length, !!lane2, ...parameters.map((name) => ring.getAttribute(name))]);
+      const key = JSON.stringify([layout2, marks.length, !!lane2, ...parameters.map((name2) => ring.getAttribute(name2))]);
       const cached = previous?.key === key ? previous : null;
       const positions = lane2 ? starts(marks, marks.map(pathFraction)) : layout2 === "path" || layout2 === "bezier" ? distances(ring, layout2, marks.map(pathFraction)) : null;
       const points = lane2 ? positions.map((t) => polarAt(lane2, t)) : positions ? curve(ring, layout2, positions, cached) : cached ? cached.points : samples(ring, layout2, marks.length);
@@ -571,7 +803,7 @@
   var owner = /* @__PURE__ */ new WeakMap();
   function sceneModes(ring) {
     const names = ring.getAttribute("o-layout")?.trim().split(/\s+/) || [];
-    if (!names.length || !names.every((name) => shapes.has(name))) return null;
+    if (!names.length || !names.every((name2) => shapes.has(name2))) return null;
     const explicit = ring.parentElement?.classList.contains("gravity-spot");
     if (names.length === 1 && names[0] !== "cartesian") {
       if (explicit || !["sphere", "cube", "helix", "torus"].includes(names[0])) return null;
@@ -612,10 +844,10 @@
     if (raw != null) warnOnce(point, "o-position", 'Use o-position="x y z" with finite coordinates in radii.');
     return [0, 0, 0];
   }
-  function coordinates(point, name, x, y, z = 0) {
-    setLayoutProperty(point, "--o-layout-pose-" + name + "-x", x);
-    setLayoutProperty(point, "--o-layout-pose-" + name + "-y", y);
-    setLayoutProperty(point, "--o-layout-pose-" + name + "-z", z);
+  function coordinates(point, name2, x, y, z = 0) {
+    setLayoutProperty(point, "--o-layout-pose-" + name2 + "-x", x);
+    setLayoutProperty(point, "--o-layout-pose-" + name2 + "-y", y);
+    setLayoutProperty(point, "--o-layout-pose-" + name2 + "-z", z);
   }
   function configureScene(ring, modes2, marks, compact) {
     const names = modes2.join(" ");
@@ -635,21 +867,21 @@
       if (modes2.includes("cartesian")) coordinates(point, "cartesian", ...cartesian(point));
       if (modes2.includes("list")) coordinates(point, "list", 0, (2 * i + 1 - count) / count);
     }
-    for (const name of modes2) {
-      if (!curves.includes(name)) continue;
-      const positions = samples(ring, name, count, marks);
-      if (!positions) warnOnce(ring, name, "Invalid " + name + " curve. Check the path coordinates.");
+    for (const name2 of modes2) {
+      if (!curves.includes(name2)) continue;
+      const positions = samples(ring, name2, count, marks);
+      if (!positions) warnOnce(ring, name2, "Invalid " + name2 + " curve. Check the path coordinates.");
       marks.forEach((point, i) => {
         const [angle, radius, z] = positions?.[i] || [0, 0, 0];
         const a = angle * Math.PI / 180;
-        coordinates(point, name, Math.sin(a) * radius, -Math.cos(a) * radius, z);
+        coordinates(point, name2, Math.sin(a) * radius, -Math.cos(a) * radius, z);
       });
     }
   }
   var modes = /* @__PURE__ */ new Set([...shapes, "fit", "force"]);
   function laneLayout(value) {
     const names = value.split(/\s+/);
-    return names.every((name) => shapes.has(name)) || names.length === 1 && modes.has(value);
+    return names.every((name2) => shapes.has(name2)) || names.length === 1 && modes.has(value);
   }
   function releaseCube(ring) {
     ring.style.removeProperty("--o-layout-cube-side");
@@ -661,7 +893,10 @@
     const layout2 = ring.getAttribute("o-layout");
     if (poses) configureScene(ring, poses, marks, compact);
     else releaseScene(ring);
-    if (layout2 && !poses && !modes.has(layout2)) warnOnce(ring, "layout", 'Unknown o-layout="' + layout2 + '". Try ring, list, grid or sphere.');
+    if (layout2 && !poses && !modes.has(layout2)) {
+      const near = meant(layout2, [...modes]);
+      warnOnce(ring, "layout", `Unknown o-layout="${layout2}". ` + (near ? `Did you mean ${near}?` : layout2 === "orbit" || layout2 === "flex" ? "That one is for a container of its own, outside a .gravity-spot. This is already a ring." : "Try ring, list, grid, path, spiral or sphere."));
+    }
     const transition = ring.getAttribute("o-transition");
     if (transition !== null) {
       const time = /^(?:\d*\.)?\d+(?:ms|s)$/.test(transition) ? transition : "500ms";
@@ -734,7 +969,7 @@
     "o-attract",
     "o-sync"
   ];
-  var REFERRING = REFERENCES.map((name) => `[${name}]`).join(", ");
+  var REFERRING = REFERENCES.map((name2) => `[${name2}]`).join(", ");
   var BOUND = /^(#?)([^:\s]+)(:o-[a-z][a-z0-9-]*)$/;
   var serials = /* @__PURE__ */ new WeakMap();
   function parseCount(element) {
@@ -781,7 +1016,7 @@
     const note = (id) => (ids.has(id) && used.add(id), id);
     for (const element of within(template)) {
       if (!element.matches(REFERRING)) continue;
-      for (const name of REFERENCES) if (element.hasAttribute(name)) rename(element.getAttribute(name), note);
+      for (const name2 of REFERENCES) if (element.hasAttribute(name2)) rename(element.getAttribute(name2), note);
     }
     return used.size ? used : null;
   }
@@ -799,11 +1034,11 @@
         else element.removeAttribute("id");
       }
       if (!element.matches(REFERRING)) continue;
-      for (const name of REFERENCES) {
-        const value = element.getAttribute(name);
+      for (const name2 of REFERENCES) {
+        const value = element.getAttribute(name2);
         if (value === null) continue;
         const next = rename(value, change);
-        if (next !== value) element.setAttribute(name, next);
+        if (next !== value) element.setAttribute(name2, next);
       }
     }
   }
@@ -949,9 +1184,9 @@
   function checkDepth(ring) {
     const spot = ring.parentElement;
     const depth = spot.classList.contains("depth");
-    const shapes2 = spatialShapes.filter((name) => ring.classList.contains(name));
+    const shapes2 = spatialShapes.filter((name2) => ring.classList.contains(name2));
     const layout2 = ring.getAttribute("o-layout");
-    if (!depth && (layout2 ? layout2.split(/\s+/).some((name) => name === "cartesian" || spatialShapes.includes(name)) : shapes2.length)) {
+    if (!depth && (layout2 ? layout2.split(/\s+/).some((name2) => name2 === "cartesian" || spatialShapes.includes(name2)) : shapes2.length)) {
       const shape = layout2 ? `o-layout="${layout2}"` : "." + shapes2[0];
       warnOnce(ring, "shape-depth", `${shape} on .${lane(ring)} needs a .gravity-spot.depth parent. Add .depth to the gravity spot.`);
     }
@@ -1024,50 +1259,50 @@
   }
 
   // src/js/orbit-controls.js
-  var REFERENCE = /^#?([^:\s]+):(o-[a-z][a-z0-9-]*|--o-[a-z0-9_-]+|value|max)$/;
-  var CAMERA = /^--o-(?:yaw|pitch|zoom|perspective|pan-[xyz])$/;
+  var REFERENCE2 = /^#?([^:\s]+):(o-[a-z][a-z0-9-]*|--o-[a-z0-9_-]+|value|max)$/;
+  var CAMERA2 = /^--o-(?:yaw|pitch|zoom|perspective|pan-[xyz])$/;
   var usage = 'Name an o-* attribute, a --o-* property, or the value or max of an <o-arc> or <o-progress>: o-bind="pads:o-layout", o-bind="gauge:--o-progress", o-bind="meter:value".';
   function resolve(scope, control) {
     const toggle = control.hasAttribute("o-toggle");
     const attribute = toggle ? "o-toggle" : "o-bind";
     const ref = control.getAttribute(attribute).trim();
     const written2 = `${attribute}="${ref}"`;
-    const match = ref.match(REFERENCE);
+    const match = ref.match(REFERENCE2);
     if (!match || ["o-bind", "o-toggle", "o-reset"].includes(match[2])) {
       return { error: `${written2} is not "id:name". ${toggle ? 'Name an o-* attribute to switch on and off: o-toggle="fleet:o-paused".' : usage}` };
     }
-    const [, id, name] = match;
-    if (toggle && !name.startsWith("o-")) return { error: `${written2} switches an attribute on and off, and ${name} is not one of Orbit's. Use o-bind for it.` };
-    if (name.startsWith("--o-layout-")) return { error: `${written2} names a property that Orbit writes itself.` };
+    const [, id, name2] = match;
+    if (toggle && !name2.startsWith("o-")) return { error: `${written2} switches an attribute on and off, and ${name2} is not one of Orbit's. Use o-bind for it.` };
+    if (name2.startsWith("--o-layout-")) return { error: `${written2} names a property that Orbit writes itself.` };
     const target = scope.getElementById(id);
     if (!target) return { missing: `${written2} points at #${id}, which is not in this document or shadow root.` };
-    if (!name.startsWith("-") && !name.startsWith("o-") && !target.matches("o-arc, o-progress")) {
-      return { error: `${written2} cannot write ${name} on <${target.localName}>: only an <o-arc> or an <o-progress> has one. ${usage}` };
+    if (!name2.startsWith("-") && !name2.startsWith("o-") && !target.matches("o-arc, o-progress")) {
+      return { error: `${written2} cannot write ${name2} on <${target.localName}>: only an <o-arc> or an <o-progress> has one. ${usage}` };
     }
-    if (CAMERA.test(name) && target.hasAttribute("o-camera")) {
-      return { error: `${written2} names a property the camera of #${id} writes itself. Bind the attribute: o-bind="${id}:${name.slice(2)}".` };
+    if (CAMERA2.test(name2) && target.hasAttribute("o-camera")) {
+      return { error: `${written2} names a property the camera of #${id} writes itself. Bind the attribute: o-bind="${id}:${name2.slice(2)}".` };
     }
-    return { target, name };
+    return { target, name: name2 };
   }
-  var isProperty = (name) => name.startsWith("--");
-  var NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i;
+  var isProperty = (name2) => name2.startsWith("--");
+  var NUMBER2 = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i;
   var WITH_UNIT = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)([a-z%]+)$/i;
-  function read(target, name, inlineOnly) {
-    if (!isProperty(name)) return target.getAttribute(name);
-    const inline = target.style.getPropertyValue(name).trim();
+  function read(target, name2, inlineOnly) {
+    if (!isProperty(name2)) return target.getAttribute(name2);
+    const inline = target.style.getPropertyValue(name2).trim();
     if (inline || inlineOnly) return inline || null;
-    return target.ownerDocument.defaultView.getComputedStyle(target).getPropertyValue(name).trim() || null;
+    return target.ownerDocument.defaultView.getComputedStyle(target).getPropertyValue(name2).trim() || null;
   }
-  function write(target, name, value) {
-    if (!isProperty(name)) {
-      if (value === null) target.removeAttribute(name);
-      else if (target.getAttribute(name) !== value) target.setAttribute(name, value);
-    } else if (value === null) target.style.removeProperty(name);
-    else if (target.style.getPropertyValue(name) !== value) target.style.setProperty(name, value);
+  function write(target, name2, value) {
+    if (!isProperty(name2)) {
+      if (value === null) target.removeAttribute(name2);
+      else if (target.getAttribute(name2) !== value) target.setAttribute(name2, value);
+    } else if (value === null) target.style.removeProperty(name2);
+    else if (target.style.getPropertyValue(name2) !== value) target.style.setProperty(name2, value);
   }
-  function withUnit(target, name, value) {
-    if (!isProperty(name) || !NUMBER.test(value.trim())) return value;
-    return value.trim() + (read(target, name)?.match(WITH_UNIT)?.[2] || "");
+  function withUnit(target, name2, value) {
+    if (!isProperty(name2) || !NUMBER2.test(value.trim())) return value;
+    return value.trim() + (read(target, name2)?.match(WITH_UNIT)?.[2] || "");
   }
   var controls = "button[o-bind], button[o-toggle], select[o-bind], input[o-bind]";
   var pressed = /* @__PURE__ */ new WeakMap();
@@ -1128,7 +1363,7 @@
         warnOnce(control, ref.error || ref.missing, ref.error || ref.missing);
         return;
       }
-      const { target, name } = ref;
+      const { target, name: name2 } = ref;
       if (typed(control)) {
         const last = editing.get(control);
         const blank = control.validity?.badInput || control.type === "number" && !control.value.trim();
@@ -1139,23 +1374,23 @@
         if (blank || last === control.value) return;
       }
       if (control.hasAttribute("o-toggle")) {
-        const on = target.hasAttribute(name) && !/^(false|0)$/i.test(target.getAttribute(name).trim());
+        const on = target.hasAttribute(name2) && !/^(false|0)$/i.test(target.getAttribute(name2).trim());
         const track = state.time?.tracks.get(target);
-        if (track && name === "o-paused") track.manual = on && state.time.motion.matches;
-        if (on) target.removeAttribute(name);
-        else target.setAttribute(name, "");
+        if (track && name2 === "o-paused") track.manual = on && state.time.motion.matches;
+        if (on) target.removeAttribute(name2);
+        else target.setAttribute(name2, "");
         return;
       }
-      if (name === "o-progress") {
-        target.setAttribute(name, progressValue(control));
+      if (name2 === "o-progress") {
+        target.setAttribute(name2, progressValue(control));
         return;
       }
       if (control.type === "checkbox") {
-        write(target, name, control.checked ? isProperty(name) ? control.getAttribute("value") ?? "1" : "" : null);
-      } else if (read(target, name, true) !== withUnit(target, name, control.value)) {
-        write(target, name, withUnit(target, name, control.value));
-      } else if (control.value.trim() && name.startsWith("o-")) {
-        state.cameras?.get(target)?.handle.set({ [name.slice(2).replace(/-(.)/g, (_, letter) => letter.toUpperCase())]: Number(control.value) });
+        write(target, name2, control.checked ? isProperty(name2) ? control.getAttribute("value") ?? "1" : "" : null);
+      } else if (read(target, name2, true) !== withUnit(target, name2, control.value)) {
+        write(target, name2, withUnit(target, name2, control.value));
+      } else if (control.value.trim() && name2.startsWith("o-")) {
+        state.cameras?.get(target)?.handle.set({ [name2.slice(2).replace(/-(.)/g, (_, letter) => letter.toUpperCase())]: Number(control.value) });
       }
     };
     for (const event of ["click", "input", "change"]) listen(state.scope, event, send);
@@ -1182,7 +1417,7 @@
       const progress = key === "progress" ? state.time?.tracks.get(ref.target)?.progress : null;
       const property = isProperty(ref.name);
       let value = progress != null ? String(progressValue(control, progress)) : camera2 && Object.hasOwn(camera2, key) ? String(camera2[key]) : read(ref.target, ref.name, property && control.type === "checkbox");
-      const unit = property && value !== null && NUMBER.test(control.value.trim() || "0") ? value.match(WITH_UNIT) : null;
+      const unit = property && value !== null && NUMBER2.test(control.value.trim() || "0") ? value.match(WITH_UNIT) : null;
       if (unit && control.type !== "checkbox") value = unit[1];
       if (control.localName === "button") {
         const current = control.getAttribute("aria-pressed");
@@ -1205,9 +1440,9 @@
   var RAD = Math.PI / 180;
   var FLOW = { position: "relative", overflow: "auto", corner: "0", events: "auto" };
   function write2(element, key, value) {
-    const name = "--o-layout-fit-" + key;
-    if (value == null) element.style.removeProperty(name);
-    else setLayoutProperty(element, name, value);
+    const name2 = "--o-layout-fit-" + key;
+    if (value == null) element.style.removeProperty(name2);
+    else setLayoutProperty(element, name2, value);
   }
   function place(item, point, origin) {
     write2(item, "angle", point && point.angle + "deg");
@@ -1270,8 +1505,8 @@
       const length = value.replace(/([\d.]+(?:e[+-]?\d+)?)%/gi, (_, n) => n * extent / 100 + "px");
       return cssNumber(ring, length, 0, "length");
     }
-    const size = parseFloat(value) || 0;
-    return value.endsWith("%") ? size * extent / 100 : size;
+    const size2 = parseFloat(value) || 0;
+    return value.endsWith("%") ? size2 * extent / 100 : size2;
   }
   function marginBox(style, width, height) {
     const left = parseFloat(style.marginLeft) || 0;
@@ -1476,8 +1711,8 @@
   var MAX_STEPS = 144;
   var LIMIT2 = 128;
   var GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-  function parameter(element, name, min = 0) {
-    const raw = element.getAttribute(name);
+  function parameter(element, name2, min = 0) {
+    const raw = element.getAttribute(name2);
     const value = Number(raw);
     if (!raw?.trim() || !Number.isFinite(value)) return 1;
     return Math.min(20, Math.max(min, value));
@@ -1805,13 +2040,141 @@
     return from + angleDelta(from, to) * t;
   }
 
+  // src/js/orbit-dots.js
+  var FEW = 600;
+  var WIDE = 12;
+  var PHASES = 4;
+  var FINE = 4;
+  var areDots = (marks) => marks.length > FEW && marks.every((mark2) => !mark2 || mark2.point && mark2.fill && !mark2.border && !mark2.arc && !mark2.text && !mark2.inner && !mark2.dx && !mark2.dy);
+  function tint(doc, marks) {
+    const known = /* @__PURE__ */ new Map(), fills = [...new Set(marks.map((mark2) => mark2?.fill))].filter(Boolean);
+    const canvas = doc.createElement("canvas");
+    canvas.width = fills.length;
+    canvas.height = 1;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    fills.forEach((fill, i) => {
+      context.fillStyle = fill;
+      context.fillRect(i, 0, 1, 1);
+    });
+    const { data } = context.getImageData(0, 0, fills.length, 1);
+    fills.forEach((fill, i) => known.set(fill, i * 4));
+    const colors = new Uint32Array(marks.length), alphas = new Float32Array(marks.length);
+    marks.forEach((mark2, i) => {
+      if (!mark2) return;
+      const at = known.get(mark2.fill);
+      colors[i] = data[at] | data[at + 1] << 8 | data[at + 2] << 16;
+      alphas[i] = data[at + 3] / 255 * mark2.alpha;
+    });
+    return { colors, alphas };
+  }
+  function stampFor(radius, width) {
+    const reach = Math.ceil(radius), size2 = 2 * reach + 1, all = [];
+    const spots = Array.from({ length: PHASES }, (_, i) => reach + (i + 0.5) / PHASES);
+    for (const cy of spots) for (const cx of spots) {
+      const steps = [], lights = [];
+      for (let y = 0; y < size2; y++) for (let x = 0; x < size2; x++) {
+        let inside = 0;
+        for (let i = 0; i < FINE; i++) for (let j = 0; j < FINE; j++) {
+          const u = x + (i + 0.5) / FINE - cx, v = y + (j + 0.5) / FINE - cy;
+          inside += Math.max(0, Math.min(1, (radius - Math.hypot(u, v)) * FINE + 0.5));
+        }
+        const light = Math.round(inside / FINE ** 2 * 255);
+        if (!light) continue;
+        steps.push(y * width + x);
+        lights.push(light);
+      }
+      all.push({ steps: Int32Array.from(steps), lights: Uint8Array.from(lights) });
+    }
+    return { radius, reach, size: size2, all };
+  }
+  function layerFor(surface, w, h) {
+    let layer = surface.dots;
+    if (layer?.canvas.width === w && layer.canvas.height === h) return layer;
+    const canvas = surface.canvas.ownerDocument.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const context = canvas.getContext("2d"), image = context.createImageData(w, h);
+    layer = surface.dots = { canvas, context, image, pixels: new Uint32Array(image.data.buffer), stamps: /* @__PURE__ */ new Map(), top: 0, bottom: 0 };
+    return layer;
+  }
+  function drawDots(context, surface, record, { a, b, c, d, e, f, size: size2, scale, w, h, opacity }) {
+    const { marks, x, y, order, places } = record;
+    const { length } = marks, seen = record.seen ?? (record.seen = new Uint32Array(length)), cx = w / 2, cy = h / 2, s = size2 * scale;
+    let count = 0;
+    for (let k = 0; k < length; k++) {
+      const i = order ? order[k] : k, mark2 = marks[i];
+      if (!mark2 || places?.[i] === null) continue;
+      const radius = mark2.w / 2 * s, sx = cx + (a * x[i] + c * y[i] + e) * scale, sy = cy + (b * x[i] + d * y[i] + f) * scale;
+      if (sx + radius < 0 || sx - radius > w || sy + radius < 0 || sy - radius > h) continue;
+      if (radius > WIDE) return false;
+      seen[count++] = i;
+    }
+    if (count <= FEW) return false;
+    const { colors, alphas } = record.tints ?? (record.tints = tint(surface.canvas.ownerDocument, marks));
+    const layer = layerFor(surface, w, h), { pixels, stamps } = layer;
+    pixels.fill(0, layer.top * w, layer.bottom * w);
+    let left = w, right = 0, top = h, bottom = 0;
+    if (stamps.size > 64) stamps.clear();
+    let stamp = null;
+    for (let k = 0; k < count; k++) {
+      const i = seen[k], radius = marks[i].w / 2 * s;
+      if (stamp?.radius !== radius) {
+        stamp = stamps.get(radius);
+        if (!stamp) stamps.set(radius, stamp = stampFor(radius, w));
+      }
+      const sx = cx + (a * x[i] + c * y[i] + e) * scale, sy = cy + (b * x[i] + d * y[i] + f) * scale;
+      const px3 = Math.floor(sx), py = Math.floor(sy), { reach, size: side } = stamp;
+      const { steps, lights } = stamp.all[((sy - py) * PHASES | 0) * PHASES + ((sx - px3) * PHASES | 0)];
+      const x0 = px3 - reach, y0 = py - reach, x1 = x0 + side, y1 = y0 + side;
+      if (x1 <= 0 || y1 <= 0 || x0 >= w || y0 >= h) continue;
+      const whole = x0 >= 0 && y0 >= 0 && x1 <= w && y1 <= h;
+      if (x0 < left) left = x0;
+      if (x1 > right) right = x1;
+      if (y0 < top) top = y0;
+      if (y1 > bottom) bottom = y1;
+      const color = colors[i], alpha = alphas[i], corner = y0 * w + x0;
+      for (let n = 0; n < steps.length; n++) {
+        const step = steps[n];
+        if (!whole) {
+          const v = step / w | 0, u = x0 + step - v * w;
+          if (u < 0 || u >= w || y0 + v < 0 || y0 + v >= h) continue;
+        }
+        const at = corner + step, under = pixels[at], own = lights[n] * alpha;
+        if (own > 254.5) pixels[at] = color | 4278190080;
+        else if (!under) pixels[at] = color | own + 0.5 << 24;
+        else {
+          const rest = (under >>> 24) * (1 - own / 255), both = own + rest, part = own / both;
+          const red = under & 255, green = under >>> 8 & 255, blue = under >>> 16 & 255;
+          pixels[at] = red + ((color & 255) - red) * part + 0.5 | green + ((color >>> 8 & 255) - green) * part + 0.5 << 8 | blue + ((color >>> 16 & 255) - blue) * part + 0.5 << 16 | both + 0.5 << 24;
+        }
+      }
+    }
+    left = Math.max(0, left);
+    top = Math.max(0, top);
+    right = Math.min(w, right);
+    bottom = Math.min(h, bottom);
+    layer.top = Math.min(top, bottom);
+    layer.bottom = bottom;
+    const wide = right - left, high = bottom - top;
+    if (wide <= 0 || high <= 0) return true;
+    layer.context.putImageData(layer.image, 0, 0, left, top, wide, high);
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.globalAlpha = opacity;
+    context.drawImage(layer.canvas, left, top, wide, high, left, top, wide, high);
+    context.globalAlpha = 1;
+    return true;
+  }
+
   // src/js/orbit-render.js
-  var CAMERA2 = Symbol.for("zumer.orbit.camera.v1");
+  var CAMERA3 = Symbol.for("zumer.orbit.camera.v1");
   var MARKS = Symbol.for("zumer.orbit.marks.v1");
   var RECORD = Symbol.for("zumer.orbit.painted.v1");
   var PAINTED = "data-orbit-painted";
   var CANVAS = "data-orbit-canvas";
+  var GROW = "data-orbit-grow";
   var RADIANS = Math.PI / 180;
+  var REST = 160;
+  var MANY = 250;
   var CURVES = ["spiral", "logarithmic", "superellipse", "fibonacci", "path", "bezier"];
   var WRITTEN_CURVES = ["path", "bezier", "superellipse"];
   var FLAT = [...CURVES, "ring", null];
@@ -1820,6 +2183,8 @@
   var INHERITED = /^(?:--|color$|font|visibility$)/;
   var LIVE = '[o-layout="force"], [o-layout="fit"], .auto-fit';
   var around;
+  var isFlat = (ring) => !ring.hasAttribute("data-orbit-poses") && !ring.matches(LIVE) && !ring.parentElement?.matches(".depth");
+  var recordOf = (state, ring) => state.painted.get(ring) || state.lined.get(ring);
   function isPainted(ring) {
     let held = false;
     if (ring.getAttribute("o-render")?.trim() !== "canvas") {
@@ -1827,19 +2192,19 @@
       held = !!outer?.hasAttribute("o-render") && isPainted(outer);
       if (!held) return false;
     }
-    if (!ring.hasAttribute("data-orbit-poses") && !ring.matches(LIVE) && !ring.parentElement?.matches(".depth")) return true;
+    if (isFlat(ring)) return true;
     warnOnce(ring, "render-lane", 'o-render="canvas" paints flat rings. A lane with depth, a 3D layout, fit or force ' + (held ? "does not show inside one." : "stays as HTML."));
     return false;
   }
   function onlyMoves(state, record) {
-    const { target, attributeName: name, oldValue } = record;
+    const { target, attributeName: name2, oldValue } = record;
     if (!state.painted?.has(target)) return false;
-    if (CURVE.includes(name)) {
+    if (CURVE.includes(name2)) {
       const painted2 = state.painted.get(target);
       painted2.styled = false;
       return FLAT.includes(target.getAttribute("o-layout")) && FLAT.includes(painted2.layout);
     }
-    if (name !== "style") return false;
+    if (name2 !== "style") return false;
     const was = declarations(oldValue), is = declarations(target.getAttribute("style"));
     const changed = [.../* @__PURE__ */ new Set([...was.keys(), ...is.keys()])].filter((key) => was.get(key) !== is.get(key) && !key.startsWith("--o-layout-"));
     if (!changed.every((key) => POSE.test(key))) return false;
@@ -1855,12 +2220,18 @@
     const found = clip?.match(/^circle\(([\d.e+-]+)px(?: at (?:50% 50%|center(?: center)?))?\)$/i);
     return found ? Number(found[1]) : Infinity;
   }
-  function repaints(state, { target, attributeName: name, oldValue }) {
-    if (name.startsWith("o-") || name.startsWith("data-orbit-")) return false;
-    const rings = [...state.painted.keys()].filter((ring) => ring.contains(target) || target.contains(ring));
-    if (name !== "style" || !rings.length) return !!rings.length;
+  function repaints(state, { target, attributeName: name2, oldValue }) {
+    if (name2.startsWith("o-") || name2.startsWith("data-orbit-")) return false;
+    const near = (ring) => ring.contains(target) || target.contains(ring);
+    const rings = [...state.painted.keys()].filter(near), lines = [...state.lined.keys()].filter(near);
+    if (name2 !== "style" || !rings.length && !lines.length) return !!rings.length;
     const was = declarations(authored(oldValue)), is = declarations(authored(target.getAttribute("style")));
     const changed = [.../* @__PURE__ */ new Set([...was.keys(), ...is.keys()])].filter((key) => was.get(key) !== is.get(key));
+    if (state.lined.has(target) && changed.some((key) => key === "opacity" || key === "clip-path")) {
+      const line2 = state.lined.get(target);
+      place3(state, target, line2);
+      state.looked(line2.surface.box);
+    }
     if (String(changed) === "opacity" && fades(state, target)) return false;
     return rings.some((ring) => {
       const { box } = state.painted.get(ring).surface;
@@ -1869,7 +2240,7 @@
   }
   function fades(state, target) {
     const boxes = /* @__PURE__ */ new Set();
-    for (const record of state.painted.values()) if (record.above.includes(target)) {
+    for (const record of [...state.painted.values(), ...state.lined.values()]) if (record.above.includes(target)) {
       record.veil = null;
       boxes.add(record.surface.box);
     }
@@ -1891,7 +2262,7 @@
   }
   var px = (value) => parseFloat(value) || 0;
   var transparent = (color) => !color || color === "transparent" || /(?:\/|^(?:rgb|hsl)a\(.*,)\s*0(?:\.0+)?%?\s*\)$/.test(color);
-  var lengthOf = (mark2, raw, fallback) => !raw.trim() ? fallback : /^\s*[\d.]+px\s*$/.test(raw) ? parseFloat(raw) : cssNumber(mark2, raw, fallback, "length");
+  var lengthOf = (mark2, raw, fallback) => !raw.trim() ? fallback : /^\s*[\d.]+(?:px)?\s*$/.test(raw) ? parseFloat(raw) : cssNumber(mark2, raw, fallback, "length");
   function look(view, mark2) {
     const style = view.getComputedStyle(mark2);
     if (style.display === "none") return null;
@@ -1935,25 +2306,19 @@
   }
   function measure3(state, ring, record) {
     const { view } = state;
-    const style = view.getComputedStyle(ring);
-    record.where = null;
-    record.clock = state.time?.tracks.get(ring);
-    record.layout = ring.getAttribute("o-layout");
-    record.radius = px(style.getPropertyValue("width")) / 2 * (Number(style.getPropertyValue("--o-ellipse-x")) || 1);
-    record.ex = Number(style.getPropertyValue("--o-ellipse-x")) || 1;
-    record.ey = Number(style.getPropertyValue("--o-ellipse-y")) || 1;
+    const style = size(state, ring, record);
     const shown = ring.getClientRects().length > 0;
     const data = shown && ring[MARKS];
     if (data) {
       const ink = style.color, font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       record.marks = data.map((item) => {
-        const size = item.size ?? 4, color = item.color ?? ink;
+        const size2 = item.size ?? 4, color = item.color ?? ink;
         return {
           arm: (item.radius ?? 1) * record.radius,
-          w: size,
-          h: size,
-          rx: size / 2,
-          ry: size / 2,
+          w: size2,
+          h: size2,
+          rx: size2 / 2,
+          ry: size2 / 2,
           border: 0,
           line: "",
           fill: color,
@@ -1977,18 +2342,7 @@
         const other = children.find((child) => !elements.includes(child) && !child.matches(`${HIDDEN}, [data-orbit-measure], [o-link]`));
         if (other) warnOnce(ring, "render-kind", `o-render="canvas" paints satellites and vectors. <${other.localName}> is not painted: put it on a ring of its own, without o-render.`);
       }
-      const kinds = ["satellite", "vector"].map((kind) => elements.filter((mark2) => mark2.classList.contains(kind)));
-      record.index = new Map(elements.map((mark2, i) => [mark2, i]));
-      record.count = Math.max(1, ...kinds.map((kind) => kind.length));
-      const slots2 = /* @__PURE__ */ new Map();
-      for (const kind of kinds) {
-        slotsOf(
-          kind.map((mark2) => Math.max(0, Number(mark2.getAttribute("o-weight"))) || 1),
-          record.count,
-          kind.some((mark2) => mark2.hasAttribute("o-weight"))
-        ).forEach((slot, i) => slots2.set(kind[i], slot));
-      }
-      record.slots = elements.map((mark2) => slots2.get(mark2));
+      slot(record, elements);
       record.marks = elements.map((mark2) => look(view, mark2));
     }
     place3(state, ring, record);
@@ -2003,10 +2357,75 @@
       }
       mark2.fill = plain.get(mark2.fill);
     }
+    record.dots = areDots(record.marks);
+    record.seen = record.tints = null;
     record.order = data ? record.marks.map((_, i) => i).sort((i, j) => {
       const a = record.marks[i].fill, b = record.marks[j].fill;
       return a < b ? -1 : a > b ? 1 : i - j;
     }) : null;
+  }
+  function size(state, ring, record) {
+    const style = state.view.getComputedStyle(ring);
+    record.where = null;
+    record.clock = state.time?.tracks.get(ring);
+    record.layout = ring.getAttribute("o-layout");
+    record.ex = Number(style.getPropertyValue("--o-ellipse-x")) || 1;
+    record.ey = Number(style.getPropertyValue("--o-ellipse-y")) || 1;
+    record.radius = px(style.getPropertyValue("width")) / 2 * record.ex;
+    return style;
+  }
+  function slot(record, elements) {
+    const kinds = ["satellite", "vector"].map((kind) => elements.filter((mark2) => mark2.classList.contains(kind)));
+    record.index = new Map(elements.map((mark2, i) => [mark2, i]));
+    record.count = Math.max(1, ...kinds.map((kind) => kind.length));
+    const slots2 = /* @__PURE__ */ new Map();
+    for (const kind of kinds) {
+      slotsOf(
+        kind.map((mark2) => Math.max(0, Number(mark2.getAttribute("o-weight"))) || 1),
+        record.count,
+        kind.some((mark2) => mark2.hasAttribute("o-weight"))
+      ).forEach((slot2, i) => slots2.set(kind[i], slot2));
+    }
+    record.slots = elements.map((mark2) => slots2.get(mark2));
+  }
+  function linesOf(state, ring) {
+    const { view } = state, style = view.getComputedStyle(ring), track = style.getPropertyValue("--o-track").trim();
+    const timed = ring.matches("[o-period], [o-sync]");
+    const marks = timed ? [...ring.children].filter((child) => child.matches(`.satellite:not(${HIDDEN}), .vector:not(${HIDDEN})`)) : [];
+    const trails2 = marks.some((mark2) => px(view.getComputedStyle(mark2).getPropertyValue("--o-trail")));
+    if (!trails2 && (!track || track === "none" || transparent(track)) || !ring.getClientRects().length) return false;
+    if (isFlat(ring) && FLAT.includes(ring.getAttribute("o-layout"))) return true;
+    warnOnce(ring, "line-lane", "--o-track and --o-trail draw a flat ring or its curve. A lane with depth, a 3D layout, a grid, a list, fit or force has no line.");
+    return false;
+  }
+  function trace(state, ring, record) {
+    const { view } = state;
+    size(state, ring, record);
+    const elements = [...ring.children].filter((child) => child.matches(`.satellite:not(${HIDDEN}), .vector:not(${HIDDEN})`));
+    slot(record, elements);
+    record.marks = elements.map((mark2) => {
+      const style = view.getComputedStyle(mark2), vector = mark2.matches(".vector");
+      const inset = style.getPropertyValue("--o-alignment").trim() || style.getPropertyValue("--o-aligment");
+      return {
+        w: 0,
+        h: 0,
+        dx: 0,
+        dy: 0,
+        arm: record.radius - lengthOf(mark2, inset, vector ? 1 : 0),
+        ink: style.color,
+        alpha: style.visibility === "hidden" ? 0 : Number(style.opacity),
+        curved: mark2.matches(".satellite:not(.at-center, .at-value)"),
+        trail: lengthOf(mark2, style.getPropertyValue("--o-trail"), 0),
+        trailWidth: lengthOf(mark2, style.getPropertyValue("--o-trail-width"), 1)
+      };
+    });
+    place3(state, ring, record);
+    if (record.lane || ring.getAnimations?.({ subtree: true }).length) return;
+    elements.forEach((element, i) => {
+      const { transform } = view.getComputedStyle(element), { m41: x, m42: y } = new DOMMatrix(transform === "none" ? "" : transform);
+      if (element.matches('.at-center, .at-value, [o-aim], [class*="angle-"]') && Math.hypot(x - record.x[i], y - record.y[i]) > 1) record.marks[i].fixed = [x, y];
+    });
+    move(record);
   }
   function slotsOf(weights, count, weighted = true) {
     const { length } = weights;
@@ -2019,10 +2438,11 @@
     const total = at[length], open = at[length - 1], steps = Math.max(1, count - 1);
     return Array.from({ length }, (_, i) => [at[i] / total * count, open ? at[i] / open * steps : 0]);
   }
+  var room = (list, length) => list?.length === length ? list.fill(0) : new Float64Array(length);
   function place3(state, ring, record) {
     record.styled = true;
     const style = state.view.getComputedStyle(ring);
-    const read2 = (name, fallback, type) => cssNumber(ring, style.getPropertyValue(name), fallback, type);
+    const read2 = (name2, fallback, type) => cssNumber(ring, style.getPropertyValue(name2), fallback, type);
     const { length } = record.marks;
     const fitRange = read2("--o-fit-range", 0);
     const from = read2("--o-from", 0, "angle"), range = read2("--o-range", 360, "angle");
@@ -2033,7 +2453,7 @@
     record.grow = read2("--o-zoom-grow", 1);
     const track = style.getPropertyValue("--o-track").trim();
     record.track = track === "none" || transparent(track) ? "" : track;
-    record.trackWidth = read2("--o-track-width", 1, "length");
+    record.trackWidth = lengthOf(ring, style.getPropertyValue("--o-track-width"), 1);
     record.color = style.color;
     const path = CURVES.includes(record.layout) ? state.paths?.get(ring) : null, curve2 = path?.points;
     const turned = (from + (90 + offset) * direction) * RADIANS, side = Math.sign(direction) || 1;
@@ -2044,11 +2464,11 @@
     const where = curve2 ? null : [from, range, direction, offset, fitRange].join();
     if (where && where === record.where) return;
     record.where = where;
-    const angles = record.angles = new Float64Array(length), factors = record.factors = new Float64Array(length);
+    const angles = record.angles = room(record.angles, length), factors = record.factors = room(record.factors, length);
     let onCurve = 0;
     for (let i = 0; i < length; i++) {
       const point = curve2 && record.marks[i]?.curved ? curve2[onCurve++] : null;
-      const [closed, open] = record.slots[i];
+      const slot2 = record.slots[i], closed = slot2[0], open = slot2[1];
       angles[i] = (from + ((point ? point[0] : step * (closed + (open - closed) * fitRange)) + offset) * direction) * RADIANS;
       factors[i] = point ? point[1] : 1;
     }
@@ -2072,7 +2492,7 @@
   }
   function move(record) {
     const { marks, angles, factors, ex, ey } = record;
-    const x = record.x = new Float64Array(marks.length), y = record.y = new Float64Array(marks.length);
+    const x = record.x = room(record.x, marks.length), y = record.y = room(record.y, marks.length);
     for (let i = 0; i < marks.length; i++) {
       const mark2 = marks[i];
       if (!mark2) continue;
@@ -2168,7 +2588,7 @@
   function surfaceFor(state, ring) {
     const box = ring.parentElement.classList.contains("bigbang") ? ring.parentElement : ring.parentElement.closest(".bigbang");
     if (!box) {
-      warnOnce(ring, "render-universe", 'o-render="canvas" needs a .bigbang around the ring, to know where to paint. The ring stays as HTML.');
+      warnOnce(ring, "render-universe", 'A ring needs a .bigbang around it for its canvas: o-render="canvas", --o-track and --o-trail paint nothing here.');
       return null;
     }
     let surface = state.surfaces.get(box);
@@ -2185,23 +2605,25 @@
     return surface;
   }
   function release4(state, ring) {
-    const record = state.painted.get(ring);
-    state.painted.delete(ring);
-    delete ring[RECORD];
-    revealMarks(ring);
-    if (state.rings.has(ring)) state.resize.observe(ring);
+    const record = recordOf(state, ring);
+    if (state.painted.delete(ring)) {
+      delete ring[RECORD];
+      revealMarks(ring);
+      if (state.rings.has(ring)) state.resize.observe(ring);
+    } else state.lined.delete(ring);
     const { surface } = record;
     surface.rings.delete(ring);
     state.unpainted.add(surface);
     if (surface.rings.size) return;
     state.resize.unobserve(surface.box);
+    state.view.clearTimeout(surface.resting);
     surface.canvas.remove();
     state.surfaces.delete(surface.box);
   }
   function disposeRender(state) {
     if (!state.painted) return;
-    for (const ring of [...state.painted.keys()]) release4(state, ring);
-    state.painted = state.surfaces = state.unpainted = null;
+    for (const ring of [...state.painted.keys(), ...state.lined.keys()]) release4(state, ring);
+    state.painted = state.lined = state.surfaces = state.unpainted = null;
   }
   var sizeOf = (box) => box.clientWidth + " " + box.clientHeight;
   function resized(state, box) {
@@ -2211,12 +2633,19 @@
     return true;
   }
   function updateRender(state, rings, posed) {
-    const now = rings.filter(isPainted);
-    if (!state.painted && !now.length) return;
+    const now = rings.filter(isPainted), html = rings.filter((ring) => !now.includes(ring));
+    for (const ring of rings) {
+      const grow = !now.includes(ring) && state.view.getComputedStyle(ring).getPropertyValue("--o-zoom-grow").trim();
+      if (ring.hasAttribute(GROW) !== !!grow) ring.toggleAttribute(GROW);
+    }
+    const lines = html.filter((ring) => linesOf(state, ring));
+    if (!state.painted && !now.length && !lines.length) return;
     state.painted ?? (state.painted = /* @__PURE__ */ new Map());
+    state.lined ?? (state.lined = /* @__PURE__ */ new Map());
     state.surfaces ?? (state.surfaces = /* @__PURE__ */ new Map());
     state.unpainted ?? (state.unpainted = /* @__PURE__ */ new Set());
     for (const ring of [...state.painted.keys()]) if (!state.rings.has(ring) || !isPainted(ring)) release4(state, ring);
+    for (const ring of [...state.lined.keys()]) if (!state.rings.has(ring) || now.includes(ring) || html.includes(ring) && !lines.includes(ring)) release4(state, ring);
     const fresh = now.filter((ring) => surfaceFor(state, ring));
     for (const ring of fresh) {
       const surface = surfaceFor(state, ring);
@@ -2229,8 +2658,18 @@
       surface.rings.add(ring);
       state.unpainted.add(surface);
     }
-    for (const ring of fresh) hold(state, ring);
-    for (const surface of new Set(fresh.map((ring) => state.painted.get(ring).surface))) frame(state, surface);
+    const drawn = lines.filter((ring) => surfaceFor(state, ring));
+    for (const ring of drawn) {
+      const surface = surfaceFor(state, ring), record = state.lined.get(ring) || { ring, view: state.view, line: true };
+      if (record.surface && record.surface !== surface) record.surface.rings.delete(ring);
+      record.surface = surface;
+      trace(state, ring, record);
+      state.lined.set(ring, record);
+      surface.rings.add(ring);
+      state.unpainted.add(surface);
+    }
+    for (const ring of [...fresh, ...drawn]) hold(state, ring);
+    for (const surface of new Set([...fresh, ...drawn].map((ring) => recordOf(state, ring).surface))) frame(state, surface);
     for (const ring of fresh) {
       state.resize.unobserve(ring);
       state.fresh.delete(ring);
@@ -2247,7 +2686,7 @@
     }
   }
   function hold(state, ring) {
-    const record = state.painted.get(ring), { box } = record.surface;
+    const record = recordOf(state, ring), { box } = record.surface;
     const space = record.surface.space = spaceOf(box);
     record.above = [];
     record.host = null;
@@ -2272,11 +2711,11 @@
     let pad = 0;
     if (state.view.getComputedStyle(box).overflowX === "visible") {
       for (const ring of surface.rings) {
-        const record = state.painted.get(ring), { marks, x, y } = record, frame2 = frameOf(record);
+        const record = recordOf(state, ring), { marks, x, y } = record, frame2 = frameOf(record);
         if (!frame2) continue;
-        const { a, b, c, d, e, f } = frame2, size = Math.hypot(a, b) / 2;
+        const { a, b, c, d, e, f } = frame2, size2 = Math.hypot(a, b) / 2;
         marks.forEach((mark2, i) => {
-          if (mark2) pad = Math.max(pad, Math.abs(a * x[i] + c * y[i] + e) + mark2.w * size - width / 2, Math.abs(b * x[i] + d * y[i] + f) + mark2.h * size - height / 2);
+          if (mark2) pad = Math.max(pad, Math.abs(a * x[i] + c * y[i] + e) + mark2.w * size2 - width / 2, Math.abs(b * x[i] + d * y[i] + f) + mark2.h * size2 - height / 2);
         });
       }
     }
@@ -2299,7 +2738,7 @@
   }
   function touchTimed(state) {
     if (!state.painted) return;
-    for (const { surface, moves, clock, turned } of state.painted.values()) {
+    for (const { surface, moves, clock, turned } of [...state.painted.values(), ...state.lined.values()]) {
       if (moves || clock?.angle !== turned) state.unpainted.add(surface);
     }
   }
@@ -2315,9 +2754,30 @@
     }
     state.unpainted.clear();
   }
+  function scaleOf(state, surface) {
+    const { view } = state, now = view.performance.now(), whole = Math.min(3, view.devicePixelRatio || 1);
+    const moving = now - surface.painted < REST;
+    surface.painted = now;
+    surface.light = whole > 2 && moving && (surface.light || surface.orders > MANY);
+    if (surface.light && !surface.resting) {
+      const rest = () => {
+        surface.resting = 0;
+        if (!surface.light || state.surfaces?.get(surface.box) !== surface) return;
+        const left = REST - (view.performance.now() - surface.painted);
+        if (left > 0) {
+          surface.resting = view.setTimeout(rest, left + 1);
+          return;
+        }
+        state.unpainted.add(surface);
+        paintRender(state);
+      };
+      surface.resting = view.setTimeout(rest, REST);
+    }
+    return surface.light ? 2 : whole;
+  }
   function paint(state, surface) {
     const { canvas, context, width, height, reach } = surface;
-    const scale = Math.min(3, state.view.devicePixelRatio || 1);
+    const scale = scaleOf(state, surface);
     const w = Math.round(width * scale), h = Math.round(height * scale);
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
@@ -2326,25 +2786,26 @@
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, w, h);
     }
-    const { zoom = 1, panX = 0, panY = 0, yaw = 0, pitch = 0 } = surface.box[CAMERA2]?.state || {};
+    const { zoom = 1, panX = 0, panY = 0, yaw = 0, pitch = 0 } = surface.box[CAMERA3]?.state || {};
     if (yaw || pitch) warnOnce(surface.box, "render-flat", 'o-render="canvas" paints a flat view: it does not turn with o-yaw and o-pitch yet.');
     const seen = [];
-    let trails = 0;
+    let trails2 = 0;
     for (const ring of surface.rings) {
-      const record = state.painted.get(ring);
+      const record = recordOf(state, ring);
       if (!record) continue;
       record.turned = record.clock?.angle;
       const frame2 = frameOf(record);
       if (!(frame2?.opacity > 0)) continue;
       seen.push([record, frame2]);
       if (record.clock) record.marks.forEach((mark2, i) => {
-        if (mark2?.trail && record.places?.[i] !== null) trails++;
+        if (mark2?.trail && record.places?.[i] !== null) trails2++;
       });
     }
-    const shades = Math.min(32, 300 / trails);
+    const shades = Math.min(32, 300 / trails2);
+    surface.orders = 0;
     for (const [record, frame2] of seen) {
       const a = frame2.a * zoom, b = frame2.b * zoom, c = frame2.c * zoom, d = frame2.d * zoom;
-      drawRing(context, record, {
+      surface.orders += drawRing(context, record, {
         a,
         b,
         c,
@@ -2358,12 +2819,12 @@
         h,
         opacity: frame2.opacity,
         shades
-      });
+      }, surface);
     }
   }
-  function drawRing(context, record, view) {
+  function drawRing(context, record, view, surface) {
     const { marks, x, y, angles, order } = record;
-    const { a, b, c, d, e, f, size, scale, w, h, opacity } = view;
+    const { a, b, c, d, e, f, size: size2, scale, w, h, opacity } = view;
     const cx = w / 2, cy = h / 2;
     const cut = Number.isFinite(record.cut);
     if (cut) {
@@ -2373,13 +2834,22 @@
       context.arc(0, 0, record.cut, 0, 2 * Math.PI);
       context.clip();
     }
+    let orders = 0;
     if (record.track) drawTrack(context, record, view);
-    if (record.clock) drawTrails(context, record, view);
+    if (record.clock) orders += drawTrails(context, record, view);
+    if (record.line) {
+      if (cut) context.restore();
+      return orders;
+    }
+    if (record.dots && drawDots(context, surface, record, view)) {
+      if (cut) context.restore();
+      return MANY + 1;
+    }
     let alpha = -1, fill = null, still = false;
     for (let k = 0; k < marks.length; k++) {
       const i = order ? order[k] : k, mark2 = marks[i];
       if (!mark2 || !mark2.alpha || record.places?.[i] === null) continue;
-      const s = size * scale;
+      const s = size2 * scale;
       const u = x[i], v = y[i];
       let sx = cx + (a * u + c * v + e) * scale, sy = cy + (b * u + d * v + f) * scale;
       if (mark2.dx || mark2.dy) {
@@ -2390,6 +2860,7 @@
       const half = Math.max(mark2.w, mark2.h) / 2 * s;
       const far = mark2.text ? half + 200 * s : half * (mark2.own ? Math.max(1, Math.hypot(mark2.own[0], mark2.own[1]), Math.hypot(mark2.own[2], mark2.own[3])) : 1);
       if (sx + far < 0 || sx - far > w || sy + far < 0 || sy - far > h) continue;
+      orders++;
       if (mark2.alpha * opacity !== alpha) context.globalAlpha = alpha = mark2.alpha * opacity;
       if (mark2.point) {
         if (!still) context.setTransform(1, 0, 0, 1, 0, 0);
@@ -2448,6 +2919,7 @@
     }
     context.globalAlpha = 1;
     if (cut) context.restore();
+    return orders;
   }
   function drawSides(context, { w, h, rx, ry, sides }) {
     const circle2 = rx >= w / 2 - 0.01 && ry >= h / 2 - 0.01;
@@ -2501,8 +2973,10 @@
   }
   function drawTrails(context, record, view) {
     const { ring, marks, x, y, clock, places } = record;
-    const { a, b, size, scale, opacity, shades } = view;
-    if (!record.lane && ring.hasAttribute("o-progress")) return;
+    const { a, b, size: size2, scale, w, h, opacity, shades } = view;
+    const reach = Math.max(1, Math.sqrt(record.ex / record.ey), Math.sqrt(record.ey / record.ex));
+    if (!record.lane && ring.hasAttribute("o-progress")) return 0;
+    let strokes = 0;
     context.setTransform(1, 0, 0, 1, 0, 0);
     marks.forEach((mark2, i) => {
       if (!mark2?.trail || !mark2.alpha || places?.[i] === null) return;
@@ -2511,18 +2985,21 @@
       const arm = turns ? Math.hypot(x[i], y[i]) : mark2.arm;
       const head = turns ? Math.atan2(y[i], x[i]) + Math.PI / 2 : places[i] * length;
       const unit = Math.hypot(a, b) * arm / (turns ? 1 : Math.sqrt(record.ex * record.ey));
-      const full = mark2.trail * size / unit;
+      const full = mark2.trail * size2 / unit;
       const past = Math.min(1, Math.abs(!turns && leaves(ring) ? clock.angle : clock.travel) / 360) * length;
       const back = clock.way > 0;
       if (!(Math.min(full, past) * unit * scale > 0.5)) return;
       const pen = lanePen(context, turns || record, view, arm);
       context.strokeStyle = mark2.ink;
-      context.lineWidth = mark2.trailWidth * size * scale;
+      context.lineWidth = mark2.trailWidth * size2 * scale;
       for (let done = 0; done < Math.min(full, past); ) {
         let from = (head + (back ? -done : done)) % length;
         if (from < 0 || back && !from) from += length;
-        const stretch = Math.max(1e-9, Math.min(lane2.straight(from, back), past - done)), parts = Math.max(1, Math.floor(stretch / full * shades));
-        for (let k = parts - 1, under = 0; k >= 0; k--) {
+        const stretch = Math.max(1e-9, Math.min(lane2.straight(from, back), past - done));
+        const parts = Math.max(1, Math.floor(stretch / full * shades));
+        const [mx, my] = pen.at(lane2.at(back ? from - stretch / 2 : from + stretch / 2)), near = stretch * unit * scale * reach / 2 + context.lineWidth;
+        const seen = mx + near > 0 && mx - near < w && my + near > 0 && my - near < h;
+        for (let k = seen ? parts - 1 : -1, under = 0; k >= 0; k--) {
           const far = stretch * (k + 1) / parts, light = opacity * mark2.alpha * Math.max(0, 1 - (done + stretch * k / parts) / full) ** 2;
           if (light < 8e-3) continue;
           context.globalAlpha = 1 - (1 - light) / (1 - under);
@@ -2530,10 +3007,12 @@
           pen.begin();
           lane2.trace(pen, back ? from - far : from, back ? from : from + far);
           context.stroke();
+          strokes++;
         }
         done += stretch;
       }
     });
+    return strokes;
   }
   function drawTrack(context, record, view) {
     const { a, b, c, d, e, f, scale, w, h, opacity } = view, { marks, angles, factors, ex, ey, end } = record;
@@ -2616,17 +3095,17 @@
     ring.style.removeProperty("--o-layout-duration-time");
   }
   var units = { ms: 1e-3, s: 1, m: 60, h: 3600 };
-  function invalid(ring, name, expected, fallback) {
-    warnOnce(ring, name, `${name}="${ring.getAttribute(name)}" needs ${expected}.`);
+  function invalid(ring, name2, expected, fallback) {
+    warnOnce(ring, name2, `${name2}="${ring.getAttribute(name2)}" needs ${expected}.`);
     return fallback;
   }
-  function numeric(ring, name, fallback) {
-    if (!ring.hasAttribute(name)) return fallback;
-    const raw = ring.getAttribute(name).trim();
-    const parts = name === "o-ratio" ? raw.split("/") : [raw];
+  function numeric(ring, name2, fallback) {
+    if (!ring.hasAttribute(name2)) return fallback;
+    const raw = ring.getAttribute(name2).trim();
+    const parts = name2 === "o-ratio" ? raw.split("/") : [raw];
     const value = Number(parts[0]) / Number(parts[1] ?? 1);
     if (parts.length <= 2 && parts[0].trim() && Number.isFinite(value)) return value;
-    return invalid(ring, name, "a finite number", fallback);
+    return invalid(ring, name2, "a finite number", fallback);
   }
   function period(ring) {
     const raw = ring.getAttribute("o-period").trim();
@@ -2819,7 +3298,7 @@
   }
 
   // src/js/orbit-camera.js
-  var CAMERA3 = Symbol.for("zumer.orbit.camera.v1");
+  var CAMERA4 = Symbol.for("zumer.orbit.camera.v1");
   var defaults = { yaw: 0, pitch: 0, zoom: 1, perspective: 900 };
   var pan = ["panX", "panY", "panZ"];
   var KEYS = [...Object.keys(defaults), ...pan];
@@ -2887,17 +3366,17 @@
       const hand = can();
       const turns = !!(hand.yaw || hand.pitch), any = turns || !!hand.zoom;
       let lacking = false;
-      const keep = (name, value2) => {
-        const mine2 = added.has(name) && box.getAttribute(name) === added.get(name);
-        if (value2 === void 0 ? !mine2 : box.hasAttribute(name) && !(mine2 && added.get(name) !== value2)) return;
+      const keep = (name2, value2) => {
+        const mine2 = added.has(name2) && box.getAttribute(name2) === added.get(name2);
+        if (value2 === void 0 ? !mine2 : box.hasAttribute(name2) && !(mine2 && added.get(name2) !== value2)) return;
         lacking = true;
         if (check) return;
         if (value2 === void 0) {
-          box.removeAttribute(name);
-          added.delete(name);
+          box.removeAttribute(name2);
+          added.delete(name2);
         } else {
-          box.setAttribute(name, value2);
-          added.set(name, value2);
+          box.setAttribute(name2, value2);
+          added.set(name2, value2);
         }
       };
       keep("data-orbit-interactive", turns ? "" : void 0);
@@ -2992,8 +3471,8 @@
     const release5 = () => {
       endDrag?.();
       controller.abort();
-      for (const [name, value] of added) {
-        if (box.getAttribute(name) === value) box.removeAttribute(name);
+      for (const [name2, value] of added) {
+        if (box.getAttribute(name2) === value) box.removeAttribute(name2);
       }
       if (gesture !== null && box.style.getPropertyValue("touch-action") === gesture && !box.style.getPropertyPriority("touch-action")) {
         box.style.setProperty("touch-action", touch2, priority);
@@ -3007,7 +3486,7 @@
   function createCamera(bigbang, options, own = {}) {
     const view = bigbang?.ownerDocument?.defaultView;
     const box = view && bigbang.style ? bigbang : null;
-    box?.[CAMERA3]?.destroy();
+    box?.[CAMERA4]?.destroy();
     const addClass = box && !box.classList.contains("orbit-camera");
     if (addClass) box.classList.add("orbit-camera");
     const computed = box && view.getComputedStyle(box);
@@ -3086,20 +3565,20 @@
           }
         }
         if (addClass) box.classList.remove("orbit-camera");
-        delete box[CAMERA3];
+        delete box[CAMERA4];
       }
     };
-    if (box) box[CAMERA3] = handle;
+    if (box) box[CAMERA4] = handle;
     return { handle, start, restore };
   }
   function attributeValue(box, key) {
-    const name = "o-" + dashed(key);
-    const raw = box.getAttribute(name)?.trim();
+    const name2 = "o-" + dashed(key);
+    const raw = box.getAttribute(name2)?.trim();
     if (!raw) return void 0;
     const angle = key === "yaw" || key === "pitch";
     const value = angle ? cssNumber(box, raw, NaN, "angle") : Number(key === "perspective" ? raw.replace(/px$/i, "") : raw);
     if (Number.isFinite(value) && !(key === "zoom" && value <= 0)) return value;
-    warnOnce(box, `${name}:${raw}`, `${name}="${raw}" is not ${angle ? `an angle, so the camera keeps its ${key}. Use degrees or a CSS angle: ${name}="20", "20deg" or ".05turn".` : `a ${key === "zoom" && Number.isFinite(value) ? "positive " : ""}number, so the camera keeps its ${key}.`}`);
+    warnOnce(box, `${name2}:${raw}`, `${name2}="${raw}" is not ${angle ? `an angle, so the camera keeps its ${key}. Use degrees or a CSS angle: ${name2}="20", "20deg" or ".05turn".` : `a ${key === "zoom" && Number.isFinite(value) ? "positive " : ""}number, so the camera keeps its ${key}.`}`);
     return void 0;
   }
   function updateCameras(state, scan) {
@@ -3206,17 +3685,17 @@
 
   // src/js/orbit-links.js
   var LINKS = ".gravity-spot[o-center], .satellite[o-aim], .vector[o-aim], [o-link]";
-  var properties = {
+  var properties2 = {
     center: ["center-x", "center-y"],
     aim: ["aim"],
     link: ["link-x", "link-y", "link-width", "link-angle"]
   };
   function clear3({ node, kind }) {
-    for (const name of properties[kind]) node.style.removeProperty("--o-layout-" + name);
+    for (const name2 of properties2[kind]) node.style.removeProperty("--o-layout-" + name2);
     if (kind === "aim") node.removeAttribute("data-orbit-aimed");
   }
-  function write4(node, name, value) {
-    const key = "--o-layout-" + name;
+  function write4(node, name2, value) {
+    const key = "--o-layout-" + name2;
     if (node.style.getPropertyValue(key) !== value) node.style.setProperty(key, value);
   }
   var px2 = (value) => Math.round(value * 1e3) / 1e3 + "px";
@@ -3332,7 +3811,7 @@
         const values = results[index];
         if (!values) return clear3(entry);
         const { node, kind } = entry;
-        properties[kind].forEach((name, i) => write4(node, name, values[i]));
+        properties2[kind].forEach((name2, i) => write4(node, name2, values[i]));
         if (kind === "aim") node.toggleAttribute("data-orbit-aimed", true);
       });
     }
@@ -3451,7 +3930,7 @@
   var KINDS = ".satellite, .vector, .side, o-arc, o-progress";
   var NATIVE = ["orbit", "flex", "grid"];
   function describe2(element) {
-    const classes = [...element.classList].slice(0, 3).map((name) => "." + name).join("");
+    const classes = [...element.classList].slice(0, 3).map((name2) => "." + name2).join("");
     return `<${element.localName}${classes ? " " + classes : ""}>`;
   }
   function checkScale(element) {
@@ -3466,7 +3945,7 @@
     if (!composedClosest(flow2, ".dev-orbit") && !flow2.ownerDocument[DEV]) return;
     checkScale(flow2);
     for (const item of flow2.children) {
-      const token = [...item.classList].find((name) => /^angle-\d+$/.test(name));
+      const token = [...item.classList].find((name2) => /^angle-\d+$/.test(name2));
       if (token) {
         warnOnce(item, "flow-angle", `.${token} on ${describe2(item)} does not place it: an o-layout="orbit" container places its items in the order they are written. For an angle of its own, put it on a ring: <div class="orbit-8"><div class="satellite angle-90">\u2026</div></div>.`);
       }
@@ -3517,18 +3996,18 @@
     }
     return marked;
   }
-  function setAttributeIfChanged(element, name, value) {
+  function setAttributeIfChanged(element, name2, value) {
     const text = String(value);
-    if (element.getAttribute(name) !== text) element.setAttribute(name, text);
+    if (element.getAttribute(name2) !== text) element.setAttribute(name2, text);
   }
-  function setLayoutProperty(element, name, value) {
+  function setLayoutProperty(element, name2, value) {
     const text = String(value);
-    if (element.style.getPropertyValue(name) !== text) element.style.setProperty(name, text);
+    if (element.style.getPropertyValue(name2) !== text) element.style.setProperty(name2, text);
   }
-  var NUMBER2 = "(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?(?:deg|g?rad|turn)?(?![\\w%.])";
+  var NUMBER3 = "(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?(?:deg|g?rad|turn)?(?![\\w%.])";
   var MATH = "(?:calc|min|max|clamp|round|mod|rem|abs|sign|sin|cos|tan|asin|acos|atan2?|pow|sqrt|hypot|log|exp)\\(";
   var CONSTANT = "(?:pi|e|infinity|nan|nearest|up|down|to-zero)(?![\\w(-])";
-  var PURE = new RegExp(`^(?:\\s|[-+*/(),]|${NUMBER2}|${MATH}|${CONSTANT})+$`, "i");
+  var PURE = new RegExp(`^(?:\\s|[-+*/(),]|${NUMBER3}|${MATH}|${CONSTANT})+$`, "i");
   var RESOLVED = /* @__PURE__ */ new Map();
   function cssNumber(element, value, fallback = 0, type = "number") {
     const raw = String(value || "").trim();
@@ -3571,13 +4050,13 @@
   var SLOT = ["--o-layout-index", "--o-index", "--o-count", "--o-fraction"];
   function releaseSlot(item) {
     if (!item.style?.length) return;
-    for (const name of SLOT) item.style.removeProperty(name);
+    for (const name2 of SLOT) item.style.removeProperty(name2);
   }
   function group(element) {
     if (element.hasAttribute("hidden") && element.matches(HIDDEN)) return null;
     if (element.localName === "o-arc") return element.hasAttribute("start") ? "placed" : "arc";
     if (element.localName === "o-progress") return "progress";
-    for (const name of ["satellite", "vector", "side"]) if (element.classList.contains(name)) return name;
+    for (const name2 of ["satellite", "vector", "side"]) if (element.classList.contains(name2)) return name2;
     return null;
   }
   function gapWeight(element) {
@@ -3624,8 +4103,8 @@
       const weighted = (kind === "satellite" || kind === "vector") && items.some((item) => item.hasAttribute("o-weight"));
       const slots2 = weighted && weightedSlots(items, sides || count, sides || Math.max(1, count - 1));
       items.forEach((item, i) => {
-        const slot = kind === "side" ? i - 1 : kind === "progress" || kind === "placed" ? 0 : i;
-        setLayoutProperty(item, "--o-layout-index", weighted ? slots2[i] : slot);
+        const slot2 = kind === "side" ? i - 1 : kind === "progress" || kind === "placed" ? 0 : i;
+        setLayoutProperty(item, "--o-layout-index", weighted ? slots2[i] : slot2);
         setLayoutProperty(item, "--o-index", i);
         setLayoutProperty(item, "--o-count", items.length);
         setLayoutProperty(item, "--o-fraction", items.length > 1 ? i / (items.length - 1) : 0);
@@ -3677,8 +4156,9 @@
     releaseScene(ring);
     ring.style.removeProperty("--o-layout-duration");
     ring.removeAttribute("data-orbit-ring");
+    ring.removeAttribute("data-orbit-grow");
     if (ring.style.getPropertyValue("--o-layout-cube-side")) releaseCube(ring);
-    for (const name of ["--o-layout-number", "--o-layout-angle"]) ring.style.removeProperty(name);
+    for (const name2 of ["--o-layout-number", "--o-layout-angle"]) ring.style.removeProperty(name2);
     for (const child of ring.children) releaseSlot(child);
   }
   function dispose(state) {
@@ -3754,18 +4234,18 @@
   }
   var STRUCTURAL = /(?:^|\s)(?:gravity-spot|orbit(?:-\d+)?)(?!\S)/;
   var structure = (classes) => classes.split(/\s+/).filter((token) => STRUCTURAL.test(token)).sort().join(" ");
-  var CAMERA4 = ["o-yaw", "o-pitch", "o-zoom", "o-perspective", "o-pan-x", "o-pan-y", "o-pan-z", "o-look"];
+  var CAMERA5 = ["o-yaw", "o-pitch", "o-zoom", "o-perspective", "o-pan-x", "o-pan-y", "o-pan-z", "o-look"];
   var PAINTED2 = "fill|stroke|color|back-fill|back-stroke|ripple-color|ripple-duration";
   var READ_INLINE = new RegExp(`^(?:--o-(?!layout-|(?:yaw|pitch|zoom|perspective|pan-[xyz]|${PAINTED2})$)|font|letter-spacing|word-spacing|direction$|writing-mode$)`);
   var MAY_READ = /--o-(?!layout-)|font|letter-spacing|word-spacing|direction|writing-mode/;
-  var OWN = /--o-(?:layout-[\w-]+|yaw|pitch|zoom|perspective|pan-[xyz])\s*:[^;]*;?\s*/g;
+  var OWN2 = /--o-(?:layout-[\w-]+|yaw|pitch|zoom|perspective|pan-[xyz])\s*:[^;]*;?\s*/g;
   function readDeclarations(text) {
     const declarations2 = /* @__PURE__ */ new Map();
     for (const part of String(text || "").split(";")) {
       const colon = part.indexOf(":");
       if (colon < 0) continue;
-      const name = part.slice(0, colon).trim();
-      if (READ_INLINE.test(name)) declarations2.set(name, part.slice(colon + 1).trim());
+      const name2 = part.slice(0, colon).trim();
+      if (READ_INLINE.test(name2)) declarations2.set(name2, part.slice(colon + 1).trim());
     }
     return declarations2;
   }
@@ -3774,10 +4254,10 @@
     if (!MAY_READ.test(before2) && !MAY_READ.test(after)) return false;
     const was = readDeclarations(before2), is = readDeclarations(after);
     if (was.size !== is.size) return true;
-    for (const [name, value] of was) if (is.get(name) !== value) return true;
+    for (const [name2, value] of was) if (is.get(name2) !== value) return true;
     return false;
   }
-  var authored = (text) => String(text || "").replace(OWN, "").trim();
+  var authored = (text) => String(text || "").replace(OWN2, "").trim();
   var MARKED = /^data-orbit-(?:ring|flow|scene|poses|point|path|aimed)$/;
   var WRITTEN = "--o-layout-";
   function written(text) {
@@ -3786,33 +4266,33 @@
     return count;
   }
   function lostMark(record, target) {
-    const name = record.attributeName;
-    if (name !== "style") return record.oldValue !== null && MARKED.test(name) && !target.hasAttribute(name);
+    const name2 = record.attributeName;
+    if (name2 !== "style") return record.oldValue !== null && MARKED.test(name2) && !target.hasAttribute(name2);
     const before2 = record.oldValue;
     if (!before2 || !before2.includes(WRITTEN)) return false;
     return written(target.getAttribute("style") || "") < written(before2);
   }
   function attributeMatters(record, target, state) {
-    const name = record.attributeName;
-    if (name === "class" || name === "id" || name === "dir" || name.startsWith("o-") || name === "data-depth") return true;
-    if (name === "style") {
+    const name2 = record.attributeName;
+    if (name2 === "class" || name2 === "id" || name2 === "dir" || name2.startsWith("o-") || name2 === "data-depth") return true;
+    if (name2 === "style") {
       const after = target.getAttribute("style");
       if (record.oldValue === after) return false;
       if (state.flows.size && (state.flows.has(target) || state.flows.has(target.parentElement)) && authored(record.oldValue) !== authored(after)) return true;
       return inlineStyleChanged(record.oldValue, after);
     }
-    if (name === "hidden") return target.parentElement?.matches('[o-layout="orbit"], [data-orbit-scene], [data-orbit-ring]');
+    if (name2 === "hidden") return target.parentElement?.matches('[o-layout="orbit"], [data-orbit-scene], [data-orbit-ring]');
     if (target.localName === "style" || target.localName === "link") return true;
     return !!target.matches?.(VISUALS);
   }
   var DISCOVERED = ["o-repeat", "o-bind", "o-toggle", "o-link", "o-camera", "o-center", "o-aim"];
   function needsDiscovery(record, state) {
-    const name = record.attributeName, element = record.target;
-    if (name === "o-layout") {
+    const name2 = record.attributeName, element = record.target;
+    if (name2 === "o-layout") {
       return !element.parentElement?.classList.contains("gravity-spot") || !state.rings.has(element);
     }
-    if (DISCOVERED.includes(name)) return true;
-    if (name !== "class") return false;
+    if (DISCOVERED.includes(name2)) return true;
+    if (name2 !== "class") return false;
     if (element.hasAttribute("o-repeat") || element.hasAttribute("o-camera") || element.hasAttribute("o-aim")) return true;
     const before2 = record.oldValue || "", after = element.getAttribute("class") || "";
     if (!STRUCTURAL.test(before2) && !STRUCTURAL.test(after)) return false;
@@ -3838,8 +4318,8 @@
     const styled = /* @__PURE__ */ new Set();
     let wake = false;
     for (const record of records) {
-      const name = record.attributeName;
-      if (name === "style") {
+      const name2 = record.attributeName;
+      if (name2 === "style") {
         if (styled.has(record.target)) continue;
         styled.add(record.target);
       }
@@ -3847,36 +4327,36 @@
       if (!target || target.hasAttribute?.("data-orbit-measure")) continue;
       const children = record.type === "childList";
       if (children && measuring(record)) continue;
-      if (name === "value" && target.matches("button[o-bind], input[o-bind]")) wake = true;
-      if (name && state.cameras?.has(target) && cameraLost(state, target)) wake = true;
-      if (name && lostMark(record, target)) {
-        if (name !== "style" || state.rings.has(target)) state.scan = true;
+      if (name2 === "value" && target.matches("button[o-bind], input[o-bind]")) wake = true;
+      if (name2 && state.cameras?.has(target) && cameraLost(state, target)) wake = true;
+      if (name2 && lostMark(record, target)) {
+        if (name2 !== "style" || state.rings.has(target)) state.scan = true;
         wake = true;
         mark(state, target);
         repaintTime(state, target);
       }
-      if (name && state.painted && onlyMoves(state, record)) {
+      if (name2 && state.painted && onlyMoves(state, record)) {
         state.posed.add(target);
         wake = true;
         continue;
       }
-      if (name && !attributeMatters(record, target, state) && !(state.painted && repaints(state, record))) continue;
-      if (name === "id" || name?.startsWith("o-")) wake = true;
+      if (name2 && !attributeMatters(record, target, state) && !(state.painted && repaints(state, record))) continue;
+      if (name2 === "id" || name2?.startsWith("o-")) wake = true;
       if (children && !wake && (state.links || state.bindings?.length) && namesTarget(record)) wake = true;
-      if (name === "o-progress") {
+      if (name2 === "o-progress") {
         const track = state.time?.tracks.get(target);
         if (track) {
           track.seek = true;
           continue;
         }
       }
-      if (CAMERA4.includes(name) && state.cameras?.has(target)) continue;
+      if (CAMERA5.includes(name2) && state.cameras?.has(target)) continue;
       const found = children ? notable(record.removedNodes, notable(record.addedNodes, [])) : null;
       if (stylesheetChanged(record, target, found)) {
         state.all = true;
         invalidateDescendants(state);
-      } else if (name) invalidateDescendants(state, target);
-      if (name) {
+      } else if (name2) invalidateDescendants(state, target);
+      if (name2) {
         if (needsDiscovery(record, state)) state.scan = true;
         mark(state, target);
         continue;
@@ -4094,6 +4574,7 @@
     };
     try {
       const scan = state.scan;
+      const known = scan && state.rings;
       if (scan) discover(state);
       const dirty = state.all ? /* @__PURE__ */ new Set([...state.rings, ...state.flows, ...state.visuals]) : state.dirty;
       const visuals = /* @__PURE__ */ new Set();
@@ -4128,13 +4609,17 @@
           drawn.push(visual);
         });
       }
-      if (state.painted || rings.some(isPainted)) attempt(() => {
+      if (state.painted || rings.length) attempt(() => {
         updateRender(state, rings, posed);
         followCameras(state);
       });
       if (scan || state.links) attempt(() => updateLinks(state));
       attempt(() => state.doc[DEV]?.(state, { samples, cssNumber, composedClosest, boxIssues, checkCollisions }));
       if (debug && !state.inspector) attempt(() => checkCollisions(state.rings));
+      if (scan) attempt(() => {
+        hint(state, [...state.rings].filter((ring) => !known.has(ring)));
+        hintOutside(state);
+      });
     } catch (error) {
       report(state, error);
     } finally {
@@ -4188,6 +4673,7 @@
 
   // src/js/orbit-base.js
   var QUARTER = 2 / 3.75;
+  var SHAPES = ["none", "rounded", "circle", "circle-a", "circle-b", "bullet", "arrow", "slash", "backslash", "zigzag"];
   var OrbitBase = class extends (globalThis.HTMLElement || class {
   }) {
     constructor() {
@@ -4206,11 +4692,11 @@
     }
     connectedCallback() {
       if (this._styles) adoptStyles(this.shadowRoot, this._styles);
-      for (const name of ["value", "max"]) {
-        if (Object.prototype.hasOwnProperty.call(this, name)) {
-          const pending = this[name];
-          delete this[name];
-          this[name] = pending;
+      for (const name2 of ["value", "max"]) {
+        if (Object.prototype.hasOwnProperty.call(this, name2)) {
+          const pending = this[name2];
+          delete this[name2];
+          this[name2] = pending;
         }
       }
       requestLayout(this);
@@ -4244,11 +4730,11 @@
       const parent = this.parentElement;
       return parent && (parent.hasAttribute("data-orbit-ring") || orbitNumber(parent) !== void 0) ? parent : null;
     }
-    readNumber(style, name, fallback = 0) {
-      return cssNumber(this, style.getPropertyValue(name), fallback);
+    readNumber(style, name2, fallback = 0) {
+      return cssNumber(this, style.getPropertyValue(name2), fallback);
     }
-    readAngle(style, name, fallback = 0) {
-      return cssNumber(this, style.getPropertyValue(name), fallback, "angle");
+    readAngle(style, name2, fallback = 0) {
+      return cssNumber(this, style.getPropertyValue(name2), fallback, "angle");
     }
     /** The value attribute as a number. Invalid values draw nothing, and say why. */
     readValue() {
@@ -4290,10 +4776,11 @@
       const orbitRadius = Math.max(0, Number.isFinite(measuredRadius) ? measuredRadius : (element.parentElement?.clientWidth || 0) / 2);
       const orbitNumber2 = Math.max(1e-5, this.readNumber(style, "--o-orbit-number", 1));
       const lanes2 = orbitNumber2 + Math.max(0, this.readNumber(style, "--o-initial-orbit", 0));
-      const size = Math.max(0, this.readNumber(style, "--o-size-ratio", 1));
+      const size2 = Math.max(0, this.readNumber(style, "--o-size-ratio", 1));
       const strokeWidth = Math.max(0, this.readNumber(style, "--o-stroke-width", 1));
       const shape = element.getAttribute("shape") || "none";
-      const arcHeight = Math.max(0, orbitRadius / lanes2 * size - strokeWidth + 0.3);
+      if (!SHAPES.includes(shape)) warnOnce(element, "shape:" + shape, `<${element.localName} shape="${shape}"> is not a shape, so its ends are straight. Choose ${SHAPES.slice(1).join(", ")}.`);
+      const arcHeight = Math.max(0, orbitRadius / lanes2 * size2 - strokeWidth + 0.3);
       const arcHeightPercentage = orbitRadius > 0 ? Math.min(49.999, arcHeight * 25 / orbitRadius) : 0;
       let innerOuter = 0;
       if (element.classList.contains("outer-orbit")) {
@@ -4316,7 +4803,7 @@
         arcHeightPercentage,
         orbitNumber: orbitNumber2,
         lanes: lanes2,
-        size,
+        size: size2,
         strokeWidth,
         style
       };
@@ -4606,7 +5093,7 @@
   }
 `;
   function content(doc) {
-    const path = (name, attributes) => svgElement(doc, "path", { class: name, "vector-effect": "non-scaling-stroke", ...attributes });
+    const path = (name2, attributes2) => svgElement(doc, "path", { class: name2, "vector-effect": "non-scaling-stroke", ...attributes2 });
     const precise = { "shape-rendering": "geometricPrecision" };
     return svgElement(doc, "svg", { viewBox: "0 0 100 100" }, [path("hit"), path("progress-bg", precise), path("progress-bar", precise)]);
   }
@@ -4650,7 +5137,7 @@
     announce() {
       const internals = this._internals;
       if (!internals || !("role" in internals)) return;
-      const role = NAMES.some((name) => this.hasAttribute(name)) ? "progressbar" : null;
+      const role = NAMES.some((name2) => this.hasAttribute(name2)) ? "progressbar" : null;
       if (internals.role !== role) internals.role = role;
     }
     update() {
@@ -4705,11 +5192,11 @@
      * box, a quarter of the radius thick at --o-size-ratio: 1, with its outline
      * inside too. The thin line of variant="stroke" runs along the edge.
      */
-    ownGeometry({ size, strokeWidth }) {
+    ownGeometry({ size: size2, strokeWidth }) {
       const width = this.clientWidth, height = this.clientHeight;
       const orbitRadius = Math.max(0, Math.min(width, height) / 2);
       const lanes2 = 4;
-      const arcHeight = Math.max(0, orbitRadius / lanes2 * size - strokeWidth + 0.3);
+      const arcHeight = Math.max(0, orbitRadius / lanes2 * size2 - strokeWidth + 0.3);
       const units2 = orbitRadius > 0 ? 25 / orbitRadius : 0;
       const arcHeightPercentage = Math.min(49.999, arcHeight * units2);
       const inset = this.getAttribute("variant") === "stroke" ? 0 : arcHeightPercentage;
@@ -4839,7 +5326,7 @@
   }
 `;
   function content2(doc) {
-    const path = (id, attributes) => svgElement(doc, "path", { id, ...attributes });
+    const path = (id, attributes2) => svgElement(doc, "path", { id, ...attributes2 });
     const precise = { "shape-rendering": "geometricPrecision" };
     const steady = { "vector-effect": "non-scaling-stroke" };
     return svgElement(doc, "svg", { viewBox: "0 0 100 100" }, [
@@ -4945,13 +5432,13 @@
       const placed = this.hasAttribute("start");
       const stacked = auto || valued || placed;
       const max = this.readMax(style);
-      const slot = !auto && !valued ? this.readAngle(style, "--o-angle", 0) : null;
+      const slot2 = !auto && !valued ? this.readAngle(style, "--o-angle", 0) : null;
       const reach = this.classList.contains("ripple") ? Math.max(1, this.readNumber(style, "--o-ripple-scale", 1.14)) : 1;
       let arcAngle;
       if (auto) this.fitCanvas({ ...common, reach }, this.hitMargin());
       if (auto) arcAngle = this.measureTextAngle(svgFontSize, common.realRadius, gap);
       else if (valued) arcAngle = super.getProgressAngle(range, this.readValue(), max);
-      else arcAngle = Math.max(0, Math.min(360, slot));
+      else arcAngle = Math.max(0, Math.min(360, slot2));
       this._autoAngle = auto ? arcAngle : 0;
       let stackOffset = 0;
       if (placed) {
@@ -4975,7 +5462,7 @@
           } else offset += cssNumber(prev, previousStyle.getPropertyValue("--o-angle"), 0, "angle");
         }
         if (stacked) stackOffset = offset;
-        arcStacks?.set(this.parentNode, { last: this, end: offset + (this.matches(HIDDEN) ? 0 : slot ?? arcAngle) });
+        arcStacks?.set(this.parentNode, { last: this, end: offset + (this.matches(HIDDEN) ? 0 : slot2 ?? arcAngle) });
       }
       return { ...common, gap, max, arcAngle, stackOffset, flip, flipAuto, fitRange, length, fontSize, svgFontSize, textAnchor, auto, placed, stacked, reach, ccw, rtl };
     }

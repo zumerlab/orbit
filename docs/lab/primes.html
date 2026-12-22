@@ -176,13 +176,18 @@ const clamp = value => Math.max(0, Math.min(1, value));
 const rings = [...document.querySelectorAll('[data-to]')], numbers = [...document.querySelectorAll('.numbers')];
 const lanes = [...document.querySelectorAll('#hops .orbit-12')];
 
-let t = 0, drawn = '', frames = 0, since = 0;
+let t = 0, drawn = '', frames = 0, since = 0, w = 0, height = 0, foot = 0;
+// Reading a size makes the browser finish its styles, so it is not for every frame.
+function measure() {
+  ({ clientWidth: w, clientHeight: height } = $('sky'));
+  foot = $('foot').clientHeight - 44;
+  draw();
+}
 function draw() {
-  const { clientWidth: w, clientHeight: height } = $('sky');
   // The picture is centered in what the text leaves free. On a wide screen the line lies down.
-  const foot = $('foot').clientHeight - 44, h = height - foot, wide = w > h * 1.2;
+  const h = height - foot, wide = w > h * 1.2;
   // The clock also ticks after a layout, and drawing asks for one.
-  if (drawn === (drawn = [t, w, h].join())) return;
+  if (drawn === (drawn = [t, w, height, foot].join())) return;
   $('sky').classList.toggle('wide', wide);
   const half = Math.hypot(w, h) / 2;
   const v = reached(Math.max(t, START)), wave = t < CORNER[0][0];
@@ -238,8 +243,10 @@ function draw() {
 
 // The canvas measures its numbers with the font of the page.
 Promise.all([Orbit.ready(), document.fonts.load('600 20px Roboto', '13').catch(() => {})]).then(() => {
-  draw();
-  new ResizeObserver(draw).observe($('sky'));
+  measure();
+  const sizes = new ResizeObserver(measure);
+  sizes.observe($('sky'));
+  sizes.observe($('foot'));
   $('clock').addEventListener('o-tick', ({ detail }) => { t = detail.seconds; draw(); });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('clock').setAttribute('o-progress', 48 / 56);
   else $('clock').removeAttribute('o-paused');

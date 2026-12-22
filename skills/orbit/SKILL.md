@@ -179,7 +179,7 @@ Choose the behavior by what the user needs. See [attribute details and examples]
 | [Follow a curve](https://zumerlab.com/orbit/craft/declarative.html#paths) | `o-layout="spiral" o-turns="3"` or `o-layout="path" o-path="M0 0 Q50 80 100 0"` on a ring. |
 | [Look at a mark](https://zumerlab.com/orbit/craft/declarative.html#look) | `o-look="moon"` on the camera element follows the mark with that ID. `o-pan-x` and `o-pan-y` choose a point, in radii. |
 | [Move along a curve](https://zumerlab.com/orbit/craft/declarative.html#travel) | `o-travel o-period="6s"` on a `path`, `bezier`, `spiral` or `superellipse` ring takes its satellites along it. |
-| [Animate hundreds of marks](references/reference.md#canvas) | `o-render="canvas"` on a flat ring paints its satellites. `--o-trail` leaves a line behind them and `--o-track` draws the lane. |
+| [Animate hundreds of marks](references/reference.md#canvas) | `o-render="canvas"` on a flat ring paints its satellites. `--o-trail` leaves a line behind them and `--o-track` draws the lane, also on a ring without `o-render`. |
 | [Place a marker](references/reference.md#paths) | Give a satellite `o-at="0.62"` to put it 62% along a `path` or `bezier` without shifting the other marks. |
 | [Label an arc](references/reference.md#links) | Give the arc an ID such as `gate`. Put `o-aim="gate" o-anchor="mid"` on a satellite or vector to follow the arc’s midpoint. |
 | [Connect systems](https://zumerlab.com/orbit/craft/declarative.html#links) | `o-center` moves a gravity spot, `o-aim` points a mark and `o-link` joins two targets by ID. |

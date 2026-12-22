@@ -1356,6 +1356,7 @@ o-arc:nth-child(60 of :where(o-arc:not([hidden]))),
   --o-offset: initial;
   --o-alignment: initial;
   --o-aligment: initial;
+  --o-layout-grow: initial;
   --o-depth: initial;
   --o-tilt-x: initial;
   --o-tilt-y: initial;
@@ -1412,7 +1413,7 @@ o-arc:nth-child(60 of :where(o-arc:not([hidden]))),
   );
   --o-dir-x: cos(var(--o-from) + var(--o-angle-composite));
   --o-dir-y: sin(var(--o-from) + var(--o-angle-composite));
-  transform: var(--o-transform) var(--o-transform-custom, rotate(0deg));
+  transform: var(--o-transform) var(--o-layout-grow, ) var(--o-transform-custom, rotate(0deg));
   width: calc(var(--o-radius) / (var(--o-orbit-number) + var(--o-initial-orbit, 0)) * var(--o-size-ratio, 1));
   height: calc(var(--o-radius) / (var(--o-orbit-number) + var(--o-initial-orbit, 0)) * var(--o-size-ratio, 1));
   position: absolute;
@@ -1470,7 +1471,7 @@ o-arc:nth-child(60 of :where(o-arc:not([hidden]))),
   position: absolute;
   display: flex;
   align-items: center;
-  transform: var(--o-transform);
+  transform: var(--o-transform) var(--o-layout-grow, );
   height: 1px; /*use vars latter */
   pointer-events: none;
   border: none;
@@ -2217,6 +2218,11 @@ o-progress:where(:not(:is(.orbit, [data-orbit-ring], .orbit-0, .orbit-1, .orbit-
   pointer-events: none;
 }
 
+@supports (width: calc(1px * pow(2, 2))) {
+  [data-orbit-grow] > :is(.satellite, .vector) {
+    --o-layout-grow: scale(pow(var(--o-zoom, 1), var(--o-zoom-grow, 1) - 1));
+  }
+}
 /* radial elements alignment utilities */
 .at-top-left {
   align-items: flex-start;

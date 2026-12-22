@@ -354,33 +354,34 @@ input[type="range"] { width: 104px; accent-color: #67e4d7; }
 <p>Each field starts from a deterministic spiral and settles in at most 144 steps. The solver uses the satellite boxes for collisions, so size them to fit their labels. Pinned or crowded discs can overlap. Reduced motion applies the final positions immediately. Each field supports up to 128 satellites. Larger groups use radial positions. <code>.at-center</code>, <code>.at-value</code> and hidden satellites stay out of the field.</p>
 
 <h2 id="time">Synchronize moving rings</h2>
-<p>Give the driving ring an <code>id</code> and an <code>o-period</code>. A second ring can then follow its angle with <code>o-sync</code>. Both rings use the same clock, even if their centers are in different universes.</p>
+<p>Rings can work like gears: one has the motor and the others follow it. Give the first an <code>id</code> and an <code>o-period</code>. On another ring, <code>o-sync</code> names the one it follows and <code>o-ratio</code> says how many turns it makes for each of its turns. The minute hand of a clock is the second hand with <code>o-ratio="1/60"</code>.</p>
 <figure class="example" data-title="Three synchronized rings" data-height="410">
   <script type="text/plain" data-html>
 <main class="stage">
-  <div class="bigbang" role="img" aria-label="Three moving markers on a common clock">
+  <div class="bigbang" role="img" aria-label="Three rings turning together. For each turn of the outer one, the middle one makes half and the inner one two, the other way">
     <div class="gravity-spot">
       <div class="orbit-11 scale">
         <i class="vector" o-repeat="60"></i>
       </div>
-      <!-- One turn every 12 seconds at normal speed. -->
+      <!-- The motor: one turn every 12 seconds. The buttons change this ring and no other. -->
       <div class="orbit-10 track" id="drive" o-period="12s" o-phase="36deg" o-speed="1">
         <o-arc start="82" value="18" shape="rounded"></o-arc>
-        <div class="satellite"></div>
+        <div class="satellite"><b>1</b></div>
       </div>
-      <!-- Half speed, offset by 210 degrees. -->
+      <!-- Half a turn for each turn of the motor. It starts at 210 degrees. -->
       <div class="orbit-7 track" o-sync="drive" o-ratio="1/2" o-phase="210deg">
         <o-arc start="82" value="18" shape="rounded"></o-arc>
-        <div class="satellite"></div>
+        <div class="satellite"><b>½</b></div>
       </div>
-      <!-- Two turns in the opposite direction. -->
+      <!-- Two turns, the other way. -->
       <div class="orbit-4 track" o-sync="drive" o-ratio="-2" o-phase="200deg">
         <o-arc start="0" value="18" shape="rounded"></o-arc>
-        <div class="satellite"></div>
+        <div class="satellite"><b>−2</b></div>
       </div>
     </div>
   </div>
-  <div class="controls" role="group" aria-label="Playback speed">
+  <div class="controls" role="group" aria-label="Speed of the outer ring">
+    <span>Outer ring</span>
     <button o-bind="drive:o-speed" value="-1">−1×</button>
     <button o-bind="drive:o-speed" value="0">Pause</button>
     <button o-bind="drive:o-speed" value="0.5">½×</button>
@@ -413,19 +414,18 @@ input[type="range"] { width: 104px; accent-color: #67e4d7; }
 .orbit-4 { color: var(--violet); }
 o-arc { --o-fill: currentColor; --o-stroke: none; }
 .satellite {
-  --o-size-ratio: 1.4;
-  background: radial-gradient(circle, #fff 24%, currentColor 29% 57%, #0c1018 61%);
+  --o-size-ratio: 1.9;
+  background: currentColor;
   box-shadow: 0 0 4cqw color-mix(in srgb, currentColor 65%, transparent);
 }
-/* Counter-rotate the readout so it stays upright as the lane turns. */
-#drive::after {
-  content: attr(o-speed) "×";
+/* Turn the number back, so it stays upright as its lane turns. */
+.satellite b {
   rotate: calc(-1 * var(--o-time-angle));
-  color: var(--text);
-  font: 600 8cqw var(--font);
-  letter-spacing: -.06em;
+  color: #101721;
+  font: 700 62cqw/1 var(--font);
 }
 .controls { gap: 4px; }
+.controls span { padding-inline-end: 6px; color: var(--muted); }
 .controls button { padding: 7px clamp(6px, 2vw, 14px); border-radius: 6px; }
 button[aria-pressed="true"] { color: #101721; background: var(--amber); }
 @media (prefers-reduced-motion: reduce) {
@@ -433,7 +433,7 @@ button[aria-pressed="true"] { color: #101721; background: var(--amber); }
   .stage::after { content: "Motion paused by system settings"; color: var(--muted); font-size: 12px; }
 }
   </script>
-  <figcaption>For each turn of the outer ring, the middle ring makes half a turn and the inner ring makes two in the opposite direction. Choose −1× to reverse all three.</figcaption>
+  <figcaption>The buttons change only the outer ring. For each of its turns the middle ring makes half a turn, and the inner ring makes two the other way. Pause or reverse the outer ring and the other two go with it.</figcaption>
 </figure>
 <div class="table-wrap"><table>
 <thead><tr><th>Ring attribute</th><th>Effect</th></tr></thead>
@@ -799,7 +799,7 @@ input { width: min(22vw, 126px); }
 <p>The arc spans 90°, so the label sits at 45°. Change <code>value</code> to <code>50</code> and the label moves to 90° on its own ring. If the arc disappears or has zero length, the mark returns to its usual position. <a href="../reference/arc.html#split-or-stack">Edit a labeled donut</a>.</p>
 
 <h2 id="canvas">Paint a ring on a canvas</h2>
-<p>Every satellite is an HTML box, and the browser resolves its styles whenever its ring moves. That gets slow with hundreds of them. Put <code>o-render="canvas"</code> on the ring to paint its satellites and vectors instead. The markup and the CSS stay as they are.</p>
+<p>Every satellite is an HTML box, and the browser resolves its styles whenever its ring moves. That gets slow with hundreds of them. Put <code>o-render="canvas"</code> on the ring to paint its satellites and vectors instead. The markup and the CSS stay as they are. Take <code>o-render</code> out of the example and it looks the same.</p>
 <figure class="example" data-title="Tram line" data-height="440">
   <script type="text/plain" data-html>
 <main class="stage">
@@ -852,17 +852,17 @@ button[aria-pressed="true"] { color: #101721; background: var(--teal); }
   </script>
   <figcaption>Follow a tram and bring the camera closer. The stops keep their size on screen, because <code>--o-zoom-grow</code> is 0 on their ring.</figcaption>
 </figure>
-<p>Orbit measures the marks once, as boxes, and takes the ring out of the layout. There is one canvas per universe, under its HTML rings and with the same camera. These properties exist only on a painted ring:</p>
+<p>Orbit measures the marks once, as boxes, and takes the ring out of the layout. There is one canvas per universe, under its HTML rings and with the same camera. These properties work with or without <code>o-render</code>. A ring that stays as HTML has its lines on that canvas too:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Property</th><th>Effect</th></tr></thead>
 <tbody>
 <tr><td><code>--o-track</code></td><td>Draw the lane in this color. It follows the curve of the ring. <code>--o-track-width</code> is its width on screen, 1px by default.</td></tr>
 <tr><td><code>--o-trail</code></td><td>The length of the line that a satellite leaves behind as the clock moves it, such as <code>120px</code>. It takes the color of the satellite's text. <code>--o-trail-width</code> is 1px by default.</td></tr>
-<tr><td><code>--o-zoom-grow</code></td><td>How much of the camera's zoom reaches the size of the marks and their trails. 1 is all of it, as in HTML, and 0 keeps their size on screen.</td></tr>
+<tr><td><code>--o-zoom-grow</code></td><td>How much of the camera's zoom reaches the size of the marks and their trails. 1 is all of it, the default, and 0 keeps their size on screen.</td></tr>
 </tbody></table></div>
 <p>A system inside a painted satellite is painted too, and goes along with it. Painted rings are flat: a ring in <code>.depth</code> or with a 3D layout, <code>fit</code> or <code>force</code> stays as HTML and says so in the console.</p>
 <p>The canvas shows the background color, the border and the text of each mark. It leaves out shadows, background images, pseudo-elements, transitions and other HTML inside the mark. People cannot click, focus or read a painted mark either, so put a control or a label that matters on an HTML ring beside it, and describe the drawing on its universe with <code>role="img"</code> and <code>aria-label</code>.</p>
-<p>The range, the start angle, <code>opacity</code>, a <code>clip-path: circle()</code> and the curve of a painted ring can change in every frame. Another change to its marks measures them again. After a change that Orbit does not see, call <code>Orbit.refresh(ring)</code>. The marks are still elements, so a few thousand take a while to appear the first time.</p>
+<p>The range, the start angle, <code>opacity</code>, a <code>clip-path: circle()</code> and the curve of a painted ring can change in every frame. Another change to its marks measures them again. After a change that Orbit does not see, call <code>Orbit.refresh(ring)</code>. On a phone, a canvas with a lot in motion takes two pixels for each px, and gets all of them back when it stops. The marks are still elements, so a few thousand take a while to appear the first time.</p>
     </article>
     <nav data-pager></nav>
   </main>
