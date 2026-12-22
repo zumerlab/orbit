@@ -144,6 +144,8 @@ export class OrbitArc extends OrbitBase {
     const textPath = this.shadowRoot.querySelector('textPath');
 
     const { dShape } = this.calculateArcParameters(attrs);
+    // What o-grain fills: the band and its reach, in units of the drawing.
+    this._band = { d: dShape, angle: attrs.arcAngle, middle: attrs.realRadius, half: attrs.arcHeightPercentage, radius: attrs.orbitRadius };
     setAttributeIfChanged(orbitShape, 'd', dShape);
     setAttributeIfChanged(this.shadowRoot.querySelector('#orbitWave'), 'd', dShape);
     setAttributeIfChanged(orbitPath, 'd', this.calculateTextArcParameters(attrs).dPath);

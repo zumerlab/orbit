@@ -13,6 +13,7 @@ import { updateForces, disposeForces } from './orbit-forces.js';
 import { updateTime, disposeTime, repaintTime } from './orbit-time.js';
 import { updateCameras, disposeCameras, cameraLost, followCameras } from './orbit-camera.js';
 import { updateLinks, disposeLinks } from './orbit-links.js';
+import { disposeGrains, updateGrains } from './orbit-grains.js';
 import { hint, hintOutside } from './orbit-hints.js';
 import { disposeRender, isPainted, onlyMoves, paintRender, repaints, resized, revealMarks, touch, touchTimed, updateRender } from './orbit-render.js';
 
@@ -351,6 +352,7 @@ function dispose(state) {
   disposeCameras(state);
   disposeLinks(state);
   disposeRender(state);
+  disposeGrains(state);
   for (const ring of state.rings) releaseRing(state, ring);
   state.rings.clear();
   state.flows.clear();
@@ -502,7 +504,8 @@ function attributeMatters(record, target, state) {
         authored(record.oldValue) !== authored(after)) return true;
     return inlineStyleChanged(record.oldValue, after);
   }
-  // A hidden child gives its slot to its siblings.
+  // A hidden child gives its slot to its siblings. The grains of a hidden ring go somewhere else.
+  if (name === 'hidden' && state.grains && target.matches('[data-orbit-ring]')) return true;
   if (name === 'hidden') return target.parentElement?.matches('[o-layout="orbit"], [data-orbit-scene], [data-orbit-ring]');
   // media, disabled, href and the like on a stylesheet change its rules.
   if (target.localName === 'style' || target.localName === 'link') return true;
@@ -885,6 +888,7 @@ function flush(state) {
       // A painted mark knows its new place only now. The camera may be looking at it.
       followCameras(state);
     });
+    attempt(() => updateGrains(state));
     // Resolve bearings only after this batch has drawn the new arc midpoints.
     if (scan || state.links) attempt(() => updateLinks(state));
     // The optional inspector shares the final geometry and collision pass.

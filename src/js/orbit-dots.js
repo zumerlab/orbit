@@ -35,7 +35,7 @@ function tint(doc, marks) {
 
 // How much of each pixel a disc covers, for every place it can start at.
 // Only the pixels it touches, as steps from its corner in a picture this wide.
-function stampFor(radius, width) {
+export function stampFor(radius, width) {
   const reach = Math.ceil(radius), size = 2 * reach + 1, all = [];
   const spots = Array.from({ length: PHASES }, (_, i) => reach + (i + .5) / PHASES);
   for (const cy of spots) for (const cx of spots) {
@@ -68,6 +68,33 @@ function layerFor(surface, w, h) {
   return layer;
 }
 
+/** One disc on the pixels, over what they have. */
+export function press(pixels, w, h, stamp, sx, sy, color, alpha) {
+  const px = Math.floor(sx), py = Math.floor(sy), { reach, size: side } = stamp;
+  const { steps, lights } = stamp.all[((sy - py) * PHASES | 0) * PHASES + ((sx - px) * PHASES | 0)];
+  const x0 = px - reach, y0 = py - reach, x1 = x0 + side, y1 = y0 + side;
+  if (x1 <= 0 || y1 <= 0 || x0 >= w || y0 >= h) return;
+  const whole = x0 >= 0 && y0 >= 0 && x1 <= w && y1 <= h;
+  const corner = y0 * w + x0;
+  for (let n = 0; n < steps.length; n++) {
+    const step = steps[n];
+    if (!whole) {
+      const v = step / w | 0, u = x0 + step - v * w;
+      if (u < 0 || u >= w || y0 + v < 0 || y0 + v >= h) continue;
+    }
+    const at = corner + step, under = pixels[at], own = lights[n] * alpha;
+    if (own > 254.5) pixels[at] = color | 0xff000000;
+    else if (!under) pixels[at] = color | own + .5 << 24;
+    else {
+      // One color over another, neither of them multiplied by its alpha.
+      const rest = (under >>> 24) * (1 - own / 255), both = own + rest, part = own / both;
+      const red = under & 255, green = under >>> 8 & 255, blue = under >>> 16 & 255;
+      pixels[at] = red + ((color & 255) - red) * part + .5 | (green + ((color >>> 8 & 255) - green) * part + .5) << 8 |
+        (blue + ((color >>> 16 & 255) - blue) * part + .5) << 16 | both + .5 << 24;
+    }
+  }
+}
+
 /** Paint the marks as one picture. False when there are few in view, or when they are large. */
 export function drawDots(context, surface, record, { a, b, c, d, e, f, size, scale, w, h, opacity }) {
   const { marks, x, y, order, places } = record;
@@ -97,33 +124,12 @@ export function drawDots(context, surface, record, { a, b, c, d, e, f, size, sca
       if (!stamp) stamps.set(radius, stamp = stampFor(radius, w));
     }
     const sx = cx + (a * x[i] + c * y[i] + e) * scale, sy = cy + (b * x[i] + d * y[i] + f) * scale;
-    const px = Math.floor(sx), py = Math.floor(sy), { reach, size: side } = stamp;
-    const { steps, lights } = stamp.all[((sy - py) * PHASES | 0) * PHASES + ((sx - px) * PHASES | 0)];
-    const x0 = px - reach, y0 = py - reach, x1 = x0 + side, y1 = y0 + side;
-    if (x1 <= 0 || y1 <= 0 || x0 >= w || y0 >= h) continue;
-    const whole = x0 >= 0 && y0 >= 0 && x1 <= w && y1 <= h;
-    if (x0 < left) left = x0;
-    if (x1 > right) right = x1;
-    if (y0 < top) top = y0;
-    if (y1 > bottom) bottom = y1;
-    const color = colors[i], alpha = alphas[i], corner = y0 * w + x0;
-    for (let n = 0; n < steps.length; n++) {
-      const step = steps[n];
-      if (!whole) {
-        const v = step / w | 0, u = x0 + step - v * w;
-        if (u < 0 || u >= w || y0 + v < 0 || y0 + v >= h) continue;
-      }
-      const at = corner + step, under = pixels[at], own = lights[n] * alpha;
-      if (own > 254.5) pixels[at] = color | 0xff000000;
-      else if (!under) pixels[at] = color | own + .5 << 24;
-      else {
-        // One color over another, neither of them multiplied by its alpha.
-        const rest = (under >>> 24) * (1 - own / 255), both = own + rest, part = own / both;
-        const red = under & 255, green = under >>> 8 & 255, blue = under >>> 16 & 255;
-        pixels[at] = red + ((color & 255) - red) * part + .5 | (green + ((color >>> 8 & 255) - green) * part + .5) << 8 |
-          (blue + ((color >>> 16 & 255) - blue) * part + .5) << 16 | both + .5 << 24;
-      }
-    }
+    press(pixels, w, h, stamp, sx, sy, colors[i], alphas[i]);
+    const { reach } = stamp;
+    if (sx - reach < left) left = Math.floor(sx) - reach;
+    if (sx + reach + 1 > right) right = Math.floor(sx) + reach + 1;
+    if (sy - reach < top) top = Math.floor(sy) - reach;
+    if (sy + reach + 1 > bottom) bottom = Math.floor(sy) + reach + 1;
   }
   left = Math.max(0, left);
   top = Math.max(0, top);
