@@ -71,6 +71,7 @@ const NAV = [
     ['Observatory', 'demos/observatory.html'],
     ['Benchmark', 'demos/benchmark.html'],
     ['Use cases', 'use-cases/index.html'],
+    ['Lab', 'lab/index.html'],
   ]],
 ];
 
@@ -134,6 +135,7 @@ function header() {
       <a href="${at('universe.html')}">Docs</a>
       <a href="${at('kit/index.html')}">Kit</a>
       <a href="${at('examples/index.html')}">Examples</a>
+      <a href="${at('lab/index.html')}">Lab</a>
       <a class="star" href="https://github.com/${REPO}" data-repo="${REPO}">${GH_ICON}<span>Star</span><b hidden></b></a>
       <a class="sponsor" href="https://github.com/sponsors/tinchox5">Sponsor</a>
     </nav>

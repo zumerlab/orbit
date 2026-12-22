@@ -20,13 +20,14 @@ for (const file of ['dist/orbit.css', 'dist/orbit.js']) {
 
 // The docs site is served from docs/. Its orbit/ folder is replaced by the
 // live build in dist/, and kit/src/ by a sibling orbit-kit checkout when there
-// is one, so you always see your latest changes. lab/ is the examples/ folder.
+// is one, so you always see your latest changes. The Lab keeps the build in
+// docs/lab/orbit/. sketches/ is the examples/ folder.
 const exists = async (path) => access(path).then(() => true, () => false);
 const kitSource = join(root, '..', 'orbit-kit', 'src');
 const mounts = [
   ['/orbit/', join(root, 'dist')],
   ['/kit/src/', (await exists(kitSource)) ? kitSource : join(root, 'docs', 'kit', 'src')],
-  ['/lab/', join(root, 'examples')],
+  ['/sketches/', join(root, 'examples')],
   ['/', join(root, 'docs')],
 ];
 for (const mount of mounts) mount[1] = await realpath(mount[1]);
@@ -103,6 +104,6 @@ server.on('error', (error) => {
   process.exitCode = 1;
 });
 server.listen(port, host, () => {
-  console.log(`Orbit docs: http://${host}:${port}  (the repo examples/ folder is at /lab/)`);
+  console.log(`Orbit docs: http://${host}:${port}  (the repo examples/ folder is at /sketches/)`);
   console.log('Serving the local build. Press Ctrl+C to stop.');
 });

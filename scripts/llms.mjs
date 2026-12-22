@@ -17,7 +17,8 @@ function navSections() {
   const block = src.slice(src.indexOf('const NAV = ['), src.indexOf('];', src.indexOf('const NAV = [')));
   const sections = [];
   for (const m of block.matchAll(/\['([^']+)', \[([\s\S]*?)\]\],/g)) {
-    const items = [...m[2].matchAll(/\['([^']+)', '([^']+)'\]/g)].map((i) => ({ label: i[1], path: i[2] }));
+    // The Lab runs on a build that no release has: an agent that reads about it would try it with the released one.
+    const items = [...m[2].matchAll(/\['([^']+)', '([^']+)'\]/g)].map((i) => ({ label: i[1], path: i[2] })).filter((i) => !i.path.startsWith('lab/'));
     sections.push({ title: m[1], items });
   }
   return sections;

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Analytics, cookie consent and events for zumerlab.com -->
+  <script async src="/zumerlab.js"></script>
+  <meta charset="utf-8">
+  <script>
+    // Opened as /lab instead of /lab/? Relative links need the slash.
+    if (!/(\/|index(\.html)?)$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab · Orbit</title>
+  <link rel="canonical" href="https://zumerlab.com/orbit/lab/">
+  <meta name="description" content="Experiments with what comes next in Orbit: rings painted on a canvas, satellites that travel along a curve and a camera without a limit.">
+  <link rel="icon" href="../brand/favicon.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/accent.js"></script>
+</head>
+<body>
+<header data-site-head></header>
+<div class="site">
+  <nav class="site-nav" data-site-nav></nav>
+  <main class="page">
+    <article class="wide">
+<h1>Lab</h1>
+<p class="lede">Experiments with what comes next in Orbit. They run on a build of their own that is not on npm, so a name you see here can still change or go away.</p>
+<ul class="cards">
+<li><a class="card" href="primes.html"><img class="thumb dark" src="thumbs/primes.webp" alt="" loading="lazy"><strong>26,000 primes</strong><span>168 primes hop along a line, each on an orbit of its own. Then the line winds up.</span></a></li>
+</ul>
+
+<h2>What this build adds</h2>
+<div class="table-wrap">
+<table>
+<tr><th>Name</th><th>What it does</th></tr>
+<tr><td><code>o-render="canvas"</code></td><td>Paints the satellites of a ring on a canvas, and the systems inside them, so thousands can move at once.</td></tr>
+<tr><td><code>o-travel</code></td><td>The clock takes the satellites along the curve of their lane, and the lane keeps still. With <code>once</code> they leave at the end.</td></tr>
+<tr><td><code>--o-trail</code></td><td>How long a line a painted satellite leaves behind. <code>--o-trail-width</code> is how wide.</td></tr>
+<tr><td><code>--o-track</code></td><td>Draws the lane itself, in this color. <code>--o-track-width</code> is how wide.</td></tr>
+<tr><td><code>--o-zoom-grow</code></td><td>How much of the zoom reaches the size of a painted satellite: 1 is all of it, and 0 keeps its size.</td></tr>
+<tr><td><code>o-look</code></td><td>Keeps the satellite with this ID in the middle of the camera, also while it moves.</td></tr>
+<tr><td><code>o-pan-x</code> <code>o-pan-y</code></td><td>The point the camera looks at, in radii of the universe.</td></tr>
+<tr><td><code>o-zoom</code></td><td>Takes any positive number. It used to stop at 10.</td></tr>
+</table>
+</div>
+
+<h2>Try it</h2>
+<p>This is a satellite with a trail. Keep it to a page you play with: the two files change with every experiment.</p>
+<pre><code class="language-html">&lt;link rel="stylesheet" href="https://zumerlab.com/orbit/lab/orbit/orbit.min.css">
+&lt;script defer src="https://zumerlab.com/orbit/lab/orbit/orbit.min.js">&lt;/script>
+
+&lt;div class="bigbang" style="width: 320px">
+  &lt;div class="gravity-spot">
+    &lt;div class="orbit-10" o-render="canvas" o-period="6s" style="--o-trail: 160px; --o-trail-width: 2px">
+      &lt;div class="satellite" style="width: 14px; height: 14px; background: #4fd1c5; color: #4fd1c5">&lt;/div>
+    &lt;/div>
+  &lt;/div>
+&lt;/div></code></pre>
+<p>If something breaks, or you make something with it, tell us in <a href="https://github.com/zumerlab/orbit/discussions">Discussions</a>.</p>
+    </article>
+    <nav data-pager></nav>
+  </main>
+</div>
+<script src="../assets/site.js" data-root="../"></script>
+</body>
+</html>

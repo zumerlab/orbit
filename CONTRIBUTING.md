@@ -31,6 +31,7 @@ npm run docs
 | `src/types/` | TypeScript declarations, copied to `dist/`. Update them with any public API change. |
 | `src/elements.mjs` | Attributes and CSS properties of the custom elements. The build turns it into `custom-elements.json` and the VS Code data file. |
 | `docs/` | The documentation site (plain HTML, GitHub Pages). `docs/demos/` has the full-page examples. `npm run docs:sync` copies the build into `docs/orbit/`. |
+| `docs/lab/` | Experiments on a build that no release has yet, one page each. `npm run docs:lab` compiles your branch and copies it into `docs/lab/orbit/`. |
 | `scripts/version.mjs` | Points the CDN snippets of the docs and the skill at the version in `package.json`. `npm run test:skill` fails when one names another version. |
 | [`docs/layouts.html`](docs/layouts.html) | A weekly schedule that switches between three layouts and a comparison of three color pickers. |
 | [`docs/craft/declarative.html`](docs/craft/declarative.html) | Editable examples for layout switches, fitting, forces, time, the [3D camera](docs/craft/declarative.html#camera), paths and links. |
