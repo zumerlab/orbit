@@ -32,6 +32,8 @@ This changes one thing for existing pages: `Orbit.camera(box).set({ zoom: 11 })`
 
 The markup and the CSS stay as they are. Orbit measures the marks once, takes the ring out of the layout and paints it on one canvas per universe, with the same camera as the HTML around it. `--o-from`, `--o-range`, `--o-direction`, `--o-fit-range`, `opacity`, a `clip-path` circle, `o-turns` and the other curve attributes then move the ring without measuring again. Any other change to the ring, its marks or its universe measures again. For a style written outside the universe, call `Orbit.refresh(ring)`.
 
+A system inside a satellite is painted with it, and needs no `o-render` of its own. When the clock moves the satellite, its system goes along.
+
 Two properties exist only here:
 
 - `--o-zoom-grow`: how much of the zoom reaches the size of the marks. 1 is all of it, as in HTML. 0 keeps them the same size on screen.
@@ -48,9 +50,9 @@ Same markup, 1,000 marks, one frame while the ring winds. Median, 390×750 at 3x
 
 HTML got faster too, because the rules that count the marks of a ring without JavaScript no longer run on every element of the page. For the same reason the first drawing takes 1.4 s in WebKit here, down from 2.9. The canvas needs that first drawing as well: the marks are boxes until it measures them.
 
-The script grows from 33.6 to 41.1 KB gzipped.
+The script grows from 33.6 to 42.2 KB gzipped.
 
-[test/render.mjs](../../test/render.mjs) draws fourteen rings both ways and compares them pixel by pixel, with the camera in two places and after the changes a page makes later. At most 0.2% of the pixels differ, on text and turned rings.
+[test/render.mjs](../../test/render.mjs) draws sixteen rings both ways and compares them pixel by pixel, with the camera in two places and after the changes a page makes later. At most 0.2% of the pixels differ, on text, turned rings and systems inside a satellite.
 
 Two things that cost time to find:
 

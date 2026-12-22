@@ -23,6 +23,11 @@ const rings = {
   'a path': `<div class="orbit-11" o-layout="path" o-path="M0 50 C30 -40 70 140 100 50">${dots(12)}</div>`,
   'turned by a clock': `<div class="orbit-10 range-120" o-period="30s" o-paused o-phase="75deg">${dots(4)}</div>`,
   'inside a satellite': `<div class="orbit-6 from-45"><div class="satellite big" style="background: none"><div class="gravity-spot"><div class="orbit-10" MARK o-period="9s" o-paused o-phase="20deg">${dots(6, 'data-small')}</div></div></div></div>`,
+  // A painted ring takes the systems in its satellites along, however they move.
+  'systems and all': `<div class="orbit-6 from-20" o-period="30s" o-paused o-phase="50deg">${`<div class="satellite big" style="background: #223"><div class="gravity-spot"><div class="orbit-10" o-period="9s" o-paused o-phase="20deg">${dots(4, 'data-small')}</div></div></div>`.repeat(2)}` +
+    `<div class="satellite big" style="background: none; opacity: .5; --o-transform-custom: translate(9px, 4px) rotate(30deg) scale(.7)"><div class="gravity-spot" style="opacity: .8"><div class="orbit-12 range-200 fit-range">${dots(5, 'data-small')}</div></div></div></div>`,
+  'a background inside its border': `<div class="orbit-9">${['padding-box', 'content-box', 'border-box'].map(clip => `<i class="satellite" style="width: 34px; height: 34px; padding: 4px; border: 5px solid #f808; background-clip: ${clip}"></i>` +
+    `<i class="satellite box" style="width: 34px; height: 30px; padding: 2px 6px; border: solid #0f08; border-width: 3px 8px 3px 8px; background-clip: ${clip}"></i>`).join('')}</div>`,
 };
 const style = `body { margin: 0; background: #0b0d14 } .pair { display: flex; width: 640px }
   .bigbang { width: 320px; height: 320px; overflow: hidden } .bigbang i { font-style: normal }
@@ -34,9 +39,9 @@ const style = `body { margin: 0; background: #0b0d14 } .pair { display: flex; wi
   .text { width: 40px; height: 40px; background: #2a3350; color: #fff; font: 13px/1 Arial, sans-serif }
   .vector.tick { width: 14px; height: 2px; background: #e8b04a }`;
 
-// Chromium sets a line of text half a pixel lower than its canvas does. WebKit
-// rounds the box of a ring that turns, which moves its marks as much.
-const LOOSE = { text: .002, 'turned by a clock': .0015, 'inside a satellite': .003 };
+// Chromium sets a line of text half a pixel lower than its canvas does, and
+// rounds the boxes inside another box. WebKit rounds the box of a ring that turns.
+const LOOSE = { text: .002, 'turned by a clock': .0015, 'inside a satellite': .003, 'systems and all': .004 };
 
 for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.trim())) {
   const browser = await playwright[name].launch();
@@ -174,6 +179,44 @@ for (const name of (process.env.BROWSERS || 'chromium').split(',').map(s => s.tr
         return canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(Boolean);
       }), false, 'a hidden ring is still painted');
     }
+    // What holds painted systems fades them, and they are not measured again. Neither are they for a plain opacity of their own.
+    await show(rings['systems and all']);
+    const styles = await page.evaluate(async () => {
+      const read = window.getComputedStyle, marks = new Set(), rings = new Set();
+      window.getComputedStyle = (element, ...rest) => {
+        if (element.matches?.('#canvas .satellite')) marks.add(element);
+        if (element.matches?.('#canvas .orbit-10, #canvas .orbit-6')) rings.add(element);
+        return read(element, ...rest);
+      };
+      for (const id of ['#html', '#canvas']) document.querySelector(id + ' .satellite:nth-child(3) .gravity-spot').style.opacity = '.4';
+      await Orbit.ready();
+      await new Promise(requestAnimationFrame);
+      const held = marks.size;
+      for (const id of ['#html', '#canvas']) for (const lane of document.querySelectorAll(id + ' .orbit-10')) lane.style.opacity = '.6';
+      await Orbit.ready();
+      window.getComputedStyle = read;
+      return [held, marks.size, rings.size];
+    });
+    assert.deepEqual(styles, [0, 0, 0]);
+    await compare('systems and all, faded');
+    // A mark that joins the ring outside, or a new style on one of them, takes its system along.
+    await page.evaluate(async () => {
+      for (const id of ['#html', '#canvas']) {
+        const ring = document.querySelector(id + ' .orbit-6');
+        ring.prepend(ring.children[1].cloneNode(true));
+        ring.children[2].style.opacity = '.5';
+      }
+      await Orbit.ready();
+    });
+    await compare('systems and all, with one more');
+
+    // Outside the edge of a universe that does not cut it, also when what reaches out is a system.
+    await show(`<div class="orbit-12 from-90"><div class="satellite big" style="background: none"><div class="gravity-spot"><div class="orbit-12">${dots(8, 'data-small')}</div></div></div></div>`);
+    await page.evaluate(() => { document.querySelector('#canvas').style.cssText = 'overflow: visible; width: 160px; height: 160px; flex: none'; });
+    await page.waitForTimeout(80);
+    // The ring reaches 80px, the system in its satellite 55 more and half a mark another 4.5.
+    assert.equal(await page.evaluate(() => document.querySelector('canvas').clientWidth), 280);
+
     // The camera and the styles of its universe that no mark inherits do not measure again.
     await show(rings['a full ring']);
     assert.equal(await page.evaluate(async () => {

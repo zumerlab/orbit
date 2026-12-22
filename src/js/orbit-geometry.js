@@ -1,4 +1,4 @@
-import { paintedPosition } from './orbit-render.js';
+import { paintedPlace, paintedPosition } from './orbit-render.js';
 
 function polar(x, y) {
   const radius = Math.hypot(x, y);
@@ -100,9 +100,10 @@ export function matrixOf(element) {
 // it, so their matrices alone place the mark in the space of the universe.
 export function placeIn(mark, space) {
   // The camera looks at the place of a painted mark: what its transform adds may not grow with the zoom.
-  let point = paintedPosition(mark) || position(mark);
-  if (!point || mark.parentElement === space) return point;
-  for (let element = mark.parentElement; element && element !== space; element = element.parentElement) {
+  const painted = paintedPlace(mark);
+  let point = painted ? painted.point : position(mark), element = painted ? painted.space : mark.parentElement;
+  if (!point) return point;
+  for (; element && element !== space; element = element.parentElement) {
     point = matrixOf(element).transformPoint(point);
   }
   return point;

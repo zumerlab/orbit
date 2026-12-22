@@ -137,7 +137,7 @@ export function vscodeHtmlData() {
       { name: 'o-aim', description: 'Aim this satellite or vector at the element with this ID.' },
       { name: 'o-anchor', values: [{ name: 'mid' }], description: 'Use mid with o-aim to point to the midpoint of an <o-arc>.' },
       { name: 'o-link', description: 'Draw a line between the centers of two elements. Supply two IDs separated by a space.' },
-      { name: 'o-render', description: 'Paint the satellites and vectors of this ring on a canvas, instead of laying them out as boxes.', values: [{ name: 'canvas' }] },
+      { name: 'o-render', description: 'Paint the satellites and vectors of this ring on a canvas, instead of laying them out as boxes. The systems inside its satellites are painted too.', values: [{ name: 'canvas' }] },
 
       { name: 'o-period', description: 'Time for one turn at normal speed. Use ms, s, m or h. A bare number means seconds.' },
       { name: 'o-phase', description: 'Initial angle or phase offset of a timed ring. A bare number means degrees.' },
