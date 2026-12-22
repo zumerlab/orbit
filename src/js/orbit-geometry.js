@@ -1,3 +1,5 @@
+import { paintedPosition } from './orbit-render.js';
+
 function polar(x, y) {
   const radius = Math.hypot(x, y);
   const angle = radius === 0 ? 0 : (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
@@ -38,6 +40,9 @@ function translationScale(mark, view) {
 export function position(mark) {
   const view = mark?.ownerDocument?.defaultView;
   if (!view || !mark.isConnected || !mark.matches('.satellite, .vector, [data-orbit-point]')) return null;
+  // A painted ring is out of the layout: its record knows where its marks are.
+  const painted = paintedPosition(mark, true);
+  if (painted) return { ...polar(painted.x, painted.y), z: 0 };
   const transform = view.getComputedStyle(mark).transform;
   if (!transform || transform === 'none') return null;
   let matrix = new view.DOMMatrixReadOnly(transform);
@@ -94,7 +99,8 @@ export function matrixOf(element) {
 // Every box from a mark up to its universe is centered in the one that holds
 // it, so their matrices alone place the mark in the space of the universe.
 export function placeIn(mark, space) {
-  let point = position(mark);
+  // The camera looks at the place of a painted mark: what its transform adds may not grow with the zoom.
+  let point = paintedPosition(mark) || position(mark);
   if (!point || mark.parentElement === space) return point;
   for (let element = mark.parentElement; element && element !== space; element = element.parentElement) {
     point = matrixOf(element).transformPoint(point);

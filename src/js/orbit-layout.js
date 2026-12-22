@@ -13,6 +13,7 @@ import { updateForces, disposeForces } from './orbit-forces.js';
 import { updateTime, disposeTime, repaintTime } from './orbit-time.js';
 import { updateCameras, disposeCameras, cameraLost, followCameras } from './orbit-camera.js';
 import { updateLinks, disposeLinks } from './orbit-links.js';
+import { disposeRender, isPainted, onlyMoves, paintRender, repaints, resized, revealMarks, touch, touchTimed, updateRender } from './orbit-render.js';
 
 const DEV = Symbol.for('zumer.orbit.dev.v1');
 const STATE = Symbol.for('zumer.orbit.layout.state.v1');
@@ -347,6 +348,7 @@ function dispose(state) {
   disposeTime(state);
   disposeCameras(state);
   disposeLinks(state);
+  disposeRender(state);
   for (const ring of state.rings) releaseRing(state, ring);
   state.rings.clear();
   state.flows.clear();
@@ -455,7 +457,7 @@ function inlineStyleChanged(before, after) {
   return false;
 }
 
-const authored = text => String(text || '').replace(OWN, '').trim();
+export const authored = text => String(text || '').replace(OWN, '').trim();
 
 // The attributes Orbit puts on the elements of the page to tell its stylesheet
 // what they are.
@@ -576,7 +578,13 @@ function digest(state, records, request) {
       mark(state, target);
       repaintTime(state, target);
     }
-    if (name && !attributeMatters(record, target, state)) continue;
+    // A painted ring that turns or opens keeps its marks as they were measured.
+    if (name && state.painted && onlyMoves(state, record)) {
+      state.posed.add(target);
+      wake = true;
+      continue;
+    }
+    if (name && !attributeMatters(record, target, state) && !(state.painted && repaints(state, record))) continue;
     // Controls and connectors can sit beside a universe. They may not
     // contain a dirty ring themselves, but still need a scoped sync.
     if (name === 'id' || name?.startsWith('o-')) wake = true;
@@ -630,7 +638,7 @@ function createState(scope) {
   registerProperties(view);
   const state = { scope, doc, view, registry, rings: new Set(), flows: new Set(), visuals: new Set(), dirty: new Set(),
     scan: true, all: true, frame: 0, disposed: false, listeners: [], waiters: [], fresh: new Set(), sizes: new WeakMap(),
-    above: new Set() };
+    above: new Set(), posed: new Set() };
   const listen = (target, event, listener, options) => {
     target?.addEventListener(event, listener, options);
     state.listeners.push(() => target?.removeEventListener(event, listener, options));
@@ -650,7 +658,19 @@ function createState(scope) {
   // camera goes first, then what is drawn over what it shows.
   state.moved = () => {
     followCameras(state);
+    touchTimed(state);
+    paintRender(state);
     state.onTime?.();
+  };
+  // Paint in the frame the camera moved, once for all its changes.
+  let painting = false;
+  state.looked = box => {
+    if (!touch(state, box) || painting) return;
+    painting = true;
+    view.queueMicrotask(() => {
+      painting = false;
+      paintRender(state);
+    });
   };
   state.flush = () => flush(state);
   state.invalidate = (target = scope, includeDescendants = true) => {
@@ -661,6 +681,10 @@ function createState(scope) {
   state.observer.observe(scope, OBSERVE);
   state.resize = new view.ResizeObserver(entries => {
     for (const { target } of entries) {
+      if (state.surfaces?.has(target)) {
+        resized(state, target);
+        continue;
+      }
       // The first report of a new element tells the size it was just drawn at.
       const drawn = state.sizes.get(target);
       if (drawn && state.sizes.delete(target) && drawn === boxSize(target)) continue;
@@ -688,6 +712,8 @@ function createState(scope) {
   listen(scope, 'load', event => {
     if (event.target.localName === 'link') invalidateAll();
   }, true);
+  // The browser gives HTML its new colors. A canvas has to be painted again.
+  listen(view.matchMedia?.('(prefers-color-scheme: dark)'), 'change', () => { if (state.painted) invalidateAll(); });
   // Hover and focus never redraw: their styles are CSS (--o-fill, scale). A
   // :hover rule that changes geometry needs Orbit.refresh(element) by hand.
   Object.defineProperty(scope, STATE, { value: state, configurable: true });
@@ -817,13 +843,16 @@ function flush(state) {
     for (const target of dirty) {
       if (!target.isConnected) continue;
       if (state.rings.has(target)) {
+        revealMarks(target);
         attempt(() => layoutRing(target));
         rings.push(target);
         for (const visual of target.querySelectorAll(VISUALS)) visuals.add(visual);
       } else if (state.flows.has(target)) flows.push(target);
       else if (state.visuals.has(target)) visuals.add(target);
     }
-    attempt(() => updatePaths(state, rings));
+    // Only where their marks go changed.
+    const posed = [...state.posed].filter(ring => state.painted?.has(ring) && !dirty.has(ring));
+    attempt(() => updatePaths(state, posed.length ? [...rings, ...posed] : rings));
     attempt(() => updateFit(state, rings, flows));
     attempt(() => updateForces(state, rings));
     attempt(() => updateTime(state, rings));
@@ -847,6 +876,11 @@ function flush(state) {
         drawn.push(visual);
       });
     }
+    if (state.painted || rings.some(isPainted)) attempt(() => {
+      updateRender(state, rings, posed);
+      // A painted mark knows its new place only now. The camera may be looking at it.
+      followCameras(state);
+    });
     // Resolve bearings only after this batch has drawn the new arc midpoints.
     if (scan || state.links) attempt(() => updateLinks(state));
     // The optional inspector shares the final geometry and collision pass.
@@ -859,6 +893,7 @@ function flush(state) {
     // A batch that failed is over too: Orbit.ready() resolves and the next
     // change starts a new one.
     state.dirty = new Set();
+    state.posed.clear();
     state.all = false;
     state.fresh.clear();
     state.after = null;
@@ -868,6 +903,7 @@ function flush(state) {
   // measure final geometry and their own changes are picked up.
   for (const visual of drawn) visual.dispatchEvent(new state.view.Event('o-rendered', { bubbles: true, composed: true }));
   for (const fire of after) fire();
+  paintRender(state);
   if (!state.frame) settle(state);
 }
 

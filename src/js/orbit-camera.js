@@ -1,4 +1,4 @@
-import { cssNumber } from './orbit-layout.js';
+import { cssNumber, layoutOwner } from './orbit-layout.js';
 import { syncControls } from './orbit-controls.js';
 import { warnOnce } from './orbit-dom.js';
 import { placeIn, reachOf } from './orbit-geometry.js';
@@ -235,6 +235,7 @@ function createCamera(bigbang, options, own = {}) {
     }
     if (!changed || !initialized) return;
     options.onChange?.({ ...state });
+    if (box) layoutOwner(box)?.looked(box);
     if (!box || telling) return;
     telling = true;
     if (own.later) own.later(tell);

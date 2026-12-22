@@ -1,0 +1,13 @@
+// A ring painted on a canvas (orbit-render.js). Its marks were measured and
+// are out of the layout: nothing about them is resolved again in each frame.
+// WebKit still resolves the styles under content-visibility: hidden.
+[data-orbit-ring][data-orbit-painted] {
+  display: none;
+}
+
+// The canvas is as big as the universe and centered in it, like its rings.
+:where([data-orbit-canvas]) {
+  position: absolute;
+  flex: none;
+  pointer-events: none;
+}

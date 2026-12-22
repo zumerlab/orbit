@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>26,000 primes, one ring</title>
+<link rel="stylesheet" href="../../dist/orbit.min.css">
+<script src="../../dist/orbit.min.js"></script>
+<style>
+  html, body { height: 100%; margin: 0; background: #07080d; overflow: hidden; }
+  body { color: #e9ebf3; font: 16px/1.35 ui-serif, "New York", "Times New Roman", serif; -webkit-text-size-adjust: 100%; }
+  #stage { height: 100dvh; position: relative; }
+
+  /* The universe is the whole screen. The edge of orbit-12 is the number 300,000. */
+  #sky { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; overflow: hidden; }
+  #sky .orbit-12 { border: 0; --o-from: 0rad; --o-range: 0rad; }
+  #hops { --o-zoom-grow: 1; }
+
+  /* Painted marks: --o-zoom-grow is how much of the zoom reaches their size. 1 is all of it, 0 none. */
+  #primes { --o-zoom-grow: .19; }
+  #ones, #tens, #names { --o-zoom-grow: 0; font-size: 13px; color: #69718a; }
+  #names { color: #f4f5fa; }
+  #names > .satellite {
+    width: 1px; height: 1px; background: none; font-style: normal;
+    --o-alignment: calc(var(--o-radius) * (1 - var(--n) / 300000));
+    --o-transform-custom: translate(-17px);
+  }
+
+  /* A lane with two marks, one at the center and one at the edge. Its track is the number line. */
+  #line { --o-track: #c3cadb; --o-track-width: 1.2px; }
+  #line > .satellite { width: 1px; height: 1px; background: none; }
+  #line > :first-child { --o-alignment: var(--o-radius); }
+
+  #foot { position: absolute; inset: auto 0 0; padding-top: 44px; background: linear-gradient(#07080d00, #07080dd9 44px); }
+  #say { display: grid; place-items: center; padding: 0 20px; min-height: 2.8em; text-align: center; text-wrap: balance; }
+  #say p { grid-area: 1 / 1; margin: 0; max-width: 34em; opacity: 0; transition: opacity .5s; }
+  #say p.on { opacity: 1; }
+  #bar { display: flex; align-items: center; gap: 14px; max-width: 560px; margin: 0 auto; padding: 14px 22px calc(18px + env(safe-area-inset-bottom)); }
+  button { font: inherit; font-size: 14px; color: inherit; background: none; border: 1px solid #4a5168; border-radius: 99px; height: 36px; padding: 0 13px; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+  button[aria-pressed="true"] { background: #e9ebf3; color: #07080d; border-color: #e9ebf3; }
+  #play { width: 66px; padding: 0; }
+  #look { display: flex; align-items: center; gap: 6px; font-size: 14px; white-space: nowrap; } #look button { min-width: 36px; padding: 0 9px; }
+  input { flex: 1; min-width: 0; appearance: none; background: none; height: 36px; margin: 0; }
+  input::-webkit-slider-runnable-track { height: 1px; background: #4a5168; } input::-moz-range-track { height: 1px; background: #4a5168; }
+  input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: #e9ebf3; }
+  input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #e9ebf3; }
+  output { position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 16px; font-size: 13px; color: #8a92aa; font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid #8ab4ff; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <div class="bigbang" id="sky" o-camera="none" o-look="" o-transition="700ms" role="img" aria-label="Prime numbers on a line that winds into a spiral">
+    <div class="gravity-spot">
+      <div class="orbit-12 fit-range" id="line" o-render="canvas" data-from="0" data-to="300000"><i class="satellite"></i><i class="satellite"></i></div>
+      <div class="orbit-12" id="hops" o-render="canvas"></div>
+      <div class="orbit-12 fit-range" id="ones" o-render="canvas" data-from="0" data-to="30"></div>
+      <div class="orbit-12 fit-range" id="tens" o-render="canvas" data-from="0" data-to="180"></div>
+      <div class="orbit-12 fit-range" id="primes" o-render="canvas"></div>
+      <div class="orbit-12 fit-range" id="names" o-render="canvas"></div>
+      <div class="orbit-12" id="clock" o-period="52s" o-progress="0" o-paused></div>
+    </div>
+  </div>
+  <div id="foot">
+    <div id="say">
+      <p>Every prime hops along in steps of its own size. A number that no one lands on is a prime.</p>
+      <p>Now each number turns by its own value, in radians.</p>
+      <p>44 radians is almost exactly 7 turns, so the primes line up in 20 arms.</p>
+      <p>710 radians is even closer to a whole number of turns. All the primes up to 300,000 fall on 280 straight rays.</p>
+    </div>
+    <div id="bar">
+      <button id="play" o-toggle="clock:o-paused" aria-label="Pause">Pause</button>
+      <input type="range" min="0" max="1" step="any" value="0" o-bind="clock:o-progress" aria-label="Moment">
+      <span id="look">Look at <button o-bind="sky:o-look" value="">0</button><button o-bind="sky:o-look" value="p13">13</button></span>
+    </div>
+  </div>
+  <output id="speed"></output>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const LAST = 300000, TURN = 2 * Math.PI;
+
+const sieve = new Uint8Array(LAST + 1).fill(1, 2);
+for (let i = 2; i * i <= LAST; i++) if (sieve[i]) for (let j = i * i; j <= LAST; j += i) sieve[j] = 0;
+const primes = [];
+for (let n = 2; n <= LAST; n++) if (sieve[n]) primes.push(n);
+
+// A prime n is n / LAST of the way out, and the gap to the next one is its weight. Its color is the angle it ends at.
+// On a big screen the same points cover more, so they are bigger too.
+const dot = Math.max(1.25, Math.min(2.3, Math.min(innerWidth, innerHeight - 110) / 330));
+const colors = Array.from({ length: 360 }, (_, hue) => `oklch(.83 .125 ${hue})`);
+// Marks as data are an experiment. They are not part of the API of Orbit.
+const marks = (id, items) => { $(id)[Symbol.for('zumer.orbit.marks.v1')] = items; };
+$('primes').dataset.from = 2;
+$('primes').dataset.to = primes.at(-1);
+marks('primes', primes.map((n, i) => ({ weight: (primes[i + 1] ?? n + 1) - n, radius: n / LAST, size: dot, color: colors[Math.floor(n % TURN / TURN * 360)] })));
+
+// The hops of a prime are half circles as wide as the prime, one after another along the line.
+const hops = [];
+for (const n of primes.filter(n => n < 114)) {
+  for (let from = n; from < 114; from += n) hops.push({ radius: (from + n / 2) / LAST, size: n / LAST, arc: [0, 180], stroke: .7 + n / 160, color: `oklch(.8 .11 ${Math.round(n % TURN / TURN * 360)})` });
+}
+
+// Marks with text. The first primes are elements, so the camera can look at one by its ID.
+const numerals = (from, to, step) => Array.from({ length: (to - from) / step + 1 }, (_, i) => ({ radius: (from + i * step) / LAST, size: 0, x: -17, text: from + i * step }));
+marks('ones', numerals(0, 30, 1));
+marks('tens', numerals(0, 180, 10));
+const named = primes.filter(n => n < 48);
+$('names').dataset.from = 2;
+$('names').dataset.to = named.at(-1);
+$('names').innerHTML = named.map((n, i) => `<i class="satellite" id="p${n}" style="--n:${n}" o-weight="${(named[i + 1] ?? n + 1) - n}">${n}</i>`).join('');
+
+// Between keys, the value eases from one to the next.
+const at = (t, keys) => {
+  const i = keys.findIndex(([time]) => time > t);
+  if (i < 1) return keys[i ? keys.length - 1 : 0][1];
+  const [[t0, a], [t1, b]] = [keys[i - 1], keys[i]], u = (t - t0) / (t1 - t0);
+  return a + (b - a) * u * u * (3 - 2 * u);
+};
+const lg = Math.log10;
+// The number at the corner of the screen, as a power of ten.
+const CORNER = [[.8, lg(5)], [10, lg(108)], [12.4, lg(25)], [18.4, lg(25)], [26.5, lg(4600)], [31.5, lg(5200)], [40.5, 0], [46.5, 0], [49, lg(25)], [50.2, lg(25)], [52, lg(5)]];
+const WIND = [[12.6, 0], [18.4, 1], [49, 1], [50.2, 0]];
+const LOW = [[12.6, 1], [18, 0], [48.8, 0], [50.6, 1]];
+// How far the hops have got, as a share of the height, and how the primes close at the end.
+const FRONT = [[.3, 0], [3, 1], [10, 1], [11.2, 0]];
+const CLOSE = [[50.2, 1], [51.7, 0]];
+const TEXT = [[.5, 10.8], [12.6, 19.4], [24, 33], [37.5, 47]];
+const clamp = value => Math.max(0, Math.min(1, value));
+const rings = [...document.querySelectorAll('[data-to]')];
+
+let t = 0, frames = 0, since = 0;
+function draw() {
+  const { clientWidth: w, clientHeight: height } = $('sky');
+  // The picture is centered in what the text leaves free.
+  const foot = $('foot').clientHeight - 44, h = height - foot;
+  const half = Math.hypot(w, h) / 2, radius = Math.min(w, height) / 2;
+  CORNER[6][1] = CORNER[7][1] = lg(LAST * half / (Math.min(w, h - 40) / 2) * 1.03);
+  const corner = 10 ** at(t, CORNER), wind = at(t, WIND) ** 1.5;
+  const zoom = LAST * half / radius / corner;
+  $('sky').setAttribute('o-zoom', zoom);
+  // A circle around 0 uncovers the hops, and the primes they leave free. In px of the ring, before the zoom.
+  const front = .62 * h * at(t, FRONT) / zoom, open = t < 10 ? front : t > 50 ? h * at(t, CLOSE) / zoom : 0;
+  $('hops').style.clipPath = `circle(${front.toFixed(7)}px)`;
+  $('hops').style.opacity = front ? 1 : 0;
+  for (const id of ['primes', 'names']) $(id).style.clipPath = t < 10 || t > 50.2 ? `circle(${open.toFixed(7)}px)` : 'none';
+  $('sky').setAttribute('o-pan-y', (foot / 2 - .42 * h * at(t, LOW)) / zoom / radius);
+  for (const { style, dataset: { from, to } } of rings) {
+    style.setProperty('--o-from', from * wind + 'rad');
+    style.setProperty('--o-range', (to - from) * wind + 'rad');
+  }
+  // The line goes when its turns are too close to tell apart, and the numerals when they would touch.
+  $('line').style.setProperty('--o-track', `rgb(195 202 219 / ${wind < .02 ? .9 : .9 * clamp((620 - corner) / 480)})`);
+  const straight = wind ? 0 : 1;
+  $('ones').style.opacity = straight * clamp((30 - corner) / 10);
+  $('tens').style.opacity = straight * clamp((corner - 28) / 10);
+  $('names').style.opacity = clamp((75 - corner) / 25);
+  TEXT.forEach(([a, b], i) => $('say').children[i].classList.toggle('on', t >= a && t < b));
+}
+
+// A hop is as wide as its prime: in px of the ring, which change with the screen.
+function measure() {
+  const radius = Math.min($('sky').clientWidth, $('sky').clientHeight) / 2;
+  marks('hops', hops.map(hop => ({ ...hop, size: hop.size * radius })));
+  Orbit.refresh($('hops'));
+}
+
+Orbit.ready().then(() => {
+  measure();
+  draw();
+  new ResizeObserver(() => { measure(); draw(); }).observe($('sky'));
+  $('clock').addEventListener('o-tick', ({ detail }) => { t = detail.seconds; draw(); });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('clock').setAttribute('o-progress', 44 / 52);
+  else $('clock').removeAttribute('o-paused');
+  requestAnimationFrame(function count(now) {
+    frames++;
+    if (now - since > 500) {
+      $('speed').textContent = since ? Math.round(frames * 1000 / (now - since)) + ' fps' : '';
+      frames = 0;
+      since = now;
+    }
+    requestAnimationFrame(count);
+  });
+});
+</script>
+</body>
+</html>

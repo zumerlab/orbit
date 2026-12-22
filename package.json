@@ -44,7 +44,7 @@
     "docs": "npm run compile && node scripts/docs-sync.mjs && node scripts/canonical.mjs && node scripts/sitemap.mjs && node scripts/demo.mjs",
     "docs:sync": "node scripts/docs-sync.mjs",
     "test": "npm run compile && npm run test:package && npm run test:skill && npm run test:browser && npm run test:shadow && npm run test:layout && npm run test:spatial && npm run test:declarative",
-    "test:declarative": "node test/flow.mjs && node test/controls.mjs && node test/fit.mjs && node test/forces.mjs && node test/time.mjs && node test/declarative-camera.mjs && node test/paths.mjs && node test/links.mjs && node test/radial-comparison.mjs",
+    "test:declarative": "node test/flow.mjs && node test/controls.mjs && node test/fit.mjs && node test/forces.mjs && node test/time.mjs && node test/declarative-camera.mjs && node test/render.mjs && node test/paths.mjs && node test/links.mjs && node test/radial-comparison.mjs",
     "test:spatial": "node test/spatial.mjs && node test/projection.mjs && node test/camera.mjs && node test/camera-pan.mjs && node test/scenes.mjs && node test/nesting.mjs",
     "test:layout": "node test/geometry.mjs && node test/repeat.mjs && node test/weights.mjs && node test/diagnostics.mjs && node test/dev.mjs",
     "test:skill": "node scripts/version.mjs --check && node scripts/llms.mjs --check && node test/skill.mjs",
