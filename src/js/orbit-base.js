@@ -5,6 +5,8 @@ import { adoptStyles, orbitNumber, warnOnce } from './orbit-dom.js';
 // move it, from the 1/3.75 of a lane in _utilities.scss.
 const QUARTER = 2 / 3.75;
 
+const SHAPES = ['none', 'rounded', 'circle', 'circle-a', 'circle-b', 'bullet', 'arrow', 'slash', 'backslash', 'zigzag'];
+
 export class OrbitBase extends (globalThis.HTMLElement || class {}) {
   constructor() {
     super();
@@ -127,6 +129,7 @@ export class OrbitBase extends (globalThis.HTMLElement || class {}) {
     const size = Math.max(0, this.readNumber(style, '--o-size-ratio', 1));
     const strokeWidth = Math.max(0, this.readNumber(style, '--o-stroke-width', 1));
     const shape = element.getAttribute('shape') || 'none';
+    if (!SHAPES.includes(shape)) warnOnce(element, 'shape:' + shape, `<${element.localName} shape="${shape}"> is not a shape, so its ends are straight. Choose ${SHAPES.slice(1).join(', ')}.`);
     
     const arcHeight = Math.max(0, orbitRadius / lanes * size - strokeWidth + 0.3);
     const arcHeightPercentage = orbitRadius > 0 ? Math.min(49.999, arcHeight * 25 / orbitRadius) : 0;

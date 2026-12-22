@@ -1,5 +1,6 @@
 // A compact scene is both the viewport and its one lane. Keep authored
 // children in place, including focusable controls and repeat sources.
+import { meant } from './orbit-hints.js';
 import { HIDDEN, warnOnce } from './orbit-dom.js';
 import { samples } from './orbit-paths.js';
 import { setAttributeIfChanged, setLayoutProperty as write } from './orbit-layout.js';
@@ -117,7 +118,11 @@ export function configureLayout(ring, marks, poses, compact) {
   const layout = ring.getAttribute('o-layout');
   if (poses) configureScene(ring, poses, marks, compact);
   else releaseScene(ring);
-  if (layout && !poses && !modes.has(layout)) warnOnce(ring, 'layout', 'Unknown o-layout="' + layout + '". Try ring, list, grid or sphere.');
+  if (layout && !poses && !modes.has(layout)) {
+    const near = meant(layout, [...modes]);
+    warnOnce(ring, 'layout', `Unknown o-layout="${layout}". ` + (near ? `Did you mean ${near}?` : layout === 'orbit' || layout === 'flex'
+      ? 'That one is for a container of its own, outside a .gravity-spot. This is already a ring.' : 'Try ring, list, grid, path, spiral or sphere.'));
+  }
   const transition = ring.getAttribute('o-transition');
   if (transition !== null) {
     const time = /^(?:\d*\.)?\d+(?:ms|s)$/.test(transition) ? transition : '500ms';

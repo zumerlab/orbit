@@ -13,6 +13,7 @@ import { updateForces, disposeForces } from './orbit-forces.js';
 import { updateTime, disposeTime, repaintTime } from './orbit-time.js';
 import { updateCameras, disposeCameras, cameraLost, followCameras } from './orbit-camera.js';
 import { updateLinks, disposeLinks } from './orbit-links.js';
+import { hint, hintOutside } from './orbit-hints.js';
 import { disposeRender, isPainted, onlyMoves, paintRender, repaints, resized, revealMarks, touch, touchTimed, updateRender } from './orbit-render.js';
 
 const DEV = Symbol.for('zumer.orbit.dev.v1');
@@ -836,6 +837,7 @@ function flush(state) {
   };
   try {
     const scan = state.scan;
+    const known = scan && state.rings;
     if (scan) discover(state);
     const dirty = state.all ? new Set([...state.rings, ...state.flows, ...state.visuals]) : state.dirty;
     const visuals = new Set();
@@ -889,6 +891,10 @@ function flush(state) {
     // It never participates in placing children or scheduling layout.
     attempt(() => state.doc[DEV]?.(state, { samples, cssNumber, composedClosest, boxIssues, checkCollisions }));
     if (debug && !state.inspector) attempt(() => checkCollisions(state.rings));
+    if (scan) attempt(() => {
+      hint(state, [...state.rings].filter(ring => !known.has(ring)));
+      hintOutside(state);
+    });
   } catch (error) {
     report(state, error);
   } finally {
