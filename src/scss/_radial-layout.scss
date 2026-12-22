@@ -18,15 +18,15 @@
 .orbit-0 {
   --o-orbit-number: var(--o-layout-number, 0.00001);
 }
+// Give the engine a class or tag to match before it counts siblings.
+// :where() keeps the same specificity as :nth-child(N of .kind).
 @for $i from 1 through $extra-orbits {
-    :nth-child(#{$i} of .orbit), .orbit-#{$i} {
+    .orbit:nth-child(#{$i} of :where(.orbit)), .orbit-#{$i} {
     --o-orbit-number: var(--o-layout-number, #{$i});
     }
 }
 
-// Give the engine a class or tag to match before it counts siblings.
-// :where() keeps the same specificity as :nth-child(N of .kind). A hidden
-// child takes no slot, here as in the runtime.
+// A hidden child takes no slot, here as in the runtime.
 $shown: ':not([hidden])';
 @for $i from 1 through $max-orbiters {
   .side:nth-child(#{$i} of :where(.side#{$shown})) {
@@ -44,7 +44,9 @@ $shown: ':not([hidden])';
 
 // Only unregistered lanes need CSS to count their children. Scope the
 // fallback once to gravity spots and consume it only on actual rings.
-$static-lane: ':where(.gravity-spot) > :not([data-orbit-ring])';
+// An element is tested before its parent. The class comes first, or :has()
+// counts the children of every element on the page.
+$static-lane: ':where(.gravity-spot) > [class*="orbit"]:where(:not([data-orbit-ring]))';
 @for $i from 1 through $max-orbiters {
   #{$static-lane}:has(> :nth-child(#{$i} of .satellite#{$shown}), > :nth-child(#{$i} of o-arc#{$shown}), > :nth-child(#{$i} of .vector#{$shown}), > :nth-child(#{$i} of .side#{$shown})) {
     --o-static-angle: calc(var(--o-range) / max(1, #{$i} - var(--o-fit-range, 0)));
