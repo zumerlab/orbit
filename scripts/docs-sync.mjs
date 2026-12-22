@@ -3,12 +3,21 @@
 // Run after npm run compile: npm run docs:sync
 // With --orbit it copies the Orbit build alone. `npm version` uses it: a
 // release of Orbit does not change which kit the site shows.
+// With --lab it copies the build into docs/lab/orbit instead, for the
+// experiments. They keep that build until the next one: npm run docs:lab
 import { cp, mkdir, access } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const docs = join(root, 'docs');
+
+if (process.argv.includes('--lab')) {
+  await mkdir(join(docs, 'lab', 'orbit'), { recursive: true });
+  for (const file of ['orbit.min.css', 'orbit.min.js']) await cp(join(root, 'dist', file), join(docs, 'lab', 'orbit', file));
+  console.log('docs/lab/orbit ← dist');
+  process.exit();
+}
 
 await mkdir(join(docs, 'orbit'), { recursive: true });
 for (const file of ['orbit.css', 'orbit.min.css', 'orbit-properties.css', 'orbit.js', 'orbit.min.js', 'orbit-dev.js']) {
