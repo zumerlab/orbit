@@ -925,7 +925,7 @@ Browse the compiled files in [dist/ on unpkg](https://unpkg.com/@zumer/orbit@3.8
 | `orbit-properties.css` | `@zumer/orbit/properties` | Only the `@property` rules, for the page of an app that keeps `orbit.css` inside shadow roots and runs without the runtime. The runtime registers them itself, so with it this file is not needed. |
 | `orbit.mjs` | `@zumer/orbit` (import) | The runtime as an ES module. |
 | `orbit.cjs` | `@zumer/orbit` (require) | The runtime as a CommonJS module, with the same exports. |
-| `orbit.js`, `orbit.min.js` | `<script src>` | The runtime as a classic script that sets `window.Orbit`. About 30 kB gzipped when minified. A CDN URL without a file name serves `orbit.min.js`. |
+| `orbit.js`, `orbit.min.js` | `<script src>` | The runtime as a classic script that sets `window.Orbit`. About 52 kB gzipped when minified. A CDN URL without a file name serves `orbit.min.js`. |
 | `orbit-dev.js` | `@zumer/orbit/dev` | Optional [SVG inspector](https://zumerlab.com/orbit/craft/visual-aids.html) for layouts marked `dev-orbit`. Load the runtime too. |
 | `orbit.d.ts`, `dev.d.ts`, `style.d.ts` | | TypeScript types for the API, the elements and the stylesheet import. |
 | `react.d.ts` | `@zumer/orbit/react` | JSX types for `<o-arc>` and `<o-progress>`. Types only, no code. See [React](https://zumerlab.com/orbit/frameworks/react.html). |
