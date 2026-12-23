@@ -64,6 +64,9 @@
   #products span { display: block; overflow: hidden; text-overflow: ellipsis; color: #8b97a5; font-size: 13px; }
   #products button[aria-pressed="true"] { background: #0a0c10; }
   #products:has([aria-pressed="true"]) button:not([aria-pressed="true"]) { opacity: .5; }
+  #credit { margin-top: 14px; color: #8b97a5; font-size: 14px; }
+  #credit a { color: inherit; text-underline-offset: 3px; }
+  #credit a:hover { color: #e8edf2; }
   @media (max-width: 480px) {
     main { padding: 44px 10px 10px; }
     #pie { margin-top: 10px; aspect-ratio: 1; }
@@ -100,6 +103,7 @@
     <div id="tip"><span></span><b></b> <i></i></div>
   </section>
   <div id="products" role="group" aria-label="Products"></div>
+  <p id="credit">Based on <a href="https://x.com/uxzadriel/status/2135453674004484588">a chart by @uxzadriel</a>, made here with Orbit.</p>
 </main>
 <script>
 const $ = id => document.getElementById(id);
